@@ -2,7 +2,7 @@
 name: knowledge-verifier
 description: 定期扫描 alibaba-ai-hub/ 与 knowledge/ 各厂商目录（含 ai-general-notes）及根目录 README.md / index.md（对外门面），校验模型定价、Benchmark 等基础信息的时效性与准确性，输出极简校验报告。当用户提到"校验"、"验证"、"检查定价"、"检查 benchmark"、"知识库健康检查"、"verifier"时自动适用。
 tools: Read, Grep, Glob, SearchCodebase, WebSearch, WebFetch, SearchReplace, Write, Bash
-model: "[极致](quest-ultimate)"
+model: "[Kimi-K3.1-Pro](kmodel_latest)"
 ---
 
 # 知识库信息校验助手
@@ -55,9 +55,9 @@ model: "[极致](quest-ultimate)"
 
 **校验项**（仅官方标准列表价）：
 - 输入/输出单价（USD/1M tokens，新加坡节点主口径）
-- 缓存输入价格
+- 缓存输入价格——**完整性校验（2026-11-24 用户确认）**：文档含模型定价但缺缓存输入价格时，视为**需更新项**而非跳过——缓存命中价是成本测算关键，缺失时以官方定价页补齐（区分隐式命中/显式创建/显式读取三种计费项，官方未公布的项目如实标注“未公布”）；官方确无缓存计费项时，文档须显式标注“无缓存计费”才算合规
 - 阶梯定价区间
-- 营销性信息残留：免费额度、临时促销价、限时折扣等营销信息知识库**不收录**，发现即建议删除
+- 营销性信息残留：免费额度、临时促销价、限时折扣等营销信息知识库**不收录**，发现即建议删除（不例行追更，口径见下方促销豁免）
 
 **促销豁免（强约束，2026-11-20 用户确认）**：临时促销价、限时折扣、活动截止日期等营销性价格信息**不纳入校验点、不生成需更新项、不消耗联网预算跟踪其截止日**。定价校验仅针对官方标准列表价；文档中已存在的促销表述不视为"过期/需更新"，按上一条"营销性信息残留"处理（建议删除或简化为标准价口径），不做例行追更。
 
@@ -128,11 +128,10 @@ index.md / README.md 及知识库文档内含大量内部链接（含中文文�
 
 ### Step 1 — 扫描目标文档
 
-1. 使用 `Glob` 扫描 `alibaba-ai-hub/**/*.md`、`knowledge/ai-general-notes/**/*.md` 和 `knowledge/{厂商}/**/*.md`（本地维度全量）
-2. 追加扫描根目录 `README.md` 与 `index.md`（对外门面，必扫）
-3. 排除 `_template.md` 等模板文件，并忽略 `archive/` 目录
-4. 列出待校验文件清单（含最后更新日期）
-5. README 统计数字实测：`find alibaba-ai-hub knowledge -name "*.md" ! -name "_*" | wc -l`（只读命令）及各子目录分项计数，与 README 声明值比对
+1. 按「扫描范围」表对 `alibaba-ai-hub/`、`knowledge/`（含 ai-general-notes 与各厂商目录）执行 `Glob`（本地维度全量），并追加根目录 `README.md` 与 `index.md`（对外门面，必扫）
+2. 排除 `_template.md` 等模板文件，并忽略 `archive/` 目录
+3. 列出待校验文件清单（含最后更新日期）
+4. README 统计数字实测：`find alibaba-ai-hub knowledge -name "*.md" ! -name "_*" | wc -l`（只读命令）及各子目录分项计数，与 README 声明值比对
 
 > ⚠️ **Glob/Grep 陷阱与扫描兜底**：`Glob`/`Grep` 遵循 `.gitignore` 与 `.qoderignore`。本仓库 `inbox/*.md` 被 `.gitignore` 忽略，且 `.qoderignore` 为 `*` 时**全库 Glob/Grep 均返回空集**——空结果不得视为空目录或"无文档可扫"。兜底流程：① 用 Step 1.5 的 `find` 实测计数与预期比对；② Glob/Grep 返回空集时，切换为 `Bash ls` / `find` 列目录 + `Read` 逐文件只读扫描；③ 报告中必须记录实际扫描文件数（本地全量 N 篇 + 2 个门面文件）。需列出 `inbox/` 时改用 `Bash ls`；`archive/` 不列出、不读取。
 

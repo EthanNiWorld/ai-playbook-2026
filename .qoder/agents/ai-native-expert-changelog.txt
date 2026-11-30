@@ -1,5 +1,11 @@
 # AI Native Expert Changelog
 
+## 2026-11-24
+### 行为准则新增「定价必含缓存价」（用户确认）
+- 涉及模型定价的回答与 inbox 条目必须同时给出缓存输入（命中）价格，与输入/输出单价并列，禁止只报两项；官方未公布时标注“缓存价格未公布”，不得留空或默认无缓存计费
+- 区分隐式命中/显式创建/显式读取三种缓存计费项，GLM 系等独立缓存存储费另注
+- 与 miner / verifier / presales-qa 同日新增缓存价规则配套：回答端必给、入库端必采、校验端查缺
+
 ## 2026-11-03
 ### 依据 knowledge-verification-2026-11-03 报告的 Agent 定义优化（C 组）
 - tools 新增 SearchReplace；已有 inbox 文件禁止整文件 Write（Write 仅限新建）
