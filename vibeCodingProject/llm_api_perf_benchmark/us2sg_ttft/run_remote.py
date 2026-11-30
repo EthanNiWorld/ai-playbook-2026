@@ -30,7 +30,16 @@ def _arg(name, default):
 
 REGION = _arg("--region", "us-east-1")
 COLD = "--cold" in sys.argv
-TAG = "us2sg_cold" if COLD else "us2sg"
+GA_IP = _arg("--ga-ip", "")  # GA accelerate EIP: bench pins the domain to it
+BASE_URL = _arg("--base-url", "")  # e.g. workspace domain /compatible-mode/v1
+TAG = _arg("--tag", "us2sg_ga" if GA_IP else
+           ("us2sg_cold" if COLD else "us2sg"))
+
+
+def _url_host():
+    if BASE_URL:
+        return BASE_URL.split("//")[1].split("/")[0]
+    return "dashscope-intl.aliyuncs.com"
 STATE = os.path.join(HERE, f"state_{REGION}.json")
 ENV = os.path.normpath(os.path.join(HERE, "../../../.env"))
 PROFILE = "ecsdeploy"
@@ -95,10 +104,15 @@ def launch():
     if not key:
         raise SystemExit("empty key")
     cold_flag = " --cold" if COLD else ""
+    base_flag = f" --base-url {BASE_URL}" if BASE_URL else ""
+    ga_flags = ""
+    if GA_IP:
+        ga_flags = (f" --resolve {_url_host()}:443:{GA_IP}"
+                    f" --rtt-host {GA_IP}")
     script = (
         f"mkdir -p /root/{TAG} && cd /root/{TAG} && "
         f"nohup env DASHSCOPE_API_KEY='{key}' python3 /root/us2sg/bench_us2sg.py "
-        f"--out-dir /root/{TAG}{cold_flag} > run.log 2>&1 & echo LAUNCHED_PID $!"
+        f"--out-dir /root/{TAG}{cold_flag}{base_flag}{ga_flags} > run.log 2>&1 & echo LAUNCHED_PID $!"
     )
     st, code, out = run_cmd(script)
     print(st, code, out)  # never print the script itself (contains key)
@@ -112,8 +126,9 @@ def poll():
 
 
 def fetch():
-    suffix = "-cold" if COLD else ""
-    dest = os.path.join(HERE, "results", REGION + suffix)
+    # legacy tags keep the old result dir names; custom tags map 1:1
+    legacy = {"us2sg": REGION, "us2sg_cold": REGION + "-cold"}.get(TAG)
+    dest = os.path.join(HERE, "results", legacy if legacy else TAG)
     os.makedirs(dest, exist_ok=True)
     # per-file gzip+base64: Cloud Assistant output is capped (~24KB),
     # a combined tar exceeds it and gets truncated
@@ -131,7 +146,8 @@ def fetch():
 
 
 if __name__ == "__main__":
+    VALUED = ("--region", "--ga-ip", "--tag", "--base-url")
     argv = [a for i, a in enumerate(sys.argv)
-            if a not in ("--region", "--cold")
-            and (i == 0 or sys.argv[i - 1] != "--region")]
+            if a not in ("--region", "--cold", "--ga-ip", "--tag", "--base-url")
+            and (i == 0 or sys.argv[i - 1] not in VALUED)]
     {"upload": upload, "launch": launch, "poll": poll, "fetch": fetch}[argv[1]]()

@@ -1,0 +1,99 @@
+{
+  "n_success": 100,
+  "residual_ms": {
+    "mean": -93.5,
+    "stddev": 82.1,
+    "min": -304.4,
+    "max": 10.4
+  },
+  "upload_mbps": {
+    "mean": 3.34,
+    "min": 2.26,
+    "max": 3.97
+  },
+  "correlations": {
+    "ttft_vs_rtt_mean": 0.126,
+    "ttft_vs_rtt_max": 0.229,
+    "ttft_vs_upload_est": 0.993,
+    "upload_vs_rtt_mean": 0.11
+  },
+  "quartile_drift": [
+    {
+      "idx_range": "1-25",
+      "ttft_p50_ms": 2681.9,
+      "ttft_mean_ms": 2985.2,
+      "up_mbps_mean": 3.36
+    },
+    {
+      "idx_range": "26-50",
+      "ttft_p50_ms": 2765.9,
+      "ttft_mean_ms": 3095.9,
+      "up_mbps_mean": 3.25
+    },
+    {
+      "idx_range": "51-75",
+      "ttft_p50_ms": 2637.6,
+      "ttft_mean_ms": 2871.3,
+      "up_mbps_mean": 3.43
+    },
+    {
+      "idx_range": "76-100",
+      "ttft_p50_ms": 2765.8,
+      "ttft_mean_ms": 3031.9,
+      "up_mbps_mean": 3.3
+    }
+  ],
+  "ttft_hist_500ms": {
+    "2000": 10,
+    "2500": 55,
+    "3500": 33,
+    "4000": 2
+  },
+  "top5_slowest": [
+    {
+      "idx": 42,
+      "ttft_ms": 4336.4,
+      "upload_est_ms": 4466.0,
+      "residual_ms": -129.6,
+      "rtt_mean": 229.2,
+      "rtt_max": 245.7,
+      "up_mbps": 2.26
+    },
+    {
+      "idx": 43,
+      "ttft_ms": 4009.9,
+      "upload_est_ms": 4090.0,
+      "residual_ms": -80.1,
+      "rtt_mean": 229.0,
+      "rtt_max": 240.8,
+      "up_mbps": 2.46
+    },
+    {
+      "idx": 72,
+      "ttft_ms": 3974.8,
+      "upload_est_ms": 3967.0,
+      "residual_ms": 7.8,
+      "rtt_mean": 231.9,
+      "rtt_max": 244.9,
+      "up_mbps": 2.54
+    },
+    {
+      "idx": 32,
+      "ttft_ms": 3965.4,
+      "upload_est_ms": 3955.0,
+      "residual_ms": 10.4,
+      "rtt_mean": 233.8,
+      "rtt_max": 244.4,
+      "up_mbps": 2.55
+    },
+    {
+      "idx": 44,
+      "ttft_ms": 3920.7,
+      "upload_est_ms": 3913.0,
+      "residual_ms": 7.7,
+      "rtt_mean": 230.6,
+      "rtt_max": 243.2,
+      "up_mbps": 2.57
+    }
+  ]
+}

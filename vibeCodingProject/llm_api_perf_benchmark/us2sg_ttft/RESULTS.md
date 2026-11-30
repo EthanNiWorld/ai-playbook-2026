@@ -1,6 +1,6 @@
-# US(Virginia) → 新加坡百炼 TTFT 实测：200k 输入 × 100 请求（含 SG 对照与冷/暖缓存 2×2 矩阵）
+# US(Virginia) → 新加坡百炼 TTFT 实测：200k 输入 × 100 请求（含 SG 对照、冷/暖 2×2 矩阵与 GA 加速对照）
 
-> 测试日期：2026-11-18｜四组均为北京峰时、各 100/100 成功｜模型：deepseek-v4.1-flash｜端点：`https://dashscope-intl.aliyuncs.com/compatible-mode/v1`（公共 compatible-mode，SGP Key）
+> 测试日期：2026-11-18（四组基线）｜2026-11-25（GA 对照 + 同日直连对照）｜各 100/100 成功｜模型：deepseek-v4.1-flash｜端点：`https://dashscope-intl.aliyuncs.com/compatible-mode/v1`（公共 compatible-mode，SGP Key）
 
 ## 结论先行
 
@@ -34,7 +34,8 @@
 | 方案 | 效果 | 改动量 |
 |---|---|---|
 | **切 `dashscope-us.aliyuncs.com` 同地域端点** | 上传段消失，TTFT 回 ~1s 量级 | 一行 base_url + US 地域 Key |
-| GA/CEN 加速（必须留 SG 时） | 预期 1.5–2.5s，消不掉光速下限 | 采购+配置，按天计 |
+| **换 workspace 专属域名**（必须留 SG 时第一步） | **实测 P50 6.2→2.7s（−57%）**——公共入口 ~1.5Mbps 单连接吞吐帽被绕开（见 §8） | 一行 base_url |
+| workspace 域名 + GA（可选第二步） | P50 不变，**P90 −20%、波动减半**（实测） | GA 采购+配置，按小时计费 |
 | keep-alive 连接复用 | 省 ~0.47s 握手（零头） | 客户端配置 |
 
 已堵死/不成立的路：gzip（网关不解压实测 400）；裁剪上下文（服务方不可控客户 input，且与长上下文业务目的矛盾）。
@@ -157,8 +158,75 @@ TTFT 分布（500ms 桶）：6.5–7s ×33｜7–7.5s ×13｜7.5–8s ×47｜8�
 | 文件 | 说明 |
 |---|---|
 | `provision.py` / `teardown.py` | 临时 ECS 开通/释放（`--region` 参数化，aliyun CLI profile ecsdeploy，云助手免 SSH） |
-| `bench_us2sg.py` | 压测主脚本（ECS 上运行，py3.6 兼容，两地域通用，`--cold` 支持 nonce 前缀强制 miss + cached_tokens 验证） |
-| `run_remote.py` | 云助手 upload/launch/poll/fetch（`--region` 参数化；输出 >24KB 会截断，逐文件 gzip+base64 回传） |
-| `analyze.py` | 本地分解与相关性分析（`--region` 参数化） |
+| `provision_ga.py` / `teardown_ga.py` | GA 链路开通/释放（POSTPAY+CDT 实例 → us-east-1 加速地域 → TCP:443 监听 → SG 终端节点组，蓝本与注意项见 `GA.md`） |
+| `bench_us2sg.py` | 压测主脚本（ECS 上运行，py3.6 兼容，两地域通用，`--cold` nonce 强制 miss，`--resolve`/`--rtt-host` 支持 GA 路径） |
+| `run_remote.py` | 云助手 upload/launch/poll/fetch（`--region` 参数化；`--ga-ip`/`--tag` 支持分组；输出 >24KB 会截断，逐文件 gzip+base64 回传，rtt.csv 需分两段） |
+| `analyze.py` | 本地分解与相关性分析（`--region` 参数化，目录名即参数） |
+| `GA.md` | GA 对照方案：配置明细、执行手册、实测结论 |
 | `results/us-east-1/` 与 `results/ap-southeast-1/` | 暖组：requests.csv / rtt.csv / summary.json / analysis.json |
 | `results/us-east-1-cold/` 与 `results/ap-southeast-1-cold/` | 冷组：同上四件套（requests.csv 含 prompt_tokens / cached_tokens 列） |
+| `results/us2sg_direct/` 与 `results/us2sg_ga/` | 2026-11-25 ①公共域名直连与②公共域名+GA：同上四件套 |
+| `results/us2sg_ws/` 与 `results/us2sg_ga_ws/` | 2026-11-25 ③workspace 直连与④workspace+GA：同上四件套 |
+| `results/us2sg_ac/` | 2026-11-25 ⑤workspace+Anycast GA：同上四件套（Anycast 实例已释放，配置快照见 state_ga_anycast.json） |
+
+## 8. GA 与端点域名 5 组对照（2026-11-25 补测：端点域名是主导变量，GA 收尾延迟，Anycast 与 UserDefine 持平）
+
+**背景**：既有“GA 预期压到 1.5~2.5s”为方案评估估算，先由 GA 组（公共域名）实测推翻；随后按用户提示追加 workspace 专属域名对照，排除“URL 不同导致带宽差异”的混淆变量——**该怀疑被证实：公共域名入口存在更强的单连接吞吐帽**；再追加 Anycast EIP 接入模式对照（用户要求），裁决 Anycast 与 UserDefine 的差异。①~④ 同日上午（北京峰时），⑤ 同日下午时段；⑤组与①~④同 payload（200,610 tokens / 1.26MB，缓存命中）、同客户端、同方法，各 100/100。
+
+**GA 配置**（`provision_ga.py`，官方《使用GA加速调用百炼上的大模型API》蓝本的 TCP 透传简化版）：
+- 标准型按量 GA 实例 `ga-bp17cug1inyilpfhq7uby`（POSTPAY + CDT 计费）
+- 加速地域 us-east-1（2 个 EIP：<GA_EIP_1> / <GA_EIP_2>，100Mbps 帽，BGP；[已脱敏] 真实地址以占位符表示）
+- TCP 443 监听、无证书透传（SNI/Host 保持 dashscope-intl，TLS 证书校验通过）
+- 终端节点组 ap-southeast-1，Domain 终端节点 `dashscope-intl.aliyuncs.com`（GA 新加坡侧出口 47.236.x.x）
+- 客户端 curl `--resolve` 把域名钉到加速 IP <GA_EIP_1>，bench 其余口径与直连组完全一致
+- 四组（北京 10:14–11:13 峰时）：① `us2sg_direct` 公共域名直连；② `us2sg_ga` 公共域名+GA；③ `us2sg_ws` workspace 域名直连（`https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`）；④ `us2sg_ga_ws` workspace 域名+GA（终端节点组以 `--backend` 重建为 workspace 域名）；⑤ `us2sg_ac` workspace 域名+Anycast GA（独立实例 `ga-bp173kvdtwulet8ftmzk6`，`IpSetConfig.AccessMode=Anycast`、Bandwidth 200Mbps，任播 IP <GA_ANYCAST_IP_1>/<GA_ANYCAST_IP_2>，测后已释放；北京 17:27–17:33 时段）
+
+**实测拓扑与验证证据**（证明流量确实走 GA 而非直连；详细版见 `GA.md`）：
+
+```
+us-east-1 ECS ──curl --resolve──> GA 加速IP <GA_EIP_1>（us-east-1 上车点，
+2×EIP；客户端 TCP 在此终结，实测 2.0ms）──阿里骨干网隧道──> GA 新加坡终端
+节点（本地解析后端域名，从 47.236.x.x 出口；后端＝公共域名或 workspace 域名，
+由 --backend 指定）──> 百炼 SG 端点（TLS 端到端不变）
+```
+
+- 证据：tcp_ms 2.0ms（直连 227ms）→ 握手目标是美国本地 GA 边缘；TLS 握手
+  260ms ≈ 1 个跨洋 RTT → 端到端 TLS 确实穿过 GA 隧道；背景 RTT 采样 2.2ms
+- 客户场景映射：腾讯云美国网关到同一上车点走美国境内公网（几~几十 ms），
+  该跳非瓶颈，结论对客户拓扑成立；注意 GA 转发后源 IP 变为 47.236.x.x
+  （TCP 监听默认不保持客户端源 IP），客户源 IP 白名单/审计需加白或开 IP 保持
+
+### 4×1 矩阵（TTFT ms，各 100/100 成功）
+
+| 路径 | TTFT P50 | TTFT P90 | TTFT P99 | stddev | 上传吞吐（mean） | 相对公共直连 |
+|---|---|---|---|---|---|---|
+| ① 公共域名直连 | **6204** | 7487 | 9513 | 842 | 1.54Mbps | 基线 |
+| ② 公共域名 + GA | 6523 | 7880 | 9897 | 785 | 1.48Mbps | P50 +5% |
+| ③ workspace 域名直连 | **2688** | 3748 | 4013 | 544 | 3.34Mbps | **P50 −57%** |
+| ④ workspace + GA | 2770 | **3006** | 3828 | **244** | 3.53Mbps | P50 −55%，P90 −60% |
+| ⑤ workspace + Anycast GA | 2770 | 3011 | 3746 | 295 | 3.51Mbps | ≈④（差异在误差内） |
+
+| 辅助指标 | ① 公共直连 | ② 公共+GA | ③ ws 直连 | ④ ws+GA | ⑤ ws+Anycast |
+|---|---|---|---|---|---|
+| TTFT vs 上传 r | 0.996 | 0.997 | 0.993 | 0.982 | 0.990 |
+| 服务端残差 | ≈0 | ≈0 | ≈0 | ≈0 | ≈0 |
+| 客户端→接入点 TCP | 227ms | 2.0ms | 228ms | 2.0ms | 2.1ms |
+| 端到端路径 RTT | ~230ms | ~250ms | ~230ms | ~250ms | ~250ms |
+| 上传吞吐分布 | 1.01–1.73 | 1.0–1.69 | 2.26–3.97（双峰） | 2.14–3.73（单峰紧） | 1.85–3.75（单峰） |
+
+（历史基线：11-18 公共域名直连 TTFT P50 7510ms，同日组 6204ms 同量级，对比以同日为准。⑤为下午时段，与①~④存在时段差异，但与④差异在噪声内，不影响判读。）
+
+### 判定（含 workspace 对照后的修正）
+
+1. **端点域名是主导变量（用户怀疑被证实）**：同 RTT（~230ms）、同客户端、同 payload 下，workspace 专属域名把单连接上传吞吐从 1.54 提到 3.34Mbps（2.2×），TTFT P50 从 6204 降到 2688ms（−57%）。**~1.5Mbps 吞吐帽是公共 dashscope-intl 入口的特性（per-connection 收包 pacing/限速），不是跨洋链路的普遍约束**——此前“长肥管道普遍约束”的归因作废。
+2. **GA 对 P50 仍无改善（两种域名下均 +3~5%）**：骨干网路径峰值吞吐不超过公网快档（3.53 vs 3.34Mbps），路径 RTT 还略高 ~20ms。“GA 预期 1.5~2.5s”估算正式作废。
+3. **GA 的真实收益在尾延迟与稳定性，且只在 workspace 域名路径上显现**：④ vs ③ P90 3748→3006ms（−20%）、stddev 544→244ms（−55%）、上传吞吐分布从双峰（2.26~3.97）收敛为单峰紧分布（2.14~3.73）——GA 骨干网消除的是公网跨洋段的吞吐慢档。公共域名下无此收益（② stddev 785 vs ① 842）：入口 pacing 帽太低，公网波动被帽掩盖。
+4. **售前结论修正（必须留 SG 的美国客户，按优先级）**：
+   - **第一步（零成本，必做）：换 workspace 专属域名** `https://{id}.{region}.maas.aliyuncs.com/compatible-mode/v1` → P50 6.2s→2.7s
+   - **第二步（可选）：加 GA** → P90 再 −20%、波动减半；GA 按小时计费，收益讲“尾延迟与稳定性”，不讲 P50
+   - 仍回不到同地域 760ms（RTT 物理下限 + 上传 ~1s 量级）；根治同地域仍首选 dashscope-us
+   - GA 不得写 TTFT P50 承诺；P90/稳定性改善可引用本实测口径（注明单时段样本）
+5. 对照公平性：GA 仅用 2 个加速 IP 之一；加速地域 100Mbps 帽远未触及；①~④同日同时段，缓存态一致（cached_tokens≈200k）。
+6. **Anycast EIP 接入与 UserDefine 持平（实测裁决，验证了瓶颈位置分析）**：⑤ vs ④ P50 完全一致（2770ms），P90/P99/stddev 差异均在噪声内；client→任播边缘 TCP 2.1ms（与 UserDefine 的 2.0ms 相同）——美国客户端在两种模式下都从本地 POP 进入，第一跳本就非瓶颈，跨洋段/入口 pacing 两模式完全相同。Anycast 的价值是运维侧而非性能侧：全球 2 个固定 IP（免逐地域配置加速地域、便于白名单）、多地域客户端自动就近接入；实测还确认：任播模式在按量实例上可直接创建（未遇灰度拦截，`CreateAccelerator --IpSetConfig.AccessMode Anycast`，CLI 需 `--force` 透传该嵌套参数），任播 IP 经 `ListIpSets` 获取（18 个 POP 共享同一对 IP）。
+
+> 资源状态：主 GA 链路（UserDefine，终端节点=workspace 域名）与 US ECS 测后保留（用户指示）；Anycast 实例 `ga-bp173kvdtwulet8ftmzk6` 测后已释放（epg/监听/实例均确认删除）。复测公共域名路径需 `--backend dashscope-intl.aliyuncs.com` 重建终端节点组。

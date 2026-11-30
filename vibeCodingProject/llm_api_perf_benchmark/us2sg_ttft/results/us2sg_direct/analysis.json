@@ -1,0 +1,102 @@
+{
+  "n_success": 100,
+  "residual_ms": {
+    "mean": -118.8,
+    "stddev": 75.9,
+    "min": -350.6,
+    "max": 9.4
+  },
+  "upload_mbps": {
+    "mean": 1.54,
+    "min": 1.01,
+    "max": 1.73
+  },
+  "correlations": {
+    "ttft_vs_rtt_mean": 0.018,
+    "ttft_vs_rtt_max": 0.034,
+    "ttft_vs_upload_est": 0.996,
+    "upload_vs_rtt_mean": 0.01
+  },
+  "quartile_drift": [
+    {
+      "idx_range": "1-25",
+      "ttft_p50_ms": 6174.3,
+      "ttft_mean_ms": 6679.1,
+      "up_mbps_mean": 1.51
+    },
+    {
+      "idx_range": "26-50",
+      "ttft_p50_ms": 6252.6,
+      "ttft_mean_ms": 6525.7,
+      "up_mbps_mean": 1.53
+    },
+    {
+      "idx_range": "51-75",
+      "ttft_p50_ms": 6223.0,
+      "ttft_mean_ms": 6370.8,
+      "up_mbps_mean": 1.56
+    },
+    {
+      "idx_range": "76-100",
+      "ttft_p50_ms": 6185.1,
+      "ttft_mean_ms": 6524.1,
+      "up_mbps_mean": 1.54
+    }
+  ],
+  "ttft_hist_500ms": {
+    "5500": 29,
+    "6000": 36,
+    "6500": 12,
+    "7000": 15,
+    "7500": 3,
+    "8000": 1,
+    "9500": 4
+  },
+  "top5_slowest": [
+    {
+      "idx": 81,
+      "ttft_ms": 9727.9,
+      "upload_est_ms": 9977.0,
+      "residual_ms": -249.1,
+      "rtt_mean": 233.1,
+      "rtt_max": 247.6,
+      "up_mbps": 1.01
+    },
+    {
+      "idx": 43,
+      "ttft_ms": 9510.7,
+      "upload_est_ms": 9579.0,
+      "residual_ms": -68.3,
+      "rtt_mean": 228.9,
+      "rtt_max": 250.3,
+      "up_mbps": 1.05
+    },
+    {
+      "idx": 91,
+      "ttft_ms": 9510.7,
+      "upload_est_ms": 9503.0,
+      "residual_ms": 7.7,
+      "rtt_mean": 229.8,
+      "rtt_max": 247.8,
+      "up_mbps": 1.06
+    },
+    {
+      "idx": 14,
+      "ttft_ms": 9509.4,
+      "upload_est_ms": 9502.0,
+      "residual_ms": 7.4,
+      "rtt_mean": 227.7,
+      "rtt_max": 236.8,
+      "up_mbps": 1.06
+    },
+    {
+      "idx": 40,
+      "ttft_ms": 8022.1,
+      "upload_est_ms": 8150.0,
+      "residual_ms": -127.9,
+      "rtt_mean": 229.1,
+      "rtt_max": 248.3,
+      "up_mbps": 1.24
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "start_utc": "2026-11-25T02:14:20.264653+00:00",
+  "end_utc": "2026-11-25T02:27:05.835028+00:00",
+  "endpoint": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "model": "deepseek-v4.1-flash",
+  "cold_mode": false,
+  "resolve": "",
+  "rtt_host": "dashscope-intl.aliyuncs.com",
+  "prompt_tokens_approx": 200610,
+  "payload_bytes": 1258859,
+  "samples": 100,
+  "success": 100,
+  "failures": 0,
+  "cached_tokens_values": [
+    199680,
+    200448,
+    200576
+  ],
+  "ttft_ms": {
+    "n": 100,
+    "mean": 6524.9,
+    "stddev": 841.9,
+    "min": 5714.8,
+    "max": 9727.9,
+    "p50": 6204.1,
+    "p75": 6743.0,
+    "p90": 7487.0,
+    "p99": 9512.9
+  },
+  "ttfb_ms": {
+    "n": 100,
+    "mean": 471.0,
+    "stddev": 16.0,
+    "min": 454.2,
+    "max": 511.0,
+    "p50": 464.9,
+    "p75": 474.0,
+    "p90": 499.5,
+    "p99": 510.4
+  },
+  "upload_est_ms": {
+    "n": 100,
+    "mean": 6643.7,
+    "stddev": 818.5,
+    "min": 5819.0,
+    "max": 9977.0,
+    "p50": 6336.5,
+    "p75": 6953.0,
+    "p90": 7483.9,
+    "p99": 9583.0
+  },
+  "tcp_ms": {
+    "n": 100,
+    "mean": 230.0,
+    "stddev": 7.9,
+    "min": 222.1,
+    "max": 250.3,
+    "p50": 226.9,
+    "p75": 231.1,
+    "p90": 243.7,
+    "p99": 250.1
+  },
+  "tls_ms": {
+    "n": 100,
+    "mean": 239.6,
+    "stddev": 8.1,
+    "min": 230.6,
+    "max": 259.8,
+    "p50": 236.5,
+    "p75": 241.4,
+    "p90": 254.2,
+    "p99": 258.7
+  },
+  "rtt_tcp_connect_ms": {
+    "n": 1048,
+    "mean": 230.6,
+    "stddev": 8.4,
+    "min": 220.8,
+    "max": 346.7,
+    "p50": 227.2,
+    "p75": 232.8,
+    "p90": 243.6,
+    "p99": 250.8
+  }
+}

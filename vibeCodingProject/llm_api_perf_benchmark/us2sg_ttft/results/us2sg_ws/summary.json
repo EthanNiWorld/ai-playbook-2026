@@ -1,0 +1,85 @@
+{
+  "start_utc": "2026-11-25T02:57:13.808282+00:00",
+  "end_utc": "2026-11-25T03:04:04.148442+00:00",
+  "endpoint": "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "model": "deepseek-v4.1-flash",
+  "cold_mode": false,
+  "resolve": "",
+  "rtt_host": "llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com",
+  "prompt_tokens_approx": 200610,
+  "payload_bytes": 1258859,
+  "samples": 100,
+  "success": 100,
+  "failures": 0,
+  "cached_tokens_values": [
+    199680,
+    200448,
+    200576
+  ],
+  "ttft_ms": {
+    "n": 100,
+    "mean": 2996.1,
+    "stddev": 544.3,
+    "min": 2421.6,
+    "max": 4336.4,
+    "p50": 2687.6,
+    "p75": 3603.9,
+    "p90": 3747.8,
+    "p99": 4013.2
+  },
+  "ttfb_ms": {
+    "n": 100,
+    "mean": 475.4,
+    "stddev": 15.1,
+    "min": 455.1,
+    "max": 505.7,
+    "p50": 469.0,
+    "p75": 488.7,
+    "p90": 501.4,
+    "p99": 505.5
+  },
+  "upload_est_ms": {
+    "n": 100,
+    "mean": 3089.6,
+    "stddev": 490.5,
+    "min": 2538.0,
+    "max": 4466.0,
+    "p50": 2849.0,
+    "p75": 3606.5,
+    "p90": 3739.7,
+    "p99": 4093.8
+  },
+  "tcp_ms": {
+    "n": 100,
+    "mean": 231.0,
+    "stddev": 7.4,
+    "min": 220.6,
+    "max": 247.4,
+    "p50": 228.2,
+    "p75": 237.8,
+    "p90": 243.1,
+    "p99": 245.3
+  },
+  "tls_ms": {
+    "n": 100,
+    "mean": 242.8,
+    "stddev": 7.7,
+    "min": 232.7,
+    "max": 258.9,
+    "p50": 239.6,
+    "p75": 250.2,
+    "p90": 255.6,
+    "p99": 258.9
+  },
+  "rtt_tcp_connect_ms": {
+    "n": 561,
+    "mean": 232.1,
+    "stddev": 7.9,
+    "min": 220.9,
+    "max": 251.4,
+    "p50": 229.0,
+    "p75": 239.3,
+    "p90": 244.8,
+    "p99": 250.5
+  }
+}

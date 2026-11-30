@@ -69,7 +69,7 @@ def make_payload(text, model, max_tokens, include_usage=False, nonce=None):
     return json.dumps(body)
 
 
-def run_curl(url, key, payload_path, max_time=180):
+def run_curl(url, key, payload_path, max_time=180, resolve=None):
     """Return (phase_timings dict, first_token_ms, http_code, err)."""
     wfmt = (
         "\n@@T@@%{time_namelookup}|%{time_connect}|%{time_appconnect}|"
@@ -79,6 +79,12 @@ def run_curl(url, key, payload_path, max_time=180):
     cmd = [
         "curl", "-sS", "-N", "--no-keepalive",
         "--connect-timeout", "15", "--max-time", str(max_time),
+    ]
+    if resolve:
+        # pin domain to GA accelerate IP: SNI/Host/cert-check stay on
+        # dashscope-intl.aliyuncs.com, only the TCP target changes
+        cmd += ["--resolve", resolve]
+    cmd += [
         "-X", "POST", url,
         "-H", f"Authorization: Bearer {key}",
         "-H", "Content-Type: application/json",
@@ -195,6 +201,12 @@ def main():
     ap.add_argument("--interval", type=float, default=1.0)
     ap.add_argument("--cold", action="store_true",
                     help="unique nonce prefix per request -> force cache miss")
+    ap.add_argument("--resolve", default="",
+                    help="curl --resolve host:443:ip, e.g. "
+                         "dashscope-intl.aliyuncs.com:443:<GA_EIP>")
+    ap.add_argument("--rtt-host", default=None,
+                    help="host for RTT sampler (default: URL host; set to the "
+                         "GA accelerate IP when benching through GA)")
     ap.add_argument("--out-dir", default=os.path.dirname(os.path.abspath(__file__)))
     args = ap.parse_args()
     key = os.environ.get("DASHSCOPE_API_KEY", "")
@@ -203,6 +215,7 @@ def main():
     os.makedirs(args.out_dir, exist_ok=True)
     url = args.base_url.rstrip("/") + "/chat/completions"
     host = args.base_url.split("//")[1].split("/")[0]
+    rtt_host = args.rtt_host or host
     payload_path = os.path.join(args.out_dir, "payload.json")
 
     # ---- calibrate payload to target prompt tokens (tokenizer-agnostic) ----
@@ -214,7 +227,8 @@ def main():
             f.write(make_payload(text, args.model, 8, include_usage=True))
         print(f"[probe {attempt+1}] chars={n_chars} body={os.path.getsize(payload_path)}B",
               flush=True)
-        timing, ftok, usage, err = run_curl(url, key, payload_path)
+        timing, ftok, usage, err = run_curl(url, key, payload_path,
+                                            resolve=args.resolve)
         if err or not timing or timing["http_code"] != 200 or not usage:
             raise SystemExit(f"probe failed: http={timing and timing['http_code']} "
                              f"err={err} usage={usage}")
@@ -234,7 +248,7 @@ def main():
           f"body={os.path.getsize(payload_path)}B cold={args.cold}", flush=True)
 
     # ---- main loop ----
-    sampler = RttSampler(host, os.path.join(args.out_dir, "rtt.csv"))
+    sampler = RttSampler(rtt_host, os.path.join(args.out_dir, "rtt.csv"))
     sampler.start()
     rows = []
     failures = 0
@@ -247,7 +261,8 @@ def main():
                                      nonce=f"{i}-{uuid.uuid4()}"))
         row = None
         for retry in range(4):
-            timing, ftok, usage, err = run_curl(url, key, payload_path)
+            timing, ftok, usage, err = run_curl(url, key, payload_path,
+                                                resolve=args.resolve)
             code = timing["http_code"] if timing else 0
             if timing and code == 200 and ftok is not None:
                 pt = (usage or {}).get("prompt_tokens", -1)
@@ -298,6 +313,7 @@ def main():
         "start_utc": t_start,
         "end_utc": datetime.now(timezone.utc).isoformat(),
         "endpoint": url, "model": args.model, "cold_mode": args.cold,
+        "resolve": args.resolve, "rtt_host": rtt_host,
         "prompt_tokens_approx": prompt_tokens,
         "payload_bytes": os.path.getsize(payload_path),
         "samples": args.samples, "success": len(ok), "failures": failures,
