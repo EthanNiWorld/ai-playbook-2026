@@ -31,6 +31,10 @@
   协议定位：cache_write_tokens / prompt_cache_options 系 Moonshot 私有缓存扩展，
   本网关不透出；OpenAI Chat Completions 请求 schema 无 prompt_cache_options
   （仅 Responses API 有，gpt-5.6+），cache_write_tokens 在最新 SDK 中亦为 Optional。
+  【2026-11-30 更正】"本网关不透出"仅对不传 prompt_cache_options 的请求成立：北京 workspace
+  端点传 prompt_cache_options={mode:implicit, ttl:5m/1h} 后 cache_write_tokens 等写入字段已返回，
+  并新增 x-msh-usage-cached-tokens 响应头；带/不带该参数是两套独立缓存。详见
+  test_kimi_k3_cache_stream_protocol.py docstring 的 2026-11-30 更新。国际站 SG 端点未复测。
 """
 import httpx
 import json

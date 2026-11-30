@@ -25,6 +25,17 @@ kimi-k3.1-pro / kimi-k3 阻塞性验收失败项实证脚本（对应 vendor-rep
     F4    与 k3.1-pro 一致（不带 include_usage 复现失败，带上即通过）
   定界：用例3/4 依赖 Moonshot 私有扩展（百炼网关不透出），且报告前缀仅约1182 token
   低于隐式缓存命中门槛，属测试设计假阴性；用例7 缺 stream_options 前提，非模型协议缺陷。
+
+更新（2026-11-30，同端点复测，F5 见 test_pco_cache）：
+  1) 不传 prompt_cache_options：cached_tokens 0→2048→2048 不变；响应头新增
+     x-msh-usage-cached-tokens / x-msh-usage-prompt-tokens（11-13 时无任何 x-msh-* 头）
+  2) 传 prompt_cache_options={mode:implicit, ttl:5m}：写入字段已透出——cache_write_tokens /
+     cache_creation_input_tokens / cache_type=ephemeral / cache_creation.ephemeral_5m_input_tokens；
+     同前缀重放 cached_tokens=2460、写入字段归 0。ttl=1h 计入 ephemeral_1h_input_tokens（重新写入一次）
+  3) 带/不带 prompt_cache_options 是两套独立缓存：同一前缀交替请求各自 miss、各自命中
+     （2048 vs 2460），互不共享 → 上文"cache_write_tokens 缺失"仅对不带该参数的请求成立
+  4) mode=explicit 返回 200 但无写入字段，重放命中 2048，行为同不传（静默接受未生效）
+  5) 仍未透出 Msh-Usage-Cache-Write-Tokens-* 响应头；仅测非流式，1h 档时效与计费口径未验证
 """
 import os
 import json
@@ -111,6 +122,30 @@ def test_cache():
     print(f"[轮3 显式 implicit+5m] status={r3.status_code} usage={json.dumps(_usage(r3), ensure_ascii=False)}")
 
 
+def test_pco_cache():
+    print("\n========== F5 prompt_cache_options：写入字段透出 + 与隐式缓存是否共享 ==========")
+    base = {"model": MODEL, "max_completion_tokens": 32, "reasoning_effort": "low",
+            "messages": [{"role": "system", "content": PREFIX},
+                         {"role": "user", "content": "hi"}]}
+
+    def _show(label, r):
+        print(f"[{label}] status={r.status_code}")
+        print("  prompt_tokens_details =",
+              json.dumps(_usage(r).get("prompt_tokens_details", {}), ensure_ascii=False))
+        print("  缓存相关响应头:", _cache_headers(r))
+
+    pco = {"mode": "implicit", "ttl": "5m"}
+    _show("1 不带 pco 首次", _post(base))
+    time.sleep(12)
+    _show("2 带 5m 首次", _post({**base, "prompt_cache_options": pco}))
+    time.sleep(12)
+    _show("3 带 5m 重放", _post({**base, "prompt_cache_options": pco}))
+    time.sleep(12)
+    _show("4 带 1h", _post({**base, "prompt_cache_options": {"mode": "implicit", "ttl": "1h"}}))
+    time.sleep(12)
+    _show("5 不带 pco 重放", _post(base))
+
+
 def test_ttl_case():
     print("\n========== F3 参数边界：ttl 大小写 ==========")
     base = {"model": MODEL, "max_completion_tokens": 32, "reasoning_effort": "low",
@@ -173,6 +208,7 @@ def test_stream():
 if __name__ == "__main__":
     print(f"端点: {BASE_URL}\n模型: {MODEL}")
     test_cache()
+    test_pco_cache()
     test_ttl_case()
     test_stream()
     print("\n========== 完成 ==========")

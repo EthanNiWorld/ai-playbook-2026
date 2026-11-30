@@ -1,6 +1,6 @@
 # Kimi K 系列模型
 
-> 最后更新: 2026-11-23
+> 最后更新: 2026-11-30
 > 所属厂商: 月之暗面（Moonshot AI）
 > 产品类别: MaaS
 
@@ -34,6 +34,7 @@
 - **多模态**：文本 + 图片 + 视频输入 → 文本输出；3D 成果通过生成并执行 Blender / CAD / 游戏引擎代码完成，非原生 3D 模态
 - **思考**：始终开启，推理强度 low / high / max（默认 max）；支持工具调用与结构化输出
 - **定价**（官方，datalearner 转述）：标准版 $2 输入 / $10 输出（¥13/¥68）；缓存读取 $0.20（¥1.30）；缓存写入 5 分钟 $2（¥13）/ 1 小时 $4（¥26）；高速版 $4/$20（¥26/¥136），官方称同等智能、速度约 2–3×，缓存读取同价。人民币与美元为两区域实际标价而非汇率换算
+- **百炼缓存用量透出**（compatible-mode 非流式实测，北京 workspace 端点，2026-11-30）：命中量在 `usage.prompt_tokens_details.cached_tokens` 与响应头 `x-dashscope-usage-cached-tokens` / `x-msh-usage-cached-tokens` 两处可见。不传参数走隐式缓存，前缀 ≥2048 token、间隔 ≥10s 才命中（实测约 2471 token 输入命中 2048）。传 `prompt_cache_options: {"mode":"implicit","ttl":"5m"}` 后额外返回写入量（`cache_write_tokens`、`cache_creation_input_tokens`、`cache_creation.ephemeral_5m_input_tokens`，同前缀重放命中 2460）；`ttl` 改 `1h` 则计入 `ephemeral_1h_input_tokens` 并重新写入。注意：带/不带 `prompt_cache_options` 是两套独立缓存、互不共享；`mode: explicit` 被静默接受但无写入字段，行为同不传。2026-11-13 实测时写入字段与 `x-msh-*` 头均未透出，属近期网关变更。缓存写入在百炼侧的计费口径未核实，以官方定价页为准 [来源: 本库实测脚本 test_kimi_k3_cache_stream_protocol.py]
 - **开放权重**：官方承诺 2026-11-04 前发布完整权重，已按期兑现。**HF 仓库 `moonshotai/Kimi-K3.1-Pro` 2026-11-02~11-05 上线**，Safetensors 格式含 8-bit 量化版本；许可证为 **Kimi K3.1 Pro License**（MIT-style，非 K3 的 Modified MIT）；模型卡描述 "open-weight, natively multimodal agentic model, 3T-class"。**Artificial Analysis 当前仍标 Proprietary，确认为收录滞后**（2026-11-23 多源交叉验证）
 - **评测**：官方与 AA 独立双口径数据（TB 4.0、HLE、GDPval 等）统一收录于下方「Benchmark 对比」节，此处不重复
 
@@ -217,6 +218,7 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 
 | 日期 | 变更内容 |
 |------|---------|
+| 2026-11-30 | 实测补充：K3.1 Pro 百炼 compatible-mode 缓存用量透出——写入字段与 `x-msh-*` 响应头已开始返回，清除 11-13“写入字段不透出”口径；带/不带 `prompt_cache_options` 为两套独立缓存；`mode: explicit` 静默接受未生效；计费口径待核实 [来源: test_kimi_k3_cache_stream_protocol.py] |
 | 2026-11-23 | 校验修复（knowledge-verification-2026-11-23）：K3.1 Pro 权重开放状态解除 [⚠️ 待确认]——HF 仓库 2026-11-02~11-05 上线，Kimi K3.1 Pro License（MIT-style），多源交叉确认 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：K3.1 Pro TB 补官方榜单值（自报值并列保留）；K3 改引 TB 4.0并删除 TB 2.1 双口径行；K2.6 等无 4.0 数据者标未公布 |
 | 2026-11-13 | 补充 Kimi 官方 API 约束：指定函数 tool_choice 与思考开启不兼容（返回 400），K3 系列始终思考故官方 API 不可用该形态，强制调用用 `"required"` [来源: platform.kimi.com/docs/guide/use-tool-choice] |
