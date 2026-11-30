@@ -139,7 +139,7 @@
 
 | 层级 | 核心产品 | 快速入口 |
 |------|---------|---------|
-| 🧠 **MaaS 模型即服务** | 百炼 · Qwen4-Max · 向量与重排序 · Wan3.0 · Fun-Music | [百炼](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) · [Wan](alibaba-ai-hub/maas/wan.md) · [Fun-Music](alibaba-ai-hub/maas/fun-music-retired.md) · [售前工具](alibaba-ai-hub/maas/sales-tools/) |
+| 🧠 **MaaS 模型即服务** | 百炼 · Qwen4-Max · 向量与重排序 · Wan3.0 | [百炼](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) · [Wan](alibaba-ai-hub/maas/wan.md) · [售前工具](alibaba-ai-hub/maas/sales-tools/) |
 | ⌨️ **AI Coding** | Qoder（企业级 AI Coding） | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) · [Qoder 架构分析](alibaba-ai-hub/ai-coding/qoder_survey_20260622.md) · [vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) |
 | 🤖 **AI 应用平台** | QwenWork · Claw · JVS Crew | [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) · [Claw](alibaba-ai-hub/ai-application/claw-family.md) · [JVS Crew](alibaba-ai-hub/ai-application/jvs-crew.md) |
 | ⚡ **AI Infra（存储 / 算力）** | GPU 选型 · AgenticFS | [GPU 选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [AgenticFS](alibaba-ai-hub/ai-infra/agenticfs.md) |
@@ -243,7 +243,7 @@ flowchart LR
 ```
 .
 ├── alibaba-ai-hub/     ← 🟧 阿里云 AI 全栈（核心阵地·主推，47 篇）
-│   ├── maas/                  ← MaaS 模型服务（百炼 / Qwen / Qwen Embedding & Rerank / Wan / CosyVoice / FunASR / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / Fun-Music / sales-tools）
+│   ├── maas/                  ← MaaS 模型服务（百炼 / Qwen / Qwen Embedding & Rerank / Wan / CosyVoice / FunASR / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
 │   ├── ai-coding/             ← Qoder（企业级 AI Coding IDE）
 │   ├── ai-application/        ← QwenWork / Claw / JVS Crew / 万镜一刻
 │   ├── ai-infra/              ← GPU 选型 / AgenticFS（Agent 原生文件存储）
