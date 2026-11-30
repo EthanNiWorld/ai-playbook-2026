@@ -164,6 +164,7 @@
 **售前工具（Sales Tools）**
 - [百炼 API 销售指南 1130 版](alibaba-ai-hub/maas/sales-tools/ModelStudio-api-sales-guide-20261130.html)（HTML/PNG） — 售前话术、模型选型、客户问答
 - [阿里云 AI 解决方案专家提示词](alibaba-ai-hub/maas/sales-tools/ModelStudio-solution-expert-prompt-20261105.md) — 数字分身 System Prompt（模型矩阵/价格口径/ROI 测算信源，已对齐 1130 版销售指南）
+- [Token Plan 个人版 vs 团队版调研](alibaba-ai-hub/maas/sales-tools/token-plan-personal-vs-team-20261130.md) — 定位/定价/模型/数据安全/并发对比，单 Key 多人共用合规结论与 deepseek-v4.1-flash、qwen3.8-max 并发实测，流式 TTFT / 解码速度 / 吞吐阶梯及与按量付费端点对照（20261130）
 - [DeepSeek-V4 TPM ROI 计算器](alibaba-ai-hub/maas/sales-tools/deepseek-v4-tpm-vs-modelstudio-roi.html) · [GLM-5.2 TPM ROI 计算器](alibaba-ai-hub/maas/sales-tools/glm5.2-tpm-vs-modelstudio-roi.html)
 - [DeepSeek-V4 Flash 折扣报告](alibaba-ai-hub/maas/sales-tools/deepseek-v4-flash-0731-discount-report-20260818.html) · [DeepSeek-V4 Pro 折扣报告](alibaba-ai-hub/maas/sales-tools/deepseek-v4-pro-0813-discount-report-20260818.html)（HTML/PNG，20260818）
 - [DeepSeek-V4.1 Flash 折扣报告](alibaba-ai-hub/maas/sales-tools/deepseek-v4.1-flash-discount-report-20260914.html) · [DeepSeek-V4.1 Flash 工作日折扣报告](alibaba-ai-hub/maas/sales-tools/deepseek-v4.1-flash-workday-discount-report-20260914.html)（HTML，20260914）
