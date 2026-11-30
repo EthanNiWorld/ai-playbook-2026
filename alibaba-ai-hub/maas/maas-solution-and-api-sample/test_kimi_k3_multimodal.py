@@ -58,7 +58,7 @@ if os.path.exists(env_path):
 
 API_KEY = os.getenv("DASHSCOPE_API_KEY_CN_TEST", "").strip()
 BASE_URL = os.getenv("DASHSCOPE_API_KEY_CN_URL", "").strip() or \
-    "https://llm-7ufq8xadyf99jlbp.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+    "https://llm-<workspace-id-cn-1>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 MODEL = os.getenv("TEST_MODEL", "kimi-k3.1-pro").strip()  # MaaS 专属端点上的模型 ID（无 kimi/ 前缀）
 
 REPO_ROOT = os.path.dirname(env_path)

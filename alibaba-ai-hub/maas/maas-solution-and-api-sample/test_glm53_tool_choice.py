@@ -51,7 +51,7 @@ if os.path.exists(env_path):
 
 API_KEY = os.getenv("DASHSCOPE_API_KEY_INTL_SG_TEST", "").strip()
 BASE_URL = os.getenv("DASHSCOPE_API_KEY_INTL_SG_TEST_URL", "").strip() or \
-    "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+    "https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
 
 TOOLS = [
     {

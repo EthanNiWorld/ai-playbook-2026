@@ -55,11 +55,11 @@ CANDIDATES = [
     ("US 节点(legacy域名)", "DASHSCOPE_API_KEY_US",
      "https://dashscope-us.aliyuncs.com/compatible-mode/v1"),
     ("北京节点(workspace)", "DASHSCOPE_API_KEY_INTL_BJ_TEST",
-     "https://llm-kvw0aiysjfv4g6fh.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"),
+     "https://llm-<workspace-id-cn-2>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"),
     ("新加坡节点(workspace)", "DASHSCOPE_API_KEY_INTL_SG_TEST",
-     "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"),
+     "https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"),
     ("SGP 主Key(workspace)", "DASHSCOPE_API_KEY_SGP",
-     "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"),
+     "https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"),
 ]
 
 # 1x1 红色像素 PNG，用于探测图像输入是否被接受

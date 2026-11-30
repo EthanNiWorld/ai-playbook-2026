@@ -1,7 +1,7 @@
 # Qwen-Audio-3.1-TTS 三模型新加坡节点实测报告
 
 - 测试时间：2026-10-23 12:11:51
-- 地域/端点：新加坡（ap-southeast-1）`https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
+- 地域/端点：新加坡（ap-southeast-1）`https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
 - 凭证环境变量：`DASHSCOPE_API_KEY_SGP`
 - 输出格式：mp3 / 24000Hz
 

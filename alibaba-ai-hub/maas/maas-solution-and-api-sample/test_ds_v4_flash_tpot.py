@@ -27,7 +27,7 @@ TPOT = (总生成时间 - TTFT) / (output_tokens - 1)
 
 节点
 ----
-  国际站北京: https://llm-kvw0aiysjfv4g6fh.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+  国际站北京: https://llm-<workspace-id-cn-2>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
 """
 
 import os
@@ -44,7 +44,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 
 # ---------- 配置 ----------
-BASE_URL = "https://llm-kvw0aiysjfv4g6fh.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+BASE_URL = "https://llm-<workspace-id-cn-2>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 API_KEY_ENV = "DASHSCOPE_API_KEY_INTL_BJ_TEST"
 MODEL = "deepseek-v4-flash"
 

@@ -1,11 +1,11 @@
 {
   "start_utc": "2026-11-25T02:57:13.808282+00:00",
   "end_utc": "2026-11-25T03:04:04.148442+00:00",
-  "endpoint": "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "endpoint": "https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
   "model": "deepseek-v4.1-flash",
   "cold_mode": false,
   "resolve": "",
-  "rtt_host": "llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com",
+  "rtt_host": "llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com",
   "prompt_tokens_approx": 200610,
   "payload_bytes": 1258859,
   "samples": 100,

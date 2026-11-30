@@ -295,7 +295,7 @@ docker build \
 ```bash
 cat > /opt/alibaba-presale-agent/.env <<'EOF'
 DASHSCOPE_API_KEY=sk-ws-xxxxxxxxxxxxxxxxxxxxxxxx
-DASHSCOPE_BASE_URL=https://llm-xxxxxxxxxxxxxxxx.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+DASHSCOPE_BASE_URL=https://llm-<workspace-id-sg-2>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
 ADMIN_TOKEN=请换成一个32位随机串
 QA_MODEL=qwen3.8-max
 TAVILY_API_KEY=

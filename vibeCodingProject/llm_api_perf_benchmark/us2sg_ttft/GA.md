@@ -12,7 +12,7 @@ https://help.aliyun.com/zh/ga/use-cases/ga-accelerates-model-studio
 us-east-1 bench ECS（美国弗吉尼亚 IP）
    │  curl --resolve 把调用域名:443 钉到 GA 加速 IP
    │  （①②组＝dashscope-intl.aliyuncs.com；③④组＝workspace 域名
-   │   llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com）
+   │   llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com）
    ▼
 GA 加速 IP <GA_EIP_1>（us-east-1 加速地域分配的 EIP = "上车点"，共 2 个；[已脱敏] 真实 EIP / 任播 IP 以 `<GA_EIP_n>` / `<GA_ANYCAST_IP_n>` 占位，本地复现时以 `state_ga_anycast.json` 为准）
    │  客户端 TCP 在此终结（实测 TCP connect 2.0ms，上车点就在美国本地）
@@ -113,7 +113,7 @@ python3 teardown.py
 | ⑤ workspace + Anycast GA | 2770ms | 3011ms | 3746ms | 295ms | 3.51Mbps | 2.3ms（→任播边缘） | ≈0 |
 | （同地域 SG→SG 基线） | 760ms | 1155ms | 2220ms | 469ms | ~10.3Mbps | 4.6ms | ≈0 |
 
-workspace 域名：`https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`；
+workspace 域名：`https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`；
 GA 终端节点组以 `--backend` 参数切换后端域名；⑤为下午时段（①~④上午峰时）。
 
 **结论（5 组矩阵裁决）**：

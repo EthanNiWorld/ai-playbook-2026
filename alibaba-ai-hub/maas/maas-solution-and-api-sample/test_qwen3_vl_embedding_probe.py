@@ -28,11 +28,11 @@ MODEL = "qwen3-vl-embedding"
 
 NODES = [
     ("INTL-SG", os.getenv("DASHSCOPE_API_KEY_INTL_SG_TEST"),
-     "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com"),
+     "https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com"),
     ("INTL-BJ", os.getenv("DASHSCOPE_API_KEY_INTL_BJ_TEST"),
-     "https://llm-kvw0aiysjfv4g6fh.cn-beijing.maas.aliyuncs.com"),
+     "https://llm-<workspace-id-cn-2>.cn-beijing.maas.aliyuncs.com"),
     ("CN-TEST", os.getenv("DASHSCOPE_API_KEY_CN_TEST"),
-     "https://llm-7ufq8xadyf99jlbp.cn-beijing.maas.aliyuncs.com"),
+     "https://llm-<workspace-id-cn-1>.cn-beijing.maas.aliyuncs.com"),
 ]
 
 

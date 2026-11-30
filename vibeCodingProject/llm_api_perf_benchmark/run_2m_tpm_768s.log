@@ -2,7 +2,7 @@
 ==================================================================
 GLM-5.2 · 2M TPM 定向压测（coding/agent 长上下文）
 ==================================================================
-  Endpoint    : https://llm-kvw0aiysjfv4g6fh.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+  Endpoint    : https://llm-<workspace-id-cn-2>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
   Model       : glm-5.2
   Target TPM  : 2,000,000
   Duration    : 768 s

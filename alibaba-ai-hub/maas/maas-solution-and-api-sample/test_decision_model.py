@@ -38,7 +38,7 @@ if os.path.exists(env_path):
 
 API_KEY = os.getenv("DASHSCOPE_API_KEY_CN_TEST", "").strip()
 BASE = os.getenv("DASHSCOPE_API_KEY_CN_URL", "").strip().rstrip("/") \
-    or "https://llm-7ufq8xadyf99jlbp.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+    or "https://llm-<workspace-id-cn-1>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 SYSTEMONE_URL = f"{BASE}/systemone"
 CHAT_URL = f"{BASE}/chat/completions"
 MODEL = "decision-model-preview"

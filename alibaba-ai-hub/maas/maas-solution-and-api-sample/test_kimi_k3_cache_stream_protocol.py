@@ -46,7 +46,7 @@ if os.path.exists(_env):
 
 API_KEY = os.getenv("TEST_API_KEY") or os.getenv("DASHSCOPE_API_KEY_CN_TEST", "")
 BASE_URL = (os.getenv("TEST_BASE_URL") or os.getenv("DASHSCOPE_API_KEY_CN_URL", "")
-            or "https://llm-7ufq8xadyf99jlbp.cn-beijing.maas.aliyuncs.com/compatible-mode/v1").rstrip("/")
+            or "https://llm-<workspace-id-cn-1>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1").rstrip("/")
 MODEL = os.getenv("TEST_MODEL", "kimi-k3.1-pro")
 URL = BASE_URL + "/chat/completions"
 HDR = {"Authorization": "Bearer " + API_KEY, "Content-Type": "application/json"}

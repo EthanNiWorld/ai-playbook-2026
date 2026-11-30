@@ -1,4 +1,4 @@
-Endpoint : https://llm-kvw0aiysjfv4g6fh.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+Endpoint : https://llm-<workspace-id-cn-2>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
 Model    : glm-5.2
 扫描组    : [(8, 60000), (20, 60000), (40, 20000), (80, 10000)]  |  组间冷却 50s
 

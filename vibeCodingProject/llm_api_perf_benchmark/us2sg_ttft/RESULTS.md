@@ -179,7 +179,7 @@ TTFT 分布（500ms 桶）：6.5–7s ×33｜7–7.5s ×13｜7.5–8s ×47｜8�
 - TCP 443 监听、无证书透传（SNI/Host 保持 dashscope-intl，TLS 证书校验通过）
 - 终端节点组 ap-southeast-1，Domain 终端节点 `dashscope-intl.aliyuncs.com`（GA 新加坡侧出口 47.236.x.x）
 - 客户端 curl `--resolve` 把域名钉到加速 IP <GA_EIP_1>，bench 其余口径与直连组完全一致
-- 四组（北京 10:14–11:13 峰时）：① `us2sg_direct` 公共域名直连；② `us2sg_ga` 公共域名+GA；③ `us2sg_ws` workspace 域名直连（`https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`）；④ `us2sg_ga_ws` workspace 域名+GA（终端节点组以 `--backend` 重建为 workspace 域名）；⑤ `us2sg_ac` workspace 域名+Anycast GA（独立实例 `ga-bp173kvdtwulet8ftmzk6`，`IpSetConfig.AccessMode=Anycast`、Bandwidth 200Mbps，任播 IP <GA_ANYCAST_IP_1>/<GA_ANYCAST_IP_2>，测后已释放；北京 17:27–17:33 时段）
+- 四组（北京 10:14–11:13 峰时）：① `us2sg_direct` 公共域名直连；② `us2sg_ga` 公共域名+GA；③ `us2sg_ws` workspace 域名直连（`https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`）；④ `us2sg_ga_ws` workspace 域名+GA（终端节点组以 `--backend` 重建为 workspace 域名）；⑤ `us2sg_ac` workspace 域名+Anycast GA（独立实例 `ga-bp173kvdtwulet8ftmzk6`，`IpSetConfig.AccessMode=Anycast`、Bandwidth 200Mbps，任播 IP <GA_ANYCAST_IP_1>/<GA_ANYCAST_IP_2>，测后已释放；北京 17:27–17:33 时段）
 
 **实测拓扑与验证证据**（证明流量确实走 GA 而非直连；详细版见 `GA.md`）：
 

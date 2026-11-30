@@ -24,9 +24,9 @@ load_env(Path(__file__).resolve().parent.parent.parent.parent / ".env")
 
 # 节点配置（逐个尝试）
 CONFIGS = [
-    ("CN-TEST", "DASHSCOPE_API_KEY_CN_TEST", "https://llm-7ufq8xadyf99jlbp.cn-beijing.maas.aliyuncs.com/api/v1"),
+    ("CN-TEST", "DASHSCOPE_API_KEY_CN_TEST", "https://llm-<workspace-id-cn-1>.cn-beijing.maas.aliyuncs.com/api/v1"),
     ("SGP-Spicy", "DASHSCOPE_API_KEY_SCG_Spicy", "https://ws-3gnkuvufgzvrftws.ap-southeast-1.maas.aliyuncs.com/api/v1"),
-    ("SGP", "DASHSCOPE_API_KEY_SGP", "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com/api/v1"),
+    ("SGP", "DASHSCOPE_API_KEY_SGP", "https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/api/v1"),
 ]
 
 prompt = "一只戴着宇航员头盔的橘猫，漂浮在太空中，背景是蔚蓝地球和璀璨星空，电影级光影，超写实风格"

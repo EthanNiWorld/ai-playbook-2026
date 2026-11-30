@@ -32,9 +32,9 @@ PROMPT = "用一句话解释什么是向量检索。"
 
 NODES = [
     ("INTL-SG", os.getenv("DASHSCOPE_API_KEY_INTL_SG_TEST"),
-     "https://llm-ablnum2bgfvl34hs.ap-southeast-1.maas.aliyuncs.com"),
+     "https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com"),
     ("INTL-BJ", os.getenv("DASHSCOPE_API_KEY_INTL_BJ_TEST"),
-     "https://llm-kvw0aiysjfv4g6fh.cn-beijing.maas.aliyuncs.com"),
+     "https://llm-<workspace-id-cn-2>.cn-beijing.maas.aliyuncs.com"),
 ]
 
 client = httpx.Client(timeout=180)
