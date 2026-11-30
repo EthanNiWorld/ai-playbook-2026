@@ -2,17 +2,17 @@
 
 > **AI 解决方案售前知识库** — 模型选型 · 竞品对比 · 行业方案 · 技术通识，一站式参考
 >
-> 最后更新：2026-11-24
+> 最后更新：2026-11-30
 
 <p align="center">
   <img src="https://img.shields.io/badge/覆盖厂商-15-blue?style=for-the-badge" alt="覆盖厂商 15 家：阿里云 + 14 家外部厂商">
-  <img src="https://img.shields.io/badge/结构化文档-115-orange?style=for-the-badge" alt="结构化文档 115 篇">
+  <img src="https://img.shields.io/badge/结构化文档-113-orange?style=for-the-badge" alt="结构化文档 113 篇">
   <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
   <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--11--24-lightgrey?style=for-the-badge" alt="最后更新 2026-11-24">
+  <img src="https://img.shields.io/badge/最后更新-2026--11--30-lightgrey?style=for-the-badge" alt="最后更新 2026-11-30">
 </p>
 
-<!-- 统计口径（2026-11-24 实测）：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）= 47 + 68 = 115 篇；HTML/PNG 交付件 不计入。修改门面数字前请用 find 重测，勿凭报告/印象自增 -->
+<!-- 统计口径（2026-11-30 find 实测）：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）= 47 + 66 = 113 篇；HTML/PNG 交付件 不计入。修改门面数字前请用 find 重测，勿凭报告/印象自增（2026-11-30 实测值较原门面 115 少 2，原为未实测的累计数） -->
 
 <p align="center">
   <a href="index.md"><img src="https://img.shields.io/badge/📋-全局索引-blue?style=for-the-badge" alt="全局索引"></a>
@@ -76,7 +76,7 @@
 **📚 AI 通识**
 > Agent · Harness · Prompt · Benchmark
 
-[Agent](knowledge/ai-general-notes/agent-def.md) · [Harness](knowledge/ai-general-notes/harness.md) · [Prompt](knowledge/ai-general-notes/prompt-engineering.md) · [Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) · [记忆系统](knowledge/ai-general-notes/agent-memory.md) · [ReAct](knowledge/ai-general-notes/Memory-ReAct.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) · [推理服务栈](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) · [算子经济学](knowledge/ai-general-notes/operator-kernel-economics.md) · [全部 34 篇 → index.md](index.md)
+[Agent](knowledge/ai-general-notes/agent-def.md) · [Harness](knowledge/ai-general-notes/harness.md) · [Prompt](knowledge/ai-general-notes/prompt-engineering.md) · [Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) · [记忆系统](knowledge/ai-general-notes/agent-memory.md) · [ReAct](knowledge/ai-general-notes/Memory-ReAct.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) · [推理服务栈](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) · [算子经济学](knowledge/ai-general-notes/operator-kernel-economics.md) · [Loop Transformer](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) · [全部 32 篇 → index.md](index.md)
 
 </td>
 </tr>
@@ -86,7 +86,7 @@
 
 ## ⭐ 精华速览
 
-> 新读者从这 27 篇开始，10 分钟建立 AI 技术全景认知。
+> 新读者从这 28 篇开始，10 分钟建立 AI 技术全景认知。
 
 ### 🟧 阿里云产品实战
 
@@ -118,6 +118,7 @@
 | [AI 存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) | HBM 产能虹吸机制、KV-cache 需求归因、上下文扩容受益链（算力拿基数/存储拿增速/压缩拿毛利/缓存层拿锁定） |
 | [算子与算子优化经济学](knowledge/ai-general-notes/operator-kernel-economics.md) | 「算法决定上限 × 算子决定兑换率」；开源与否是利润池位置的函数，算子是快速折旧资产 |
 | [Agent Native 存储](knowledge/ai-general-notes/agent-native-storage.md) | 用户形态从「人」变「百万级 Agent」打破四个假设；隔离单元从 bucket→目录→独立 inode 空间下沉 |
+| [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) | 参数量与有效计算深度解耦；从头训 vs 改造已训基座两条路径，loop 落地必配门控与 KV 远共享，代价是延迟随轮数线性上升 |
 
 ### 🔵 他厂精选
 
@@ -125,7 +126,7 @@
 |------|-----------|
 | [MiniMax Agent Team](knowledge/minimax/agent-team.md) | Leader–Worker–Verifier 对抗制衡、多 Agent runtime 设计哲学 |
 | [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价 |
-| [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.3 / 5.3-Flash 开源 SOTA，Terminal-Bench 4.0 41.82%，1M 上下文 |
+| [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，Coding Plan 阶段、API/权重/定价待开放）/ GLM-5.3 / 5.3-Flash 开源 SOTA，Terminal-Bench 4.0 41.82%，1M 上下文 |
 | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，$2/$10，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
 | [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 $4/$20 / Sonnet 5.5 / Haiku 5.5 分层定价 $0.10/$0.50），护栏从领域级下沉到任务阶段级 |
 | [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.2 Astra（11-17 接任旗舰，$8/$40，AA v5.0.1=62 总榜第二，token 效率主引擎）/ GPT-6.2 Sol（$2/$10）/ 6.1 Terra（性价比档）/ Luna（272K 分段 $0.10/$0.50），1M+ 上下文 |
@@ -154,7 +155,7 @@
 ```mermaid
 mindmap
   root((AI Playbook 2026))
-    道:AI 通识 34 篇
+    道:AI 通识 32 篇
       Agent 定义与框架
       Harness 治理层
       Prompt Engineering
@@ -182,7 +183,7 @@ mindmap
       DeepSeek
         V4.1 Flash / V4-Pro GA / R1
       智谱
-        GLM-5.3 / 5.3-Flash 开源 SOTA
+        GLM-5.4 Loop 旗舰 / 5.3 / 5.3-Flash 开源 SOTA
       月之暗面
         Kimi K3.1 Pro / K3：2.8T / 1M
       MiniMax

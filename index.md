@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-11-24
+> 最后更新：2026-11-30
 
 ## 目录
 
@@ -90,7 +90,8 @@
 | MiniMax / M3 / M3.1-Flash / M3 Pro / 海螺 AI | [M 系列](knowledge/minimax/minimax-series.md) |
 | H3-Image / 图像生成 / 4K / 开源图像 / MiniMax H 系列 | [H 系列](knowledge/minimax/h3-series.md) |
 | Kimi / 月之暗面 / Moonshot / K3 / K3.1 Pro | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) |
-| GLM / 智谱 / GLM-5.3 / GLM-5.3-Flash / FlashX / GLM-5.2 / 1M 上下文 / 长程任务 | [GLM 系列](knowledge/zhipu/glm-series.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) |
+| GLM / 智谱 / GLM-5.4 / GLM-5.3 / GLM-5.3-Flash / FlashX / GLM-5.2 / Loop Transformer / 1M 上下文 / 长程任务 | [GLM 系列](knowledge/zhipu/glm-series.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) |
+| Loop Transformer / 循环深度 / 隐式推理 / latent reasoning / 共享权重 / Huginn / Ouro | [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ |
 | Seedance / Seedance 2.5 Flash / 字节视频生成 / AI 短剧 / 火山方舟 | [Seedance 系列](knowledge/bytedance/seedance-series.md) |
 | 蚂蚁 / 百灵 / Ling-3.1-flash / antdigital | [Ling 系列](knowledge/ant/ling-series.md) |
 | GRPO / PPO / critic / RL 算法选型 / Agentic RL | [RL 算法选型](knowledge/ai-general-notes/rl-algorithm-selection-grpo-vs-ppo.md) |
@@ -123,6 +124,7 @@
 - [推测解码](knowledge/ai-general-notes/speculative-decoding.md) ⭐ — draft-and-verify 范式、DSpark/DFlash/Eagle3 方法对比、模型+系统联合优化趋势
 - [视频模型数据策略](knowledge/ai-general-notes/video-model-data-strategy.md) — 数据质量密度决定生成模型上限、不蒸馏的必然性、UNet→DiT scaling 切换（Seedance 2.0 样本）
 - [RL 算法选型：GRPO vs PPO](knowledge/ai-general-notes/rl-algorithm-selection-grpo-vs-ppo.md) — f(rollout 成本, 任务时程) 选型框架、长程 Agentic RL 重新拥 抱 critic（GLM-5.2 样本）
+- [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ — 参数量与有效计算深度解耦、从头训 vs 改造已训基座两条路径、loop 落地三项工程配套（门控 / KV 远共享 / 索引复用）与延迟代价、Huginn / Ouro / GLM-5.4 论文溯源
 - [模型蒸馏](knowledge/ai-general-notes/model-distillation.md) — 三条路线（数据蒸馏 / logit KD / on-policy）、R1 800k 样本案例、数据配比实践、蒸馏 API 请求样本识别标尺（kimi-k3.1-pro 真实样本）
 - [AI Agent 记忆系统](knowledge/ai-general-notes/agent-memory.md) ⭐ — ChatGPT Dreaming V3、人脑记忆工程同构、个性化护城河
 - [ReAct 范式](knowledge/ai-general-notes/Memory-ReAct.md) ⭐ — Reasoning and Acting 范式、Thought-Action-Observation 循环、Memory 是最后一公里
@@ -243,7 +245,7 @@
 ### 智谱 AI（Zhipu）
 
 - 公司分析: [智谱 AI 公司分析](knowledge/zhipu/general_intro.md) — 2026.01 港股 IPO（02513.HK，全球大模型第一股）、GLM-5 编程开源 SOTA、MaaS ARR 17 亿元
-- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / **5.3（8/14 发布，同基座后训练 Scaling，TB 4.0 41.82%，安全攻防涌现能力）** / **5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，¥0.8/¥2.8，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s，¥2/¥7）**，GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；**GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）**
+- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.0 41.82%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，¥0.8/¥2.8，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s，¥2/¥7），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；API / 权重 / 定价 / 基准均待开放，GLM-5.3 仍为 API 在售旗舰）**
 
 ### 月之暗面（Moonshot AI）
 
