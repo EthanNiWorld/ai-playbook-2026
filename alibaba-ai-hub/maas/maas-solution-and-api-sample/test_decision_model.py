@@ -1,8 +1,11 @@
-"""测试百炼 decision-model-preview（决策模型，System One 协议）— 实测适用场景
+"""测试百炼 decision-model（决策模型正式版，System One 协议）— 实测适用场景
 
-背景（2026-10-09，官方文档 https://help.aliyun.com/zh/model-studio/decision-model-preview）：
+背景（2026-12-01，官方文档 https://www.alibabacloud.com/help/en/model-studio/decision-model-stable）：
   面向高频业务判断的结构化决策模型，一次前向并行完成分类(choice)/是非(noul)/评分(score)，
-  返回概率分布与置信度，不生成文本，延迟与成本与输出长度无关。限时免费。
+  返回概率分布与置信度，不生成文本，延迟与成本与输出长度无关。
+  正式版 2026-11-25 上架：上下文 268,288、问题数上限 16、支持图像输入、
+  RPM 5,000 / TPM 5,000,000、输入 $0.042/百万 token。
+  预览版 decision-model-preview 于 2026-12-14 下线（可经环境变量 DECISION_MODEL 临时切回做对照）。
 
 本脚本实测维度：
   Case 1  工单分流组合决策（choice + noul + score 一次请求，官方主场景）
@@ -12,9 +15,10 @@
   Case 5  概率校准（模糊/边界输入，看 probabilities 分布是否合理）
   Case 6  延迟基准（20 次采样 P50/P95/P99，与同端点 qwen3.7-plus chat 对照）
   Case 7  边界行为（错误问题类型 / 超长选项描述等容错性）
+  Case 8  正式版规格校验（17 个问题是否被拒 / 图像输入）
 
-端点实测结论（先期 curl 验证）：
-  - workspace 专属域名 ✅（北京 llm-7ufq8xadyf99jlbp / 新加坡 llm-ablnum2bgfvl34hs 均通）
+端点实测结论（2026-10-09 预览版 curl 验证）：
+  - workspace 专属域名 ✅（北京 / 新加坡 workspace 均通）
   - 标准 DashScope 端点 dashscope.aliyuncs.com/compatible-mode/v1/systemone ❌ 404
     —— 与通用 LLM 相反：通用 LLM 需标准端点（workspace 域名不支持），
        决策模型只支持 workspace 域名（标准端点 404）。
@@ -41,7 +45,7 @@ BASE = os.getenv("DASHSCOPE_API_KEY_CN_URL", "").strip().rstrip("/") \
     or "https://llm-<workspace-id-cn-1>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 SYSTEMONE_URL = f"{BASE}/systemone"
 CHAT_URL = f"{BASE}/chat/completions"
-MODEL = "decision-model-preview"
+MODEL = os.getenv("DECISION_MODEL", "").strip() or "decision-model"
 
 
 def http_post(url, payload, timeout=60):
@@ -235,10 +239,11 @@ def case6_latency():
         if status == 200:
             latencies.append(body.get("latency_ms", client_ms))
         time.sleep(0.05)
-    latencies.sort()
-    p50 = latencies[len(latencies) // 2]
-    p95 = latencies[int(len(latencies) * 0.95)]
-    print(f"  decision-model-preview ×20: server_latency P50={p50:.0f}ms P95={p95:.0f}ms "
+    if latencies:
+        latencies.sort()
+        p50 = latencies[len(latencies) // 2]
+        p95 = latencies[int(len(latencies) * 0.95)]
+        print(f"  {MODEL} ×{len(latencies)}: server_latency P50={p50:.0f}ms P95={p95:.0f}ms "
           f"min={latencies[0]:.0f} max={latencies[-1]:.0f}")
 
     # 6.2 对照组：同端点 qwen3.7-plus 用 chat completions 完成同样三问（要求 JSON 输出）
@@ -284,7 +289,7 @@ def case7_edge_cases():
         "model": MODEL, "state": "", "questions": {"x": {"type": "noul", "instructions": "是吗"}},
     })
     print(f"  空 state:    HTTP {status} → {str(body)[:150]}")
-    # 7.3 16 个问题并行（官方建议上限）
+    # 7.3 16 个问题并行（正式版官方上限）
     questions = {f"q{i}": {"type": "noul", "instructions": f"该内容是否与主题{i % 4}相关？"}
                  for i in range(16)}
     status, body, ms = http_post(SYSTEMONE_URL, {
@@ -303,6 +308,33 @@ def case7_edge_cases():
     print(f"  当对话模型用: HTTP {status} → {str(body)[:150]}")
 
 
+# ---------------- Case 8: 正式版规格校验（问题数上限 / 图像输入） ----------------
+def case8_stable_spec():
+    print(f"\n{'=' * 16} Case 8 正式版规格校验 {'=' * 16}")
+    # 8.1 17 个问题：官方文档写上限 16，实测 17 个仍返回 200（服务端未强制拦截，对外仍按 16 设计）
+    questions = {f"q{i}": {"type": "noul", "instructions": f"该内容是否与主题{i % 4}相关？"}
+                 for i in range(17)}
+    status, body, ms = http_post(SYSTEMONE_URL, {
+        "model": MODEL, "state": "用户询问了如何开发票以及会员退款政策。", "questions": questions,
+    })
+    print(f"  17问题(超上限): HTTP {status} → {str(body)[:150]}")
+    # 8.2 图像输入（正式版新增）：官方示例图，问图中动物
+    status, body, ms = http_post(SYSTEMONE_URL, {
+        "model": MODEL,
+        "state": "请看图片内容做判断。",
+        "image": {"url": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/dog_and_girl.jpeg"},
+        "questions": {"animal": {"type": "choice", "instructions": "图中有什么？",
+                                 "criteria": {"dog": "狗", "cat": "猫", "other": "其他"}}},
+    })
+    if status == 200:
+        ans = body.get("answers", {}).get("animal", {})
+        print(f"  图像输入:     HTTP {status} choice={ans.get('choice')} conf={ans.get('confidence')} "
+              f"probs={ {k: round(v, 3) for k, v in ans.get('probabilities', {}).items()} } "
+              f"server_latency={body.get('latency_ms')}ms")
+    else:
+        print(f"  图像输入:     HTTP {status} → {str(body)[:150]}")
+
+
 def main():
     print(f"endpoint: {SYSTEMONE_URL}")
     print(f"model:    {MODEL}")
@@ -315,6 +347,7 @@ def main():
     case5b_ambiguous()
     case6_latency()
     case7_edge_cases()
+    case8_stable_spec()
     print("\n全部用例执行完成。")
 
 
