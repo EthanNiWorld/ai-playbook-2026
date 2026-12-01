@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-11-30
+> 最后更新：2026-12-01
 
 ## 目录
 
@@ -12,7 +12,7 @@
     - [技术概念类（关键选型维度）](#技术概念类关键选型维度)
     - [概念洞察类（关键认知框架）](#概念洞察类关键认知框架)
   - [点：单产品知识](#点单产品知识)
-    - [🟧 阿里云（核心阵地，47 篇深度文档）](#-阿里云核心阵地47-篇深度文档)
+    - [🟧 阿里云（核心阵地，49 篇深度文档）](#-阿里云核心阵地49-篇深度文档)
     - [Google](#google)
     - [Anthropic](#anthropic)
     - [OpenAI](#openai)
@@ -57,6 +57,7 @@
 | QwenWork / 千问办公 / Agent 办公平台 | [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) |
 | 万镜一刻 / WonderClip / AI视频创作 / 短剧 | [万镜一刻](alibaba-ai-hub/ai-application/wonderclip万镜一刻.md) |
 | GPU 选型 / A100 / H100 / H20 | [GPU 选型决策树](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ |
+| KVCacheStore / KV Cache 存储 / 前缀缓存命中率 / 以存代算 / G3.5 / EBOF / KV 分层 | [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) |
 | 灵骏 / 智算集群 / EFLOPS | 待补充 |
 | Agent 定义 / Harness / 治理层 | [Agent](knowledge/ai-general-notes/agent-def.md) ⭐ · [Harness](knowledge/ai-general-notes/harness.md) ⭐ |
 | ReAct / 推理+行动 / Thought-Action-Observation | [ReAct 范式](knowledge/ai-general-notes/Memory-ReAct.md) ⭐ |
@@ -68,7 +69,7 @@
 | 长程任务 / Long Horizon / METR / 8 小时 / 策略切换 | [长程任务](knowledge/ai-general-notes/long-horizon-task.md) ⭐ |
 | 前沿模型路线 / 选型框架 / Fable 5 vs Qwen vs GPT | [前沿模型定位](knowledge/ai-general-notes/frontier-model-positioning.md) |
 | 推测解码 / Speculative Decoding / DSpark / 推理加速 | [推测解码](knowledge/ai-general-notes/speculative-decoding.md) ⭐ |
-| vLLM / SGLang / 推理引擎 / PagedAttention / RadixAttention / PD 分离 / EPD 分离 / Mooncake / KV Cache 传输 / Qwen3.8-27B 部署实测 | [vLLM](knowledge/ai-general-notes/inference-serving-stack/vllm.md) · [SGLang](knowledge/ai-general-notes/inference-serving-stack/sglang.md) · [Mooncake](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [EPD 分离](knowledge/ai-general-notes/inference-serving-stack/epd-disaggregation.md) · [Qwen3.8-27B 部署实测](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/README.md) · [TP2 专项](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/TP2_README.md) · [NVFP4 对比](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/TP2_NVFP4_README.md) · [原生 Sweep](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/NATIVE_SWEEP_README.md) |
+| vLLM / SGLang / 推理引擎 / PagedAttention / RadixAttention / PD 分离 / EPD 分离 / Mooncake / KV Cache 传输 / Prefill Decode 瓶颈 / compute-bound / memory-bound / 算术强度 / Qwen3.8-27B 部署实测 | [vLLM](knowledge/ai-general-notes/inference-serving-stack/vllm.md) · [SGLang](knowledge/ai-general-notes/inference-serving-stack/sglang.md) · [Mooncake](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [EPD 分离](knowledge/ai-general-notes/inference-serving-stack/epd-disaggregation.md) · [Prefill/Decode 瓶颈](knowledge/ai-general-notes/inference-serving-stack/prefill-decode-bottlenecks.md) · [Qwen3.8-27B 部署实测](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/README.md) · [TP2 专项](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/TP2_README.md) · [NVFP4 对比](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/TP2_NVFP4_README.md) · [原生 Sweep](knowledge/ai-general-notes/inference-serving-stack/qwen3.8-27b-deploymentTest/NATIVE_SWEEP_README.md) |
 | 存储超级周期 / HBM / 内存涨价 / 上下文经济学 / KV cache 显存需求 / 三星利润超英伟达 | [AI 存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) |
 | 安全护栏 / 分类器拦截 / 降级兜底 / 护栏粒度 / CVP | [安全护栏粒度](knowledge/ai-general-notes/safety-guardrail-granularity.md) ⭐ |
 | MSA / 稀疏注意力 / MiniMax 架构 | [MSA 稀疏注意力](knowledge/minimax/msa-sparse-attention.md) |
@@ -112,6 +113,7 @@
 - [Agent 框架](knowledge/ai-general-notes/agent-frameworks.md) — LangChain / LangGraph / Deep Agents 三层递进架构、选型决策树、与闭源 Deep Agent 产品关系
 - [Prompt Engineering](knowledge/ai-general-notes/prompt-engineering.md) ⭐ — 防幻觉四层机制、第一性原理、博弈论应用
 - [推理深度控制](knowledge/ai-general-notes/reasoning-effort.md) — reasoning_effort / thinking_budget 已成推理模型标配，Agent 场景动态调节策略
+- [Prefill / Decode 瓶颈](knowledge/ai-general-notes/inference-serving-stack/prefill-decode-bottlenecks.md) — 同一份权重、两种瓶颈：Prefill 是 GEMM（compute-bound）、Decode 是 GEMV（memory-bandwidth-bound）；算术强度推导、decode 步骤拆解（以读权重 + 读 KV 为主）、瓶颈—优化手段对照表
 - [AI Agent Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) ⭐ — 三维度评估框架：操作执行力（SWE-bench Pro / Terminal-Bench / OSWorld）+ 学术推理力（HLE）+ 知识工作力（GDPval-AA）
 
 ### 概念洞察类（关键认知框架）
@@ -140,7 +142,7 @@
 
 > 分组顺序：**云厂商**（阿里云 / Google）→ **海外模型厂商** → **中国模型厂商**。
 
-### 🟧 阿里云（核心阵地，47 篇深度文档）
+### 🟧 阿里云（核心阵地，49 篇深度文档）
 
 > **从底层算力到上层应用，覆盖 MaaS / AI Coding / AI App / AI Infra / 竞品对比全链路。**
 
@@ -178,9 +180,10 @@
 - [龙虾家族](alibaba-ai-hub/ai-application/claw-family.md)
 - [JVS Crew](alibaba-ai-hub/ai-application/jvs-crew.md)
 
-**AI Infra（GPU 算力）**
+**AI Infra（GPU 算力 / AI 存储）**
 - [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ — A100/H100/H20 选型决策树
 - [AgenticFS](alibaba-ai-hub/ai-infra/agenticfs.md) — Agent 原生 Serverless 文件存储：per-AgenticSpace 独立 inode + QoS + 配额，单系统 50 万 Space，当前邀测
+- [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) — 推理 KVCache 存储（G3.5 层，EBOF 闪存池 + RDMA）：起步 300 TiB / 最大 100 PiB，以共享池放大容量·共享范围·存活时间提升前缀命中率，LRU 淘汰不可关闭，当前邀测
 
 **AI 安全（AI Guardrails）**
 - [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) — LLM 输入输出一站式防护：内容合规/提示词攻击/敏感数据/幻觉/水印，双 SDK 接入、流式切片方案与计费口径，含 2026-11-11 延迟与拦截实测
