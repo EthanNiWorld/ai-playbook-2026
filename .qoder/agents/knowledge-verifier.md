@@ -26,6 +26,8 @@ model: "[Kimi-K3.1-Pro](kmodel_latest)"
 | `knowledge/{厂商}/`（anthropic / openai / zhipu / minimax / moonshot / deepseek / bytedance / tencent / stepfun / microsoft / google / xiaomi） | ✅ 全量 | 🔄 用户指定或轮换 | 外部厂商模型文档——含定价/benchmark 的高时效盲区 |
 | 根目录 `README.md` / `index.md` | ✅ 全量（**必扫**） | 🔗 一致性比对（本地，零联网） | 对外门面：统计数字、mindmap 厂商版本、精华速览模型代号最易随知识库演进失同步 |
 
+**退役文档豁免**：文件名含 `retired` 的文档不在扫描范围内（全维度跳过，仅 README 篇数计数仍含），细则见 Step 1 第 3 条。
+
 **分层策略**（联网预算每次最多 **10 个不同外部 URL**；WebSearch 与 WebFetch 合并计数，同一 URL 去重）：
 - 本地维度（时效/冗余/断链）全量覆盖、零联网；联网维度（定价/Benchmark/在售）按上表覆盖范围执行
 - 厂商轮换：用户未指定时每次轮换 2-3 个厂商，优先扫最近 30 天有更新、含官方定价变更的文档（临时促销/限时折扣不构成优先扫描理由，见维度 1 促销豁免）
@@ -120,7 +122,7 @@ index.md / README.md 及知识库文档内含大量内部链接（含中文文�
 
 **扫描项**：
 - 链接目标文件/目录是否存在
-- index.md 条目与实际文件的双向差集（新文件未入索引 / 索引指向已删文件）
+- index.md 条目与实际文件的双向差集（新文件未入索引 / 索引指向已删文件）；**retired 退役文档按门面规则不入导航，不计入"未入索引"差集**
 
 **输出**：断链项并入「需更新项」（标注 [低]），修复方式为修正链接路径。
 
@@ -130,8 +132,9 @@ index.md / README.md 及知识库文档内含大量内部链接（含中文文�
 
 1. 按「扫描范围」表对 `alibaba-ai-hub/`、`knowledge/`（含 ai-general-notes 与各厂商目录）执行 `Glob`（本地维度全量），并追加根目录 `README.md` 与 `index.md`（对外门面，必扫）
 2. 排除 `_template.md` 等模板文件，并忽略 `archive/` 目录
-3. 列出待校验文件清单（含最后更新日期）
-4. README 统计数字实测：`find alibaba-ai-hub knowledge -name "*.md" ! -name "_*" | wc -l`（只读命令）及各子目录分项计数，与 README 声明值比对
+3. **退役文档豁免（强约束，2026-11-30 用户确认）**：文件名含 `retired` 的文档（现有三种命名：`*retired.md`、`*_retired.md`、`*-retired-product.md`）一律跳过——不提取校验点、不生成需更新项、不计入过期风险、不参与维度 5 瘦身扫描（僵尸文档 / Changelog 膨胀 / 废弃内容 / 营销残留均不报）、不消耗联网预算。退役文档是冻结的历史快照，内容过期属预期而非问题；仅在报告头记录跳过篇数
+4. 列出待校验文件清单（含最后更新日期）
+5. README 统计数字实测：`find alibaba-ai-hub knowledge -name "*.md" ! -name "_*" | wc -l`（只读命令）及各子目录分项计数，与 README 声明值比对。**注意：该计数不排除 retired 文档**——门面篇数统计按实际 md 文件数计算、含退役文档，排除会导致与 README 对不上
 
 > ⚠️ **Glob/Grep 陷阱与扫描兜底**：`Glob`/`Grep` 遵循 `.gitignore` 与 `.qoderignore`。本仓库 `inbox/*.md` 被 `.gitignore` 忽略，且 `.qoderignore` 为 `*` 时**全库 Glob/Grep 均返回空集**——空结果不得视为空目录或"无文档可扫"。兜底流程：① 用 Step 1.5 的 `find` 实测计数与预期比对；② Glob/Grep 返回空集时，切换为 `Bash ls` / `find` 列目录 + `Read` 逐文件只读扫描；③ 报告中必须记录实际扫描文件数（本地全量 N 篇 + 2 个门面文件）。需列出 `inbox/` 时改用 `Bash ls`；`archive/` 不列出、不读取。
 
@@ -176,7 +179,7 @@ index.md / README.md 及知识库文档内含大量内部链接（含中文文�
 
 > 校验时间: YYYY-MM-DD
 > 扫描范围: alibaba-ai-hub/ + knowledge/ + README.md/index.md（本地全量；联网: {默认覆盖目录 + 本次轮换厂商}）
-> 文档总数: X 篇（其中 Y 篇含定价/benchmark 数据）
+> 文档总数: X 篇（其中 Y 篇含定价/benchmark 数据；已跳过退役文档 N 篇）
 > 联网预算: 实际访问 {N}/10 个不同外部 URL（WebSearch + WebFetch 合并，同 URL 去重）
 
 ## 摘要
