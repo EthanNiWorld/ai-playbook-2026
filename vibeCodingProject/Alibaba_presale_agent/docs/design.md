@@ -34,12 +34,12 @@ stream_answer(question, history, session_id)
   │         ├─ 官方定价页（TTL 缓存）定位模型名上下文窗口 → official 证据块
   │         └─ 每模型 1 条搜索并发 → web 旁证块（不得作报价依据）
   ├─ 3. 组装 prompt：system（价格硬约束）+ 历史尾 8 条 + 知识片段 + 证据块 + 问题
-  ├─ 4. LLM 流式生成 → SSE delta 事件
+  ├─ 4. LLM 流式生成 → SSE delta 事件（各轮累计 token 用量与 finish_reason）
   ├─ 5. 价格题：输出侧审计（回答表格内 $ 金额须 ⊆ 官方证据，否则 price_audit=mismatch）
   └─ 6. 落库 answers 表 → done 事件携带 answer_id / price_status / price_audit
 ```
 
-SSE 事件类型：`status`（检索中/核实中/生成中）→ `sources`（含 official/web/knowledge，按可信度排序）→ `delta`\* → `done{answer_id, price_status, price_audit, latency_ms}` / `error`。
+SSE 事件类型：`status`（检索中/核实中/生成中）→ `sources`（含 official/web/knowledge，按可信度排序）→ `delta`\* → `done{answer_id, price_status, price_audit, latency_ms, usage, finish_reason}` / `error`。
 
 ## 前端交互：停止与排队
 
@@ -60,8 +60,15 @@ SSE 事件类型：`status`（检索中/核实中/生成中）→ `sources`（�
 id, session_id, question, answer, thinking, sources_json,
 price_status(''|official|web|none|error), price_audit(''|ok|mismatch:<金额|金额>), llm_model, latency_ms,
 client_ip, user_agent, interrupted, created_at,
-feedback('up'|'down'|NULL), feedback_reason, feedback_at
+feedback('up'|'down'|NULL), feedback_reason, feedback_at,
+prompt_tokens, cached_tokens, completion_tokens, reasoning_tokens, finish_reason
 ```
+
+**模型用量与完成原因**（模型评测的成本口径）：`llm.stream_chat` 以 `stream_options.include_usage`
+取流末 usage 块，pipeline 跨工具循环各轮累加四项 token；`finish_reason` 记录 `stop|tool_calls|length|aborted`，
+`length`（任一轮被 max_tokens 截断，含思考挤占）与 `aborted`（用户中断）都表示**任务未完成**，不能当正常回答计入通过率。
+未经过 LLM 的快路径（纯汇率、缺型号反问）不伪造用量，四列为 NULL（区别于 0——0 会被当成零成本）；
+`search_web` 内部 enable_search 的用量不计入。耗时沿用 `latency_ms`（端到端完成时间），模型自身耗时 = 完成时间 − `tool_trace_json` 内工具耗时之和。
 
 `thinking` 落库模型思考过程（reasoning_content），后台可回看模型当时的推理依据；
 `client_ip` 为提问者真实 IP（优先取 nginx 写入的 X-Real-IP，其次 X-Forwarded-For 首跳，

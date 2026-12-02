@@ -36,7 +36,15 @@ async def stream_chat(
     """流式生成，逐段 yield (kind, text)。
 
     kind = "think"（模型思考过程 reasoning_content）| "text"（正式回答正文）
-         | "tool_calls"（工具调用请求，流末一次性产出）。
+         | "tool_calls"（工具调用请求，流末一次性产出）
+         | "usage"（dict：prompt/cached/completion/reasoning tokens，流末一次）
+         | "finish"（finish_reason，stop|tool_calls|length，流末一次）。
+
+    用量与 finish_reason 是模型评测（成本 / 任务是否真正完成）的采集点：
+    stream_options.include_usage 让流末多一个 choices 为空的 usage 块，须在
+    空块跳过之前读取；length 表示思考或正文被 max_tokens 截断，调用方
+    据此标记「任务未完成」而不是当成正常回答。用户中途停止时流被关闭，
+    不会产出 usage / finish。
 
     思考过程只推给前端折叠展示；实测 qwen3.8-max 价格类问题思考约 200
     tokens（约 +2~3s），不会吃光 max_tokens。DashScope 兼容层对不支持
@@ -71,14 +79,32 @@ async def stream_chat(
         temperature=temperature,
         max_tokens=max_tokens,
         extra_body=extra,
+        stream_options={"include_usage": True},
     )
     if tools:
         kwargs["tools"] = tools
     stream = await client.chat.completions.create(**kwargs)
     tool_acc: dict[int, dict] = {}
+    last_finish = ""
     async for chunk in stream:
+        usage = getattr(chunk, "usage", None)
+        if usage:
+            pd = getattr(usage, "prompt_tokens_details", None)
+            cd = getattr(usage, "completion_tokens_details", None)
+            yield (
+                "usage",
+                {
+                    "prompt_tokens": int(usage.prompt_tokens or 0),
+                    "cached_tokens": int(getattr(pd, "cached_tokens", 0) or 0),
+                    "completion_tokens": int(usage.completion_tokens or 0),
+                    "reasoning_tokens": int(getattr(cd, "reasoning_tokens", 0) or 0),
+                },
+            )
         if not chunk.choices:
             continue
+        # finish_reason 先于空 delta 读取：末块可能是 delta=null 而携带 finish_reason
+        if chunk.choices[0].finish_reason:
+            last_finish = chunk.choices[0].finish_reason
         delta = chunk.choices[0].delta
         if delta is None:
             continue
@@ -103,3 +129,5 @@ async def stream_chat(
                         acc["arguments"] += fn.arguments
     if tool_acc:
         yield ("tool_calls", [tool_acc[i] for i in sorted(tool_acc)])
+    if last_finish:
+        yield ("finish", last_finish)

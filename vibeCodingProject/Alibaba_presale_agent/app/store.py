@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS answers (
     tool_trace_json TEXT DEFAULT '[]',        -- 每次工具调用的 name/arguments/status/latency
     history_json    TEXT DEFAULT '[]',        -- 最近几轮脱敏对话（不存图片）
     image_count     INTEGER DEFAULT 0,        -- 本轮截图数量（不存原图）
+    prompt_tokens    INTEGER,                  -- 回答模型用量（工具循环各轮累计）；未经 LLM/中断为 NULL
+    cached_tokens    INTEGER,
+    completion_tokens INTEGER,
+    reasoning_tokens INTEGER,
+    finish_reason    TEXT DEFAULT '',          -- ''|stop|tool_calls|length（截断）|aborted（用户中断）
     llm_model       TEXT DEFAULT '',
     latency_ms      INTEGER DEFAULT 0,
     client_ip       TEXT DEFAULT '',          -- 提问者 IP（反代场景取 X-Forwarded-For 首跳）
@@ -50,6 +55,11 @@ _MIGRATIONS = {
     "tool_trace_json": "TEXT DEFAULT '[]'",
     "history_json": "TEXT DEFAULT '[]'",
     "image_count": "INTEGER DEFAULT 0",
+    "prompt_tokens": "INTEGER",
+    "cached_tokens": "INTEGER",
+    "completion_tokens": "INTEGER",
+    "reasoning_tokens": "INTEGER",
+    "finish_reason": "TEXT DEFAULT ''",
 }
 
 # 依赖补列后才能建的索引（放在补列之后执行，否则老库报 no such column）
@@ -96,8 +106,14 @@ def insert_answer(
     tool_trace: list | None = None,
     history: list | None = None,
     image_count: int = 0,
+    usage: dict | None = None,
+    finish_reason: str = "",
 ) -> int:
-    """写入一条交付记录，返回 id（前端反馈凭此 id 关联）"""
+    """写入一条交付记录，返回 id（前端反馈凭此 id 关联）
+
+    usage：{prompt_tokens, cached_tokens, completion_tokens, reasoning_tokens}，
+    None 表示未采到（快路径未经 LLM、或用户中断时流已关闭）。
+    """
     now = datetime.now().astimezone().isoformat(timespec="seconds")
     conn = _connect()
     try:
@@ -106,8 +122,10 @@ def insert_answer(
                 """INSERT INTO answers
                    (session_id, question, answer, thinking, sources_json, price_status,
                     price_audit, tool_trace_json, history_json, image_count,
+                    prompt_tokens, cached_tokens, completion_tokens, reasoning_tokens,
+                    finish_reason,
                     llm_model, latency_ms, client_ip, user_agent, interrupted, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     session_id,
                     question,
@@ -119,6 +137,11 @@ def insert_answer(
                     json.dumps(tool_trace or [], ensure_ascii=False),
                     json.dumps(history or [], ensure_ascii=False),
                     image_count,
+                    (usage or {}).get("prompt_tokens"),
+                    (usage or {}).get("cached_tokens"),
+                    (usage or {}).get("completion_tokens"),
+                    (usage or {}).get("reasoning_tokens"),
+                    finish_reason,
                     llm_model,
                     latency_ms,
                     client_ip,
@@ -233,7 +256,8 @@ def export_csv() -> str:
         rows = conn.execute(
             "SELECT id, session_id, client_ip, user_agent, question, answer, thinking,"
             " price_status, price_audit, tool_trace_json, history_json, image_count, llm_model, latency_ms, interrupted, created_at, feedback,"
-            " feedback_reason, feedback_at, sources_json"
+            " feedback_reason, feedback_at, sources_json, prompt_tokens, cached_tokens,"
+            " completion_tokens, reasoning_tokens, finish_reason"
             " FROM answers ORDER BY id"
         ).fetchall()
     finally:
@@ -244,7 +268,9 @@ def export_csv() -> str:
         ["id", "session_id", "client_ip", "user_agent", "question", "answer",
          "thinking", "price_status", "price_audit", "tool_trace", "history", "image_count",
          "llm_model", "latency_ms", "interrupted",
-         "created_at", "feedback", "feedback_reason", "feedback_at", "sources"]
+         "created_at", "feedback", "feedback_reason", "feedback_at", "sources",
+         "prompt_tokens", "cached_tokens", "completion_tokens", "reasoning_tokens",
+         "finish_reason"]
     )
     for r in rows:
         writer.writerow(list(r))

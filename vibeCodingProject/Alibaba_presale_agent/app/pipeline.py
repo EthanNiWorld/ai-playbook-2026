@@ -231,7 +231,9 @@ async def stream_answer(
       sources  {sources: [{title, url, kind}]}        — 可多次下发，前端覆盖渲染
       delta    {text}                        — 流式回答增量
       think    {text}                        — 思考过程增量（折叠展示）
-      done     {answer_id, price_status, price_audit, latency_ms}
+      done     {answer_id, price_status, price_audit, latency_ms, usage, finish_reason}
+               usage 为工具循环各轮累计 token 用量（快路径未经 LLM 时无 usage）；
+               finish_reason=aborted 表示用户中断、length 表示被截断（任务未完成）
       error    {message}
     """
     t0 = time.time()
@@ -316,6 +318,11 @@ async def stream_answer(
 
     parts: list[str] = []
     think_parts: list[str] = []
+    # 模型用量与结束原因：跨工具循环各轮累加，供评测算单题成本、识别截断。
+    # 只含回答模型自身的调用；search_web 内部的 enable_search 用量不计入。
+    usage = {"prompt_tokens": 0, "cached_tokens": 0,
+             "completion_tokens": 0, "reasoning_tokens": 0}
+    finish_reason = ""
     cfg = get_llm_config()
 
     def persist(interrupted: bool) -> int:
@@ -335,6 +342,8 @@ async def stream_answer(
             tool_trace=tool_trace,
             history=history_snapshot,
             image_count=image_count,
+            usage=usage if usage["prompt_tokens"] else None,
+            finish_reason=finish_reason,
         )
 
     if direct_text:
@@ -397,7 +406,8 @@ async def stream_answer(
 
         用量截图成本题例外：正文先缓冲，拿到 calculate_token_cost 的成品表后
         直接由代码输出；拿不到就落澄清话术，不允许自由文本成本进入交付。"""
-        nonlocal price_status, official_md, competitor_md, calculated_md, price_checked
+        nonlocal price_status, official_md, competitor_md, calculated_md
+        nonlocal price_checked, finish_reason
         for rnd in range(MAX_TOOL_ROUNDS):
             use_tools = rnd < MAX_TOOL_ROUNDS - 1
             thinking = False
@@ -417,6 +427,12 @@ async def stream_answer(
                     yield {"type": "think", "text": text}
                 elif kind == "tool_calls":
                     tool_calls = text
+                elif kind == "usage":
+                    for k in usage:
+                        usage[k] += int(text.get(k) or 0)
+                elif kind == "finish":
+                    # 任一轮被截断即保持 length：中间轮截断同样意味着任务未完成
+                    finish_reason = "length" if finish_reason == "length" else text
                 else:  # text：工具轮与收尾轮同样保留；成本题先缓冲，避免自由文本成本外泄
                     parts.append(text)
                     if not cost_intent:
@@ -507,6 +523,7 @@ async def stream_answer(
         # 便于后台统计「哪些问题用户等不下去」。（无内容可存时直接跳过）
         if parts or think_parts:
             try:
+                finish_reason = finish_reason or "aborted"
                 persist(True)
                 log.info("用户中断，已保存部分回答：%d 字", len("".join(parts)))
             except Exception:
@@ -563,4 +580,6 @@ async def stream_answer(
         "price_status": price_status,
         "price_audit": price_audit,
         "latency_ms": int((time.time() - t0) * 1000),
+        "usage": usage,
+        "finish_reason": finish_reason,
     }

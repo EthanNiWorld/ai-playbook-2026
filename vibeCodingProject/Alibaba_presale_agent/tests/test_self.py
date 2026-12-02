@@ -1454,6 +1454,203 @@ def test_store_price_audit():
             store.get_db_path = orig
 
 
+def test_usage_capture():
+    """模型用量与结束原因采集：流解析 → 管线跨轮累加 → 落库/老库迁移。
+
+    这是模型评测（单题成本、任务是否真正完成）的采集点；全程离线。"""
+    import os
+    import sqlite3
+    import types
+    from app import llm, pipeline, store, tools
+
+    print("[17] token 用量与 finish_reason 采集")
+
+    # ── 1. llm.stream_chat：usage 块（choices 为空）在空块跳过之前读取；
+    #       末块 delta=null 也要读到 finish_reason ──
+    def chunk(choices=(), usage=None):
+        return types.SimpleNamespace(choices=choices, usage=usage)
+
+    def choice(delta=None, finish_reason=None):
+        return types.SimpleNamespace(delta=delta, finish_reason=finish_reason)
+
+    usage_obj = types.SimpleNamespace(
+        prompt_tokens=1200, completion_tokens=300, total_tokens=1500,
+        prompt_tokens_details=types.SimpleNamespace(cached_tokens=800),
+        completion_tokens_details=types.SimpleNamespace(reasoning_tokens=200),
+    )
+    seen_kwargs: dict = {}
+
+    class FakeCompletions:
+        async def create(self, **kw):
+            seen_kwargs.update(kw)
+
+            async def gen():
+                yield chunk(choices=(choice(types.SimpleNamespace(
+                    content="你好", reasoning_content=None, tool_calls=None)),))
+                yield chunk(choices=(choice(None, "length"),))
+                yield chunk(usage=usage_obj)
+            return gen()
+
+    saved_client, saved_cfg = llm._client, llm.get_llm_config
+    llm._client = types.SimpleNamespace(
+        chat=types.SimpleNamespace(completions=FakeCompletions()))
+    # 配置也打桩：stream_chat 先校验 key，不能依赖运行环境里恰好有密钥
+    llm.get_llm_config = lambda: {"api_key": "offline-placeholder", "base_url": "", "model": "m"}
+    try:
+        kinds = asyncio.run(_drain(llm.stream_chat([{"role": "user", "content": "hi"}])))
+    finally:
+        llm._client, llm.get_llm_config = saved_client, saved_cfg
+
+    check("流解析: 请求带 stream_options.include_usage",
+          seen_kwargs.get("stream_options") == {"include_usage": True}, str(seen_kwargs.get("stream_options")))
+    check("流解析: 正文增量照常产出", ("text", "你好") in kinds, str(kinds))
+    check("流解析: choices 为空的 usage 块被采集",
+          ("usage", {"prompt_tokens": 1200, "cached_tokens": 800,
+                     "completion_tokens": 300, "reasoning_tokens": 200}) in kinds, str(kinds))
+    check("流解析: delta=null 的末块仍读到 finish_reason", kinds[-1] == ("finish", "length"), str(kinds[-1]))
+
+    # ── 2. pipeline：工具循环各轮用量累加；任一轮 length 即标截断；快路径无用量 ──
+    official = ("| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) "
+                 "| 显式缓存创建 (Cache Write) | 备注 |\n"
+                 "|---|---|---|---|---|---|---|\n"
+                 "| Singapore | $1.00 | $0.10 | $4.00 | $0.20 | - |\n")
+    rounds = []
+    captured: dict = {}
+
+    async def fake_execute_tool(name, arguments):
+        return {
+            "content": "### 官方定价页证据（权威）\n" + official,
+            "sources": [{"title": "off", "url": "https://www.alibabacloud.com/x", "kind": "official"}],
+            "price_status": "official",
+            "official_md": official,
+            "competitor_md": "",
+        }
+
+    def make_stream(first_finish: str):
+        async def fake_stream(messages, tools=None, **kw):
+            rounds.append(1)
+            if len(rounds) == 1:
+                yield ("usage", {"prompt_tokens": 1000, "cached_tokens": 100,
+                                "completion_tokens": 50, "reasoning_tokens": 40})
+                yield ("finish", first_finish)
+                yield ("tool_calls", [{"id": "call_0", "name": "verify_price",
+                                     "arguments": '{"model": "qwen3.8-max"}'}])
+            else:
+                yield ("text", "价格如下：\n" + official)
+                yield ("usage", {"prompt_tokens": 1500, "cached_tokens": 0,
+                                "completion_tokens": 200, "reasoning_tokens": 150})
+                yield ("finish", "stop")
+        return fake_stream
+
+    def fake_insert(**kw):
+        captured.clear()
+        captured.update(kw)
+        return 1
+
+    class FakeIdx:
+        def search(self, q, top_k=6):
+            return []
+
+    saved = {k: getattr(pipeline, k) for k in
+             ("get_index", "stream_chat", "is_price_question",
+              "needs_model_clarify", "store", "fx")}
+    saved_tool = tools.execute_tool
+    pipeline.get_index = lambda: FakeIdx()
+    pipeline.is_price_question = lambda q, h=None: True
+    pipeline.needs_model_clarify = lambda q, h=None: False
+    pipeline.store = types.SimpleNamespace(insert_answer=fake_insert)
+    pipeline.fx = types.SimpleNamespace(
+        is_fx_question=lambda q: False, is_pure_rate_query=lambda q: False
+    )
+    tools.execute_tool = fake_execute_tool
+    # 桩必须先于任何 drive 装好：否则走真实客户端（离线套件不得打 API）
+    pipeline.stream_chat = make_stream("tool_calls")
+
+    async def drive(question):
+        evs = []
+        async for ev in pipeline.stream_answer(question, [], "usage-session"):
+            evs.append(ev)
+        return evs
+
+    try:
+        # 正常收尾：两轮用量相加，finish_reason 取末轮
+        rounds.clear()
+        evs = asyncio.run(drive("qwen3.8-max 价格"))
+        done = next(e for e in evs if e["type"] == "done")
+        want = {"prompt_tokens": 2500, "cached_tokens": 100,
+                "completion_tokens": 250, "reasoning_tokens": 190}
+        check("管线: 工具循环各轮用量累加（落库）",
+              captured.get("usage") == want, str(captured.get("usage")))
+        check("管线: done 事件携带同样的用量", done.get("usage") == want, str(done.get("usage")))
+        check("管线: 正常收尾 finish_reason=stop", done.get("finish_reason") == "stop"
+              and captured.get("finish_reason") == "stop", str(done.get("finish_reason")))
+
+        # 中间轮被截断：末轮 stop 也要保持 length（任务未完成不能当正常回答）
+        rounds.clear()
+        pipeline.stream_chat = make_stream("length")
+        evs = asyncio.run(drive("qwen3.8-max 价格"))
+        done = next(e for e in evs if e["type"] == "done")
+        check("管线: 任一轮截断即标 finish_reason=length",
+              done.get("finish_reason") == "length" and captured.get("finish_reason") == "length",
+              str(done.get("finish_reason")))
+
+        # 快路径（缺型号反问）不经 LLM：不伪造用量，保持 NULL / ''
+        rounds.clear()
+        pipeline.stream_chat = make_stream("tool_calls")
+        pipeline.needs_model_clarify = lambda q, h=None: True
+        evs = asyncio.run(drive("多少钱"))
+        done = next(e for e in evs if e["type"] == "done")
+        check("管线: 快路径未经 LLM 不调模型且无用量",
+              not rounds and "usage" not in done and captured.get("usage") is None
+              and captured.get("finish_reason") == "", str(captured.get("usage")))
+    finally:
+        for k, v in saved.items():
+            setattr(pipeline, k, v)
+        tools.execute_tool = saved_tool
+
+    # ── 3. store：老库迁移补列后用量可写可读；未采到为 NULL；导出带新列 ──
+    with tempfile.TemporaryDirectory() as td:
+        dbp = Path(td) / "old.db"
+        conn = sqlite3.connect(dbp)
+        conn.execute(
+            "CREATE TABLE answers (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            " session_id TEXT, question TEXT, answer TEXT, sources_json TEXT,"
+            " price_status TEXT, llm_model TEXT, latency_ms INTEGER, created_at TEXT,"
+            " feedback TEXT, feedback_reason TEXT, feedback_at TEXT)"
+        )
+        conn.commit()
+        conn.close()
+        orig = store.get_db_path
+        store.get_db_path = lambda: dbp
+        try:
+            store.init_db()  # 应补 token / finish_reason 列
+            store.insert_answer("s", "Q", "A", [], "official", "m", 1,
+                                usage={"prompt_tokens": 2500, "cached_tokens": 100,
+                                       "completion_tokens": 250, "reasoning_tokens": 190},
+                                finish_reason="stop")
+            store.insert_answer("s", "Q2", "A2", [], "", "m", 1)
+            row, row2 = store.list_answers()[1], store.list_answers()[0]
+            check("用量落库: 老库迁移后可写可读",
+                  (row["prompt_tokens"], row["cached_tokens"],
+                   row["completion_tokens"], row["reasoning_tokens"], row["finish_reason"])
+                  == (2500, 100, 250, 190, "stop"), str(row))
+            check("用量落库: 未采到保持 NULL 而非 0（0 会被当成零成本）",
+                  row2["prompt_tokens"] is None and row2["finish_reason"] == "", str(row2))
+            csv_text = store.export_csv()
+            check("用量落库: CSV 导出含 token 列",
+                  all(k in csv_text.splitlines()[0] for k in
+                      ("prompt_tokens", "cached_tokens", "completion_tokens",
+                       "reasoning_tokens", "finish_reason")), csv_text.splitlines()[0])
+        finally:
+            store.get_db_path = orig
+
+
+def _drain(agen):
+    async def inner():
+        return [x async for x in agen]
+    return inner()
+
+
 def test_fx():
     """实时汇率：解析、意图识别、用户自报优先（踩记录 id=225~230）。"""
     from app import fx
@@ -1806,6 +2003,7 @@ def main():
     test_pipeline_wiring()
     test_pipeline_usage_cost_gate()
     test_store_price_audit()
+    test_usage_capture()
     test_fx()
     test_vendor_report()
     test_vendor_report_generality()
