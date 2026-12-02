@@ -6,13 +6,13 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/覆盖厂商-15-blue?style=for-the-badge" alt="覆盖厂商 15 家：阿里云 + 14 家外部厂商">
-  <img src="https://img.shields.io/badge/结构化文档-116-orange?style=for-the-badge" alt="结构化文档 116 篇">
+  <img src="https://img.shields.io/badge/结构化文档-117-orange?style=for-the-badge" alt="结构化文档 117 篇">
   <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
   <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--01-lightgrey?style=for-the-badge" alt="最后更新 2026-12-01">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--02-lightgrey?style=for-the-badge" alt="最后更新 2026-12-02">
 </p>
 
-<!-- 统计口径（2026-12-01 find 实测）：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）= 49 + 67 = 116 篇；HTML/PNG 交付件 不计入。修改门面数字前请用 find 重测，勿凭报告/印象自增（2026-11-30 实测值较原门面 115 少 2，原为未实测的累计数） -->
+<!-- 统计口径（2026-12-02 find 实测）：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）= 49 + 68 = 117 篇；HTML/PNG 交付件 不计入。修改门面数字前请用 find 重测，勿凭报告/印象自增（2026-11-30 实测值较原门面 115 少 2，原为未实测的累计数） -->
 
 <p align="center">
   <a href="index.md"><img src="https://img.shields.io/badge/📋-全局索引-blue?style=for-the-badge" alt="全局索引"></a>
@@ -126,6 +126,7 @@
 |------|-----------|
 | [MiniMax Agent Team](knowledge/minimax/agent-team.md) | Leader–Worker–Verifier 对抗制衡、多 Agent runtime 设计哲学 |
 | [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价 |
+| [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) | 自研推理框架 DeepInfer + 六项昇腾组件，昇腾 950 上 FlashMLA 98.5% / 86.1% 峰值利用率，每卡收入约为英伟达 SM100 的 37% |
 | [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，Coding Plan 阶段、API/权重/定价待开放）/ GLM-5.3 / 5.3-Flash 开源 SOTA，Terminal-Bench 4.0 41.82%，1M 上下文 |
 | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，$2/$10，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
 | [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 $4/$20 / Sonnet 5.5 / Haiku 5.5 分层定价 $0.10/$0.50），护栏从领域级下沉到任务阶段级 |
@@ -252,14 +253,15 @@ flowchart LR
 │   └── ai-industry-solutions/ ← 🟩 行业方案（企业AI平台 / 短剧出海 / IPC / 商业地产）
 ├── inbox/              ← 📥 原始素材暂存（处理后自动归档）
 ├── archive/            ← 🗄️ 已处理素材备份
-├── knowledge/          ← 🎯 结构化知识库（通识 + 他厂商，67 篇）
+├── knowledge/          ← 🎯 结构化知识库（通识 + 他厂商，68 篇）
 │   ├── ai-general-notes/   ← 🟦 AI 通识（33 篇：Agent / Harness / Prompt / 记忆 / ReAct / 增长飞轮 / Benchmark / RL 算法选型 / 开源定价套利 / 算子经济学 / Agent Native 存储 / 推理服务栈（vLLM/SGLang/Mooncake/EPD/Prefill-Decode 瓶颈/Qwen3.8-27B 部署实测）/ 存储超级周期…）
 │   ├── google/             ← 🔵 Google（4 篇：MaaS / Platform / TPU）
 │   ├── anthropic/          ← 🔵 Anthropic（5 篇：MaaS / Coding / App）
 │   ├── openai/             ← 🔵 OpenAI（4 篇：公司分析 / GPT-6系列 / GPT-5系列 / Codex）
 │   ├── microsoft/          ← 🔵 Microsoft AI（1 篇：MAI 模型家族）
 │   ├── meta/               ← 🔵 Meta（1 篇：Muse 系列）
-│   ├── deepseek/           ← 🟣 DeepSeek（4 篇：公司分析 / V系列 / R系列 3 篇 md + 知识地图 HTML）
+│   ├── deepseek/           ← 🟣 DeepSeek（5 篇：公司分析 / V系列 / R系列 / 推理基础设施 4 篇 md + 知识地图 HTML）
+│   │   └── gpu-infra/       ← DeepInfer 推理框架与昇腾 950 适配
 │   ├── minimax/            ← 🟣 MiniMax（5 篇：公司分析 / M系列 / H系列 / MSA论文 / Agent Team）
 │   ├── moonshot/           ← 🟣 月之暗面（2 篇：公司分析 / Kimi K系列）
 │   ├── bytedance/          ← 🟣 字节跳动（2 篇：Doubao-Seed-2.1 / Seedance 系列）

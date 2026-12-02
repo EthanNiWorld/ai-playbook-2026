@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-01
+> 最后更新：2026-12-02
 
 ## 目录
 
@@ -82,6 +82,7 @@
 | MAI / 微软自研 / Copilot 模型 | [MAI 模型家族](knowledge/microsoft/mai-models.md) |
 | Meta / Muse / Wonder / Ember / Muse Code | [Muse 系列](knowledge/meta/muse-series.md) |
 | DeepSeek / R1 / V4 / 开源 | [DeepSeek](knowledge/deepseek/general_intro.md) ⭐ |
+| DeepInfer / DeepSeek 推理框架 / 昇腾 950 / TileLang / DeepGEMM / FlashMLA / DeepEP / 国产算力适配 / DeepSeek 昇腾每卡吞吐 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) |
 | Hy3 / Hy4 / Hy4 flash / 腾讯混元 / Hunyuan | [混元系列](knowledge/tencent/hunyuan.md) |
 | MiMo / 小米 / V2.6 / 全模态 | [MiMo 系列](knowledge/xiaomi/mimo-series.md) |
 | StepFun / 阶跃星辰 / Step 5 Preview / Step 3.7 Flash / AI+终端 | [StepFun](knowledge/stepfun/general_intro.md) · [Step 系列](knowledge/stepfun/step-series.md) |
@@ -235,6 +236,7 @@
   - [V 系列](knowledge/deepseek/deepseek-v-series.md) — V1 / V2 / V3 / V3.2 / **V4.1 Flash（0910：552B CED 非对称架构、原生视觉、官方声明全面超越 V4 Pro、闲时输出 ¥4/M）→ V4.1-Flash-1017（10/17：架构完全继承仅后训练重做，TB 4.0 31.2→42.3、DeepSWE 74.2→77.0，reasoning_effort 连续 1~100）** / V4（Pro GA 0813：TB 4.0 6.67% / 384K 输出 / 峰谷定价；Flash 0731 已下线）
   - [R 系列](knowledge/deepseek/deepseek-r-series.md) — R1 / R1-0528 / R2
 - 知识地图: [DeepSeek AI 知识全景图](knowledge/deepseek/deepseek-ai-knowledge-map-JD-202606.html) — 202606 全景图（HTML）
+- AI Infra: [DeepSeek 推理基础设施（DeepInfer + 昇腾适配）](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) — 自研推理框架 DeepInfer（10-20 开源 / 12-01 昇腾生产级代码）、六项昇腾组件（TileLang / DeepGEMM / DeepEP / TileKernels / FlashMLA / DeepSelect）作用与英伟达对应关系、FlashMLA 425 / 372 TFLOPS（98.5% / 86.1%）、每加速器小时收入 $17.6（950DT）vs $47.5（SM100）、仅适配昇腾 950 系列
 
 ### MiniMax
 
