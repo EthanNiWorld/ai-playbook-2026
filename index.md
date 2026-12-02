@@ -12,7 +12,7 @@
     - [技术概念类（关键选型维度）](#技术概念类关键选型维度)
     - [概念洞察类（关键认知框架）](#概念洞察类关键认知框架)
   - [点：单产品知识](#点单产品知识)
-    - [🟧 阿里云（核心阵地，49 篇深度文档）](#-阿里云核心阵地49-篇深度文档)
+    - [🟧 阿里云（核心阵地，50 篇深度文档）](#-阿里云核心阵地50-篇深度文档)
     - [Google](#google)
     - [Anthropic](#anthropic)
     - [OpenAI](#openai)
@@ -143,7 +143,7 @@
 
 > 分组顺序：**云厂商**（阿里云 / Google）→ **海外模型厂商** → **中国模型厂商**。
 
-### 🟧 阿里云（核心阵地，49 篇深度文档）
+### 🟧 阿里云（核心阵地，50 篇深度文档）
 
 > **从底层算力到上层应用，覆盖 MaaS / AI Coding / AI App / AI Infra / 竞品对比全链路。**
 
@@ -187,7 +187,7 @@
 - [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) — 推理 KVCache 存储（G3.5 层，EBOF 闪存池 + RDMA）：起步 300 TiB / 最大 100 PiB，以共享池放大容量·共享范围·存活时间提升前缀命中率，LRU 淘汰不可关闭，当前邀测
 
 **AI 安全（AI Guardrails）**
-- [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) — LLM 输入输出一站式防护：内容合规/提示词攻击/敏感数据/幻觉/水印，双 SDK 接入、流式切片方案与计费口径，含 2026-11-11 延迟与拦截实测
+- [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [入华版 chatId 实测](alibaba-ai-hub/ai-guardrails/probe_pro_ec_chatid_results_20261202.md) — LLM 输入输出一 站式防护：内容合规/提示词攻击/敏感数据/幻觉/水印，双 SDK 接入、流式切片方案与计 费口径，含 2026-11-11 延迟与拦截实测；入华版 `*_guard_pro_ec` 仅在中国内地接入点有效、归属国际站商品，带 chatId + done 调用实测 200
 - [护栏准召与 Jev 类决策模型对比](alibaba-ai-hub/ai-guardrails/qa-accuracy-and-decision-model-comparison.md) — Qwen3Guard 基座官方口径、技术报告分测试集 F1（中文涉政 88.6 vs LlamaGuard 19.8）、decision 类 51ms vs 护栏 200ms 耗时对比与同集 PoC 方案
 
 **Agent 框架（AIAgentFrameworks）**
