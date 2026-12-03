@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-02
+> 最后更新：2026-12-03
 
 ## 目录
 
@@ -42,7 +42,7 @@
 | Qwen / 通义千问 / Qwen4-Max / 3.8-Max / 3.8-27B / 3.8-Flash / 旗舰 | [Qwen](alibaba-ai-hub/maas/qwen.md) |
 | Qwen Embedding / Rerank / 向量化 / 重排序 / RAG 检索 / 精排 | [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) |
 | 万相 / Wan / 视频生成 / 图生视频 | [万相](alibaba-ai-hub/maas/wan.md) |
-| Qwen-Audio-TTS / 语音合成 / TTS / 声音复刻 / 音频生成 / AudioGen / 多人播客 | [Qwen-Audio TTS](alibaba-ai-hub/maas/qwen-audio-tts.md) · [CosyVoice](alibaba-ai-hub/maas/cosyvoice.md)（前主推） |
+| Qwen-Audio-TTS / 语音合成 / TTS / 声音复刻 / 音频生成 / AudioGen / 多人播客 | [Qwen-Audio TTS](alibaba-ai-hub/maas/qwen-audio-tts.md) · [CosyVoice](alibaba-ai-hub/maas/cosyvoice-retired.md)（前主推） |
 | FunASR / 语音识别 / ASR / 说话人分离 | [FunASR](alibaba-ai-hub/maas/funasr.md) |
 | Qwen-Audio / Qwen-Audio-3.1-ASR / LLM 语音识别 / 即时热词 / 说话人分离 | [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) |
 | 实时语音对话 / 实时双工 / Realtime / 语音助手 / smart_turn / 说话人增强 / vs Omni Realtime | [Qwen-Audio Realtime](alibaba-ai-hub/maas/qwen-audio-realtime.md) |
@@ -76,7 +76,7 @@
 | Claude / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.2 / 分层定价 | [Claude API](knowledge/anthropic/claude-api.md) |
 | S-1 / 招股书 / 营收增速 / 毛利率 / NRR / 客户分层 / IPO | [Anthropic 公司分析](knowledge/anthropic/general_intro.md) ⭐ + [看板](knowledge/anthropic/general_intro.html) |
 | Claude Code / 竞品 | [Claude Code](knowledge/anthropic/claude-code.md) |
-| Gemini / Gemini 4 Neon / Carbon / Argon / Hydrogen / Orchestrator / 1M 输出上限 / Google / Computer Use | [Gemini](knowledge/google/maas/gemini.md) |
+| Gemini / Gemini 4 Neon / Carbon / Argon / Hydrogen / Gemini 4 Live / 实时语音 / Orchestrator / 1M 输出上限 / Google / Computer Use | [Gemini](knowledge/google/maas/gemini.md) |
 | TPU / 8tx / 8i Max / 机密计算 / 长上下文 / Google 自研芯片 | [TPU 第八代](knowledge/google/ai-platform/tpu.md) |
 | GPT-6 / GPT-6.2 / Astra / Sol / Terra / Luna / GPT-5 / ChatGPT / OpenAI / Codex | [GPT-6 系列](knowledge/openai/gpt-6-series.md) · [GPT-5 系列](knowledge/openai/gpt-5-series.md) · [Codex](knowledge/openai/codex.md) |
 | MAI / 微软自研 / Copilot 模型 | [MAI 模型家族](knowledge/microsoft/mai-models.md) |
@@ -85,7 +85,7 @@
 | DeepInfer / DeepSeek 推理框架 / 昇腾 950 / TileLang / DeepGEMM / FlashMLA / DeepEP / 国产算力适配 / DeepSeek 昇腾每卡吞吐 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) |
 | Hy3 / Hy4 / Hy4 flash / 腾讯混元 / Hunyuan | [混元系列](knowledge/tencent/hunyuan.md) |
 | MiMo / 小米 / V2.6 / 全模态 | [MiMo 系列](knowledge/xiaomi/mimo-series.md) |
-| StepFun / 阶跃星辰 / Step 5 Preview / Step 3.7 Flash / AI+终端 | [StepFun](knowledge/stepfun/general_intro.md) · [Step 系列](knowledge/stepfun/step-series.md) |
+| StepFun / 阶跃星辰 / Step 5 / Step 3.7 Flash / AI+终端 | [StepFun](knowledge/stepfun/general_intro.md) · [Step 系列](knowledge/stepfun/step-series.md) |
 | Qwen vs Hy4 / 混元竞争分析 | [Qwen4-Max / 3.8-27B vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) |
 | Qwen vs Doubao / 豆包竞争分析 | [Qwen4-Max vs Doubao-Seed-2.1 Pro](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) |
 | MiniMax / M3 / M3.1-Flash / M3 Pro / 海螺 AI | [M 系列](knowledge/minimax/minimax-series.md) |
@@ -154,7 +154,7 @@
 - [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) — qwen3.7-text-embedding（向量旗舰，256~2560 维）/ flash（1/4 价轻量）/ text-rerank（500 条候选精排），RAG 两阶段检索，含北京/新加坡定价与限流
 - [万相](alibaba-ai-hub/maas/wan.md) — 视频生成旗舰、首尾帧控制
 - [Qwen-Audio TTS](alibaba-ai-hub/maas/qwen-audio-tts.md) — 语音合成主推：3.1 三档（flash 实时交互型 TTS / plus 精品音色 / next 音频生成 AudioGen，兼做 TTS + 多 voice 播客）北京 + 新加坡双节点，声音复刻 / 设计 / 指令控制 / 标签控制
-- [CosyVoice](alibaba-ai-hub/maas/cosyvoice.md) — TTS 产品线（2026-09-18 起售前主推移交 Qwen-Audio-TTS 3.x：3.1 flash/plus/next 北京 + 新加坡），声音复刻+声音设计+指令控制，仍在售
+- [CosyVoice](alibaba-ai-hub/maas/cosyvoice-retired.md) — TTS 产品线（2026-09-18 起售前主推移交 Qwen-Audio-TTS 3.x：3.1 flash/plus/next 北京 + 新加坡），声音复刻+声音设计+指令控制，仍在售
 - [FunASR](alibaba-ai-hub/maas/funasr.md) — ASR 产品线（2026-11-11 起售前主推为 qwen-audio-3.1-asr-flash），六大能力一站式语音识别，仍在售
 - [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) — Qwen-Audio-3.1-ASR 四变体（flash / filetrans / streaming / message），上下文理解 + 说话人分离 + 原生润色，按 Token 计费；含 3.0 代际中英混说实测幻觉案例
 - [Qwen-Audio Realtime](alibaba-ai-hub/maas/qwen-audio-realtime.md) — 端到端实时双工语音对话：3.1 flash（低延迟主力）/ plus（高表现力）北京 + 新加坡，语义轮次 smart_turn_v2、说话人增强、声音复刻；含与 Qwen3.8-Omni-Flash-Realtime 的官方场景切分与逐项对比
@@ -202,7 +202,7 @@
 
 **MaaS**
 - [Gemini Enterprise Agent Platform](knowledge/google/maas/overview.md)
-- [Gemini](knowledge/google/maas/gemini.md) — **4 Neon（11/18 发布，AA v5.0.1 xhigh=61 总榜第 3，$3/$15，Google 七周内第四款）** / **4 Carbon 🚩（10/28 发布、11/10 公开 API，AA v5.0 = 60 曾榜首，标准 $4/$20）** / 4 Argon（9/30 发布、10/13 GA，🌟 1M 输出上限）/ **4 Hydrogen（11/12，workhorse：3.8 Flash 官方接棒者，$1.50/$7.50 flat）** / 3.5 Flash-Lite / Omni Flash；3.8 Flash 与 3.1 Pro 移入历史（仍在售）；3.5 Pro 确认搁置；Fairwind 仅限无护栏 cyber 版
+- [Gemini](knowledge/google/maas/gemini.md) — **4 Neon（11/18 发布，AA v5.0.1 xhigh=61 总榜第 3，$3/$15，Carbon 衍生）** / **4 Carbon 🚩（10/28 发布、11/10 公开 API，AA v5.0 = 60 曾榜首，标准 $4/$20）** / **4 Hydrogen（11/12，workhorse：3.8 Flash 官方接棒者，$1.50/$7.50 flat）** / **4 Live / Live Translate（12/02，实时音频线：单模型可调思考档，音频 $3/$12）**；**4 Argon 已弃用（9/30 发布、10/13 上线，11/13 官方弃用、12/15 起生效）**；3.5 Flash-Lite / Omni Flash 在售；3.8 Flash 与 3.1 Pro 移入历史（仍在售）；3.5 Pro 确认搁置；Fairwind 仅限无护栏 cyber 版
 
 **AI Platform**
 - [Vertex AI → Agent Platform](knowledge/google/ai-platform/vertex-ai.md) — 训练/部署/Agent
@@ -211,7 +211,7 @@
 ### Anthropic
 
 - 公司分析: [Anthropic 公司分析](knowledge/anthropic/general_intro.md) + [📊 增长与单位经济看板](knowledge/anthropic/general_intro.html) — S-1/A 口径（2026.11.02 修正，财报至 2026.09.30）：前三季营收 $332.4 亿、Q3 单季 $169.5 亿（YoY +1,127% / QoQ +47%）、毛利率约 85%、NRR ~900%、1.19 万家 $10 万+ 客户、算力承诺 $8,954 亿
-- MaaS: [Claude API](knowledge/anthropic/claude-api.md) — 🚩 Fable 5.2（最高能力档 $8/$40，AA v5.0.1=65 榜首）/ **⭐ Opus 5.5（2026.09.22，$4/$20，TB 4.0 66.4%、AA 59 曾独立榜第一）** / **Sonnet 5.5（2026.09.28，$2/$10 + cache 读减半）** / **Haiku 5.5（2026.10.07，1M ctx，Claude 系首个分层定价 $0.10/$0.50）**
+- MaaS: [Claude API](knowledge/anthropic/claude-api.md) — 🚩 Fable 5.2（最高能力档 $8/$40，AA v5.0.1=65 榜首）/ **⭐ Opus 5.5（2026.09.22，$4/$20，TB 4.1 65.76%、AA 59 曾独立榜第一）** / **Sonnet 5.5（2026.09.28，$2/$10 + cache 读减半）** / **Haiku 5.5（2026.10.07，1M ctx，Claude 系首个分层定价 $0.10/$0.50）**
 - AI Coding: [Claude Code](knowledge/anthropic/claude-code.md) — 终端 AI 编程
 - AI App: [Claude Cowork](knowledge/anthropic/claude-cowork.md) — 桌面通用知识工作 Agent · [Claude Managed Agents](knowledge/anthropic/claude-managed-agents.md)
 
@@ -233,7 +233,7 @@
 
 - 公司分析: [DeepSeek 公司分析](knowledge/deepseek/general_intro.md) ⭐ — MLA+MoE 架构创新、R1 纯 RL 推理、V4 开源 SOTA、557 万美元训练成本、"DeepSeek 时刻"、**Harness 团队组建（2026-05，对标 Claude Code）**
 - 模型系列:
-  - [V 系列](knowledge/deepseek/deepseek-v-series.md) — V1 / V2 / V3 / V3.2 / **V4.1 Flash（0910：552B CED 非对称架构、原生视觉、官方声明全面超越 V4 Pro、闲时输出 ¥4/M）→ V4.1-Flash-1017（10/17：架构完全继承仅后训练重做，TB 4.0 31.2→42.3、DeepSWE 74.2→77.0，reasoning_effort 连续 1~100）** / V4（Pro GA 0813：TB 4.0 6.67% / 384K 输出 / 峰谷定价；Flash 0731 已下线）
+  - [V 系列](knowledge/deepseek/deepseek-v-series.md) — V1 / V2 / V3 / V3.2 / **V4.1 Flash（0910：552B CED 非对称架构、原生视觉、官方声明全面超越 V4 Pro、闲时输出 ¥4/M）→ V4.1-Flash-1017（10/17：架构完全继承仅后训练重做，TB 4.0 31.2→42.3、DeepSWE 74.2→77.0，reasoning_effort 连续 1~100）** / V4（Pro GA 0813：TB 4.1 6.67% / 384K 输出 / 峰谷定价；Flash 0731 已下线）
   - [R 系列](knowledge/deepseek/deepseek-r-series.md) — R1 / R1-0528 / R2
 - 知识地图: [DeepSeek AI 知识全景图](knowledge/deepseek/deepseek-ai-knowledge-map-JD-202606.html) — 202606 全景图（HTML）
 - AI Infra: [DeepSeek 推理基础设施（DeepInfer + 昇腾适配）](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) — 自研推理框架 DeepInfer（10-20 开源 / 12-01 昇腾生产级代码）、六项昇腾组件（TileLang / DeepGEMM / DeepEP / TileKernels / FlashMLA / DeepSelect）作用与英伟达对应关系、FlashMLA 425 / 372 TFLOPS（98.5% / 86.1%）、每加速器小时收入 $17.6（950DT）vs $47.5（SM100）、仅适配昇腾 950 系列
@@ -249,12 +249,12 @@
 ### 智谱 AI（Zhipu）
 
 - 公司分析: [智谱 AI 公司分析](knowledge/zhipu/general_intro.md) — 2026.01 港股 IPO（02513.HK，全球大模型第一股）、GLM-5 编程开源 SOTA、MaaS ARR 17 亿元
-- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.0 41.82%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，¥0.8/¥2.8，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s，¥2/¥7），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；API / 权重 / 定价 / 基准均待开放，GLM-5.3 仍为 API 在售旗舰）**
+- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.1 41.21%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，¥0.8/¥2.8，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s，¥2/¥7），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；API / 权重 / 定价 / 基准均待开放，GLM-5.3 仍为 API 在售旗舰）**
 
 ### 月之暗面（Moonshot AI）
 
 - 公司分析: [月之暗面公司分析](knowledge/moonshot/general_intro.md) — 2023 成立、估值 ~$315 亿（投前）、累计融资超 376 亿元、ARR >$3 亿
-- 模型系列: [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) — K2 / K2.5 / K2.6 / K3 / **K3.1 Pro（10-24 后训练旗舰，$2/$10，官方榜单 TB 4.0 60.91% / 自报 65.7%）**；K3 2.8T / 1M 上下文、权重已开放
+- 模型系列: [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) — K2 / K2.5 / K2.6 / K3 / **K3.1 Pro（10-24 后训练旗舰，$2/$10，官方 4.1 榜 59.70% / 自报 65.7%）**；K3 2.8T / 1M 上下文、权重已开放
 
 ### 字节跳动
 
@@ -272,7 +272,7 @@
 ### 阶跃星辰（StepFun）
 
 - 公司分析: [StepFun 公司分析](knowledge/stepfun/general_intro.md) — 2026.01 B+轮超 50 亿人民币（印奇任董事长），"AI+终端"战略：手机装机 4200 万台 + 吉利 AgentOS 座舱，终端 Agent 大脑供应商定位
-- 模型系列: [Step 系列](knowledge/stepfun/step-series.md) — **Step 5 Preview（当前旗舰，09-20，600B/27B、1M、开放权重，¥7/¥20）** / 3.7 Flash（效率型，198B/11B、256K、Advisor Mode）/ Step 3 / 3.5 Flash
+- 模型系列: [Step 系列](knowledge/stepfun/step-series.md) — **Step 5（当前旗舰，12-01，延续 Preview 稀疏 MoE 600B/27B、1M/64K，¥7/¥20，权重开放待验证）** / 3.7 Flash（效率型，198B/11B、256K、Advisor Mode）/ Step 5 Preview（前代）/ Step 3 / 3.5 Flash
 
 ### 蚂蚁百灵（Ant Group）
 

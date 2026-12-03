@@ -1,6 +1,6 @@
 # Harness（AI Agent 缰绳）
 
-> 最后更新: 2026-10-19
+> 最后更新: 2026-12-03
 > 领域: AI Engineering
 > 状态: Published
 
@@ -137,6 +137,12 @@ Harness 的战略价值不仅在于治理层设计，更在于 **Model 与 Harne
 
 > ⚠️ 这与本章开头的「Harness 是治理层」形成互补：Harness 既是**风险防护盾**，也是**能力兑现器**——同一权重在不同 harness 下的实测能力可差 8 分以上。
 
+### 2026-11 实证：同一模型换 harness，SWE-sweep 相差约 3 倍
+
+Google 2026-11-18 发布 Gemini 4 Neon 时，在官方博客同时给出同一模型在两种 harness 下的 SWE-sweep 成绩（厂商自报）：mini-SWE harness 12.8%，Google Antigravity harness 39.0%。模型权重不变，仅换运行框架与工具循环，成绩相差约 3 倍——与 10 月 DeepSeek 1017 的「harness 版本门槛」互为印证。详见 [Gemini](../google/maas/gemini.md)。
+
+对采购的含义不变：**不附 harness 名称与版本的「官方 X 分」不可用于跨厂商对比**；评估编码模型时，先在你的 harness 下实测，再比较模型。
+
 ## 调用层 Harness：容量与限流治理
 
 除了权限与审计，Harness 还覆盖「调用层可靠性」：如何在云厂商 RPM/TPM 限流下保证吞吐与稳定性。这是 Agent 产品从 demo 到生产的必经之路。
@@ -240,3 +246,4 @@ Harness 的战略价值不仅在于治理层设计，更在于 **Model 与 Harne
 | 2026-05-22 | 新增「调用层 Harness：容量与限流治理」主章节：多账号扩限流模式、客户端拥塞拐点（200 并发甜点 vs 500 并发自我 DDoS）、云厂商限流文档与实测差异、多账号 vs 提额 vs 自托管决策框架。来源：某推理模型双 UID 压测实践（8.5× TPM 提升、零限流验证） |
 | 2026-06-09 | 新增：公式演进（Anthropic→Hashimoto→OpenAI→LangChain→DeepSeek 传播史）、Model-Harness 协同演进厂商对比（含 DeepSeek Harness 团队战略视角）。来源：inbox/ai-knowledge-by-qoder-ai-native-agent-20260609.md（36氪、Verdent AI、Anthropic、Hashimoto、OpenAI、LangChain 原文交叉验证） |
 | 2026-10-19 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261019.md - 新增「2026-10 实证：分数成为模型 × Harness 的联合属性」（DeepSeek 1017 的 Harness 版本门槛与 mini-swe-v2 77.0 vs [CC] 69.8；GLM-Legal 把 harness 迭代写入垂类训练流程）；三条判断：分数可比性下降、开源后锁定位移到 Harness 层、采购需指定 harness 实测分 |
+| 2026-12-03 | 合并：Gemini 4 世代复核素材（inbox 20261203）- 新增「2026-11 实证」小节：同一 Gemini 4 Neon 在 mini-SWE 与 Antigravity 两种 harness 下 SWE-sweep 相差约 3 倍（厂商自报），与 10 月 DeepSeek 实证互为印证 |

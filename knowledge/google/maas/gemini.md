@@ -1,24 +1,38 @@
 # Gemini
 
-> 最后更新: 2026-11-24
+> 最后更新: 2026-12-03
 > 所属厂商: GCP
 > 产品类别: MaaS
+> 状态: Published
 
-**定位**: Google 自研多模态大模型系列，原生支持文本+图像+音频+视频多模态输入输出
-**适用**: 多模态理解与生成、企业知识管理、Agent 基础模型、代码生成、计算机操控
-**不适用**: 需要私有化部署的场景（Gemini 仅通过 API / GCP 平台提供）
-**当前主推**: **Gemini 4 Neon（2026.11.18 发布，AA Intelligence Index v5.0.1 xhigh = 61 总榜第 3，$3/$15，Google 七周内第四款模型）**；**Gemini 4 Carbon 🚩（2026.10.28 发布、11.10 公开 API 开放，AA v5.0 = 60，2026-11-08 曾榜首、11-09 起 Fable 5.2 接棒；标准价 $4/$20）**；Gemini 4 Argon（09.30 发布、10.13 GA，🌟 输出上限 1M tokens 行业首个）；**Gemini 4 Hydrogen（2026.11.12，workhorse，3.8 Flash 官方接棒者，$1.50/$7.50 flat）**；3.5 Flash-Lite / Omni Flash 在售。3.8 Flash / 3.1 Pro 移入历史模型。**Gemini 3.5 Pro 官方确认搁置**；Fairwind 仅覆盖无护栏 cyber 版
+<!-- SUMMARY_START -->
+**定位**: Google 自研多模态大模型系列；家族覆盖文本、图像、音频、视频输入，输出模态因型号而异（通用型号以文本输出为主，实时音频由 Live 系列承接）
+**当前主推**:
+- **综合平衡**：Gemini 4 Neon——复杂且高频的工作流
+- **最难任务**：Gemini 4 Carbon——长程推理、复杂工程与科学研究
+- **高频执行**：Gemini 4 Hydrogen——coding / Agent workhorse
+- **实时语音**：Gemini 4 Live / Live Translate
+- **轻量高吞吐**：Gemini 3.5 Flash-Lite
+
+**适用**: 多模态理解、企业知识管理、Agent 基础模型、代码生成、计算机操控与实时语音交互
+**不适用**: 需要私有化部署的场景（Gemini 仅通过 API / GCP 平台提供）；具体上下文、输出模态与可用性须按型号核对
+<!-- SUMMARY_END -->
 
 ## 当前主推模型
 
-| 模型 | 定位 | 核心特点 | 推出/更新时间 |
-|------|------|------|------|
-| **Gemini 4 Neon** | 高性能新旗舰（**公开可得**） | AA v5.0.1 xhigh = 61（总榜第 3，仅次 Fable 5.2 65 / GPT-6.2 Astra 62）；$3/$15、cached $0.15（95% 折扣）；1M ctx、文本+图像+视频+语音输入；effort 四档（low/medium/high/xhigh）；发布即公开 API + Antigravity | 2026.11.18 |
-| **Gemini 4 Carbon** 🚩 | 旗舰（**公开可得**：付费 API / Ultra 订阅） | **AA Intelligence Index v5.0 = 60（2026-11-08 曾 #1，现榜首 Fable 5.2 65）**；TB 4.0 (AA) 65.2%；SEC-bench Pro 88.2%；11-10 API 开放，标准价 $4/$20；Fairwind 仅限无护栏 cyber 版 | 2026.10.28（11.10 API 开放） |
-| **Gemini 4 Argon** | 世代首发旗舰（**公开可得**） | 🌟 输出上限 1M tokens（行业首个）；DeepSWE 77.9% SOTA、AA 幻觉率 15% 最低；10-13 GA [⚠️ 第三方信源]；标准价 $4/$20 | 2026.09.30（10.13 GA） |
-| **Gemini 4 Hydrogen** | 当前 workhorse（coding/agents 执行档） | adapted from Carbon；AA high 51 / xhigh 54（超 Argon 50）；TB 4.1 57%（3.8 Flash 18.2%）；统一 1M 窗口 + 1M long-decode 输出；`thinking_level` 四档（默认 high）；$1.50/$7.50 flat | 2026.11.12 |
-| **Gemini 3.5 Flash-Lite** | 轻量（最快最便宜） | 350 tok/s，$0.30/$2.50，多项 Agent/Coding 评测超 3 Flash，Computer Use 内置；Gemini app 免费档主力 | 2026.07.21 |
-| **Gemini Omni Flash** | 原生音视频多模态 | 端到端音频/视频原生理解，实时语音交互 | 2026.05.19 |
+| 模型 | 定位 | 上下文 | 当前状态 | 推出/更新时间 |
+|------|------|------|------|------|
+| **Gemini 4 Neon** | 深度与效率平衡档 | 1M | 公开 API / Antigravity | 2026.11.18 |
+| **Gemini 4 Carbon** 🚩 | 旗舰、最难任务 | 1M（第三方口径，待官方确认） | 付费 API / Ultra 订阅 | 2026.10.28（11.10 API 开放） |
+| **Gemini 4 Live** | 实时语音对话 | 128K 会话（Live API 口径） | 开发者侧 Preview | 2026.12.02 |
+| **Gemini 4 Live Translate** | 实时语音翻译 | [⚠️ 待补充] | 已发布，可用性见专章 | 2026.12.02 |
+| **Gemini 4 Hydrogen** | coding / Agent 执行档 | 统一 1M | Stable | 2026.11.12 |
+| **Gemini 3.5 Flash-Lite** | 轻量、高吞吐 | [⚠️ 待补充] | 在售 | 2026.07.21 |
+| **Gemini Omni Flash** | 原生音视频多模态 | [⚠️ 待补充] | 在售；规格与定价待补 | 2026.05.19 |
+
+> 定价统一见下方「定价概览」；Model ID、最大输出、知识截止与推理档在各型号专章记录。Carbon 公开 API Model ID、Omni Flash 完整规格仍待补充。
+
+> 📌 **已弃用**：**Gemini 4 Argon**（2026.09.30 发布、10.13 上线）——2026-11-13 官方 changelog 列入弃用表，**2026-12-15 起不可在 AI Studio 选择、API 请求自动路由**（路由目标第三方称 Carbon，待直核）；无 shutdown 日期。已有 Argon 调用需做回归，不建议新项目选用，详见 Argon 专章。
 
 > 📌 **专用模型**：**Gemini 3.8 Flash Cyber**（2026.09.02，当前）与 Gemini 3.5 Flash Cyber（2026.07.21）——Flash 线网络安全专用模型：CyberGym 前沿级漏洞发现、CWE-Bench 修复 pass@1 47.2%（Pareto 前沿）、内部 20 语言漏洞发现成功率 >70%；经 **Fairwind Program** 向政府/关键基础设施/软件维护者等受信防御者开放，不公开售卖。2026-11-10 起 Fairwind 亦开放 **Carbon for cyber**（无护栏版，受信防御者申请制；公开版 Carbon 已 GA 且带完整护栏）
 > 📌 **历史模型**：**Gemini 3.8 Flash（2026-09-02）workhorse 已于 2026-11-12 由 4 Hydrogen 接棒（官方迁移指南），无退役日期、API 仍在售（标准价 $1.50/$7.50 与 Hydrogen 同价），Gemini app 已不再列出**；**Gemini 3.1 Pro（2026-02.19）上代公开旗舰，仍可调用**；3.7 Flash（2026-08-13）仍官方 fully supported（效率优先负载）；3 Pro / 3.1 Flash / 3.5 Flash / 3.6 Flash（仅存活三周）仍可调用，不建议新项目选用。已弃用的 gemini-2.5-pro 请求自动路由至 3.8 Flash（第三方引 Google 退役表 [⚠️ 待核实]）
@@ -31,8 +45,8 @@
 
 | 能力 | 说明 |
 |------|------|
-| **原生多模态** | 文本+图像+音频+视频统一理解与生成，不需要拼接多个模型 |
-| **超长上下文** | 1M+ tokens，支持整仓库代码/超长文档一次性分析 |
+| **原生多模态** | 家族覆盖文本、图像、音频、视频输入；输出模态因型号而异，Neon / Hydrogen 等通用型号仅输出文本，实时音频输出由 Live 系列承接 |
+| **超长上下文** | Neon / Carbon / Hydrogen 等通用型号覆盖 1M 级上下文；Live 会话上下文为 128K，不能按全系列统一理解 |
 | **Agent 基座** | Gemini Enterprise Agent Platform 的核心引擎，ADK 2.0 默认模型 |
 | **Computer Use** | 3.6 Flash / 3.5 Flash-Lite / 3.5 Flash 内置计算机操控工具（client-side built-in tool），可跨浏览器/桌面/移动端自主操作 UI；3.6 Flash OSWorld-Verified 83.0% |
 | **TPU 原生优化** | 在 TPU 8t/8i 上推理效率极致优化，推理性价比领先 |
@@ -46,18 +60,140 @@
 | API 双轨 | `google.genai` + `vertexai` 两套 API | 开发者需根据场景选择，Google 已确认将长期共存 |
 | 中文能力 | 强但非母语级 | 中文场景优先考虑 Qwen / DeepSeek 作为补充 |
 
+## 定价概览
+
+| 模型 | 输入（$/1M tokens） | 输出（$/1M tokens） | 缓存输入（命中） | 备注 |
+|------|------|------|------|------|
+| Gemini 4 Neon | $3.00 | $15.00 | $0.15 | 标准列表价 |
+| Gemini 4 Carbon | $4.00 | $20.00 | $0.20 | 标准列表价 |
+| Gemini 4 Hydrogen | $1.50 | $7.50 | $0.075 | 全窗口 flat；仅隐式缓存，≥4096 tokens 自动生效 |
+| Gemini 3.5 Flash-Lite | $0.30 | $2.50 | [⚠️ 待补充：缓存输入价格] | 以官方定价页为准 |
+| Gemini Omni Flash | [⚠️ 待补充] | [⚠️ 待补充] | [⚠️ 待补充] | 主推表已收录，定价细目待补 |
+
+> 定价来源：[Gemini Developer API pricing](https://aistudio.google.com/docs/pricing)（官方页仅取到搜索摘要）与各型号官方发布博客；具体信源状态见各专章。Gemini 4 Live / Live Translate 使用音频、文本、图像与视频分项计费，且不支持缓存，统一见 [Live 专章定价表](#gemini-4-live--gemini-4-live-translate2026-12-02gemini-audio-线)。
+
+## Gemini 4 Live / Gemini 4 Live Translate（2026-12-02，Gemini Audio 线）
+
+> 来源：[Google 官方发布博客](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/)（2026-12-02，一手全文抓取）；[官方定价页](https://aistudio.google.com/docs/pricing) 与 [Live API 文档](https://aistudio.google.com/docs/live-api/capabilities)（仅搜索摘要，直抓 403）；[Gemini Live API Caching 官方论坛答复](https://discuss.ai.google.dev/t/gemini-live-api-caching/174701)（2026-07-14，仅搜索摘要）；[AA Speech to Speech 榜单](https://artificialanalysis.ai/speech-to-speech)（直连超时，数值经 [alphasignal](https://alphasignal.ai/news/google-s-gemini-4-live-answers-voice-calls-in-0-39-seconds) 转述）；[the-decoder](https://the-decoder.com/google-launches-real-time-audio-models-gemini-4-live-and-gemini-4-live-translate/) / [cekura](https://www.cekura.ai/blogs/gemini-live-api-pricing) 第三方交叉。
+
+**基本信息**：
+- 发布者：Gemini Audio Team（Bo Li、Evan Crew 署名）；前代为 Gemini 3.8 Live（2026-09-15）与 Gemini 3.5 Live Translate
+- Model ID：`gemini-4-live`、`gemini-4-live-translate`
+- **单模型替代前代两款**：3.8 Live 世代把标准对话与深度推理拆成两个模型（3.8 Live / 3.8 Live Extended Thinking），Gemini 4 Live 合并为一个模型、一个端点，按调用选思考档
+- 会话上下文：Live API 原生音频输出模型上限 128k tokens，长会话中历史会被压缩（官方文档搜索摘要；Gemini 4 Live 单独规格页未取到）
+- 计费：按会话上下文窗口内全部 token 逐轮计费；**缓存：Live API 不支持显式或隐式缓存**（官方开发者论坛 2026-07-14 口径，无缓存计费项；Gemini 4 Live 上线后是否有变化待核）
+- **Gemini 4 Live**：首音频延迟 **0.39 秒**（上代超过 1 秒，官方称快 3 倍以上）；思考档可调，含可选 high 档；high 档 Tau Voice v2 **79.6%**（3.8 Live 为 65.1%）；多步工具调用时先即时回应、后台并行完成任务
+- **Gemini 4 Live Translate**：初始翻译等待由 3 秒以上降至 **2 秒以内**；70+ 语言；回声抑制
+- 开发者能力：**2,000+ 预置音色**；声音复刻仅对 Gemini API **Tier 3** 项目开放，带口头同意核验与安全护栏；**主动视频（proactive video）**——分析实时摄像头或屏幕画面，在场景变化时主动开口（AI Studio 开关可用，Live API 为 preview）
+- 可得性：Gemini 4 Live——Gemini app（Gemini Live）、Search Live（多模态视觉输出，数周内全球推开）、Antigravity 桌面与 CLI 原生语音模式、AI Studio、Gemini Live API（开发者侧 preview）；Gemini for business "coming soon"；智能眼镜 12-10 上市。Live Translate——Google Translate（Android / iOS 全球）、Google Meet（符合条件的订阅者）；眼镜首发美国与韩国
+- 合作伙伴：LiveKit、Agora、Stream（Live API / Gemini for business）；每条音频流带 SynthID 水印
+
+**定价**（USD / 1M tokens，付费档。官方定价页仅取到搜索摘要，与 the-decoder（12-02）及 cekura 于 10-28 核实的 3.8 Live 费率卡三方一致——Google 称音频价格与前代相同）：
+
+| 计费项 | Gemini 4 Live | Gemini 4 Live Translate |
+|------|------|------|
+| 音频输入 | $3.00（约 $0.005/分钟） | $3.50 |
+| 音频输出 | $12.00（约 $0.018/分钟） | $21.00（官方合计约 $0.0368/分钟） |
+| 文本输入 / 文本输出（含思考） | $0.75 / $4.50 | — |
+| 图像与视频输入 | $1.00（约 $0.002/分钟） | — |
+| 缓存 | 不支持 | 不支持 |
+
+- 每分钟换算按 25 音频 token / 秒（Google 口径，cekura 转述）：1,500 token/分钟 × $3 ÷ 1,000,000 = $0.0045，输出 $0.018
+- 历史背景：3.8 Live 的 "proactive audio" 常开，输入按会话全程聆听时间计费（cekura 引官方模型页）；Gemini 4 Live 是否沿用未核实
+
+**独立评测（Artificial Analysis，经 alphasignal 转述并引 AA 推文与榜单；AA 页直连超时未取）**：
+
+| 指标 | Gemini 4 Live（high 档） |
+|------|------|
+| Speech to Speech 综合指数 | 83.4，总榜第 4 |
+| τ-Voice 2.0 | 79.6%，第 4–5（两媒体读图口径不一）；电信域 87.3% |
+| Big Bench Audio | 98.3%，第 9（前九名相差 1.5 点以内） |
+| Speech Agent Arena | 人类偏好第 19；任务成功率 90.7% |
+| Full Duplex Bench | 94.5% |
+| 首音频延迟 | 0.39s，第 2；对比模型 0.61–1.34s |
+| 每小时输入音频成本（Big Bench Audio 归一化） | $4.15，对比 3.8 Live Extended Thinking high 档 $3.50 |
+
+**厂商自跑评测**（官方博客，与独立评测不可混比）：Live Translate 在 1,500 段语音、12 个语言对（FLORAS、ACL 60/60、MCIF）上处于质量—延迟帕累托前沿，起始最快；主动视频在 OmniInteract 与 ProactiveVideoQA 上领先（ProactiveVideoQA 只测 WEB 与 EGO 子集，占全量 82.7% 轮次；竞品分数取自各自博客）。
+
+**⚠️ 诚实弱点**：
+- **95% 的响应以 "Let me…" 类填充语开头**（AA）——0.39s 量的是第一声应答，有效内容到达更晚。这与官方设计一致（官方原文：先即时确认、后台并行完成）。延迟评测应同时记录「首声」与「首个有效陈述」两个口径
+- 官方博客正文只写自身提升、不写排名；配图中 τ-Voice 2.0 高于它的有 Phonic 1.1（87.1%）、LingX-Live-1（80.7%）、GPT-Live-1 Astra（80.4%）（the-decoder 读图）
+- token 单价与前代持平，但每小时成本比 3.8 Live Extended Thinking 高约 19%——思考档增加 token 消耗
+- Live Translate：起始最快（1.83 秒）、说话人相似度最高；但翻译质量（0.64 vs 0.66）与自然度（3.08 vs 3.23）略低于 Qwen 3.8 LiveTranslate，翻译中的持续延迟（S2S YAAL）4.81 秒，高于前代 4.00 秒与 OpenAI GPT-Realtime-Translate 4.43 秒（the-decoder 读 Google 对比图，非独立第三方）
+- Live API 开发者侧为 preview；会话上下文 128k；不支持缓存
+
+**技术亮点与独创性**（无已核实 🌟 首创）：
+
+| 亮点 | 分级 | 依据 |
+|------|------|------|
+| 首音频延迟 0.39s（>3× 改善） | ⚙️ 工程优化 | 机制未披露；AA 发现 95% 的响应以填充语开头，改善的是「第一声应答」而非有效内容到达 |
+| 单模型替代前代两款 + 实时模型内可调思考档 + 先应答后并行执行 | 🔧 组合创新 | 把文本模型的 thinking_level 范式迁移到实时音频；3.8 Live 世代需在两个模型间选；首创性待查证 |
+| 主动视频（场景变化时主动开口） | 🔧 组合创新，首创性待查证 | 官方仅称"公开榜单已报告分数中领先"，不等于能力首创 |
+| 2,000+ 预置音色、Tier 3 声音复刻 + 口头同意核验 | 📋 跟进对齐 | 声音复刻为业界成熟能力 |
+| 回声抑制 | ⚙️ 工程优化 | 解决模型拾取并重复翻译自身扬声器输出的工程问题 |
+
+**能力为什么更强**：官方点明语音 Agent 的固有取舍——快模型处理不了复杂请求，强模型让用户等待或听重复填充语。解法是思考档可调 + 即时确认后并行执行，属于**存量变强**（实时对话更快、复杂任务更可靠；τ-Voice 2.0 从 65.1% 升至 79.6%），主动视频属于向"无需提示即可介入"的交互形态扩展。
+
+**成本为什么更低**：**本次没有降价**——token 单价与 3.8 Live 完全相同，属于"加量不加价"。按小时成本反而上升约 19%（AA：$4.15 vs $3.50），原因是思考档增加 token 消耗。按单次成功任务粗算，τ-Voice 成功率 65.1% → 79.6% 的提升与每小时成本上升大致相抵（两项口径不同，仅作方向判断，非严格测算）。架构内禀降本无任何披露。
+
 ## Gemini 4 Neon（2026-11-18，Google 七周内第四款模型）
 
-> 来源：[AA 官方分析文章](https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain)（2026-11-18）
+> 来源：[Google 官方发布博客](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)（2026-11-18 发布、11-23 更新，2026-12-03 全文抓取）；[AA 官方分析文章](https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain)（2026-11-18）；AA 四模型对照为 2026-11-19 快照（经 [valyu](https://www.valyu.ai/blogs/gemini-4-neon-vs-carbon-vs-hydrogen-vs-argon) 转述，AA 官网直连未取）
 
 - **模型**：Gemini 4 Neon，Google 七周内第四款模型（Argon → Carbon → Hydrogen → Neon）
 - **公司**：Google
 - **时间**：2026-11-18 发布，发布即公开 API + Gemini Enterprise Agent Platform + Antigravity（Pro/Ultra）
 - **Benchmark**：AA Intelligence Index v5.0.1（xhigh）= **61，总榜第 3**（仅次 Fable 5.2 65、GPT-6.2 Astra 62）；比 Carbon（high）高 1 分；Coding Agent Index 59（Antigravity CLI，Carbon 55）；GDP.pdf 33.4%（+5pt）；AA-Briefcase 1700 Elo（Presentation Quality 1771 超 Sonnet 5.5 居首）
-- **定价**：$3/$15（Carbon 标准价 $4/$20 的 75 折）；cached $0.15（95% 折扣）
+- **定价**：标准价与缓存命中价见[定价概览](#定价概览)；成本对比统一采用标准列表价
 - **上下文**：1M tokens
 - **输入模态**：文本 + 图像 + 视频 + 语音
 - **推理强度**：effort 四档（low / medium / high / xhigh）
+
+**基本信息（官方博客）**：
+- Model ID `gemini-4-neon`；知识截止 2026-03（Model Card 搜索摘要）；输入文本 / 图像 / 音频 / 视频 / PDF，输出仅文本；最大输出 64K 同步 / 1M long decode（AI Studio 模型目录搜索摘要）
+- **血统**：Model Card 称 "adapted from Gemini 4 Carbon"（四个第三方来源一致引用，Model Card 页直抓仅取到导航，⚠️ 待直核）；同批第三方引述 Argon Model Card 称其"不是此前模型的改造或微调"——即 Argon 为独立训练、Hydrogen 与 Neon 为 Carbon 衍生
+- 可得性：Gemini API 付费档（AI Studio / Android Studio）、Gemini for business、Antigravity（付费 Pro / Ultra）、Gemini app（Pro / Ultra）；Neon for cyber 经 Fairwind 向受信防御者开放
+- **官方家族定位（原文小节 "Where Neon sits in the Gemini 4 family"）**：Carbon 负责最难的长程项目，Hydrogen 负责快速日常执行，Neon 在两者之间平衡深度与效率，面向"复杂且高频"的工作流；并明确 Neon 可在 Antigravity 中作为 Orchestrator 调度并行 Hydrogen 子代理
+
+**技术亮点与独创性**（本次无 🌟 首创）：
+
+| 亮点 | 分级 | 依据 |
+|------|------|------|
+| 同 AA 指数下速度与成本占优（high 档与 Carbon 同为 60，单任务成本低 32%） | ⚙️ 工程优化 | 机制官方未披露，无技术报告；血统为 Carbon 衍生，与 Hydrogen 蒸馏路线同构 |
+| 三模型编排：Neon 任 Orchestrator 调度 Hydrogen 子代理 | 🔧 组合创新 | 此前 Orchestrator 为 Carbon↔Hydrogen 单轨迹双向切换；本次新增"Neon 指挥 + Hydrogen 执行"拓扑 |
+| 可操控性（Agent Arena Index 第 2，1336 分，4,200+ 真实会话）、长会话上下文压缩可靠 | ⚙️ 工程优化 | 官方口径 |
+| 网络安全：SEC-bench Pro 90.5% SOTA、AutoBaxBench hard 档 76% SOTA、WebExploitBench v1.2 51.26% SOTA（成本约为一半）、CWE-bench v2 70.7%（较 Carbon +3.4%）、ExploitGym 用 Carbon 一半 token | ⚙️ 工程优化 | 能力更强且成本更低，但 cyber 领域并非 Neon 首创（先行者为 3.8 Flash Cyber / Carbon / Argon） |
+| Gray Swan IPI 0.0%（xhigh + 实时护栏） | 📋 跟进对齐（自家） | 官方原文 "matching the 0.0% attack success rate reached only by other Gemini models"；首创属 Carbon |
+| 四档思考 | 📋 跟进对齐 | Hydrogen 已先行加入 xhigh |
+
+**官方口径评测**（厂商自报，与独立评测不可混比）：
+- 编码：AA Coding Agent Index 58.6 总榜第 1；Terminal-Bench **4.1** 65.2%（官方自报；官方 4.1 榜 61.21%，Antigravity CLI·xhigh，见 [Benchmark 统一口径](../../ai-general-notes/benchmark-coding-agentic.md)）；FrontierCode 2.0 46.2%（默认 high 档）；SWE-sweep mini-SWE harness 12.8%，Antigravity harness 39.0%
+- 知识工作：Vals Index 第 2（70.9%）；Legal Research Bench 与 Tax Agent Bench 均 #1；Zapier AutomationBench 56.3% #1；Vending-Bench 2 $16,843 #1；Chartography 73.5%；Agents' Last Exam v1.1 75.8%
+- 科学推理：Terminal-Bench Science 70.5%、RiemannBench 84.0%、HLE-Diamond 71.3%（官方称 best in class）
+- 安全与对齐：Terminal-Bench 4.0 拒答率 1.98%、Terminal-Bench-Science 0%；TB 4.0 作弊率 0.0%；编码抄近路率 2.45%（Gemini 4 系最低）；失配动作率 0.09%；Agent 诚实评测通过率 99.2%；under-service 较 Carbon 再降 43%–56%，overreach 降 13%–35%
+
+**独立评测（Artificial Analysis，2026-11-19 快照，经 valyu 转述；AA 官网直连未取）——Gemini 4 四模型对照**：
+
+| 模型（评测档） | AA Intelligence Index v5.0.1 | AA Coding Agent Index（Antigravity CLI） | 编码任务均成本 | 输出速度 |
+|------|------|------|------|------|
+| Neon（xhigh） | 61（high 60 / medium 55 / low 44） | 58.64（#1） | $6.86 | 110 tok/s（high 101） |
+| Carbon（high） | 60（medium 58） | 55.47 | $9.75 | 56 tok/s |
+| Hydrogen（xhigh） | 54（high 51） | 52.32 | $4.45 | 170 tok/s（high 165） |
+| Argon（high） | 50（medium 48） | 45.50 | $6.84 | 66 tok/s |
+
+- 交叉验证：官方 Neon 博客称 xhigh = 61、Hydrogen 博客称 51 / 54，与上表一致
+- 首答案 token 时间（含思考，high 档）：Hydrogen 20.08s、Neon 40.64s、Argon 48.55s、Carbon 72.86s；xhigh 档 Hydrogen 45.22s、Neon 56.51s
+- AA 将 Neon xhigh 与 Hydrogen xhigh 标为 verbose：全套评测输出 283M / 304M tokens，对比 Carbon high 205M、Argon high 113M
+- Vals Index 2.2（2026-11-18 更新快照）：Neon 70.87%、Carbon 70.45%、Argon 69.39%、Hydrogen 68.49%
+
+**能力为什么更强**：因果链 = 多步指令跟随与可操控性提升 + 长会话上下文压缩可靠 + 减少冗余文件读取 → 在长时间、重工具调用的 Agent 工作流中端到端保持表现 → 复杂工程 / 分析 / 研究类高频工作流以接近旗舰的可靠性运行。属于**存量变强**（同类场景更快、更省），无增量解锁的新场景。
+
+**⚠️ 诚实弱点**：Vals HLAB-Vals-1.1 法律工作产出 19.6%，低于 Argon 27.1%（Argon 领先 7.5 点）；xhigh 档冗长，按输出计费的思考 token 显著高于 Carbon。
+
+**成本为什么更低**：
+- 定价事实：$3 / $15，标准列表价，无折扣。**比价口径**：较 Carbon / Argon 的标准价 $4 / $20 便宜 25%——该结论仅在标准价口径下成立，入门价 / 促销价不可作为比价基线
+- 架构内禀降本：AA Intelligence Index 全套单任务成本 Neon xhigh $6.44 vs Carbon $7.76；官方称 high 档较 Carbon 低 32%。机制未公开，血统为 Carbon 衍生，方向与 Hydrogen 蒸馏降本一致，但无技术报告支撑 → 标注"降本机制未公开"
+- 定价策略降本：$3 / $15 为标准列表价，非限时补贴；Carbon / Argon 按标准价计费后，在客观上放大了 Neon 的相对价格优势
 
 ## Gemini 4 Hydrogen（2026-11-12，当前 workhorse，Gemini 4 首个公开可得模型）
 
@@ -77,7 +213,7 @@
 - 知识截止：**2026-03**（Model Card snippet，与 Argon card 一致）
 - **thinking_level 四档**：low / medium / **high（默认）** / **xhigh（新增）**；默认档由 3.8 Flash 的 medium 上调至 high（官方指南 snippet）；官方警告 xhigh "can cause overthinking on simpler prompts"；Gemini app 仅暴露 low/medium/high，xhigh 限 API/Antigravity（felloai）；对照 Carbon/Argon 默认 medium、上限 high
 
-**定价**（官方博客 + [Cloud 定价页](https://cloud.google.com/model-garden/pricing) snippet）：**$1.50 输入 / $7.50 输出 per 1M tokens，全 1M 窗口 flat**（无长上下文加价）；缓存命中 $0.075（95% off），**仅隐式缓存**（≥4096 tokens 自动生效），不支持显式 cachedContents；思考 token 按输出计费；数据政策：免费档数据用于产品改进，付费档不用于改进
+**定价**（官方博客 + [Cloud 定价页](https://cloud.google.com/model-garden/pricing) snippet）：标准价与缓存命中价见[定价概览](#定价概览)；全 1M 窗口 flat，无长上下文加价；**仅隐式缓存**（≥4096 tokens 自动生效），不支持显式 cachedContents；思考 token 按输出计费；数据政策：免费档数据用于产品改进，付费档不用于改进
 
 **可用性**（官方博客 + felloai 引官方帮助页）：Gemini API 免费+付费 / AI Studio / Android Studio / Gemini for business / Gemini app（**Plus $4.99 起可手选**；免费用户仅 Auto 路由命中时用到，多数 prompt 走 Flash-Lite）/ **Google Search 全球全用户**（官方称 Search 史上最大模型升级，query fan-out 增强）/ Antigravity（付费 Pro/Ultra）/ Sheets；已成为 Gemini Managed Agents 中 Antigravity agent 的默认模型（felloai）
 
@@ -103,7 +239,7 @@
 - **AA 独立实测**：Intelligence Index high **51** / xhigh **54** vs 3.8 Flash high **31**（+20 点）；51 与 GPT-6.1 Terra 持平、超 Argon 50，低于 Carbon 60 / Sonnet 5.5 55（felloai 引 AA 2026-11-12 表）。输出速度 high ~236 tok/s、xhigh ~198 tok/s（AA，felloai/orcarouter 转述）；单任务成本 high **$1.87** / xhigh $3.16（AA providers 页直抓+交叉）；首答案 token high ~15–19s（AA 滚动窗口：14.96s 表值/18.89s FAQ 值）、xhigh ~41.1s vs 3.8 Flash ~17.1s（orcarouter 引 AA）
 - **官方口径**：TB 4.1 **57% vs 3.8 Flash 18.2%**（>3×）；任务完成 **2.5× 快**（high 默认档）；捏造声明 **-5×**（缺上下文时标记而非猜测）；工具调用失败/搜索空结果自适应；合作伙伴 graph/SQL/数据密集工作流 **2–2.8× 提速 + token -12~23%**
 - **领域领先项**（官方博客 + felloai 引 Google 对比表，混含厂商自跑/公开榜，不可与独立评测混比）：HLE-Diamond 58.8% 同级第一；Vals Tax Agent Bench 52.3% 总榜第一；Vals Legal Research Bench 55.8% 并列第一；AutomationBench-AA 76.1% 同级第一；MKA 53.4%；Agents' Last Exam v1.1 71.6%；SWE-sweep 13.5%（Sonnet 5.5 仅 3.1% / Terra 5.8%）；Chartography 66.6%；Vending-Bench 2 $14,549（高于 Sonnet $11,165 / Terra $9,107）；Agent Arena #5（arena.ai live）
-- **安全**（官方博客）：overreach -81%、under-service -79%、失配动作/任务抄近路 -12×、越权绕过可能性 -2×、内部 agent 诚实率 96.7%、Gray Swan IPI 抗性 2.3×、HealthBench Pro 误拒 <0.4%
+- **安全**（官方博客）：overreach -81%、under-service -79%、失配动作/任务抄近路 -12×、越权绕过可能性 -2×、内部 agent 诚实率 94%（官方博客 2026-11-16 更新版文本；此前记录的 96.7% 已更正）、Gray Swan IPI 抗性 2.3×、HealthBench Pro 误拒 <0.4%
 
 **⚠️ 诚实弱点**：
 - Google 自家对比表 10 项中 3 项输给 Claude Sonnet 5.5：**TB 4.1 57% vs 63.9%、OSWorld-2.1 77.6% vs 83.9%、TB-Science 0.1 51.4% vs 59.9%**——终端编码/计算机操控/科学任务仍是 Sonnet 强项
@@ -124,11 +260,6 @@
 - **两项显式报错**：⑤ minimal 思考档报错（3.8 Flash 同样报错，存量问题）；⑥ 同步输出上限 64K/hop，>64K 需 `background: true` **且** `max_output_tokens > 65536`（上限 1M − 输入），只设 background 不提 max_output_tokens 仍停 64K；max_output_tokens 现在约束 thinking+output 总和
 - **官方建议**：从 high 起步，xhigh 留给 high 解不出的多步问题；硬架构/调试/科学/安全审计用 Carbon。**迁移节奏**（orcarouter 建议）：agent/终端/长程负载可迁；聊天型/首字延迟敏感/显式缓存依赖者先做行为回归测试，按业务窗口安排
 
-**售前启示（阿里云视角）**：
-- Flash 档竞争口径从 $/M tokens 转向 **$/task**——Hydrogen 与 3.8 Flash 标准价持平，但单任务成本不同；对 Qwen Flash 档比价应引入 AA cost/task + 成功率口径，仅比单价会误判
-- "旗舰蒸馏 + 执行档定价 + 轨迹级路由"组合拳把 Carbon 锁进执行生态；百炼多模型编排与缓存亲和路由资产可对位叙事
-- Gemini 4 用户基础 + Search 全用户 = 分发优势；差异化强调 Qwen 开源可私有化部署、中国节点合规、中文能力
-
 ## Gemini 4 Carbon（2026-10-28 发布、2026-11-10 公开 API 开放，Gemini 4 世代第二个旗舰）🌟
 
 > 来源：[DataLearner 汇总](https://www.datalearner.com/ai-models/pretrained-models/gemini-4-carbon)（含 Google 发布表原始口径、AA/Vals 独立评测，2026-11-03 核实）；[Google 官方 GA 公告博客](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)（2026-11-10，一手，2026-11-13 全文抓取）。
@@ -136,10 +267,10 @@
 **基本信息**：
 - 2026-10-28 Google DeepMind 发布，Gemini 4 世代第二个模型（Argon 之后）；面向长期自主工程、编程与网络安全防御
 - **2026-11-10 公开 API 开放**（官方公告博客）：向所有付费开发者/企业开放（AI Studio / Gemini for business）；Google AI Ultra 订阅者可在 Antigravity / Gemini app / Search AI Mode 使用。首发（10-28）曾为 Fairwind 受限，现 **Fairwind Program 仅覆盖 "Carbon for cyber" 无护栏版**（受信防御者申请制）——售前可承诺公开付费 API，无护栏版仍不可承诺
-- 官方定位（11-10 博客）："our strongest model"；**Argon 仍是多数软件工程与知识工作的首选**，Carbon 面向测试智力极限的最难任务（复杂多步编码/调试、开放式科学研究），比 Argon 消耗更多 token 做彻底探索、深度推理与扩展验证循环
+- 官方定位（11-10 博客，**Argon 11-13 弃用前的历史口径，非当前选型建议**）："our strongest model"；当时称 Argon 仍是多数软件工程与知识工作的首选，Carbon 面向测试智力极限的最难任务（复杂多步编码/调试、开放式科学研究），比 Argon 消耗更多 token 做彻底探索、深度推理与扩展验证循环
 - 规格（第三方口径，待 Google 确认）：1M 上下文 + 最大输出 1M（Vals 评测配置）；文本+图像+音频+视频输入 → 文本；默认 high 思考档；参数量未公布；公开 API model ID [⚠️ 待补充]
 
-**定价**：标准价 $4 输入 / $20 输出 / 缓存 $0.20（=输入价 5%）。生产预算按标准价测算。
+**定价**：标准价与缓存命中价见[定价概览](#定价概览)。生产预算按标准价测算。
 
 **2026-11-10 GA 公告新增事实**（官方公告博客）：
 - **榜单与成本**：CursorBench 4.0 / Perplexity WANDR / Zapier AutomationBench 均 #1，单任务成本比次优外部模型低 2×+；MKA 榜 #2 且平均单任务成本比榜首低 6×+（**MKA 为 Google 与 Artificial Analysis 共建的新基准**——非完全独立第三方，成绩解读需带此折扣）
@@ -150,9 +281,10 @@
 
 **独立评测与榜首**：
 - **AA Intelligence Index v5.0 = 60**（2026-11-08 首页 live 值，当时 #1/76；10-28 宣布新榜首时为 59；⚠️ 2026-11-09 AA 收录 Claude Fable 5.2 = 65（v5.0.1）登顶，Carbon 退居其次）：Claude Opus 5.5 59、GPT-6 Astra 57、Gemini 4 Argon 50、Claude Fable 5.1 49。⚠️ AA 指数随新模型发布重校准，下方 Google 发布对比表保留 10-28 原始口径（59/58/57），跨时间引用需注明查询日期
+- 官方 tbench 4.1 榜 Terminal-Bench 64.55%（Antigravity CLI·high，2026-12-02 快照）
 - AA Coding Agent Index v2.0 = 59（Antigravity CLI）、AA-Briefcase 1609 Elo、AA-Omniscience v1.1 = 54（正确率 58%、幻觉率 11%）
 - 标准价下 AA 实测 **$7.76/task**（比 Opus 5.5 max $10.04 低约 23%）、约 123K output tokens/task
-- Vals Index v2.2 = 70.36%（#2/28）
+- Vals Index v2.2 = 70.45%（2026-11-18 更新快照；10 月发布时口径 70.36%、当时 #2/28）
 
 **Google 发布对比表（原始口径，不同 harness/评测者不可混比）**：
 
@@ -169,9 +301,21 @@
 
 **安全能力（最大亮点）**：SEC-bench Pro 88.2%、CWE-bench v1 71.0%、ExploitGym 54.8%（10h 预算；安全评测无护栏运行）；Gray Swan 间接提示注入攻击成功率 **0.0%**（Argon 为 0.7%）；内部安全代码生成成功率超 Argon 两倍（Google 内部口径，非独立排名）。
 
-**与 Argon 的关系**：世代内旗舰接棒——AA v5 指数 Carbon 60 vs Argon 50；Argon 的 🌟 1M 输出上限与 AA 最低幻觉率（15%）仍是差异化规格。两者均已公开可得（Argon 10-13 GA [⚠️ 第三方信源] / Carbon 11-10 API 开放）；官方口径 Argon 仍是多数软件工程与知识工作首选，Carbon 面向最难任务。注意：Hydrogen（adapted from Carbon）AA high 51 已超 Argon 50，见 Hydrogen 专章。
+**与 Argon 的关系（发布时定位，非当前选型建议）**：世代内旗舰接棒——AA v5 指数 Carbon 60 vs Argon 50；Argon 的 🌟 1M 输出上限与 AA 最低幻觉率（15%）仍是差异化规格。Argon 后于 2026-11-13 被官方弃用、12-15 起生效，Carbon 11-10 API 开放；11-10 官方博客中“Argon 仍是多数软件工程与知识工作首选”的说法仅保留为弃用前历史口径。注意：Hydrogen（adapted from Carbon）AA high 51 已超 Argon 50，见 Hydrogen 专章。
 
-## Gemini 4 Argon（2026-09-30，Gemini 4 世代首发旗舰）🌟
+## Gemini 3.5 Flash-Lite（2026-07-21，现役轻量档）
+
+> 来源：[Google Blog — Introducing Gemini 3.6 Flash, 3.5 Flash-Lite, and 3.5 Flash Cyber](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-6-flash-3-5-flash-lite-3-5-flash-cyber/)（2026-07-21，官方一手）。Gemini 4 世代无 Flash-Lite 档，轻量档仍由本型号承担。
+
+- **速度/价格**：350 output tok/s（AA 实测，3.5 系最快）；标准价与缓存待补充项见[定价概览](#定价概览)
+- **能力跃升**（vs 3.1 Flash-Lite）：GDM-MRCR v2 72.2% vs 60.1%；GDPval-AA v2 1140 vs 642（双方均无 TB 4.1 榜单记录）
+- **越级表现**：多项 Agent/Coding 评测超 3 Flash（SWE-Bench Pro 54.2% vs 49.6%；OSWorld-Verified 74.0% vs 65.1%）；Computer Use 内置
+- **定位**：可配置 thinking level，低档跑高并发低时延任务，高档处理多步 subagent 工作负载；Gemini app 免费档主力
+
+## 历史型号：Gemini 4 Argon（已弃用，2026-12-15 起生效）🌟
+
+<details>
+<summary>展开查看发布时定位、历史评测与弃用细节；不作为当前选型推荐</summary>
 
 > 来源：[Google 官方博客](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/)（2026-09-30，Kavukcuoglu 署名）、[felloai 汇总](https://felloai.com/gemini-4-argon/)（AA/Vals/LMArena 第三方数据、Fairwind 细节、Bloomberg 内部质疑报道）；2026-10-09 合并入库。GA 状态 2026-11-13 更新：[digitalapplied](https://www.digitalapplied.com/blog/gemini-4-argon-generally-available-migration) 与 [felloai Hydrogen 汇总](https://felloai.com/gemini-4-hydrogen/) 一致报 10-13 公开 GA，官方 Model Card 页发布日期 10-13，官方 11-10 Carbon 博客口径佐证。
 
@@ -182,9 +326,11 @@
 - 定位 "our next era of frontier intelligence"：real-world software engineering、enterprise knowledge work（法律/金融）、cybersecurity defense、creative writing；"built to sustain deep reasoning across complex, long-horizon workflows"
 - 规格：**输出上限 1M tokens**（上代 64K，行业最高）；上下文 1M（Artificial Analysis 口径）；文本+图像输入（AA 列表另含 video/speech 输入）。**Model Card 已发布**（页面发布日期 2026-10-13，原"未发 model card"口径已过时）；知识截止 2026-03（Hydrogen 素材确认与 Argon card 一致）；官方 API model ID [⚠️ 待补充]
 
-**访问状态（2026-11-13 更新）**：首发（09-30）仅 Fairwind Program（650+ 合作伙伴：政府/国家 cyber 机构、医疗·电信·能源·金融关键基础设施运营商、核心技术平台、防御性 benchmark 学术实验室；需钓鱼抗性 MFA、禁转售），Fairwind 伙伴与 Google 内部团队获**无 cyber 护栏版** + CodeMender 集成，并参与美国政府自愿 pre-release 审查。**2026-10-13 公开 GA**（digitalapplied/felloai 第三方一致 + 官方 Model Card 页发布日期 10-13；官方 11-10 Carbon 博客 "Carbon joins Argon in our family of frontier models across our products" 佐证）[⚠️ GA 日期为第三方信源，官方 changelog 未直核]。Gemini app 中 Argon 为 Pro 档（$19.99）前沿模型，Ultra 亦含（felloai 引官方帮助页）。Fairwind 无护栏版仍面向受信防御者——**公开版售前可承诺，无护栏版仍不可承诺**。
+**已弃用（2026-12-03 更新）**：官方 Gemini API changelog / deprecations 页（搜索摘要，页面直抓 403 未取全文）将 `gemini-4-argon` 列入弃用表——**2026-12-15 起不可在 AI Studio 选择，API 请求自动路由**（摘要截断；路由目标第三方称 Carbon，待直核）；弃用表记 "gemini-4-argon, October 13, 2026, No shutdown date announced"。公告时点 2026-11-13（第三方），即上线后约一个月、Neon 发布前五天。官方未解释原因；[GitHub community discussion #213105](https://github.com/orgs/community/discussions/213105)（2026-11-14）无官方答复。可观察事实：AA 指数被 Hydrogen（51）与 Neon（60）超越；Vals 法律工作产出仍为全家族第一（27.1%）。「性价比位置消失」为推断，非官方口径。**售前口径：Argon 不再可作为可承诺的长期选型，存量调用 12-15 起需做回归。**
 
-**定价**：标准价 **$4 输入 / $20 输出 per 1M tokens（与 Opus 5.5 同价）**，cached 95% off。生产预算按标准价测算。
+**访问状态（2026-11-13 更新）**：首发（09-30）仅 Fairwind Program（650+ 合作伙伴：政府/国家 cyber 机构、医疗·电信·能源·金融关键基础设施运营商、核心技术平台、防御性 benchmark 学术实验室；需钓鱼抗性 MFA、禁转售），Fairwind 伙伴与 Google 内部团队获**无 cyber 护栏版** + CodeMender 集成，并参与美国政府自愿 pre-release 审查。**2026-10-13 公开 GA**（digitalapplied/felloai 第三方一致 + 官方 Model Card 页发布日期 10-13；官方 11-10 Carbon 博客 "Carbon joins Argon in our family of frontier models across our products" 佐证）（2026-12-03：官方弃用表列 "gemini-4-argon, October 13, 2026"，上线日期获官方佐证）。Gemini app 中 Argon 为 Pro 档（$19.99）前沿模型，Ultra 亦含（felloai 引官方帮助页）。Fairwind 无护栏版仍面向受信防御者——弃用前口径为「公开版售前可承诺、无护栏版不可承诺」；2026-11-13 起公开版亦不再作为可承诺的长期选型（见上文已弃用段）。
+
+**定价**：标准价 **$4 输入 / $20 输出 per 1M tokens（与 Opus 5.5 同价）**，cached $0.20（缓存命中为输入价 95% off）。生产预算按标准价测算。
 
 **技术亮点与独创性**：
 1. 🌟 **首创｜1M token 单响应输出上限**（行业首个；此前行业最高 128K——Claude/GPT 系，Gemini 3.x 为 64K）+ 配套 **Long Decode Continuation** API（超长输出暂停/续传，防请求超时）——此前无同类：输出上限从未被作为主打规格突破。专为"单次轨迹完成长程任务"设计：全库代码迁移、超长法律文书、数小时连续推理
@@ -204,104 +350,24 @@
 
 **与 Hydrogen 的关系（2026-11-13 更新）**：Hydrogen（adapted from Carbon）AA high 51 已超 Argon 50，且 🌟 1M 输出经其 long decode 下放公开档——Argon 的差异化收窄至单轮深度推理与最低幻觉率；官方定位仍称 "Argon remains the ideal choice for the majority of software engineering and knowledge work"（11-10 Carbon 博客）。AA 单任务成本 Argon 标准价 $9.95 vs Hydrogen $1.87（felloai 引 AA 2026-11-12 表）。
 
-## Gemini 3.8 Flash / 3.8 Flash Cyber（2026-09-02，workhorse 已由 4 Hydrogen 接棒，仍在售）
+**被 Neon 超越与弃用（2026-12-03 更新）**：Neon（Carbon 衍生）AA high 60 / xhigh 61，远超 Argon 50；编码任务均成本 $6.86 与 Argon $6.84 基本持平而能力高一个档位，输出速度 110 tok/s 对 66 tok/s（AA 2026-11-19 快照）。Argon 仅存的结构性差异是 1M 单响应输出上限与最低幻觉率；法律工作产出仍领先全家族（Vals HLAB-Vals-1.1 27.1% vs Neon 19.6%）。弃用事实与售前口径见本专章开头「已弃用」段。
 
-> 来源：[Google Blog — Introducing Gemini 3.8 Flash and 3.8 Flash Cyber](https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/)（2026-09-02，官方一手）；2026-11-03 合并入库
->
-> ⚠️ **2026-11-12 workhorse 已由 Gemini 4 Hydrogen 接棒**（官方开发者指南 "Recommended upgrade from Gemini 3.8 Flash and earlier Gemini 3 and 2.5 models"）；无退役日期、API 仍在售；标准价 $1.50/$7.50 与 Hydrogen 同价；Gemini app 已不再列出。迁移陷阱见 Hydrogen 专章。以下为发布时历史记录。
+</details>
 
-**基本信息**：
-- 2026-09-02 发布（3.7 后三周、六周内第三个 Flash）；官方口径 "Gemini 3.8, our best reasoning and coding model yet, at the same speed and low cost of 3.7"
-- **3.8 Flash**：most intelligent workhorse model——软件工程、agentic 任务与专业领域多步推理显著提升；标准价 $1.50/$7.50
-- **3.8 Flash Cyber**：最强网络安全模型，经 Fairwind Program 向受信防御者开放
-- 训练：长程 agentic loops 递归评估与精炼底层模型 + 网络安全高要求领域严格训练，驱动共享核心能力提升（官方口径）
+## 历史模型：Gemini 3.x Flash 线（2026-05 ~ 2026-09）
 
-**关键评测**：
-- HLE-Verified **54.9%**（官方）；Vals Finance Agent V2 与 Harvey's Legal Agent Benchmark 超 3.7 Flash 及其他前沿模型（官方）
-- DeepSWE v1.1 **73.7%**（vs Opus 5 74.0%，第三方 tmtpost/36kr 口径；官方图为"超越大多数更大前沿模型"）；Terminal-Bench 4.0 **19.09%**（官方 tbench 榜单，mini-SWE-agent·high；Vals 独立 harness 19.70%）——旧 TB 2.1 口径的 89.4% 已停用
-- Gray Swan prompt injection 鲁棒性大幅跃升（官方）；CBRN + cyber offense 防护（Frontier Safety Framework）
+> ⚠️ 半年内 workhorse 五代更迭（3.5 Flash → 3.6 Flash → 3.7 Flash → 3.8 Flash → 4 Hydrogen，05-19 → 11-12），3.6 Flash 仅存活三周。本节为压缩存档，逐项 benchmark 与发布时叙事已删，展开记录见各 Model Card（参考资料）与 Changelog 2026-07-27 / 08-17 / 11-03 条目。**3.8 Flash / 3.7 Flash 仍在售**，不建议新项目选用。
 
-**核心设计 "works harder"**：复杂任务执行更多推理步骤、迭代调用工具——高档位下 token 消耗可能增加；**效率优先场景可用低 effort 档或继续用 3.7 Flash（官方 fully supported）**。API 沿用 `thinking_level` 三档枚举（替代 thinking_budget）。
+| 模型 | 发布 | 状态 | 标准价（输入 / 输出） | 规格 | 核心信息 |
+|------|------|------|---------------------|------|----------|
+| **3.8 Flash** | 2026-09-02 | 已由 4 Hydrogen 接棒（11-12）；无退役日期、API 仍在售，Gemini app 已不列出 | $1.50 / $7.50 | 1M 输入 / 64K 输出（分离预算）；`thinking_level` 三档，默认 medium | AA high 31；TB 4.1 18.18%（官方 tbench 4.1 榜）；DeepSWE v1.1 73.7%；HLE-Verified 54.9%。设计 "works harder"：复杂任务执行更多推理步骤，高档位 token 消耗增加 |
+| **3.7 Flash** | 2026-08-13 | 仍官方 fully supported，效率优先负载可选 | $1.50 / $7.50 | 1M / 64K；默认 medium | DeepSWE 65.3%（3.6 为 49.0%）；**API 断代变更自此起**：`thinking_level` 取代 `thinking_budget`、`temperature` / `top_p` / `top_k` 废弃、服务端 `previous_interaction_id`、移除 prefilled assistant turns |
+| **3.6 Flash** | 2026-07-21 | 发布三周即被 3.7 取代 | $1.50 / $7.50（输出价由 $9.00 下调） | — | DeepSWE 49%；OSWorld-Verified 83.0%，Computer Use 内置工具；输出 token 效率较 3.5 Flash -17%（AA Index） |
+| **3.5 Flash** | 2026-05-19 | 已被 3.6 Flash 取代 | $1.50 / $9.00（缓存 $0.15） | 1M / 64K；知识截止 2026-01 | 首次在 Agent/Coding 负载上超越自家上代 Pro（GDPval-AA 1656 vs 3.1 Pro 1314）；2026-06-24 率先内置 Computer Use |
 
-**3.8 Flash Cyber 实战**：CyberGym 前沿级自主漏洞发现（超 3.5 Flash Cyber 与更大前沿模型）；内部 20 语言漏洞发现成功率 >70%；CWE-Bench（Collinear）修复 pass@1 **47.2%**（对照前沿模型 47.8%，成本显著更低）；Chrome 团队正确补丁数为更大商用模型 **2.6×**；Wiz 内部渗透测试 recall +7.5–9.7%、成本 1/2.3–1/5.2；Google Cloud VR 团队 <2 小时发现关键基础漏洞
-
-**可用性**：Gemini API（AI Studio / Android Studio）、Gemini Enterprise、Antigravity、Stitch；消费者 Google AI Pro / Ultra（Gemini app、Search AI Mode、Sheets）
-
-## Gemini 3.7 Flash（2026-08-13 发布；workhorse 已由 3.8 接棒，仍支持效率优先负载）
-
-> 来源：[Google Blog — Introducing Gemini 3.7 Flash](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/)、[DeepMind Model Card](https://deepmind.google/models/model-cards/gemini-3-7-flash/)；2026-08-17 合并入库
-
-**基本信息**：
-- Model ID：`gemini-3.7-flash`；官方定位 "most intelligent workhorse model yet for coding and agents"（中档主力，非旗舰）
-- 距 3.6 Flash（2026.07.21）仅三周发布；上下文维持 1M 未扩展，能力提升来自后训练（RL）而非模型扩大（素材分析）
-- 技术规格：1M tokens 上下文 / 最大输出 64K；输入文本+图像+音频+视频，输出文本；知识截止 2026 年
-
-**定价** [来源: blog.google + Google AI Studio]：标准价 **$1.50 输入 / $7.50 输出 per 1M tokens**。历史阶段性低价不纳入本知识库。
-
-**Benchmark（vs 3.6 Flash）** [来源: blog.google 官方 + miraflow.ai 分析]：
-
-| 基准 | 测量维度 | 3.6 Flash | 3.7 Flash | 提升 |
-|------|---------|-----------|-----------|------|
-| DeepSWE v1.1 | 长程编码（抗污染） | 49.0% | **65.3%** | +16.3 |
-| FrontierCode 1.1 Main | 意图推断编码 | 34.4% | **43.6%** | +9.2 |
-| WebDev Arena Elo | 人类盲评 Web 开发 | 1538 | **1588** | +50 |
-| GDP.pdf | 复杂文档理解 | 22.0% | **34.0%** | +12.0 |
-| AutomationBench | 多步工作流自动化 | 17.0% | **30.4%** | +13.4 |
-
-**关键 API 变化** [来源: Google AI for Developers 文档]：
-1. **`thinking_level` 取代 `thinking_budget`**：三值枚举（low / medium / high）——low 延迟敏感（实时对话、事件响应）；medium 默认（复杂编码与 Agent 工作流）；high 极端困难任务（数学、复杂编码，延迟与 token 开销显著增加）
-2. **`temperature` / `top_p` / `top_k` 已废弃**
-3. **服务端 `previous_interaction_id`**：对话状态服务端保存，客户端仅发送新 turn，大幅降低多轮 Agent 会话的输入 token 开销
-4. **移除 prefilled assistant turns**
-
-**部署与生态**：已部署至 Gemini Spark（Google 个人 AI Agent，覆盖 160+ 国家）与 Antigravity（Agent-first 编码环境）
-
-> **Why 值得关注**：三周点更新 + 标准价口径下的性能提升；`thinking_level` 三值枚举是推理控制新范式——从"猜 token 预算"到"选任务难度"，与 DeepSeek / GLM 的 `reasoning_effort` 三级化同向（见 [推理深度控制](../../ai-general-notes/reasoning-effort.md)）
-
-## Gemini 3.6 Flash / 3.5 Flash-Lite / 3.5 Flash Cyber（2026-07-21 发布）
-
-> 来源：[Google Blog — Introducing Gemini 3.6 Flash, 3.5 Flash-Lite, and 3.5 Flash Cyber](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-6-flash-3-5-flash-lite-3-5-flash-cyber/)，Gemini API changelog 确认 3.6 Flash / 3.5 Flash-Lite 当日 GA
->
-> ⚠️ 2026-08-13 起 3.6 Flash 已被 3.7 Flash 取代（仅存活三周）；3.5 Flash-Lite / 3.5 Flash Cyber 仍为现役
-
-### 3.6 Flash：新一代 workhorse，叙事从"快"转向"高效可靠的企业 Agent 主力"
-
-官方口径："production AI agents 需要更高 token 效率、更低时延、更可靠的表现"——核心卖点不再是峰值分数，而是**单位 Agent 任务成本**：
-
-| 维度 | 3.6 Flash | vs 3.5 Flash |
-|------|-----------|--------------|
-| 输出 token 效率 | 减 17%（AA Index），DeepSWE 场景最高减 65% | 推理步骤与工具调用次数同步减少 |
-| 定价 | $1.50 输入 / **$7.50 输出** /1M tokens | 输入持平，输出降价 17%（原 $9.00） |
-| Coding 精度 | DeepSWE 49%（更少非预期代码编辑/执行循环） | 3.5 Flash 37% |
-| ML 研究 | MLE Bench 63.9% | 3.5 Flash 49.7% |
-| Computer Use | OSWorld-Verified 83.0%，内置 client-side 工具 | 3.5 Flash 78.4% |
-| 知识工作 | GDPval-AA v2 1421（Hebbia/Harvey 反馈多模态文档解析/图表分析/报告起草能力突出） | 3.5 Flash 1349 |
-
-- **安全**：携带增强版 Frontier Safety 防护（CBRN + 网络攻击滥用），抗越狱能力提升同时降低良性用途拒答率
-- **可用性**：Gemini API（AI Studio / Android Studio）、Antigravity、Gemini Enterprise Agent Platform、Gemini App
-- 客户背书：Figma、Harvey、Hebbia、JetBrains
-
-> **Why 这个叙事重要**：Google 把 Flash 线从"便宜跑量"升级为"企业 Agent 主力"，token 效率成为与分数并列的一等公民指标——Agent 多轮调用下，输出 token 减 17% + 输出单价降 17% 的叠加效应对单任务成本的影响远大于 benchmark 提升。这与 StepFun Step 3.7 Flash 的"agent efficiency"路线同向，印证行业竞争焦点从智力上限转向效率前沿。
-
-### 3.5 Flash-Lite：高吞吐 Agent 扩展层
-
-- **速度/价格**：350 output tok/s（AA 实测，3.5 系最快），$0.30 输入 / $2.50 输出 /1M tokens
-- **能力跃升**（vs 3.1 Flash-Lite）：GDM-MRCR v2 72.2% vs 60.1%；GDPval-AA v2 1140 vs 642（TB 旧版 2.1 相对值已按全库规则停用；双方均无 TB 4.0 数据）
-- **越级表现**：多项 Agent/Coding 评测超 3 Flash（SWE-Bench Pro 54.2% vs 49.6%；OSWorld-Verified 74.0% vs 65.1%）
-- **定位**：可配置 thinking level，低档跑高并发低时延任务，高档处理多步 subagent 工作负载；官方示例中与 3.6 Flash 组成 master-worker 多 Agent 编排；已开始接入 Google Search
-
-### 3.5 Flash Cyber：安全垂直专用（限定开放）
-
-基于 3.5 Flash 微调的网络安全模型，在 CodeMender 中以多 Agent 协作产出合并报告，CyberGym 达前沿竞争力。因双用途风险，**仅向政府与受信任伙伴限额试点**，售前场景不可承诺获取。
-
-## 上代模型存档：Gemini 3.5 Flash（已被 3.6 Flash 取代）
-
-> 发布 2026.05.19（Google I/O 2026），API Model ID `gemini-3.5-flash`。以下仅保留仍有参考价值的结论，详细 benchmark/定价历史数据见 [3.5 Flash Model Card](https://deepmind.google/models/model-cards/gemini-3-5-flash/) 及 Changelog 2026-06-09 版本。
-
-- **历史意义**：首次打破"Pro=难题, Flash=跑量"二分法——Agent/Coding 负载上 Flash 首次超越自家上代 Pro（GDPval-AA 1656 vs 3.1 Pro 1314，Finance Agent v2 +14.9），奠定了 3.6 Flash "workhorse" 叙事的基础
-- **关键参数**：1M 输入 / 64K 输出，$1.50/$9.00（缓存 $0.15），知识截止 2026.01
-- **Computer Use 起源**：2026.06.24 率先在 3.5 Flash 上成为内置工具（此前仅独立 Gemini 2.5 computer use 模型），现已成为 Flash 线标配（3.6 Flash / 3.5 Flash-Lite 均内置）；安全机制：prompt injection 对抗训练 + 敏感操作显式确认 + 间接注入自动停止，建议配合沙箱与 human-in-the-loop
-- **遗留弱点**（下方"诚实弱点"章节数据即基于 3.5 Flash 实测）：密集长上下文回忆与极难学术推理仍输 3.1 Pro
+- 3.8 Flash → Hydrogen 的六项迁移陷阱见 Hydrogen 专章；3.7 起的 API 断代变更延续至 3.8 Flash 与 Hydrogen
+- `thinking_level` 的推理控制范式意义见 [推理深度控制](../../ai-general-notes/reasoning-effort.md)
+- 3.8 Flash Cyber（2026-09-02）与 3.5 Flash Cyber（2026-07-21，基于 3.5 Flash 微调、CodeMender 多 Agent 合并报告）的评测数据见上方「专用模型」注
 
 ## 适用场景
 
@@ -310,12 +376,12 @@
 | 场景 | 推荐模型 | 说明 |
 |------|----------|------|
 | 多模态企业知识库 | Hydrogen / Carbon | Hydrogen MKA 53.4% / Agents' Last Exam 71.6%（官方）；深度推理与最难任务选 Carbon |
-| Agent 规模化部署 | Hydrogen（效率优先可低档或 3.8 Flash） | workhorse，$1.50/$7.50 flat；AA $1.87/task vs 3.8 Flash $7.77；Orchestrator 搭配 Carbon 再省 24% quota |
-| 高吞吐批量/subagent 扩展 | 3.5 Flash-Lite | 350 tok/s，$0.30/$2.50，适合 agentic search/文档处理高并发；app 免费档主力 |
-| 复杂推理/学术难题 | Carbon / Argon | 公开可得旗舰（3.1 Pro 上代仍可调用）；HLE-Diamond Hydrogen 58.8% 同级第一，最难任务 Carbon |
-| 实时音视频交互 | Omni Flash | 原生端到端音频/视频理解 |
+| Agent 规模化部署 | Hydrogen（效率优先可低档或 3.8 Flash） | workhorse；AA 单任务成本优于 3.8 Flash；Orchestrator 搭配 Carbon 可进一步降低 quota，数值见专章 |
+| 高吞吐批量/subagent 扩展 | 3.5 Flash-Lite | 350 tok/s，适合 agentic search/文档处理高并发；标准价见定价概览 |
+| 复杂推理/学术难题 | Carbon / Neon | 公开可得旗舰（3.1 Pro 上代仍可调用）；Neon HLE-Diamond 71.3%、Terminal-Bench Science 70.5%（官方自报）；最难任务 Carbon |
+| 实时音视频交互 | Gemini 4 Live / Omni Flash | Gemini 4 Live（2026-12-02）：单模型可调思考档、支持图像 / 视频输入与主动视频，Live API 开发者侧 preview；Omni Flash 为此前原生音视频模型 |
 | 代码辅助 | Hydrogen | TB 4.1 57%（3.8 Flash 18.2%）、AA 51/54；终端编码/计算机操控仍 Sonnet 5.5 更强（Google 自家表） |
-| 前沿旗舰（公开可得） | 4 Carbon 🚩 / 4 Argon | AA v5.0 = 60（Carbon，2026-11-08 曾榜首、现 Fable 5.2 登顶，见 benchmark 统一口径）；Carbon 11-10 API 开放 / Argon 10-13 GA [⚠️ 第三方信源]；Fairwind 仅限无护栏 cyber 版 |
+| 前沿旗舰（公开可得） | 4 Carbon 🚩 / 4 Neon | AA v5.0.1：Neon xhigh 61 / Carbon high 60（Carbon 2026-11-08 曾榜首、现 Fable 5.2 登顶，见 benchmark 统一口径）；Carbon 11-10 API 开放；Argon 已弃用（12-15 起生效）；Fairwind 仅限无护栏 cyber 版 |
 | Google Workspace AI | Hydrogen（Sheets） | Gemini in Sheets 已接入 Hydrogen（官方）；Gmail/Docs 历史为 3.1 系内嵌 |
 
 ## 平台交付方式
@@ -326,11 +392,11 @@ Gemini 通过 **Gemini Enterprise Agent Platform** 统一交付（见 [`vertex-a
 |------|------|------|
 | **Gemini API / AI Studio** | `google.genai` | 快速原型、单次推理、个人开发者 |
 | **Agent Platform** | `vertexai`（原 Vertex AI API） | 企业级 Agent 构建、生产部署、治理优化 |
-| **Gemini App / Search AI Mode** | 消费者界面 | App：Hydrogen 自 Plus $4.99 起可手选（免费用户仅 Auto 路由，多数 prompt 走 Flash-Lite），Pro 加 Argon、Ultra 加 Carbon；Search：2026-11-12 起 Hydrogen 全球全用户（官方称 Search 史上最大模型升级） |
+| **Gemini App / Search AI Mode** | 消费者界面 | App：Hydrogen 自 Plus $4.99 起可手选（免费用户仅 Auto 路由，多数 prompt 走 Flash-Lite），Ultra 加 Carbon；Neon 对 Pro / Ultra 开放；Pro 历史曾提供 Argon，但 Argon 已弃用；Search：2026-11-12 起 Hydrogen 全球全用户（官方称 Search 史上最大模型升级）；2026-12-02 起 Gemini 4 Live 上线 Gemini app，并在数周内推开到 Search Live |
 | **Antigravity 2.0** | 独立桌面 Agent IDE | Agent 开发者，对标 Claude Code / Cursor |
 
 > **新产品/能力**：
-> - **Antigravity 2.0**：独立桌面 Agent 开发环境，支持并行子 Agent 执行、定时任务（后台自动化）、CLI + SDK，与 AI Studio / Android / Firebase 集成。Gemini CLI 用户可迁移至 Antigravity CLI。**Orchestrator**（2026-11-12）：单轨迹内 Carbon/Argon↔Hydrogen 动态双向切换（Ultra 得 Carbon+Argon 版、Pro 得 Argon 版）；**/swarm**（11-10 预览）：并行 agent 团队，上线数日即数万 swarm。
+> - **Antigravity 2.0**：独立桌面 Agent 开发环境，支持并行子 Agent 执行、定时任务（后台自动化）、CLI + SDK，与 AI Studio / Android / Firebase 集成。Gemini CLI 用户可迁移至 Antigravity CLI。**Orchestrator**（2026-11-12 发布时口径）：单轨迹内 Carbon/Argon↔Hydrogen 动态双向切换；Argon 后续已弃用，存量配置需核对当前控制台。**/swarm**（11-10 预览）：并行 agent 团队；2026-11-18 起 Neon 可在 Antigravity 中作为 Orchestrator 调度并行 Hydrogen 子代理（官方博客）。
 > - **Managed Agents**：单次 API 调用即可启动完整 Agent（推理 + 工具调用 + 代码执行），隔离 Linux 环境，跨调用持久化。2026-11-12 起其 Antigravity agent 默认模型为 Hydrogen（felloai）。
 > **Gemini Spark**：个人 AI Agent，7×24 运行；3.7 Flash 发布后已部署至 Spark（覆盖 160+ 国家）与 Antigravity。
 
@@ -352,12 +418,21 @@ Gemini 通过 **Gemini Enterprise Agent Platform** 统一交付（见 [`vertex-a
 | 弱点 | 说明 |
 |------|------|
 | 128k 密集上下文回忆 | MRCR v2 · 128k 输 3.1 Pro 7.6 分，"塞满 128k 全部精准回忆"场景慎用 |
-| 学术推理 | Humanity's Last Exam 输 4.2 分、ARC-AGI-2 输 5.0 分（3.5 Flash vs 3.1 Pro 历史数据），极难学术问题选 Carbon/Argon（3.5 Pro 已官方搁置） |
+| 学术推理 | Humanity's Last Exam 输 4.2 分、ARC-AGI-2 输 5.0 分（3.5 Flash vs 3.1 Pro 历史数据），极难学术问题选 Carbon / Neon（3.5 Pro 已官方搁置） |
 
-> 📌 **Gemini 3.5 Pro 确认搁置（更新 2026-11-13）**：原预计 2026.06 发布，多次跳票后，Kavukcuoglu 于 2026-09-24 公开确认 "took a little bit of a step back"——重心转向 Flash 线与 Gemini 4。售前沟通中不应承诺 3.5 Pro。**Gemini 4 世代已全面公开**：Argon 09-30 发布 / 10-13 GA [⚠️ 第三方信源]、Carbon 10-28 发布 / 11-10 API 开放、Hydrogen 11-12 接棒 workhorse（Flash 品牌在 4 代退役，3.8 Flash 仍在售无退役日期）。
+> 📌 **Gemini 3.5 Pro 确认搁置（更新 2026-11-13）**：原预计 2026.06 发布，多次跳票后，Kavukcuoglu 于 2026-09-24 公开确认 "took a little bit of a step back"——重心转向 Flash 线与 Gemini 4，不应承诺 3.5 Pro。Gemini 4 当前型号与可用性见顶部主推表；Argon 已进入历史型号，不再作为新项目推荐。
 
 ## 参考资料
 
+- [Google Blog — Introducing Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)（2026-11-18，官方一手）
+- [Google Blog — Introducing Gemini 4 Live and Gemini 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/)（2026-12-02，官方一手）
+- [Gemini API deprecations / changelog](https://aistudio.google.com/docs/deprecations)（官方，Argon 弃用；页面直抓 403，仅搜索摘要）
+- [Gemini Developer API pricing](https://aistudio.google.com/docs/pricing)（官方，仅搜索摘要）
+- [AA Speech to Speech 榜单](https://artificialanalysis.ai/speech-to-speech)（直连超时，数值经 alphasignal 转述）
+- [GitHub community discussion #213105 — Why is Gemini 4 Argon being deprecated?](https://github.com/orgs/community/discussions/213105)（2026-11-14，第三方，无官方答复）
+- [the-decoder — Gemini 4 Live 发布报道](https://the-decoder.com/google-launches-real-time-audio-models-gemini-4-live-and-gemini-4-live-translate/)（2026-12-02，含 Google 对比图竞品读数）
+- [alphasignal — Gemini 4 Live Answers Voice Calls in 0.39 Seconds](https://alphasignal.ai/news/google-s-gemini-4-live-answers-voice-calls-in-0-39-seconds)（2026-12-02，转述 AA 数据与填充语发现）
+- [valyu — Gemini 4 Neon vs Carbon vs Hydrogen vs Argon](https://www.valyu.ai/blogs/gemini-4-neon-vs-carbon-vs-hydrogen-vs-argon)（2026-11-19，AA 快照与定价表转述；其"Argon 未弃用"一条已被官方 changelog 推翻）
 - [Google Blog — Introducing Gemini 4 Hydrogen](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/)（2026-11-12，官方一手）
 - [Google Antigravity Blog — Gemini 4 Hydrogen and Orchestrator](https://antigravity.google/blog/gemini-4-hydrogen-in-google-antigravity/)（2026-11-12，官方一手）
 - [Google Blog — Gemini 4 Carbon is now available](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)（2026-11-10，官方一手，Carbon GA）
@@ -385,6 +460,8 @@ Gemini 通过 **Gemini Enterprise Agent Platform** 统一交付（见 [`vertex-a
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：3.8 Flash 改引官方 4.1 榜；移除 Neon「仅 4.1 不可并列」例外，补 Neon / Carbon 官方 4.1 榜值 |
+| 2026-12-03 | 合并 Gemini 4 世代复核素材：新增 Live 专章、更新 Neon 评测并修正 Argon 生命周期；同日完成可读性重构——摘要与主推表瘦身、新增统一定价概览、家族能力按型号限定、Argon 历史内容折叠；路由目标等待直核项保留 |
 | 2026-11-24 | 校验修复：清理 Carbon/3.7/3.8 Flash 入门价、促销期与免费试用表述，仅保留标准价口径；历史任务成本标注待复核 |
 | 2026-11-23 | 校验修复（knowledge-verification-2026-11-23）：新增 Gemini 4 Neon 专章（11-18 发布，AA v5.0.1 xhigh=61 总榜第 3，$3/$15，七周内第四款）；主推表与头部同步收录 Neon；index.md / README.md mindmap 同步代号 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：3.8 Flash 改引官方榜单 TB 4.0；3.5 Flash-Lite / 3.1 Flash-Lite 旧版 TB 相对量停用 |
