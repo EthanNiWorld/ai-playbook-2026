@@ -1,6 +1,6 @@
 # 智谱 AI（Zhipu AI）公司分析报告
 
-> 最后更新: 2026-11-18
+> 最后更新: 2026-12-03
 > **数据时效说明**：财务与运营数据综合截至 2026 年 5 月公开披露，模型矩阵与技术演进已同步至 2026 年 11 月口径。智谱已于 2026 年 1 月 8 日港交所主板上市（股票代码 02513.HK，证券简称智谱），获 **"全球大模型第一股"** 称号。财务数据以招股书与 2025 年报为主，仍存在部分媒体估算成分，**使用前请务必交叉验证**。文中已标注可信度分级。
 
 ## 一、公司概况
@@ -286,7 +286,7 @@
 | **GLM-5** | 2026.02 | 744B MoE 旗舰；**首次集成 DeepSeek Sparse Attention**（竞对开源技术反哺） | 📋 跟进对齐（注意力机制） | SWE-bench Verified 开源 SOTA，比肩 Claude Opus 4.5；TB 旧版 2.0 分数已按全库规则停用[reference:11] |
 | **GLM-5.1** | 2026.04 | Progressive Alignment 后训练（阶梯型策略切换）；10 万张华为昇腾 910B 全程训练（完全无 NVIDIA） | 🔧 组合创新（长程对齐）+ ⚙️ 工程优化（国产算力） | 全球唯一 8 小时级持续工作开源模型；训练侧自主可控里程碑[reference:16] |
 | **GLM-5.2** | 2026.06 | Solid 1M 无损上下文（数月扩展 1M Coding Agent 训练环境）；IndexShare 稀疏注意力复用（1M 下 FLOPs 降 2.9×）；RL 从 GRPO 切回 critic-based PPO（Slime 框架） | 🔧 组合创新 | 长程任务开源 SOTA；1M 上下文推理成本显著下降[reference:17] |
-| **GLM-5.3** | 2026.08 | 同基座后训练 Scaling（GLM-5/5.1/5.2/5.3 四代共享 ~743B 基座仅改后训练）；自动化环境合成流水线（研究 Agent → 环境合成 → 验证器 → RL 奖励） | 🔧 组合创新 | 单代 Terminal-Bench 数量级跃升（现统一口径 TB 4.0 41.82%），证明后训练 Scaling 远未见顶；网络安全能力涌现（2,436 个真实漏洞）[reference:18] |
+| **GLM-5.3** | 2026.08 | 同基座后训练 Scaling（GLM-5/5.1/5.2/5.3 四代共享 ~743B 基座仅改后训练）；自动化环境合成流水线（研究 Agent → 环境合成 → 验证器 → RL 奖励） | 🔧 组合创新 | 单代 Terminal-Bench 数量级跃升（现统一口径 TB 4.1 41.21%），证明后训练 Scaling 远未见顶；网络安全能力涌现（2,436 个真实漏洞）[reference:18] |
 | **GLM-5.3-Flash** | 2026.08 | 官方称**首个稀疏+线性混合注意力开源前沿模型**；IndexPool 索引器池化、mHC 流形约束超连接；30T 多模态语料从头预训练（系列首个原生多模态）；10 万张国产芯片推理软硬协同 | 🌟 首创（官方称，混合注意力开源首发） | 注意力计算量降 3.01×、KV 缓存降 4.44×；¥0.8/¥2.8 极致价位（架构 + 国产芯片 + 开源套利约束三层降本）[reference:19][reference:20] |
 
 ### 技术方向研判
@@ -383,7 +383,7 @@
 - [reference:15] 量子位/澎湃 — 历年收入 0.57/1.25/3.13/7.24 亿元
 - [reference:16] 智谱研究文档 — GLM-5.1 Progressive Alignment、8 小时级长程任务、10 万张昇腾 910B 训练（zhipuai.cn/zh/research/157）
 - [reference:17] 智谱官方博客/技术博客 — GLM-5.2 Solid 1M 无损上下文、IndexShare、RL 从 GRPO 切回 PPO（zhipuai.cn/zh/research/161 + z.ai/blog/glm-5.2）
-- [reference:18] 智谱研究博客 — GLM-5.3 同基座后训练 Scaling、Terminal-Bench（发布时 3.0 口径；现统一引 TB 4.0 41.82%）、安全能力涌现（zhipuai.cn/zh/research/162）
+- [reference:18] 智谱研究博客 — GLM-5.3 同基座后训练 Scaling、Terminal-Bench（发布时 3.0 口径；现统一引 TB 4.1 41.21%）、安全能力涌现（zhipuai.cn/zh/research/162）
 - [reference:19] 智谱研究博客 — GLM-5.3-Flash 稀疏+线性混合注意力开源首发、IndexPool/mHC、320B-A18B、30T 多模态预训练（zhipuai.cn/zh/research/163）
 - [reference:20] Artificial Analysis — GLM-5.3-Flash 独立评测（AA 57、输出速度与冗长实测）
 
@@ -391,4 +391,5 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：GLM-5.3 两处 TB 引用改官方 4.1 榜 |
 | 2026-11-18 | 校验修复：产品矩阵、战略章节与里程碑同步 GLM-5.3 系列当前主推口径，补齐头部日期并更新页脚时效 |

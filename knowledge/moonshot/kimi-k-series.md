@@ -1,6 +1,6 @@
 # Kimi K 系列模型
 
-> 最后更新: 2026-11-30
+> 最后更新: 2026-12-03
 > 所属厂商: 月之暗面（Moonshot AI）
 > 产品类别: MaaS
 
@@ -36,7 +36,7 @@
 - **定价**（官方，datalearner 转述）：标准版 $2 输入 / $10 输出（¥13/¥68）；缓存读取 $0.20（¥1.30）；缓存写入 5 分钟 $2（¥13）/ 1 小时 $4（¥26）；高速版 $4/$20（¥26/¥136），官方称同等智能、速度约 2–3×，缓存读取同价。人民币与美元为两区域实际标价而非汇率换算
 - **百炼缓存用量透出**（compatible-mode 非流式实测，北京 workspace 端点，2026-11-30）：命中量在 `usage.prompt_tokens_details.cached_tokens` 与响应头 `x-dashscope-usage-cached-tokens` / `x-msh-usage-cached-tokens` 两处可见。不传参数走隐式缓存，前缀 ≥2048 token、间隔 ≥10s 才命中（实测约 2471 token 输入命中 2048）。传 `prompt_cache_options: {"mode":"implicit","ttl":"5m"}` 后额外返回写入量（`cache_write_tokens`、`cache_creation_input_tokens`、`cache_creation.ephemeral_5m_input_tokens`，同前缀重放命中 2460）；`ttl` 改 `1h` 则计入 `ephemeral_1h_input_tokens` 并重新写入。注意：带/不带 `prompt_cache_options` 是两套独立缓存、互不共享；`mode: explicit` 被静默接受但无写入字段，行为同不传。2026-11-13 实测时写入字段与 `x-msh-*` 头均未透出，属近期网关变更。缓存写入在百炼侧的计费口径未核实，以官方定价页为准 [来源: 本库实测脚本 test_kimi_k3_cache_stream_protocol.py]
 - **开放权重**：官方承诺 2026-11-04 前发布完整权重，已按期兑现。**HF 仓库 `moonshotai/Kimi-K3.1-Pro` 2026-11-02~11-05 上线**，Safetensors 格式含 8-bit 量化版本；许可证为 **Kimi K3.1 Pro License**（MIT-style，非 K3 的 Modified MIT）；模型卡描述 "open-weight, natively multimodal agentic model, 3T-class"。**Artificial Analysis 当前仍标 Proprietary，确认为收录滞后**（2026-11-23 多源交叉验证）
-- **评测**：官方与 AA 独立双口径数据（TB 4.0、HLE、GDPval 等）统一收录于下方「Benchmark 对比」节，此处不重复
+- **评测**：官方与 AA 独立双口径数据（TB 4.1、HLE、GDPval 等）统一收录于下方「Benchmark 对比」节，此处不重复
 
 ### Kimi K3（2026 年 7 月，旗舰）
 
@@ -124,7 +124,7 @@
 
 | Benchmark | Kimi K3.1 Pro | 对比参照 | 来源 |
 |-----------|---------------|----------|------|
-| Terminal-Bench 4.0（Claude Code; max） | **60.91%**（官方 tbench 榜单，2026-11-19）；厂商自报 **65.7%** | Claude Opus 5.5 64.85%、GPT-6 Astra 58.18%（官方榜单）；Kimi 官方比较图口径为 Opus 5.5 66.4% / Astra 58.2% | 官方榜单 + 官方发布材料 |
+| Terminal-Bench 4.1（Claude Code; max） | **59.70%**（官方 tbench 4.1 榜，2026-12-02 快照）；厂商自报 **65.7%**（TB 4.0） | Claude Opus 5.5 65.76%、Claude Fable 5.2 65.76%、GPT-6.2 Astra 62.12%（官方 4.1 榜）；Kimi 官方比较图口径为 Opus 5.5 66.4% / Astra 58.2%（TB 4.0 自报） | 官方榜单 + 官方发布材料 |
 | HLE Full（w/ tools; max） | **70.0%** | — | 官方发布材料 |
 | OSWorld V2.1（max） | 79.6% | — | 官方发布材料 |
 | GDPval-AA v2.1（Elo） | **1846**（95% 区间 1820–1872） | AA 自测值与官方图一致 | Artificial Analysis |
@@ -138,14 +138,14 @@
 
 | Benchmark | Kimi K3 | 对比参照 | 来源 |
 |-----------|---------|----------|------|
-| Terminal-Bench 4.0（官方榜单） | **22.42%**（OpenRouter 提交·max）；Vals 独立 harness 17.17% | Claude Opus 4.8 23.64%、Qwen3.8-Max 26.97%；K2.6 未公布（4.0 无记录） | 官方 tbench 榜单 + Vals AI |
+| Terminal-Bench 4.1（官方榜单） | **23.03%**（Claude Code·max）；Vals 独立 harness 17.17% | Claude Opus 4.8 23.64%、Qwen3.8-Max 26.97%；K2.6 未公布（4.1 无记录） | 官方 tbench 榜单 + Vals AI |
 | GDPval-AA v2（Elo，独立评测） | **1668**，全球第 3 | Claude Fable 5 1750、GPT-5.6 Sol (max) 1743；Claude Sonnet 5 (max) 1607；K2.6 为 1191 | Artificial Analysis |
 | Intelligence Index（综合） | 57，第 3 | 与 Opus 4.8 / GPT-5.5 同档，落后 GPT-5.6 一档 | Artificial Analysis |
 | Frontend Code Arena（Elo） | **1679，#1** | Claude Fable 5 1631；K2.6 由第 18 名跃升 17 位 | arena.ai |
 | FrontierSWE（方案规划型） | 81.2 | Claude Fable 5 86.6 / GPT-5.6 Sol 71.3 | 官方技术博客 |
 | DeepSWE（精准执行型） | 67.3 | mini-SWE-agent harness | 官方技术博客 |
 
-> K3 代际跃升最大维度：GDPval +477 Elo（vs K2.6）。Terminal-Bench 按全库 2026-11-20 规则只用 TB 4.0（K3 官方榜单 22.42%），旧 TB 2.1 时期的 +19.1pt 与 88.3/85.0 两个口径均不再引用；K2.6 无 4.0 数据，跨代 TB 差值需同基准复测。SWE-bench Verified / LiveCodeBench / Tau2 / AIME 官方称“开源领先”，具体分数待 2026-07-27 技术报告 [⚠️ 待补充]。
+> K3 代际跃升最大维度：GDPval +477 Elo（vs K2.6）。Terminal-Bench 按全库 2026-12-03 规则只用 TB 4.1（K3 官方 4.1 榜 23.03%），旧 TB 2.1 时期的 +19.1pt 与 88.3/85.0 两个口径均不再引用；K2.6 无 4.1 数据，跨代 TB 差值需同基准复测。SWE-bench Verified / LiveCodeBench / Tau2 / AIME 官方称“开源领先”，具体分数待 2026-07-27 技术报告 [⚠️ 待补充]。
 
 ### Kimi K2.6 vs 主流模型
 
@@ -158,7 +158,7 @@
 | Toolathlon | 50.0 | **54.6** | 47.2 | 48.8 | 27.8 |
 | OSWorld-Verified | 73.1 | **75.0** | 72.7 | — | 63.3 |
 | **编码** |  |  |  |  |  |
-| Terminal-Bench 4.0 | 未公布 | 未公布 | 未公布 | 2.73%（Gemini 3.1 Pro，官方榜单） | 未公布 |
+| Terminal-Bench 4.1 | 未公布 | 未公布 | 未公布 | 2.73%（Gemini 3.1 Pro，官方 4.1 榜） | 未公布 |
 | SWE-Bench Pro | **58.6** | 57.7 | 53.4 | 54.2 | 50.7 |
 | SWE-Bench Verified | 80.2 | — | 80.8 | **80.6** | 76.8 |
 | **推理** |  |  |  |  |  |
@@ -218,6 +218,7 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 
 | 日期 | 变更内容 |
 |------|---------|
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：K3.1 Pro / K3 改引官方 4.1 榜（自报值并列标注）；K2.6 等无记录者同步 |
 | 2026-11-30 | 实测补充：K3.1 Pro 百炼 compatible-mode 缓存用量透出——写入字段与 `x-msh-*` 响应头已开始返回，清除 11-13“写入字段不透出”口径；带/不带 `prompt_cache_options` 为两套独立缓存；`mode: explicit` 静默接受未生效；计费口径待核实 [来源: test_kimi_k3_cache_stream_protocol.py] |
 | 2026-11-23 | 校验修复（knowledge-verification-2026-11-23）：K3.1 Pro 权重开放状态解除 [⚠️ 待确认]——HF 仓库 2026-11-02~11-05 上线，Kimi K3.1 Pro License（MIT-style），多源交叉确认 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：K3.1 Pro TB 补官方榜单值（自报值并列保留）；K3 改引 TB 4.0并删除 TB 2.1 双口径行；K2.6 等无 4.0 数据者标未公布 |

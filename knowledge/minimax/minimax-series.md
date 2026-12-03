@@ -1,6 +1,6 @@
 # MiniMax M 系列模型
 
-> 最后更新: 2026-11-20
+> 最后更新: 2026-12-03
 > 所属厂商: MiniMax（稀宇科技）
 > 产品类别: MaaS
 > 状态: Published
@@ -47,7 +47,7 @@
 - **场景**：Agentic Coding、长程 Agent 任务、论文复现、CUDA 算子优化、自主训模型
 - **特点**：
   1. **MSA 稀疏注意力**：100 万上下文下每 token 计算量仅为上代 1/20，Prefill 加速 9.7x，Decode 加速 15.6x，比 Flash-Sparse-Attention/flash-moba 快 4 倍以上 [来源: minimaxi.com/blog/minimax-m3]；技术原理详见 [MSA 论文解读](msa-sparse-attention.md)（arXiv:2606.13392）
-  2. **前沿 Coding/Agent**：SWE-Bench Pro 59.0%（> GPT-5.5, > Gemini 3.1 Pro，低于 Opus 4.8 的 69.2% [来源：ai-native-expert 2026-06-02]）、Terminal Bench 2.1 66.0%、MCP Atlas 74.2%、Claw-Eval 全模型 #1 [来源: minimaxi.com/blog/minimax-m3]
+  2. **前沿 Coding/Agent**：SWE-Bench Pro 59.0%（> GPT-5.5, > Gemini 3.1 Pro，低于 Opus 4.8 的 69.2% [来源：ai-native-expert 2026-06-02]）、Terminal-Bench 4.1 7.58%（官方 4.1 榜；发布时 TB 2.1 66.0% 为旧版口径，已停用）、MCP Atlas 74.2%、Claw-Eval 全模型 #1 [来源: minimaxi.com/blog/minimax-m3]
   3. **原生多模态**：OmniDocBench 超过 Gemini 3.1 Pro、SVG-Bench 超过 Opus 4.8 [来源: minimaxi.com/blog/minimax-m3]
   4. **长程自主能力**：自主运行 12h 复现 ICLR 获奖论文（18 次 commit + 23 张图表）、24h CUDA 算子优化（9.4x 加速）、12h 自主训模型（PostTrainBench 0.37） [来源: minimaxi.com/blog/minimax-m3]
   5. **定价（分两档）**：≤512K 输入 ¥4.2/M 输出 ¥16.8/M；512K–1M 输入 ¥8.4/M 输出 ¥33.6/M [来源: finance.sina.com.cn]
@@ -94,7 +94,7 @@
 
 | 能力 | 说明 |
 |------|------|
-| **Agentic Coding（M3）** | SWE-Bench Pro 59.0%（> GPT-5.5, > Gemini 3.1 Pro）、Terminal Bench 2.1 66.0% [来源: minimaxi.com/blog/minimax-m3] |
+| **Agentic Coding（M3）** | SWE-Bench Pro 59.0%（> GPT-5.5, > Gemini 3.1 Pro）、Terminal-Bench 4.1 7.58%（官方 4.1 榜） [来源: minimaxi.com/blog/minimax-m3] |
 | **Agentic Coding（M2.7）** | SWE-Pro 56.22%，追平 GPT-5.3-Codex；可完成端到端完整项目交付、Bug 定位 |
 | **MSA 稀疏注意力（M3）** | 1M 上下文计算量降为上代 1/20，Prefill 9.7x / Decode 15.6x 加速 [来源: minimaxi.com/blog/minimax-m3] |
 | **原生多模态（M3）** | 图片 + 视频输入 + Computer Use；OmniDocBench > Gemini 3.1 Pro [来源: minimaxi.com/blog/minimax-m3] |
@@ -121,7 +121,7 @@
 | 场景 | 推荐模型 | 说明 |
 |------|----------|------|
 | 复杂 Agentic 任务 / 网络安全 | M3.1-Flash | 百炼官方推荐场景；五档思考深度、约 170 tok/s、百炼 ¥1/¥4 |
-| Agentic Coding（重度） | M3 | SWE-Bench Pro 59.0%，Terminal Bench 2.1 66.0% |
+| Agentic Coding（重度） | M3 | SWE-Bench Pro 59.0%，Terminal-Bench 4.1 7.58%（官方 4.1 榜） |
 | 长程自主任务 | M3 | 12h 论文复现、24h CUDA 优化、自主训模型 |
 | 多模态 Agent（Computer Use） | M3 | 原生图片/视频输入 + 桌面操作 |
 | 整仓库代码审查 | M3 / M2.7 | 100 万 token 上下文支持完整代码库分析 |
@@ -198,6 +198,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：M3 三处 TB 2.1 发布时分数改引官方 4.1 榜值（上次修订漏改） |
 | 2026-11-20 | 校验修复：清理限时促销/免费额度等营销性信息，定价保留官方标准列表价口径 |
 | 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：M3.1-Flash 官方平台价经 minimax.io 博客摘要多源确证，解除“官方 403 待核实”并补缓存价；补“新加坡节点未上架”标注；M3 限时 7 天 5 折活动改历史口径；OpenRouter 临时5折当前状态标观察项；Changelog 折叠最早 1 条 |
 | 2026-11-03 | 校验修复+补研（knowledge-verification-2026-11-03）：新增 M3.1-Flash 小节并转为已发布（09-27 Preview / 10-21 百炼 API，规格定价见正文）；M3 Pro / H3.1 保留路线图；厂商背景限制行同步 |

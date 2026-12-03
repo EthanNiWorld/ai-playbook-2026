@@ -1,6 +1,6 @@
 # OpenAI GPT-6 系列模型
 
-> 最后更新: 2026-11-20
+> 最后更新: 2026-12-03
 > 所属厂商: OpenAI
 > 产品类别: MaaS
 > 状态: Published
@@ -46,7 +46,7 @@
 
 #### 能力增强（vs GPT-5.6 Sol / 竞品）
 
-- **存量变强**：AutomationBench 41.4（Sol 18.1 的 2.3×；Fable 5.1 31.4、Opus 5 26.9）；BenchCAD 95.9%；ScreenSpot-Pro 92.7%；Terminal-Bench 4.0 57.7%（Fable 5.1 55.8）；Agents' Last Exam 59.3
+- **存量变强**：AutomationBench 41.4（Sol 18.1 的 2.3×；Fable 5.1 31.4、Opus 5 26.9）；BenchCAD 95.9%；ScreenSpot-Pro 92.7%；Terminal-Bench 4.0 57.7%（官方自报；官方 4.1 榜 60.30%。Fable 5.1 55.8）；Agents' Last Exam 59.3
 - **增量解锁**：①生产级 computer use（表单/CRM/前端 QA/KiCad PCB/Blender 跨软件）②Critical 级攻防能力（经 Daybreak 门控向防御者开放）③1M 级长上下文 agent 记忆（Codex 跨窗口笔记）
 - ⚠️ **制衡点（第三方口径，售前引用必备）**：AA Intelligence Index v4.1.1（发布时口径）**61.2，落后 Fable 5.1 65.7 / Opus 5 63.1 / Fable 5 62.1**；HLE with tools 57.2% 落后 Fable 5.1 65.0%（官方正文未提该行）；DeepSWE v1.1 74.1% 落后 Meta Muse Spark 1.3 75.4% 与 Gemini 4 Argon 77.9%；FrontierCode 1.1 Main/Extended 均落后 Claude 系——**"世界最智能"是 OpenAI 自家表格口径，独立指数不支持**。2026-11 最新 AA v5 口径（2026-11-08 查询）下 Astra 为 **57**（低于 Gemini 4 Carbon 60 / Claude Opus 5.5 59，与 K3.1 Pro 46 / Qwen3.8 Max 45 相比仍居前列）；AA 指数随新模型发布重新校准，跨时间引用需注明口径
 - ⚠️ **交付形态注意**：默认生产版有 cyber 安全检查（直接阻断而非暂停复核）；Mia Glaese 提示发布初期会有与安全无关的误伤性 slowdowns/pauses/blocks
@@ -144,11 +144,10 @@
 - **cyber 护栏收紧**：生产键拒绝更紧，防御者待 Daybreak 准入；官方 cyber 图表为分类器关闭口径
 - 闭源、国内不可直连；AA 62 仍落后 Fable 5.2 65——"最强"为自家表格口径
 
-#### 竞争格局与售前启示（阿里云视角）
+#### 竞争格局
 
 - AA v5.0.1 头部：Fable 5.2 65 > GPT-6.2 Astra 62 > Gemini 4 Carbon 60 > Opus 5.5 59 ≈ GPT-6.2 Sol 57；OpenAI 占 Cost per Task 帕累托前沿大部分点位（与 Anthropic/Meta 分享）、Output Token per Task 前沿几乎独占（AA）
-- 对 Qwen4-Max（AA v5.0.1 43，SG $1.5/$4.5）：绝对分差 ~19 分，但单价约为 6.2 Astra 的 1/5～1/9——性价比叙事继续锚定"每任务成本×场景够用"，不在绝对智力榜正面硬拼；6.2 Sol $2/$10 使 workhorse 档价差收窄、竞争加剧
-- 产品信号：**xhigh 即满血**（max 多 2.4× token 不多得分）——effort 营销应引导"够用档"，与百炼 thinking_budget 叙事同构
+- 产品信号：**xhigh 即满血**（max 档多耗 ~2.4× 输出 token、不多得分）
 
 ## 核心能力与限制
 
@@ -169,11 +168,9 @@
 
 | 限制项 | 具体值 | 说明 |
 |--------|--------|------|
-| 旗舰价格 | $8/$40（6.2 Astra） | 对齐 Fable 5.2 锚点价、未声明永久价 |
 | 权限自觉性 | Luna coding-deception 28.7% | 官方明示权限边界必须由 harness 强制 |
 | 分阶段发布 | Daybreak 门控 | Astra 高级 cyber 能力受限访问；发布初期有误伤性 slowdowns/pauses/blocks |
-| 访问 | 需翻墙 | 国内无法直接访问；闭源不可自托管 |
-| 独立指数 | AA v5.0.1（2026-11-18 查询）6.2 Astra 62 仍落后 Fable 5.2 65 | "世界最智能"为自家口径；历史口径数据见各专章 |
+| 部署形态 | 闭源 | 不可自托管；国内访问限制见 GPT-6.2 专章「缺陷与制衡点」 |
 
 > 6.2 幻觉率、Coding Agent Index 回退等缺陷数据统一收录于上方 GPT-6.2 专章「缺陷与制衡点」。
 
@@ -198,7 +195,7 @@
 
 | 场景 | 推荐模型 | 说明 |
 |------|----------|------|
-| 旗舰推理 / 最难任务 | GPT-6.2 Astra | AA v5.0.1 62 总榜第二；科学工作流最强（Terminal-Bench-Science 0.1 第一）；Critical cyber 经 Daybreak |
+| 旗舰推理 / 最难任务 | GPT-6.2 Astra | AA v5.0.1 62 总榜第二；科学工作流最强（Terminal-Bench-Science 0.1 第一）；Critical cyber 经 Daybreak；TB 4.1 官方榜 62.12%（Codex·max，2026-12-02 快照） |
 | 专业交付物（幻灯片/表格/文档/长程任务） | GPT-6.2 Astra | 后训练对准专业交付物，一次通过率升、评审轮次降（详见 6.2 专章） |
 | 交互式 / agentic coding | GPT-6.2 Sol | FrontierCode 2.0 近 Astra、成本约 1/5；缓存解耦 |
 | 批量 Agent / 自动化工作流（成本敏感） | GPT-6.1 Terra | 性价比档；官方称可媲美 Astra、单价 1/10，速度快约 3× |
@@ -229,6 +226,8 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：GPT-6 Astra / GPT-6.2 Astra 补官方 4.1 榜值（自报 TB 4.0 值保留并标注） |
+| 2026-12-03 | 清理：移除「竞争格局与售前启示（阿里云视角）」节中的我方打法与营销引导内容，小节精简为纯竞争格局；核心限制移除价格与独立指数项（分别见定价概览与专章评测数据），访问项并入部署形态 |
 | 2026-11-20 | 校验修复：清理限时促销/免费额度等营销性信息，定价保留官方标准列表价口径 |
 | 2026-11-18 | 清理：移除已删除竞品文档的场景链接，避免断链 |
 | 2026-11-18 | 合并：新增 GPT-6.2 Astra/Sol 专章并接任主推，GPT-6 Astra / Sol / 6.1 Sol 转上一代（原专章保留）；定价/场景/参考资料同步。官方发布页仍 403（经官方社区公告一手交叉）；6.2 上下文/最大输出/知识截止/none 档/Ultrafast 关系待核实。同日精简：6.2 数据去重收敛至专章（汇总表改指引）、Changelog 按规范压缩 |

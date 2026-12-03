@@ -1,6 +1,6 @@
 # Doubao-Seed-2.1
 
-> 最后更新: 2026-11-20
+> 最后更新: 2026-12-03
 > 所属厂商: 字节跳动 / ByteDance Seed
 > 产品类别: MaaS
 > 状态: Published
@@ -57,7 +57,7 @@ Doubao-Seed-2.1 是字节跳动面向 Coding + Agent 场景打造的大模型系
 
 | Benchmark | Pro | 对标竞品 |
 |-----------|:---:|---------|
-| Terminal-Bench 4.0 | 未公布（260628 及 260915 均无） | GPT-5.5 / Claude Opus 4.7 / Gemini 3.1 Pro 均无 4.0 记录；旧 TB 2.1 对比（71.0 vs 73.8 / 71.7 / 70.7）已按全库规则停用 |
+| Terminal-Bench 4.1 | 未公布（260628 及 260915 均无） | GPT-5.5 / Claude Opus 4.7 均无 4.1 榜单记录，Gemini 3.1 Pro 2.73%（官方 4.1 榜）；旧 TB 2.1 对比（71.0 vs 73.8 / 71.7 / 70.7）已按全库规则停用 |
 | SWE-bench Pro | **57.5** | GPT-5.5: 58.6, Claude Opus 4.7: 64.3, Gemini 3.1 Pro: 54.2 |
 | NL2Repo-Bench | 表现良好 | 自然语言→仓库级代码改动 |
 | Code Arena Frontend | #8 (1539 Elo) | 前端开发 |
@@ -185,6 +185,7 @@ Doubao-Seed-2.1 是字节跳动面向 Coding + Agent 场景打造的大模型系
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：Coding 基准表 TB 行改 4.1 口径，Gemini 3.1 Pro 补官方 4.1 榜值 |
 | 2026-11-20 | 合并：inbox Qwen4-Max / Doubao 对比素材 - 补充 Lite 与 Evolving 滚动口径，确认 Pro 稳定快照边界；当前代竞品对照改为引用 Qwen 主文档，第三方 Lite 价格未作为标准价收录 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：Coding 基准表的 TB 2.1 对比行改为 4.0 口径（当前版未公布），旧竞品 TB 2.1 数据停用 |
 | 2026-11-10 | 竞品口径升级：竞品快速对照表、SUMMARY 竞品行与不适用场景替代方案中的 Qwen3.7-Max 替换为 Qwen3.8-Max（TB 2.1 86.6 / SWE-Pro 67.7，Qwen 官方博客；定价 ¥12/¥36 与 3.7 同价经百炼定价页 2026-11-10 核实；视觉为 API 实测口径）；Claude Opus 4.7 列保留未核实 |

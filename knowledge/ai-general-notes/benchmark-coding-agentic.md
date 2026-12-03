@@ -1,6 +1,6 @@
 # AI Agent Benchmark 三维度评估框架
 
-> 最后更新: 2026-11-24
+> 最后更新: 2026-12-03
 > 领域: AI Engineering / AI Coding
 > 状态: Published
 
@@ -19,7 +19,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 | 层级 | Benchmark | 交互方式 | 核心能力 | 典型场景 |
 |------|-----------|----------|----------|----------|
 | 代码层 | SWE-bench Pro | 纯 CLI（读 repo → 生成 patch） | 跨文件代码修改 | AI Coding 工具 |
-| 终端层 | Terminal-Bench（当前 4.1，统一对比仍用 4.0） | CLI 终端（多步命令执行） | 系统操作能力 | DevOps/SRE |
+| 终端层 | Terminal-Bench 4.1（全库统一对比口径） | CLI 终端（多步命令执行） | 系统操作能力 | DevOps/SRE |
 | 图形层 | OSWorld-Verified | GUI 桌面（鼠标/键盘/屏幕理解） | 图形界面操作 | RPA/Computer Use |
 
 三层共享底层能力（长上下文理解 + 工具调用 + 多步规划），交互界面逐层升级。
@@ -65,7 +65,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 - 核心人物：John Yang 等（SWE-bench 核心贡献者）
 - 定位：评估 AI Agent 在真实终端环境中的操作能力（系统管理、安全、ML 训练等）
 - 内置 canary GUID 检测数据泄漏
-- 版本沿革（tbench.ai 发布日期）：**4.1**（2026-11-09，仅对 4.0 试次重新评分，无 agent 侧变更）→ **4.0**（2026-08-28，66 道真实工作类任务，重标资源、修正 19 题、移除 8 题，与 3.0 不可比）→ 3.0（2026-07-30，74 题 / 7 领域，曾以 FrontierBench 名义发布）→ 2.1（2026-05-06，89 题）→ 2.0（2025-11-07）/ 1.0（2025-05-19）。跨模型统一对比用 4.0；旧版仅作历史存档
+- 版本沿革（tbench.ai 发布日期）：**4.1**（2026-11-09，题集与 4.0 相同的 66 题，用加固验证器对 4.0 已存试次重评分，无 agent 侧变更；全库统一对比口径）→ **4.0**（2026-08-28，66 道真实工作类任务，重标资源、修正 19 题、移除 8 题，与 3.0 不可比）→ 3.0（2026-07-30，74 题 / 7 领域，曾以 FrontierBench 名义发布）→ 2.1（2026-05-06，89 题）→ 2.0（2025-11-07）/ 1.0（2025-05-19）。跨模型统一对比用 4.1；旧版仅作历史存档
 
 ### 3. OSWorld-Verified
 
@@ -129,49 +129,62 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 3. 都做了抗污染设计，保持了区分度
 4. 互补而非重叠：两者同时高 = 全能型 Coding Agent
 
+### 核心洞察 4：延迟类指标要区分「首声」与「首义」
+
+实时语音 / Agent 的「首包延迟」可被「先应答、后干活」策略优化：模型先吐一句填充语（如 "Let me…"），有效内容到得更晚。实例：Gemini 4 Live 官方称首音频延迟 0.39 秒，AA 发现其 95% 的响应以填充语开头——该数字量的是「第一声应答」而非「第一个有效陈述」。启示：① 跨厂商比延迟前，先对齐量的是首声还是首义；② 评测时同时记录两个口径，对外引用须注明。详见 [Gemini](../google/maas/gemini.md)。
+
 ## 各厂商实现对照
 
 ### 前沿模型三维度表现
 
 **操作执行力**：
 
-| 模型 | Terminal-Bench 4.0 | OSWorld 2.1（offline） |
-|------|:---:|:---:|
-| **Gemini 4 Carbon** | **65.2%**（AA）/ 63.13%（Vals Mini-SWE-agent） | 81.5% |
-| **Kimi K3.1 Pro** | 65.7%（Claude Code; max，官方） | 79.6%（官方 max） |
-| **Claude Opus 5.5** | 59.6%（AA）/ **66.4%**（Claude Code harness） | **87.2%** |
-| **GPT-6 Astra** | 59.1%（AA） | 80.9% |
-| **Gemini 4 Argon** | 57.1%（AA） | 74.7% |
-| **Claude Fable 5.1** | 52.0%（AA） | 76.8% |
-| MiMo-V2.6-Flash | 23%（AA） | [⚠️ 待补充] |
+| 模型 | Terminal-Bench 4.1（官方榜单，2026-12-02 快照） | TB 4.0（AA harness / 厂商自报，旁证） | OSWorld 2.1（offline） |
+|------|:---:|:---:|:---:|
+| **Claude Opus 5.5** | **65.76%**（Claude Code·max） | 59.6%（AA）/ **66.4%**（厂商自报 TB 4.0） | **87.2%** |
+| **Claude Fable 5.2** | **65.76%**（Claude Code·max） | — | 89.3%（官方自报，offline set, partial） |
+| **Gemini 4 Carbon** | 64.55%（Antigravity CLI·high） | 65.2%（AA）/ 63.13%（Vals Mini-SWE-agent） | 81.5% |
+| **Claude Sonnet 5.5** | 63.94%（Claude Code·max） | 70.6%（厂商自报 TB 4.0） | 83.9%（Google 对比表） |
+| **GPT-6.2 Astra** | 62.12%（Codex·max） | 63.13%（Vals） | [⚠️ 待补充] |
+| **GPT-6.2 Sol** | 61.52%（Codex·max） | 60.61%（Vals） | [⚠️ 待补充] |
+| **Gemini 4 Neon** | 61.21%（Antigravity CLI·xhigh） | 65.2%（厂商自报 TB 4.1） | [⚠️ 待补充] |
+| **GPT-6 Astra** | 60.30%（Codex·max） | 59.1%（AA） | 80.9% |
+| **Kimi K3.1 Pro** | 59.70%（Claude Code·max） | 65.7%（厂商自报 TB 4.0） | 79.6%（官方 max） |
+| **Claude Fable 5.1** | 57.27%（Claude Code·max） | 52.0%（AA） | 76.8% |
+| **Gemini 4 Hydrogen** | 56.36%（Antigravity CLI·high） | 57%（厂商自报 TB 4.1） | 77.6%（Google 对比表） |
+| **Gemini 4 Argon** | 55.45%（Antigravity CLI·high） | 57.1%（AA） | 74.7% |
+| **Qwen4 Max** | 45.15%（mini-swe-agent·xhigh） | 48.5%（厂商自报 TB 4.0）/ 48.48%（Vals） | [⚠️ 待补充] |
+| **腾讯 Hy4（GA）** | 37.88%（Claude Code·max） | 44.4%（厂商自报 TB 4.0） | [⚠️ 待补充] |
+| MiMo-V2.6-Flash | 16.06%（mini-swe-agent·none） | 23%（AA） | [⚠️ 待补充] |
 
-> 注（2026-11-03 重刷口径）：① Carbon / Argon / Astra / Opus 5.5 / Fable 5.1 的 AA 与 OSWorld 数值来自 Google 2026-10-28 发布对比表（DataLearner 转述原始口径）；② K3.1 Pro 来自 Moonshot 官方发布（Claude Code harness），Opus 5.5 66.4% 来自 Claude 系发布口径（同 harness 可比）；③ **SWE-bench Pro 列已移除**——Scale Leaderboard 持续 403 无法复核，上代分数见下方存档；④ OSWorld 2.1 offline 为离线子集（Carbon 取三次最佳，Google 口径），与旧 OSWorld-Verified 不直接可比；⑤ **tbench.ai 榜单当前值（最优提交口径，2026-11-08 查询）**：Opus 5.5 64.8% / Sonnet 5.5 61.8% / GPT-6 Astra 58.2%——与表中官方发布口径（66.4% / 70.6% / 59.1%）数值不同，两套口径不可混比，对外引用须注明 harness 与查询日期。
+> 注（2026-11-03 重刷口径）：① Carbon / Argon / Astra / Opus 5.5 / Fable 5.1 的 AA 与 OSWorld 数值来自 Google 2026-10-28 发布对比表（DataLearner 转述原始口径）；② K3.1 Pro 来自 Moonshot 官方发布（Claude Code harness），Opus 5.5 66.4% 来自 Claude 系发布口径（同 harness 可比）；③ **SWE-bench Pro 列已移除**——Scale Leaderboard 持续 403 无法复核，上代分数见下方存档；④ OSWorld 2.1 offline 为离线子集（Carbon 取三次最佳，Google 口径），与旧 OSWorld-Verified 不直接可比；⑤ **首列为官方 tbench 4.1 榜单（2026-12-02 快照，经 benchlm 镜像；Opus 5.5 / Sonnet 5.5 / GPT-6 Astra / Fable 5.1 等 10 条经官方 4.1 发布说明交叉核对）**，榜首为 GitHub Copilot Fusion 71.21%（agent 级条目，未列入表内）；第二列 AA harness 与厂商自报值仅作旁证，不与首列并列比大小，对外引用须注明 harness 与查询日期。
 
-> 📐 **Terminal-Bench 版本口径规则（2026-11-08 确立，2026-11-20 修订：旧代际一律改用 TB 4.0）**
-> ① **统一对比口径 = TB 4.0**：跨模型横向对比只用 TB 4.0 分数，不与 2.0 / 2.1 / 3.0 混排（不同版本难度天差地别，同表并列会得出反向结论）。⚠️ **TB 4.1 已发布**（2026-11-09，本质是用更严验证器对 4.0 试次重新评分、分数落在 4.0 置信区间内）——统一对比仍用 4.0。
-> ② **TB 4.0 发布（2026-08-28）之前上市的老模型，同样只引用 TB 4.0 分数**：官方榜单已收录旧代际模型在 4.0 题集上的实测（见下表），故 Qwen3.8-Max、GLM-5.3、Claude Opus 4.8、Kimi K3、Gemini 3.8 Flash、DeepSeek-V4-Pro、MiniMax M3、Gemini 3.1 Pro 等**一律改用 TB 4.0 数值描述能力**；TB 2.x / 3.0 分数仅作"发布时口径"的历史注记，不进入任何对比表，也不与 4.0 分数比大小。
-> ③ **仍无 TB 4.0 数据的模型写"未公布"**：GPT-5.5、Claude Opus 4.7、Kimi K2.6、Hunyuan Hy3、Qwen3.7-Max / Qwen3.7-Plus、Doubao-Seed-2.1-260628、GLM-5.1 / GLM-5.2、Step 3.7 Flash —— **不得用旧版分数顶替，也不得换算补算**。
-> ④ **同为 4.0 仍可能 harness 不同**（官方 tbench 榜单提交 / Vals AI 独立 harness / 厂商自报 Claude Code）：并列标注，跨厂商对比优先取官方榜单值；对外引用必须注明 harness 与查询日期。
-> ⑤ **数据源优先级**：官方 tbench 4.0 榜单（tbench.ai / harbor leaderboard，2026-11-19 快照）为主口径；Vals AI 独立 harness 为旁证；AA 评测页本机不可直连（连续超时），其数值须经可核实镜像或截图确认后才引用。
+> 📐 **Terminal-Bench 版本口径规则（2026-11-08 确立，2026-11-20 / 12-03 修订：统一口径改为 TB 4.1）**
+> ① **统一对比口径 = TB 4.1**：跨模型横向对比只用官方 tbench 4.1 榜单分数，不与 2.0 / 2.1 / 3.0 混排（不同版本难度天差地别，同表并列会得出反向结论）。TB 4.1（2026-11-09）题集与 4.0 相同（66 题），仅用加固验证器对 4.0 已存试次重评分，35 个条目均落在 4.0 的 95% 置信区间内；2026-11-09 之后提交的模型（Fable 5.2、GPT-6.2 Astra / Sol、Gemini 4 Carbon / Neon / Hydrogen、Qwen4 Max 等）只有 4.1 分数，故全库统一用 4.1。
+> ② **TB 4.0 发布（2026-08-28）之前上市的老模型，同样只引用 TB 4.1 榜单分数**：官方 4.1 榜单已收录旧代际模型在同一 66 题上的实测（见下表），故 Qwen3.8-Max、GLM-5.3、Claude Opus 4.8、Kimi K3、Gemini 3.8 Flash、DeepSeek-V4-Pro、MiniMax M3、Gemini 3.1 Pro 等**一律改用 TB 4.1 数值描述能力**；TB 2.x / 3.0 分数仅作"发布时口径"的历史注记，不进入任何对比表，也不与 4.0 分数比大小。
+> ③ **仍无 TB 4.1 榜单记录的模型写"未公布"**：GPT-5.5、Claude Opus 4.7、Kimi K2.6、Hunyuan Hy3、Qwen3.7-Max / Qwen3.7-Plus、Doubao-Seed-2.1-260628、GLM-5.1 / GLM-5.2、Step 3.7 Flash —— **不得用旧版分数顶替，也不得换算补算**；Step 5 / Step 5 Preview 仅有厂商自报的 TB 4.1 分数（44.4% / 33.8%），无官方榜单记录，引用须标注「厂商自报」。
+> ④ **同为 4.1 仍可能 harness 不同**（官方 tbench 榜单提交 / Vals AI 独立 harness / 厂商自报 Claude Code）：并列标注，跨厂商对比优先取官方榜单值；对外引用必须注明 harness 与查询日期。
+> ⑤ **数据源优先级**：官方 tbench 4.1 榜单（tbench.ai / harbor leaderboard，2026-12-02 快照）为主口径；官方 4.0 榜单（2026-11-19 快照）仅作历史存档，模型同时有两版分数时一律取 4.1；Vals AI 独立 harness 为旁证；AA 评测页本机不可直连（连续超时），其数值须经可核实镜像或截图确认后才引用。
 
-**旧代际模型的 TB 4.0 分数（TB 4.0 之前上市，官方榜单已回测；原 TB 2.x / 3.0 分数不再作为对比依据）**：
+**旧代际模型的 TB 4.1 分数（TB 4.0 / 4.1 之前上市，官方 4.1 榜单已重评分；原 TB 2.x / 3.0 分数不再作为对比依据）**：
 
-| 旧代际模型 | 发布时口径 | **TB 4.0（官方榜单）** | Vals 4.0（旁证） |
+| 旧代际模型 | 发布时口径 | **TB 4.1（官方榜单）** | Vals 独立 harness（旁证） |
 |------------|-----------|:---:|:---:|
-| GLM-5.3 | TB 3.0 | **41.82%**（Claude Code·max） | 38.89% |
-| GLM-5.3-Flash | 未公布 | 36.67%（Claude Code·max） | 37.37% |
-| DeepSeek-V4.1-Flash-1017 | TB 4.0（自报 42.3） | 40.00%（OpenRouter 提交·max） | 31.82% |
+| GLM-5.3 | TB 3.0 | **41.21%**（Claude Code·max） | 38.89% |
+| GLM-5.3-Flash | 未公布 | 36.97%（Claude Code·max） | 37.37% |
+| DeepSeek-V4.1-Flash-1017 | TB 4.0（自报 42.3） | 38.48%（OpenRouter 提交·max） | 31.82% |
 | Qwen3.8-Max-0902 | TB 2.1 | **26.97%**（Claude Code·max） | 34.34% |
 | Claude Opus 4.8 | TB 2.1 | **23.64%**（Claude Code·max） | 23.23% |
-| Kimi K3 | TB 2.1 | **22.42%**（OpenRouter 提交·max） | 17.17% |
-| Gemini 3.8 Flash | TB 2.1 | **19.09%**（mini-SWE-agent·high） | 19.70% |
-| MiniMax M3 | TB 2.1 | **7.27%**（mini-swe-agent·none） | 1.01% |
+| Kimi K3 | TB 2.1 | **23.03%**（Claude Code·max） | 17.17% |
+| Gemini 3.8 Flash | TB 2.1 | **18.18%**（mini-SWE-agent·high） | 19.70% |
+| MiniMax M3 | TB 2.1 | **7.58%**（mini-swe-agent·none） | 1.01% |
+| 腾讯 Hy4 preview | TB 2.1（自报 26.3） | 19.09%（Claude Code·max） | [⚠️ 待补充] |
 | DeepSeek-V4-Pro（0813） | TB 2.1（自报） | **6.67%**（Claude Code·max） | 14.14% |
 | Gemini 3.1 Pro | TB 2.1 | **2.73%**（Antigravity CLI·high） | 2.52% |
 | 其他旧代际 | — | **未公布** | 未公布 |
 
-> 上表「其他旧代际」含 GPT-5.5（原 TB 2.0）、Claude Opus 4.7（原 TB 2.1）、Kimi K2.6、Hunyuan Hy3、Qwen3.7-Max / Plus、Doubao-Seed-2.1-260628、GLM-5.1 / 5.2、Step 3.7 Flash —— 官方榜单与 Vals 均无其 4.0 记录，按规则③写「未公布」，不用旧版分数顶替。⚠️ 同一模型官方榜单与 Vals 常差 2–8 分（harness 不同），跨厂商对比优先取官方榜单值并注明 harness。
-> 数据源：[tbench 4.0 榜单（harbor）](https://hub.harborframework.com/datasets/terminal-bench/terminal-bench/latest?tab=leaderboard&leaderboard=4-0-0)、[Vals AI Terminal-Bench 4.0](https://www.vals.ai/benchmarks/terminal-bench-4)（经 benchlm.ai 镜像，2026-11-19 快照）。
+> 上表「其他旧代际」含 GPT-5.5（原 TB 2.0）、Claude Opus 4.7（原 TB 2.1）、Kimi K2.6、Hunyuan Hy3、Qwen3.7-Max / Plus、Doubao-Seed-2.1-260628、GLM-5.1 / 5.2、Step 3.7 Flash —— 官方榜单与 Vals 均无其 4.1 记录，按规则③写「未公布」，不用旧版分数顶替。⚠️ 同一模型官方榜单与 Vals 常差 2–8 分（harness 不同），跨厂商对比优先取官方榜单值并注明 harness。
+> 数据源：[tbench 4.0 榜单（harbor）](https://hub.harborframework.com/datasets/terminal-bench/terminal-bench/latest?tab=leaderboard&leaderboard=4-0-0)、[Vals AI Terminal-Bench 4.0](https://www.vals.ai/benchmarks/terminal-bench-4)（经 benchlm.ai 镜像，2026-11-19 快照）。TB 4.1 分数取自官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像；[4.1 发布说明](https://www.tbench.ai/news/terminal-bench-4-1)）。
 
 **学术推理力**：
 
@@ -179,11 +192,14 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 |------|:---:|
 | **Kimi K3.1 Pro** | **70.0%**（w/ tools; max，官方发布口径） |
 | **Gemini 3.8 Flash** | 54.9%（HLE-Verified，官方） |
+| **Gemini 4 Neon** | 71.3%（HLE-Diamond，官方自报，称 best in class） |
 | Claude Opus 5.5 / Gemini 4 Carbon / GPT-6 Astra | [⚠️ 待补充——AA v5 已切换 HLE-Diamond 子集] |
 
 > 注：HLE 分数受测试条件影响（是否带工具、harness 配置、Full / Verified / Diamond 子集）。AA Intelligence Index v5.0 已纳入 HLE-Diamond；上代 HLE 分数（Opus 4.8 57.9% 等）见下方存档，不与本表混排。
 >
 > **AA Intelligence Index 当前座次（全库统一引用口径）**：**Claude Fable 5.2 65（v5.0.1，#1/746，2026-11-09 收录 / 11-11 查询）** / Gemini 4 Carbon **60** / Claude Opus 5.5 **59** / GPT-6 Astra **57** / GPT-6.1 Sol **55** / Kimi K3.1 Pro **46**（以上为 2026-11-08 v5.0 首页 live 值）/ Qwen3.8 Max **34**（v5.0.1，2026-11-20 查询）。⚠️ Fable 5.2 收录后榜首易主，其余总分是否再校准待下轮全量复核；AA 指数随新模型发布重校准（发布时口径与 live 值常差 1–4 分），各模型文档引用时必须注明版本与查询日期。
+>
+> **Gemini 4 世代补充（2026-11-19 快照，v5.0.1，经 valyu 转述、AA 官网未直取）**：Fable 5.2 65 / GPT-6.2 Astra 62 / Gemini 4 Neon 61（xhigh；high 60）/ Gemini 4 Carbon 60（high）/ Gemini 4 Hydrogen 54（xhigh；high 51）/ Gemini 4 Argon 50（high）。
 
 **知识工作力**：
 
@@ -206,7 +222,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 <details>
 <summary>📦 上代模型三维度分数存档（SWE-bench Pro / OSWorld-Verified / 旧版 AA，2026-06~09 口径，勿与当前口径混排）</summary>
 
-**操作执行力（旧口径，TB 列已按 2026-11-20 规则移除，TB 4.0 见上方旧代际座次表）**：
+**操作执行力（旧口径，TB 列已按 2026-11-20 规则移除，TB 4.1 见上方旧代际座次表）**：
 
 | 模型 | SWE-bench Pro | OSWorld-Verified |
 |------|:---:|:---:|
@@ -231,7 +247,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 | Gemini 3.5 Flash | 40.2% |
 | Qwen3.7-Plus | 34.7% |
 
-> 旧注：TB 旧版（2.0 / 2.1 / AA TB-Hard 等）分数已于 2026-11-20 按全库规则清理，统一改引 TB 4.0（见上方旧代际座次表）。Claude Opus 4.8 的 HLE 57.9% 来自 Anthropic 自报（带工具），AA 独立评测（纯文本）为 45.7%。
+> 旧注：TB 旧版（2.0 / 2.1 / AA TB-Hard 等）分数已于 2026-11-20 按全库规则清理，统一改引 TB 4.1（见上方旧代际座次表）。Claude Opus 4.8 的 HLE 57.9% 来自 Anthropic 自报（带工具），AA 独立评测（纯文本）为 45.7%。
 
 </details>
 
@@ -295,6 +311,8 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-03 | 合并：Gemini 4 世代复核素材（inbox 20261203）- 新增核心洞察 4（延迟指标区分首声 / 首义，Gemini 4 Live 实例）；TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式；AA 统一座次补 Gemini 4 世代快照（经 valyu 转述）；HLE 表补 Gemini 4 Neon
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像；其中 10 条经官方 4.1 发布说明交叉核对）；操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值；移除 Gemini 4 Neon 例外条款 |
 | 2026-11-24 | 校验修复：Qwen3.8 Max 的 AA Intelligence Index 由旧 v5.0 的 45 统一为 v5.0.1 的 34，与 qwen.md 主文档对齐 |
 | 2026-11-20 | 口径修订：TB 4.0 之前上市的老模型一律改引 TB 4.0（官方 tbench 榜单已收录旧代际实测），新增「旧代际模型 TB 4.0 座次表」；仍无 4.0 数据的模型写「未公布」，禁用旧版分数顶替；存档表移除 TB 旧版列。数据源为官方榜单 + Vals AI 镜像（AA 页本机超时未直取） |
 | 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：TB 4.1 已发布注记（版本号核实、榜单数值 JS 空表待复核，统一对比仍用 4.0）；AA 统一座次补 Fable 5.2 登顶（v5.0.1，其余总分待全量复核）；Changelog 折叠最早 1 条 |

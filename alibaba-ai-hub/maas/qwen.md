@@ -1,6 +1,6 @@
 # 通义千问 (Qwen)
 
-> 最后更新: 2026-11-20
+> 最后更新: 2026-12-03
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 
@@ -55,7 +55,7 @@
 
 | 口径 | Qwen4-Max | Qwen3.8-Max | 说明 |
 |------|-----------|-------------|------|
-| Terminal-Bench 4.0 | **48.5** | **26.97**（官方榜单） | Kimi K3.1 Pro 67.2 / Opus 5.5 59.6（AA 口径）；xhigh/high 档 token 消耗 -48%/-49%（每次尝试 289K→151K）；3.8-Max 的 4.0 值取官方 tbench 榜单（Claude Code·max），Vals 独立 harness 为 34.34% |
+| Terminal-Bench 4.1（官方 4.1 榜） | **45.15**（mini-swe-agent·xhigh；官方博客自报 TB 4.0 48.5，Vals 48.48） | **26.97**（Claude Code·max） | 同榜：Fable 5.2 65.76 / Opus 5.5 65.76 / Gemini 4 Carbon 64.55 / GPT-6.2 Astra 62.12 / Kimi K3.1 Pro 59.70 / Hy4 37.88（各自 harness 不同，不与厂商自报值并列）；xhigh/high 档 token 消耗 -48%/-49%（每次尝试 289K→151K）；3.8-Max 的 Vals 独立 harness 34.34% 为旁证 |
 | FrontierCode 2.0（Cognition） | **26%** | — | 持平 Kimi K3.1 Pro，低于腾讯 Hy4 31% |
 | ProgramBench（黑盒软件复刻） | **31.5** | — | Opus 5.5 为 65.0，属于公开短板项 |
 | Agents' Last Exam v1.1 | **46.7** | — | 较上代 +18.8，官方对比组最佳 |
@@ -68,7 +68,7 @@
 | AA 单任务成本 | **$3.27** | $10.02 | -67% |
 | AA 全指数输出 tokens | 127M | 150M | -15%，但仍高于同类中位 78.6M（verbose 偏高） |
 
-> ⚠️ **口径警告**：① AA 指数 v5→v5.0.1 重校准，旧记录"3.8-Max v5=45"与 Qwen4-Max 43 跨版本不可比，同版本下才是 43 vs 34；② Qwen4-Max 未公布 TB 2.1 / SWE-Pro 官方分数，与 3.8-Max 的 TB 2.1 时期分数本就不可比；跨代对比统一用 TB 4.0（3.8-Max 取官方榜单 26.97%）；DeepSWE 未标版本时也不与旧版直接比较；③ Work360 为自建基准，引用时须与 AA 独立数据并陈。
+> ⚠️ **口径警告**：① AA 指数 v5→v5.0.1 重校准，旧记录"3.8-Max v5=45"与 Qwen4-Max 43 跨版本不可比，同版本下才是 43 vs 34；② Qwen4-Max 未公布 TB 2.1 / SWE-Pro 官方分数，与 3.8-Max 的 TB 2.1 时期分数本就不可比；跨代对比统一用 TB 4.1 官方榜单（Qwen4-Max 45.15%、3.8-Max 26.97%；官方博客自报 TB 4.0 48.5 为单产品口径）；DeepSWE 未标版本时也不与旧版直接比较；③ Work360 为自建基准，引用时须与 AA 独立数据并陈。
 
 **能力增强因果链**：
 - **存量变强**：Token 效率 → 同 262K 思考预算装下更长任务链，长程 Agent 截断/降智概率下降（AA 佐证：输出 -15% 且分数更高）；QSA+GDN → 1M 上下文从"标称"向"用得起"迁移（Flash 档 QSA kernel 最高 7.6×/4.9× 加速，Max 档幅度未公开）；328B N-gram 查表 → 世界知识与感知容量（官方宣传语"更强的世界知识与感知能力"）
@@ -97,18 +97,18 @@
 - **AA 口径（2026-11-16）**：v5.0.1 = **34**（#51/81，已标记 deprecated，AA 建议改用 Qwen4 Max）；旧记录 v5=45 为过期口径，跨版本不可比。官方"仅次于 Fable 5"仅自评，无第三方背书
 - **迭代意义**：首次万亿参数 + 首次 Max 级开源；其 GDN 混合注意力 / MTP 设计直接演进为 3.8-Flash-Next 与 Qwen4 的 Next 架构
 
-**代际基准锚点**（TB 行已按全库 2026-11-20 规则改用 TB 4.0；其余基准仍为官方发布时口径）：
+**代际基准锚点**（TB 行已按全库 2026-12-03 规则改用 TB 4.1；其余基准仍为官方发布时口径）：
 
 | 基准 | Qwen3.8-Max | Qwen3.7-Max |
 |------|------------|-------------|
-| Terminal-Bench 4.0 | **26.97%**（官方 tbench 榜单） | 未公布 |
+| Terminal-Bench 4.1 | **26.97%**（官方 tbench 4.1 榜） | 未公布 |
 | PaperBench | **93.0** | — |
 | SWE-bench Pro | 67.7 | 60.6 |
 | DeepSWE 1.1 | 56.6 | 21.6 |
 | FrontierSWE | 73.5 | 40.7 |
 | GPQA Diamond | 92.6 | 92.4 |
 
-> 📐 两模型均早于 TB 4.0（2026-08-28）发布，但官方 tbench 4.0 榜单已收录 `qwen3.8-max-0902` 的实测（Claude Code·max；Vals 独立 harness 为 34.34%），故 TB 行直接用 4.0；Qwen3.7-Max 官方与 Vals 均无 4.0 记录，按规则写"未公布"，其旧 TB 2.1 分数不再作为对比依据。同表其他基准（PaperBench / SWE-Pro / DeepSWE 等）为厂商发布时口径，仅本表内可比，不得与 TB 4.0 数字混用。规则见 [benchmark-coding-agentic.md](../../knowledge/ai-general-notes/benchmark-coding-agentic.md)。
+> 📐 两模型均早于 TB 4.0（2026-08-28）发布，但官方 tbench 4.1 榜单已收录 `qwen3.8-max-0902` 的实测（Claude Code·max；Vals 独立 harness 为 34.34%），故 TB 行直接用 4.1；Qwen3.7-Max 官方与 Vals 均无 4.1 记录，按规则写"未公布"，其旧 TB 2.1 分数不再作为对比依据。同表其他基准（PaperBench / SWE-Pro / DeepSWE 等）为厂商发布时口径，仅本表内可比，不得与 TB 4.1 数字混用。规则见 [benchmark-coding-agentic.md](../../knowledge/ai-general-notes/benchmark-coding-agentic.md)。
 
 ### Qwen3.8-2.4T-A95B 开源版（存量，2026-08-12 上线）
 
@@ -249,6 +249,7 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：Benchmark 表 TB 行改为官方 4.1 榜（Qwen4-Max 自报值并列标注）；代际锚点表与口径警告同步 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：3.8-Max 基准行改用官方 tbench 4.0 榜单值，删除 TB 2.1 行；同步对齐 Benchmark 表与口径警告 |
 | 2026-11-20 | 合并：inbox Qwen4-Max 对比素材 - 补全当前代公开 benchmark，解除 Batch 节点支持口径矛盾，补齐多模态规格与标准 Batch 定价 |
 | 2026-11-18 | 联网搜索实测：兼容模式 enable_search+search_options 生效（SG），原生走 multimodal-generation 路径、search_info 须 enable_source；新增 test_qwen4_max_web_search.py |
