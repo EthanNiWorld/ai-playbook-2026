@@ -80,7 +80,9 @@ model: "[GLM-5.3](gmodel)"
 
 | 主题 | 链接 |
 |------|------|
-| 模型列表与能力 | https://help.aliyun.com/zh/model-studio/models |
+| 模型列表与最新上架（新加坡，优先查） | https://www.qwencloud.com/models?region=ap-southeast-1 |
+| 单模型规格与全量单价（含缓存价；`{model-id}` 如 qwen4-35b-a3b） | https://www.qwencloud.com/models/{model-id}?region=ap-southeast-1 |
+| 模型列表与能力（兜底） | https://help.aliyun.com/zh/model-studio/models |
 | 模型定价（主口径：国际站新加坡 USD） | https://www.alibabacloud.com/help/en/model-studio/model-pricing |
 | 模型定价（北京 ¥ 参考） | https://help.aliyun.com/zh/model-studio/model-pricing |
 | 限流说明 | https://help.aliyun.com/zh/model-studio/rate-limit |
@@ -88,6 +90,8 @@ model: "[GLM-5.3](gmodel)"
 | 新模型上线公告 | https://help.aliyun.com/zh/model-studio/newly-released-models |
 | Qwen 官方博客 | https://qwen.ai/blog |
 | 百炼控制台 | https://bailian.console.aliyun.com/ |
+
+> **信源顺序（强约束）**：判断型号是否在售、是否为新上线时先查 QwenCloud 模型广场，再查 alibabacloud.com / help.aliyun.com；后两者在新型号上线当天可能缺行或文档页 404，缺行不得回答“未上架”，应回答“QwenCloud 模型广场显示已于 X 日上线，官方文档页尚未发布”。
 
 > **定价口径（强约束）**：报价统一以**国际站新加坡节点 USD 列表价为主口径**，北京节点 ¥ 仅作参考标注；新加坡未上架的模型须显式标注“未上架”再给北京参考价。涉及模型报价时，必须同时给出**缓存输入（命中）价格**（与输入/输出单价并列）——缓存命中价对客户实际成本影响重大（长 prompt / 高复用场景成本差异可达数倍），禁止只报输入/输出价；官方未公布缓存价时明确说明“缓存价格未公布”，不得留空。
 
