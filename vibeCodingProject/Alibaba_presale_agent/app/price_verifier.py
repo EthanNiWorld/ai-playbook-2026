@@ -1,8 +1,15 @@
 """
-价格联网校验 — 官方定价页结构化抽取（权威）+ 搜索引擎旁证
+价格联网校验 — 官方模型广场结构化目录（主信源）+ 文档定价页（第二信源）
 ================================================
 口径：阿里云国际站（新加坡节点）USD 列表价。
-alibabacloud.com 为静态渲染页，可直接 httpx 抓取（区别于 JS 渲染站点）。
+
+信源顺序（用户 2026-12-04 指定）：
+  主信源  QwenCloud 官方模型广场（qwencloud.com/models）背后的结构化目录
+          ListModelSeries——实时在售目录 + 逐型号单价，新型号上架当天即可查
+          （qwen4-35b-a3b 上线当日文档页缺行，曾报"未能联网核实"）。
+  第二信源 alibabacloud.com 定价页与模型详情页——静态渲染可直接抓取，但上线当天
+          滞后且后续可能下线，只在目录未收录/无法渲染/不可达时使用。
+  兜底    文档页也没有时，目录里有单价就原样列出计费项；再没有才搜索旁证。
 
 核心原则（与 LLM 解耦）：本模块产出的「证据块」是回答中唯一合法的
 价格数字来源；LLM 严禁凭记忆报价，证据缺失时必须拒答并引导官方页。
@@ -17,6 +24,10 @@ v2 结构化抽取：按 <table> 行 + region 标题解析，每行携带地域�
 region 分表，窗口提取会混淆地域归属；且 DeepSeek 的缓存折扣是 Model ID
 单元格里的 "context caching discount" 标记而非独立 Cached input 列，
 文本化后语义全丢。）
+
+v4 目录主信源（2026-12-04）：型号裁决（_resolve_official_ids）与标准 token 价 /
+按秒按张价（_catalog_evidence）均以官方模型广场目录为准；目录未收录、计费项
+套不进标准表或多模态按模态拆分的型号，仍走文档页路径（详情页 → 主定价页）。
 """
 
 import asyncio
@@ -26,11 +37,20 @@ import logging
 import re
 import time
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 
 import httpx
 
-from .config import PRICE_PAGE_TTL_HOURS, PRICE_PAGE_URL, get_cache_dir
+from .config import (
+    PRICE_PAGE_TTL_HOURS,
+    PRICE_PAGE_URL,
+    PRICE_STALE_MAX_HOURS,
+    QWENCLOUD_MODEL_URL,
+    QWENCLOUD_MODELS_URL,
+    get_cache_dir,
+)
 from .searcher import web_search
+from .unlisted import unlisted_reply
 
 log = logging.getLogger("price")
 
@@ -158,6 +178,11 @@ _REGIONS = (
     "China (Beijing)",
 )
 _REGION_RE = re.compile("|".join(re.escape(r) for r in _REGIONS))
+# 地域标题的通用形态 "Name (Name)"（如 United States (Virginia) / Hong Kong (China)）。
+# 非目标地域的标题同样要「截断」归属：只认目标地域时，美国节的表会因 bisect 回退到
+# 上一个被识别的标题（北京）而被挂到北京名下——2026-12-03 实测证据表出现
+# "China (Beijing) · Virginia $1.5"，实为美国行。与 _seg_by_region 是同一类坑。
+_ANY_REGION_HEAD_RE = re.compile(r"^[A-Z][A-Za-z.]+(?: [A-Za-z.]+)* \([A-Za-z ]+\)$")
 
 
 def _normalize_region(region: str = "") -> str:
@@ -508,30 +533,268 @@ async def _get_pricing_html() -> str:
     return await _cached_fetch("pricing_page", PRICE_PAGE_URL)
 
 
-async def _cached_fetch(key: str, url: str) -> str:
-    """通用抓取缓存：{key}.html + {key}.json 元数据，TTL 同定价页；失败降级过期缓存"""
+async def _cached_fetch(key: str, url: str, fetch=None, force: bool = False) -> str:
+    """通用抓取缓存：{key}.html + {key}.json 元数据，TTL 同定价页；失败降级过期缓存。
+
+    fetch：自定义抓取协程（默认 GET url），供需要 POST 的接口复用同一套缓存语义。
+    force：绕过 TTL 强制刷新（目录里查不到型号、疑似新型号刚上架时用）。
+    过期缓存最多沿用 PRICE_STALE_MAX_HOURS：源站持续不可达或页面下线后不再
+    沿用，宁可无证据也不拿陈旧快照当官方价（短时抖动仍由过期缓存兜底）。
+    """
     cache_dir = get_cache_dir()
     page_file = cache_dir / f"{key}.html"
     meta_file = cache_dir / f"{key}.json"
     now = time.time()
-    if page_file.exists() and meta_file.exists():
-        try:
-            meta = json.loads(meta_file.read_text(encoding="utf-8"))
-            if now - meta.get("fetched_at", 0) < PRICE_PAGE_TTL_HOURS * 3600:
-                return page_file.read_text(encoding="utf-8")
-        except Exception:
-            pass
-    html = await _fetch_raw(url)
+    stale_usable = False
+    if page_file.exists():
+        fetched_at = None
+        if meta_file.exists():
+            try:
+                fetched_at = json.loads(meta_file.read_text(encoding="utf-8")).get(
+                    "fetched_at"
+                )
+            except Exception:
+                pass
+        # 无元数据时保持旧行为（可用作过期兜底）
+        stale_usable = fetched_at is None or now - fetched_at < PRICE_STALE_MAX_HOURS * 3600
+        if (
+            fetched_at
+            and not force
+            and now - fetched_at < PRICE_PAGE_TTL_HOURS * 3600
+        ):
+            return page_file.read_text(encoding="utf-8")
+    html = await (fetch() if fetch else _fetch_raw(url))
     if html:
         page_file.write_text(html, encoding="utf-8")
         meta_file.write_text(
             json.dumps({"fetched_at": now, "url": url}), encoding="utf-8"
         )
         return html
-    if page_file.exists():
+    if stale_usable:
         log.warning("%s 本次抓取失败，沿用过期缓存", key)
         return page_file.read_text(encoding="utf-8")
+    if page_file.exists():
+        log.warning("%s 抓取失败且缓存已过期超 %sh，不再沿用", key, PRICE_STALE_MAX_HOURS)
     return ""
+
+
+# ────────────── 官方模型广场结构化目录（价格主信源） ──────────────
+# 背景：qwencloud.com/models 模型广场是 JS 渲染页，页面本身抓不到价格；真实数据来自
+# 页面组件调用的匿名接口（ListModelSeries，无需登录、无需 token），逐型号给出
+# 在售状态与 input/output/缓存/Batch/峰谷等计费项。
+# 为什么是主信源（2026-12-04）：①实时——新型号上架当天目录即有，而 alibabacloud.com
+# 定价页/型号文档页当天缺行（qwen4-35b-a3b 上线当日报"未能联网核实"）；②文档页已把
+# 缓存子表下线，主行只剩「Context cache enjoys a discount」徽标，缓存单价只有目录给；
+# ③2026-12-03 实测目录新加坡 token 模型输入/输出价与文档页 39/39 一致。
+# 局限：未公开接口随时可能变更，必须保留文档页兜底并做超时/失败降级；目录不全是
+# 文档页的超集（存量型号可能无单价、部分型号未收录），也不能整体替换文档页。
+# 用户同时提示文档页后续可能下线，故任何路径都不得强依赖文档页。
+CATALOG_API_URL = (
+    "https://home.qwencloud.com/data/api.json"
+    "?product=AliyunDeliveryService&action=ListModelSeries"
+)
+CATALOG_PAGE_URL = "https://www.qwencloud.com/pricing/api?region={region}"
+_CATALOG_REGION = {"Singapore": "ap-southeast-1", "China (Beijing)": "cn-beijing"}
+# 目录不可达后的静默期（秒）：别让 TTL 窗口内每次核价都白等一个连接超时
+_CATALOG_FAIL_RETRY_SECONDS = 600
+# 缓存目录里查不到型号时强制刷新的最小间隔（秒）：新型号刚上架、6h TTL 内的缓存
+# 还没有它，绕过 TTL 重取一次；限频避免未知型号/竞品名反复触发
+_CATALOG_REFRESH_SECONDS = 600
+# 失败与刷新标记只放进程内、不落盘：落盘会让离线单测把标记写进真实缓存目录，
+# 拖累随后启动的服务（2026-12-03 自测时实测踩中）
+_CATALOG_FAILED_AT: dict[str, float] = {}
+_CATALOG_REFRESHED_AT: dict[str, float] = {}
+
+
+def models_page_url(region_name: str = "Singapore") -> str:
+    """官方模型广场列表页（对外兜底链接：核不到价时引导客户自查）。"""
+    return QWENCLOUD_MODELS_URL.format(
+        region=_CATALOG_REGION.get(region_name, "ap-southeast-1")
+    )
+
+
+def _model_page_url(model_id: str, region_name: str) -> str:
+    """官方模型广场单模型页；带命名空间前缀的 ID（如 ZHIPU/GLM-5.2）无独立页面，退回列表页。"""
+    if "/" in model_id:
+        return models_page_url(region_name)
+    return QWENCLOUD_MODEL_URL.format(
+        model=model_id, region=_CATALOG_REGION.get(region_name, "ap-southeast-1")
+    )
+
+
+async def _fetch_catalog(region: str) -> str:
+    """官方价格目录原始 JSON（POST 表单，匿名可读）；失败返回空串"""
+    rid = _CATALOG_REGION[region]
+    params = {"orderType": "Featured", "language": "en-US", "modelRegion": rid}
+    # 必须传 dict：httpx 0.28 对 [(k, v), ...] 列表按 multipart 编码成同步流，
+    # AsyncClient 直接抛 "Attempted to send an sync request"（2026-12-03 自测踩中）
+    data = {
+        "product": "AliyunDeliveryService",
+        "action": "ListModelSeries",
+        "sec_token": "",
+        "region": rid,
+        "params": json.dumps(params),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=12) as client:
+            r = await client.post(
+                CATALOG_API_URL, data=data, headers={"User-Agent": "Mozilla/5.0"}
+            )
+            r.raise_for_status()
+            return r.text
+    except Exception as e:
+        log.warning("官方价格目录抓取失败(%s): %s: %s", region, type(e).__name__, e)
+        return ""
+
+
+def _parse_catalog(text: str) -> dict:
+    """目录 JSON → {model_id: [{type, band, price, unit, name}, ...]}。
+
+    空响应 / 非目录响应（网关报错体）返回 {}。同型号多条目原样保留列表：峰谷双价
+    型号同一 type 会有 peak / offpeak 两条，取数时按行时段挑档。
+    """
+    try:
+        data = (json.loads(text).get("data") or {}).get("Data")
+    except (TypeError, ValueError, AttributeError):
+        return {}
+    if not isinstance(data, list):
+        return {}
+    out: dict[str, list] = {}
+    for group in data:
+        for item in (group or {}).get("Items") or []:
+            model_id = item.get("Model")
+            if not model_id or not item.get("Prices"):
+                continue
+            for p in item["Prices"]:
+                if p.get("Type") and p.get("Price") not in (None, ""):
+                    out.setdefault(model_id, []).append(
+                        {
+                            "type": p["Type"],
+                            "band": p.get("TimeBand"),
+                            "price": str(p["Price"]),
+                            "unit": p.get("PriceUnit") or "",
+                            "name": (p.get("PriceName") or "").strip(),
+                        }
+                    )
+    return out
+
+
+async def _get_catalog(region: str, force: bool = False) -> dict:
+    """{model_id: [计费项...]}，TTL 缓存 + 进程内负缓存；取不到返回 {}。"""
+    if region not in _CATALOG_REGION:
+        return {}
+    now = time.time()
+    failed_at = _CATALOG_FAILED_AT.get(region)
+    if failed_at and now - failed_at < _CATALOG_FAIL_RETRY_SECONDS:
+        return {}
+    try:
+        prices = _parse_catalog(
+            await _cached_fetch(
+                f"catalog_{_CATALOG_REGION[region]}",
+                CATALOG_API_URL,
+                lambda: _fetch_catalog(region),
+                force=force,
+            )
+        )
+        if prices:
+            return prices
+        log.warning(
+            "官方模型广场目录无有效数据(%s)，%ss 内不再重试", region, _CATALOG_FAIL_RETRY_SECONDS
+        )
+    except Exception as e:
+        log.warning("官方模型广场目录读取失败(%s): %s", region, e)
+    _CATALOG_FAILED_AT[region] = now
+    return {}
+
+
+async def _freshen_catalog(region: str) -> dict:
+    """缓存目录里查不到型号时，绕过 TTL 强制刷新一次（进程内限频）。
+
+    新型号上架当天，6h TTL 内的目录缓存还没有它；不刷新就会落到同样滞后的文档页
+    而报"未能核实"。目录不可达（负缓存静默期）或刚刷新过时直接返回 {} 不重复请求。
+    """
+    now = time.time()
+    failed_at = _CATALOG_FAILED_AT.get(region)
+    if failed_at and now - failed_at < _CATALOG_FAIL_RETRY_SECONDS:
+        return {}
+    if now - _CATALOG_REFRESHED_AT.get(region, 0) < _CATALOG_REFRESH_SECONDS:
+        return {}
+    _CATALOG_REFRESHED_AT[region] = now
+    log.info("官方模型广场目录未命中型号，绕过 TTL 强制刷新(%s)", region)
+    return await _get_catalog(region, force=True)
+
+
+def _usd(v: str) -> str:
+    try:
+        return "$" + format(Decimal(v).normalize(), "f")
+    except InvalidOperation:
+        return f"${v}"
+
+
+def _catalog_cache(entries: list, qual: str = "") -> tuple[str, str, str]:
+    """目录缓存计费项 → (缓存命中价, 显式创建价, 备注文本)。
+
+    读价：隐式命中进 Cache Input；显式读取价与命中价不同才进备注。
+    写价：创建 5m / 1h 两档进 Cache Write。
+    峰谷双价型号（DeepSeek 系）按行时段取对应档：busy/peak 行取 peak、idle/off-peak
+    行取 offpeak，其余取 standard（或未标时段的条目）；不跨档借用。
+    """
+    band = (
+        "peak"
+        if re.search(r"busy|peak", qual, re.I)
+        else "offpeak"
+        if re.search(r"idle|off-?peak", qual, re.I)
+        else "standard"
+    )
+
+    def pick(types: tuple) -> str:
+        hits = [(e["band"], e["price"]) for e in entries if e["type"] in types]
+        order = (band,) if band != "standard" else ()
+        for b in (*order, "standard", None):
+            for bb, p in hits:
+                if bb == b:
+                    return p
+        return ""
+
+    hit = pick(("input_token_cache", "omni_input_token_cache", "input_token_cache_read"))
+    read = pick(("input_token_cache_read",))
+    w5 = pick(("input_token_cache_creation_5m",))
+    w1 = pick(("input_token_cache_creation_1h",))
+    write = " / ".join(
+        x for x in ((f"{_usd(w5)} (5m)" if w5 else ""), (f"{_usd(w1)} (1h)" if w1 else ""))
+        if x
+    )
+    note = f"显式缓存读取 {_usd(read)}" if read and read != hit else ""
+    return (_usd(hit) if hit else ""), write, note
+
+
+def _fill_cache(
+    row: tuple, catalog: dict, model_id: str, qual: str = ""
+) -> tuple | None:
+    """标准六元组行的缓存列补全：文档页留 "—" 的缓存项用官方目录单价补位。
+
+    仅用于文档页路径（第二信源）。目录里已有输入/输出与缓存价的型号直接走
+    _catalog_evidence，不会到这里。目录无该型号、无缓存计费项或无可补位项时
+    返回 None（调用方保持原行）。
+    """
+    label, ip, cache_in, op, cache_w, note = row
+    entries = catalog.get(model_id)
+    # 只补「主行」：没有输入/输出价的行是详情页的缓存创建子行（如 kimi 的
+    # 「5 min / 1 hour」单独成行），给它补命中价会把子行变成一张重复的主行。
+    if not entries or (ip == "—" and op == "—"):
+        return None
+    if (cache_in != "—" and cache_w != "—"):
+        return None
+    hit, write, extra = _catalog_cache(entries, qual)
+    # 只替换「— → 有值」，目录没给的项保持占位符（不能变成空单元格）
+    new_in = hit if (cache_in == "—" and hit) else cache_in
+    new_w = write if (cache_w == "—" and write) else cache_w
+    if new_in == cache_in and new_w == cache_w:
+        return None
+    # 备注只在命中价由目录补位时才有意义（文档页自带的读取价已在备注里）
+    if extra and new_in != cache_in:
+        note = f"{note}；{extra}" if note != "—" else extra
+    return label, ip, new_in, op, new_w, note
 
 
 # ────────────── 模型详情页（含缓存/细项价格，优先于主定价页） ──────────────
@@ -602,30 +865,56 @@ def _parse_model_pricing(text: str) -> dict:
 
 
 # ────────────── 标准价格表渲染（代码生成，杜绝 LLM 排版漂移） ──────────────
-# 列序为产品约定：Region | Input | Cache Input | Output | Cache Write | 备注
+# 列序为产品约定：Region | Input | Cache Input | Output | Cache Write 5m | Cache Write 1h | 备注
+# 表头里的 <br> 是刻意的：括号里的英文另起一行，压缩列宽（聊天列宽有限，长表头会把
+# 数据列挤成逐字折行）；显式缓存创建按 5m / 1h 两档各占一列。
 _TABLE_HEADER = (
-    "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) "
-    "| 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |"
+    "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) "
+    "| 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) "
+    "| 显式缓存创建 1h<br>(Cache Write) | 备注 |"
 )
-_TABLE_SEP = "|---|---|---|---|---|---|"
+_TABLE_SEP = "|---|---|---|---|---|---|---|"
+
+
+def _split_write(cache_w: str) -> tuple[str, str]:
+    """Cache Write 单元格 → (5m 档, 1h 档)。
+
+    文档页旧缓存子表与官方目录都按 "$x (5m) / $y (1h)" 给两档，只给一档时另一档
+    留 "—"。没标时长的创建价放进 5m 档（详情页旧写法只列一个创建价，即 5 分钟档）。
+    """
+    if not cache_w or cache_w == "—":
+        return "—", "—"
+    m5 = re.search(r"\$[\d.]+(?=\s*\(5m\))", cache_w)
+    m1 = re.search(r"\$[\d.]+(?=\s*\(1h\))", cache_w)
+    if m5 or m1:
+        return (m5.group(0) if m5 else "—", m1.group(0) if m1 else "—")
+    return cache_w, "—"
 
 
 def _render_price_table(title: str, rows: list[tuple]) -> str:
-    """rows 元素: (region_label, input, cache_input, output, cache_write, note)"""
+    """rows 元素: (region_label, input, cache_input, output, cache_write, note)
+
+    行内部仍是六元组（各取数路径不变），渲染时把 cache_write 拆成 5m / 1h 两格。
+    """
     lines = [f"**{title}**", "", _TABLE_HEADER, _TABLE_SEP]
-    lines += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} |" for r in rows]
+    for r in rows:
+        w5, w1 = _split_write(r[4])
+        lines.append(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {w5} | {w1} | {r[5]} |")
     return "\n".join(lines)
 
 
 def _detail_evidence(
-    model_id: str, page_url: str, pricing: dict, region: str = ""
+    model_id: str, page_url: str, pricing: dict, region: str = "",
+    catalog: dict | None = None,
 ) -> list[str]:
     """模型详情页 → 标准价格表（代码渲染）。
 
     按 qualifier（idle/busy hours）拆行；显式缓存读取与 Batch 档价进备注列；
-    详情页未提供的计费项（如 DeepSeek 系无 Explicit Cache Creation）填 “—”。
+    详情页未提供的缓存计费项用官方结构化目录补位，目录也没有才留
+    “—”（如 DeepSeek 系无 Explicit Cache Creation）。
     """
     rows: list[tuple] = []
+    catalog_used = False
     for region_name in _selected_regions(region):
         items = pricing.get(region_name)
         if not items:
@@ -645,27 +934,41 @@ def _detail_evidence(
             if g.get("explicit cache read"):
                 notes.append(f"显式缓存读取 {g['explicit cache read']}")
             # 口径：Batch 折扣/批次价一律忽略，不进备注
-            rows.append(
-                (
-                    f"{region_name} · {qual}" if qual else region_name,
-                    g.get("input", "—"),
-                    g.get("input(implicit cache)", "—"),
-                    g.get("output", "—"),
-                    g.get("explicit cache creation", "—"),
-                    "；".join(notes) or "—",
-                )
+            row = (
+                f"{region_name} · {qual}" if qual else region_name,
+                g.get("input", "—"),
+                g.get("input(implicit cache)", "—"),
+                g.get("output", "—"),
+                g.get("explicit cache creation", "—"),
+                "；".join(notes) or "—",
             )
+            filled = _fill_cache(row, catalog or {}, model_id, qual)
+            if filled:
+                row, catalog_used = filled, True
+            rows.append(row)
     if not rows:
         return []
     source_url = page_url
     if rows and all(r[0].startswith("China (Beijing)") for r in rows):
         source_url = f"{page_url}#china-beijing-h4"
-    return [
-        _render_price_table(
-            f"{model_id} · 模型详情页定价（每 1M tokens USD · 权威）", rows
-        )
-        + (f"\n来源链接（回答时**直接引用此 URL**，不要自己拼接）：{source_url}" if source_url else "")
-    ]
+    block = _render_price_table(
+        f"{model_id} · 模型详情页定价（每 1M tokens USD · 权威）", rows
+    )
+    if source_url:
+        block += f"\n来源链接（回答时**直接引用此 URL**，不要自己拼接）：{source_url}"
+    return [block + _catalog_source_note(catalog_used, rows)]
+
+
+def _catalog_source_note(catalog_used: bool, rows: list[tuple]) -> str:
+    """缓存单价取自官方目录时，证据块附目录页链接（来源可追溯）。"""
+    if not catalog_used:
+        return ""
+    regions = [r[0].split(" · ")[0] for r in rows if r[0].startswith("China (Beijing)")]
+    rid = _CATALOG_REGION.get("China (Beijing)" if regions else "Singapore")
+    return (
+        "\n缓存单价来源（官方定价目录；回答若被追问可引用，不要自己拼接）："
+        + CATALOG_PAGE_URL.format(region=rid)
+    )
 
 
 # ────────────── 视频/图像模型：按秒/按张计费（分辨率分档） ──────────────
@@ -728,6 +1031,9 @@ _ALL_REGION_HEADS = (
 
 _MEDIA_HEADER = "| 模型 (Model ID) | Region | 分辨率 | 单价 | 备注 |"
 _MEDIA_SEP = "|---|---|---|---|---|"
+# 横排最多几档分辨率：再多就超出聊天列宽，保持竖排
+_MEDIA_MAX_COLS = 6
+_MEDIA_KIND_EN = {"视频": "Video Generation", "输出图": "Image Generation"}
 
 
 def _pricing_window(text: str) -> str:
@@ -792,34 +1098,385 @@ def _id_from_slug(slug: str) -> str:
     return out
 
 
+def _media_wide_table(rows: list[tuple]) -> str | None:
+    """rows 元素: (model_id, region, resolution, price, note[, 计费项英文名])
+
+    计费项英文名（Video Generation / Image Generation）有则进列头；没有（主定价页路径）
+    时列头只写分辨率。
+    套不进的情形：①同一模型同一地域同一档分辨率出现两个价（如 Standard / Thinking
+    两档生图，分辨率列都是 —）；②分辨率超过 _MEDIA_MAX_COLS 档；③列既无分辨率
+    也无计费项名。这几种保持竖排。
+    """
+    keys = [(r[5] if len(r) > 5 else "", r[2]) for r in rows]
+    cols: list = []
+    for k in keys:
+        if k not in cols:
+            cols.append(k)
+    if len(cols) > _MEDIA_MAX_COLS:
+        return None
+    groups: dict = {}
+    for r, k in zip(rows, keys):
+        groups.setdefault((r[0], r[1]), []).append((r, k))
+    if any(len({k for _, k in g}) != len(g) for g in groups.values()):
+        return None
+    head = ["模型 (Model ID)", "Region"]
+    for label, res in cols:
+        if res == "—" and not label:
+            return None  # 列既无分辨率也无计费项名，立不了表头
+        head.append(f"{label}<br>({res})" if label and res != "—" else (label or res))
+    head.append("备注")
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for (model, region), g in groups.items():
+        cells = {k: r[3] for r, k in g}
+        # 备注合并：各行共有的备注原样给出；只属于某一档分辨率的备注带上分辨率
+        # 前缀（如「1K 输入图 $0.003」），免得横排后看不出是哪一档的价
+        merged: list[str] = []
+        for r, _ in g:
+            if r[4] == "—":
+                continue
+            shared = len(g) == 1 or sum(1 for rr, _ in g if rr[4] == r[4]) == len(g)
+            text = r[4] if shared else "；".join(f"{r[2]} {x}" for x in r[4].split("；"))
+            if text not in merged:
+                merged.append(text)
+        line = [model, region] + [cells.get(c, "—") for c in cols] + ["；".join(merged) or "—"]
+        lines.append("| " + " | ".join(line) + " |")
+    return "\n".join(lines)
+
+
 def _render_media_table(title: str, rows: list[tuple]) -> str:
-    """rows 元素: (model_id, region, resolution, price, note)"""
-    lines = [f"**{title}**", "", _MEDIA_HEADER, _MEDIA_SEP]
+    """rows 元素: (model_id, region, resolution, price, note[, 类别])
+
+    能横排就横排（分辨率各占一列，列窄好读），套不进横排时退回「分辨率 | 单价」竖排。
+    """
+    lines = [f"**{title}**", ""]
+    wide = _media_wide_table(rows)
+    if wide:
+        return "\n".join(lines + [wide])
+    lines += [_MEDIA_HEADER, _MEDIA_SEP]
     lines += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} |" for r in rows]
     return "\n".join(lines)
 
 
-def _media_evidence(model_id: str, media: dict, region: str = "") -> list[str]:
-    """详情页分辨率分档价 → 按秒/按张计费表。
+def _media_note_rows(items: list, note_of=None) -> list[tuple]:
+    """[(分辨率, 类别, 单价[, 计费项原名]), ...] → [(分辨率, 单价, 备注)]。
 
     图片模型有输入图/输出图两个价：**单价列取输出图价**（用户问“每张多少钱”），
     输入图价放备注，不能混为一谈（qwen-image-3.0 输入 $0.003 vs 输出 $0.04）。
+    note_of 可给出计费项原名里的补充说明（目录的 no audio / thinking 档等）。
     """
+    input_by_res = {it[0]: it[2] for it in items if it[1] == "输入图"}
+    outputs = [it for it in items if it[1] in ("输出图", "视频")]
+    if not outputs:  # 只有输入价等异常情况：原样给出，不吞数据
+        outputs = [it for it in items if it[1] != "输入图"] or items
+    rows: list[tuple] = []
+    for it in outputs:
+        res, kind, price = it[0], it[1], it[2]
+        notes = []
+        if kind == "输出图" and res in input_by_res:
+            notes.append(f"输入图 {input_by_res[res]}")
+        extra = note_of(*it) if note_of else ""
+        if extra:
+            notes.append(extra)
+        rows.append((res or "—", price, "；".join(notes) or "—", _MEDIA_KIND_EN.get(kind, "")))
+    return rows
+
+
+def _media_evidence(model_id: str, media: dict, region: str = "") -> list[str]:
+    """详情页分辨率分档价 → 按秒/按张计费表。"""
     rows: list[tuple] = []
     for region_name in _selected_regions(region):
-        items = media.get(region_name, [])
-        input_by_res = {res: p for res, kind, p in items if kind == "输入图"}
-        outputs = [it for it in items if it[1] in ("输出图", "视频")]
-        if not outputs:  # 只有输入价等异常情况：原样给出，不吞数据
-            outputs = [it for it in items if it[1] != "输入图"] or items
-        for res, kind, price in outputs:
-            note = "—"
-            if kind == "输出图" and res in input_by_res:
-                note = f"输入图 {input_by_res[res]}"
-            rows.append((model_id, region_name, res or "—", price, note))
+        rows += [
+            (model_id, region_name, *r) for r in _media_note_rows(media.get(region_name, []))
+        ]
     if not rows:
         return []
     return [_render_media_table(f"{model_id} · 模型详情页定价（按秒/按张计费）", rows)]
+
+
+# ────────────── 官方模型广场目录 → 价格证据（主信源） ──────────────
+# 目录计费项类型 → 标准六列表的列角色。裸 input/output 之外的 asr-/tts-/omni- 前缀
+# 计费项官方名称同样是 Input / Output（语音识别/合成、全模态标准接口），同列处理。
+_CATALOG_IO_TYPE = {
+    "input_token": "input",
+    "output_token": "output",
+    "asr_input_token": "input",
+    "asr_output_token": "output",
+    "tts_input_token": "input",
+    "tts_output_token": "output",
+    "omni_input_token": "input",
+    "omni_output_token": "output",
+}
+# 缓存计费项（取数走 _catalog_cache，按行时段挑档）
+_CATALOG_CACHE_TYPES = {
+    "input_token_cache",
+    "omni_input_token_cache",
+    "input_token_cache_creation_5m",
+    "input_token_cache_creation_1h",
+    "input_token_cache_read",
+}
+# 按口径一律忽略的 Batch 档（不进证据，也不阻止渲染）
+_CATALOG_IGNORED_TYPES = {
+    "input_token_batch",
+    "output_token_batch",
+    "input_token_batch_chat",
+    "output_token_batch_chat",
+}
+# 时段标签：目录用 peak/offpeak，证据行沿用文档页的 busy/idle hours 写法
+_BAND_QUAL = {"peak": "busy hours", "offpeak": "idle hours"}
+_BAND_ORDER = {"peak": 0, "offpeak": 1, "standard": 2, "": 2}
+
+
+def _catalog_token_rows(entries: list, region_name: str) -> list[tuple]:
+    """目录标准 token 计费项 → 六元组行（忙/闲分时各一行）。
+
+    仅当该型号计费项全部可识别、输入与输出价齐备且按「Per 1M tokens」计价时才
+    渲染；出现未登记类型（thinking/多模态按模态拆分的 token 价、embedding 等）
+    或未知时段标签时返回 []，交文档页路径。
+    """
+    by_band: dict[str, dict[str, str]] = {}
+    for e in entries:
+        role = _CATALOG_IO_TYPE.get(e["type"])
+        if (
+            role is None
+            and e["type"] not in _CATALOG_IGNORED_TYPES
+            and e["type"] not in _CATALOG_CACHE_TYPES
+        ):
+            return []
+        if (e["band"] or "") not in _BAND_ORDER:
+            return []
+        if role:
+            if e["unit"] not in ("", "Per 1M tokens"):
+                return []
+            by_band.setdefault(e["band"] or "", {})[role] = e["price"]
+    roles = {r for g in by_band.values() for r in g}
+    if roles != {"input", "output"}:
+        return []
+    rows: list[tuple] = []
+    for band in sorted(by_band, key=lambda b: _BAND_ORDER[b]):
+        g = by_band[band]
+        if "input" not in g and "output" not in g:
+            continue
+        qual = _BAND_QUAL.get(band, "")
+        hit, write, extra = _catalog_cache(entries, qual)
+        rows.append(
+            (
+                f"{region_name} · {qual}" if qual else region_name,
+                _usd(g["input"]) if "input" in g else "—",
+                hit or "—",
+                _usd(g["output"]) if "output" in g else "—",
+                write or "—",
+                extra or "—",
+            )
+        )
+    return rows
+
+
+# 目录按秒/按张计费项的原名：只由「分辨率 + 类别」构成的算普通项，备注留 —；
+# 带 no audio / std / pro / thinking 等限定词的，原名进备注以免两行同价不同义
+_PLAIN_MEDIA_NAME_RE = re.compile(
+    r"^(?:video generation\s*\(\d{3,4}p\)|(?:\d+k\s+)?image (?:generation|input|output))$",
+    re.IGNORECASE,
+)
+
+
+def _catalog_media_items(entries: list) -> list[tuple]:
+    """目录按秒/按张计费项 → [(分辨率, 类别, 单价, 计费项原名)]。
+
+    该型号全部计费项都是可归类的「Per second / Per image」且无忙闲分时才渲染；
+    混有其他计价单位（如视频模型的音频时长）或类别无法识别时返回 []，交文档页路径。
+    """
+    items: list[tuple] = []
+    for e in entries:
+        if (e["band"] or "") not in ("", "standard"):
+            return []
+        unit = _UNIT_ZH.get(e["unit"].lower().removeprefix("per "))
+        kind = _media_kind(e["name"])
+        if not unit or not kind:
+            return []
+        items.append((_media_res(e["name"]), kind, f"{_usd(e['price'])}/{unit}", e["name"]))
+    return items or []
+
+
+def _catalog_media_extra_note(res: str, kind: str, price: str, name: str = "") -> str:
+    return "" if _PLAIN_MEDIA_NAME_RE.match(name or "") else (name or "")
+
+
+def _catalog_evidence(
+    model_id: str, entries: list, region_name: str = ""
+) -> list[str]:
+    """官方模型广场目录 → 价格证据块（主信源）；目录套不进标准表时返回 []。
+
+    标准 token 价出六列表（与文档页同列序）；按秒/按张价出「分辨率 × 单价」表。
+    文档页行标签带 scope（如 Singapore · International），目录无此维度，行标签只写节点。
+    """
+    if not entries or not region_name:
+        return []
+    rows = _catalog_token_rows(entries, region_name)
+    if rows:
+        block = _render_price_table(
+            f"{model_id} · QwenCloud 官方模型广场定价（每 1M tokens USD · 权威）", rows
+        )
+    else:
+        items = _catalog_media_items(entries)
+        if not items:
+            return []
+        seen: set = set()
+        uniq = []
+        for it in items:  # 同分辨率同价的重复条目只出一行
+            if it[:3] not in seen:
+                seen.add(it[:3])
+                uniq.append(it)
+        block = _render_media_table(
+            f"{model_id} · QwenCloud 官方模型广场定价（按秒/按张计费 USD · 权威）",
+            [
+                (model_id, region_name, *r)
+                for r in _media_note_rows(uniq, note_of=_catalog_media_extra_note)
+            ],
+        )
+    return [
+        block
+        + "\n来源链接（回答时**直接引用此 URL**，不要自己拼接）："
+        + _model_page_url(model_id, region_name)
+    ]
+
+
+def _catalog_renderable(entries: list) -> bool:
+    """目录能否直接出标准证据（决定是否需要抓文档页）。"""
+    return bool(_catalog_token_rows(entries, "Singapore") or _catalog_media_items(entries))
+
+
+def _catalog_alias_ids(model: str, catalog: dict) -> list[str]:
+    """目录未按原名收录的口语型号 → 按 slug 候选还原的官方 ID（目录里存在的那些）。
+
+    wan3.0-prime 的官方 ID 是 wan3.0-video-prime；裸版本号 wan3.0 同时对应
+    wan3.0-video 与 wan3.0-video-prime（两个都在目录就都返回）。
+    """
+    if model in catalog:
+        return []
+    ids: list[str] = []
+    for slug in _slug_candidates(model):
+        mid = _id_from_slug(slug)
+        if mid in catalog and mid not in ids:
+            ids.append(mid)
+    return ids
+
+
+def catalog_token_price(entries: list) -> dict | None:
+    """目录标准 token 价（Singapore）→ 数值型价格，供 TPM 成本测算复用。
+
+    与报价证据同源同口径。单时段返回 {busy: False, input, cache, output}；忙/闲
+    双价返回 {busy: True, busy_input, busy_cache, busy_output, idle_*, ...}，加权
+    由调用方按其测算口径完成。非标准 token 计费（按秒按张、多模态分项）或分时
+    价不齐时返回 None，调用方退回文档页路径。
+    """
+    rows = _catalog_token_rows(entries, "Singapore")
+
+    def num(cell: str) -> float | None:
+        return float(cell[1:]) if cell not in ("—", "") else None
+
+    if len(rows) == 1:
+        if not num(rows[0][1]) or not num(rows[0][3]):
+            return None
+        return {
+            "busy": False,
+            "input": num(rows[0][1]),
+            "cache": num(rows[0][2]),
+            "output": num(rows[0][3]),
+        }
+    by_qual = {r[0].split(" · ")[-1]: r for r in rows}
+    busy, idle = by_qual.get("busy hours"), by_qual.get("idle hours")
+    if not (busy and idle):
+        return None
+    vals = [num(busy[1]), num(busy[3]), num(idle[1]), num(idle[3])]
+    if None in vals:
+        return None
+    return {
+        "busy": True,
+        "busy_input": vals[0],
+        "busy_cache": num(busy[2]),
+        "busy_output": vals[1],
+        "idle_input": vals[2],
+        "idle_cache": num(idle[2]),
+        "idle_output": vals[3],
+    }
+
+
+# 通用计费项表的单位标签（目录 PriceUnit → 中文单位）
+_CATALOG_UNIT_LABEL = {
+    "per 1m tokens": "/1M tokens",
+    "per second": "/秒",
+    "per image": "/张",
+    "per video": "/条",
+    "per 10,000 characters": "/万字符",
+    "per voice": "/个音色",
+}
+_GENERIC_HEADER = "| 模型 (Model ID) | Region | 计费项 (Billing Item) | 单价 |"
+_GENERIC_SEP = "|---|---|---|---|"
+
+
+def _catalog_generic_evidence(
+    model_id: str, entries: list, region_name: str = ""
+) -> list[str]:
+    """目录全部计费项原样列出（计费项 × 单价）——文档页也无证据时的兜底。
+
+    多模态按模态拆分的 token 价、混合计价单位（视频按秒 + 音频时长）等套不进
+    标准表，但目录条目本身就是官方单价；原样列出（计费项名取官方 PriceName）
+    胜于报“未能核实”。Batch 档按口径忽略。
+    """
+    lines = [
+        f"**{model_id} · QwenCloud 官方模型广场定价（分项计费项 USD · 权威）**",
+        "",
+        _GENERIC_HEADER,
+        _GENERIC_SEP,
+    ]
+    rows = 0
+    for e in entries:
+        if "batch" in e["type"]:
+            continue
+        unit = _CATALOG_UNIT_LABEL.get(e["unit"].lower()) or (
+            f"/{e['unit']}" if e["unit"] else ""
+        )
+        label = e["name"] or e["type"]
+        if e["band"] in _BAND_QUAL:
+            label = f"{label} ({_BAND_QUAL[e['band']]})"
+        lines.append(f"| {model_id} | {region_name} | {label} | {_usd(e['price'])}{unit} |")
+        rows += 1
+    if not rows:
+        return []
+    return [
+        "\n".join(lines)
+        + "\n来源链接（回答时**直接引用此 URL**，不要自己拼接）："
+        + _model_page_url(model_id, region_name)
+    ]
+
+
+# 忙/闲时段定义句：命中 "off-peak hours are"（前一个字符是连字符，不是字母）
+# 与 "peak hours are"；"busy hours are" 文案由调用方先行查找。
+_PEAK_DEF_RE = re.compile(r"(?<![a-z])peak hours are")
+
+
+def _peak_hours_snippet(text: str) -> str:
+    """定价页里的忙/闲时段官方定义句（目录不承载该说明）。
+
+    文档页文案换过两版："Peak hours are from 08:00 to 22:00 (UTC+8), and
+    off-peak hours are …" 与 "Off-peak hours are 22:00 to 8:00 the next day
+    in UTC+8, and all other hours are peak hours…"，忙闲定义都在同一句里。
+    必须整句截取：只从 "peak hours are" 起截会落在 "off-peak hours are"
+    的子串上，把闲时段当成忙时段附给模型。
+    """
+    for sent in re.split(r"(?<=[.!?])\s+", text or ""):
+        if _PEAK_DEF_RE.search(sent) and len(sent) <= 600:
+            return re.sub(r"^Note\s+", "", sent.strip())
+    return ""
+
+
+def _id_note(display: str, token: str, others: list[str]) -> str:
+    """口语型号与官方 ID 不一致时的说明（回答里的模型名必须落到官方 ID 上）。"""
+    return (
+        f"\n\n官方模型 ID：`{display}`（问题里的 `{token}` 对应此型号；"
+        "回答模型名/模型 ID 时以此为准，不得简写或另造）"
+        + ("；同族另有：" + "、".join(f"`{i}`" for i in others[:3]) if others else "")
+    )
 
 
 def _official_id(raw: str) -> str:
@@ -829,7 +1486,8 @@ def _official_id(raw: str) -> str:
     discount"，直接拿来当标题会把营销标记写进模型名。
     """
     return re.split(
-        r"\s+(?:\d+%\s*batch|batch inference discount|context caching discount"
+        r"\s+(?:\d+%\s*batch|batch inference discount|batch calls at half price"
+        r"|context caching discount"
         r"|context cache (?:enjoys|offers) a discount"
         r"|cache (?:unit )?price \(per million tokens\))",
         (raw or "").strip(),
@@ -849,6 +1507,19 @@ def _row_matches(model_id: str, token: str) -> bool:
         return True
     parts = [p for p in token.lower().split("-") if p]
     return len(parts) > 1 and all(p in mid for p in parts)
+
+
+def _exact_row(model_id: str, token: str) -> bool:
+    """主表行的官方 ID 与 token 精确同型：相等，或仅多一个日期/快照数字后缀。
+
+    _row_matches 的「分段全含」不要求相邻：qwen3.8 + flash 两段同样出现在
+    qwen3.8-omni-flash / qwen3.8-livetranslate-flash-realtime 里，这些别的型号的
+    价格行会被当成 qwen3.8-flash 混进证据表（2026-12-03 实测）。有精确同型行时
+    调用方只认精确行；没有才退回宽松匹配（保留 wan3.0-prime → wan3.0-video-prime）。
+    """
+    base = _norm_model_key(_official_id(model_id))
+    tok = _norm_model_key(token)
+    return base == tok or bool(re.fullmatch(re.escape(tok) + r"\d{4,8}", base))
 
 
 def _catalog_candidates(token: str, rows: list[dict], limit: int = 5) -> list[str]:
@@ -882,23 +1553,80 @@ def _catalog_candidates(token: str, rows: list[dict], limit: int = 5) -> list[st
     exact = [mid for mid, mk in pairs if mk in keys]
     if exact:
         return exact[:limit]
-    return [mid for mid, mk in pairs if any(k in mk or mk in k for k in keys)][:limit]
+    return [
+        mid for mid, mk in pairs
+        # 候选若是查询型号的版本号前缀（glm-5 vs glm-5.4），是另一款型号，不召回
+        if (any(k in mk or mk in k for k in keys)
+            and not any(_extends_version(mid, v) for v in variants))
+    ][:limit]
 
 
-def _resolve_official_ids(raw: str, rows: list[dict]) -> list[str]:
-    """目录优先的型号裁决：原始串对实时在售行目录匹配出官方 ID。
+# 快照日期后缀（-0902 / -2026-09-02）：不是版本号的延续
+_SNAPSHOT_SUFFIX_RE = re.compile(r"^(?:\d{4}|\d{6,8}|\d{4}-\d{2}-\d{2})$")
 
-    正则白名单（extract_model_names）降级为口语归一工具，不再裁决 ID
-    合法性——-27b / -2.4t-a95b 这类参数量后缀会被白名单削成 qwen3.8，
-    家族前缀在主表"假命中"同族合并行，证据块非空又绕过了目录候选
+
+def _squeeze_id(s: str) -> str:
+    """去空格/连字符并小写，保留小数点与斜杠。"""
+    return re.sub(r"[\s_\-]+", "", s.lower())
+
+
+def _is_version_rest(rest: str) -> bool:
+    """型号后面多出来的这段 rest 是不是版本号的延续（glm-5 后接 .4 / -4）。
+
+    是，则两者是版本号长短不同的两款型号，不是同款的后缀差异。
+    """
+    if _SNAPSHOT_SUFFIX_RE.match(rest):
+        return False
+    return bool(re.match(r"^\.\d", rest) or re.match(r"^\d{1,3}(?:-|$)", rest))
+
+
+def _extends_version(base: str, longer: str) -> bool:
+    """longer 是否 = base + 版本号延续（glm-5 → glm-5.4、kimi-k3 → kimi-k3.1）。"""
+    b, l = _squeeze_id(base), _squeeze_id(longer)
+    return len(l) > len(b) and l.startswith(b) and _is_version_rest(l[len(b):])
+
+
+def _id_in_query(query: str, mid: str) -> bool:
+    """目录型号 mid 是否作为完整型号出现在查询串 query 里。
+
+    去掉空格/连字符后按字符边界找：前一个字符不能是 ASCII 字母数字或小数点
+    （`zhipu/glm-5.4` 里的 glm-5.4 算，`zhipuglm5` 这种子串不算）。
+    紧跟其后若是版本号的延续（glm-5 ⊂ glm-5.4、kimi-k3 ⊂ kimi-k3.1），
+    说明查询串是另一款型号，不算命中——2026-12-04 事故：问 glm5.4 报出
+    glm-5 的北京官方价并亮「价格已联网核实」。
+    """
+    q, m = _squeeze_id(query), _squeeze_id(mid)
+    if not m:
+        return False
+    for mt in re.finditer(re.escape(m), q):
+        before = q[mt.start() - 1] if mt.start() else ""
+        if re.match(r"[a-z0-9.]", before):
+            continue
+        if _is_version_rest(q[mt.end():]):
+            continue
+        return True
+    return False
+
+
+def _resolve_official_ids(
+    raw: str, rows: list[dict], extra_ids: list[str] | None = None
+) -> list[str]:
+    """目录优先的型号裁决：原始串对实时在售目录匹配出官方 ID。
+
+    在售目录 = 官方模型广场的 model ID（extra_ids，实时、上架当天即有）∪ 文档页行目录
+    （rows，补充目录未收录的存量型号）。正则白名单（extract_model_names）降级为
+    口语归一工具，不再裁决 ID 合法性——-27b / -2.4t-a95b 这类参数量后缀会被白名单
+    削成 qwen3.8，家族前缀在主表"假命中"同族合并行，证据块非空又绕过了目录候选
     兜底（2026-11-17 事故：两个开源型号报价"未能核实"、缓存价全缺）。
-    行目录是在售 ID 的权威来源：新命名形态上架当天自动识别，零维护。
-    目录为空（抓取失败）时整体退回旧正则路径，不吞不改。
+    目录为空（两边都抓不到）时整体退回旧正则路径，不吞不改。
     """
     tok = (raw or "").strip().lower()
-    if not tok or not rows:
+    ids = [i for i in (extra_ids or []) if i]
+    if not tok or not (ids or rows):
         return extract_model_names(raw) or ([tok] if tok else [])
     cat: dict[str, str] = {}
+    for mid in ids:
+        cat.setdefault(mid.lower(), _norm_model_key(mid))
     for r in rows:
         mid = _official_id(r.get("model_id", "")).lower()
         if mid:
@@ -912,16 +1640,22 @@ def _resolve_official_ids(raw: str, rows: list[dict]) -> list[str]:
     # kimik31）当成裁决结果。无精确命中且查询串带版本号时，若官方 ID 以
     # 查询串为前缀（用户省略了 -pro 等档位后缀），优先取反向命中；
     # 裸家族名（qwen/kimi，无数字）不适用，避免召回整个家族。
-    if re.search(r"\d", tok) and not any(mk in raw_keys for mk in cat.values()):
+    hits = [mid for mid, mk in cat.items() if any(_id_in_query(v, mid) for v in variants)]
+    if re.search(r"\d", tok) and not hits:
         rev = [
             mid
             for mid, mk in cat.items()
             if any(mk.startswith(rk) for rk in raw_keys)
             and not re.search(r"-\d{4}(?:-\d{2}-\d{2})?$", mid)
+            and not any(_extends_version(v, mid) for v in variants)
         ]
         if rev:
             return sorted(set(rev))
-    hits = [mid for mid, mk in cat.items() if any(mk in rk for rk in raw_keys)]
+    # 全串精确命中时只认精确：下方「最长匹配优先」会把它当作更长型号的前缀削掉——
+    # 问 wan2.6-i2v 被裁决成 wan2.6-i2v-flash（两者都在售，报的是另一款的价格）。
+    exact = [m for m in hits if _norm_model_key(m) in raw_keys]
+    if exact:
+        return sorted(set(exact))
     # 最长匹配优先：qwen3.8-27b 命中时不再单独保留其前缀型号
     # （qwen-image 与 qwen-image-2.1-pro 同理）
     hits = [
@@ -1015,9 +1749,13 @@ def _parse_pricing_rows(html: str) -> list[dict]:
     # 预扫描全部地域标题位置
     heads = []
     for h in re.finditer(r"<h[1-4][^>]*>([\s\S]*?)</h[1-4]>", html):
-        m = _REGION_RE.search(_strip_tags(h.group(1)))
+        title = _strip_tags(h.group(1)).strip()
+        m = _REGION_RE.search(title)
         if m:
             heads.append((h.start(), m.group(0)))
+        elif _ANY_REGION_HEAD_RE.match(title):
+            # 其他地域标题：记为空地域，截断归属，避免其后的表回退到上一个目标地域
+            heads.append((h.start(), ""))
     positions = [p for p, _ in heads]
 
     rows: list[dict] = []
@@ -1119,12 +1857,14 @@ def _first_price(cell: str) -> str:
     return m.group(0) if m else ""
 
 
-def _model_evidence(rows: list[dict], token: str, region: str = "") -> list[str]:
+def _model_evidence(
+    rows: list[dict], token: str, region: str = "", catalog: dict | None = None
+) -> list[str]:
     """某模型 → 单节点标准价格表（默认 Singapore；明确北京时仅 China (Beijing)）。
 
     按表头列映射取数，杜绝 LLM 渲染时的跨 scope 挪用（此前 US scope 的 $2
     曾被当成 Singapore·International 价）。busy/idle 双价同格的行拆为两行，
-    同 region 同 scope 同价的重复行合并。
+    同 region 同 scope 同价的重复行合并。缓存列在文档页缺失时用官方目录补位。
     """
     selected_regions = _selected_regions(region)
     hits = [
@@ -1133,6 +1873,8 @@ def _model_evidence(rows: list[dict], token: str, region: str = "") -> list[str]
     ]
     if not hits:
         return []
+    # 有精确同型行时只认精确行：宽松匹配多出来的行是别的型号，不是同款的不同写法
+    hits = [r for r in hits if _exact_row(r["model_id"], token)] or hits
 
     # 标题必须用主表里的官方 model_id，而不是用户口语 token：
     # "kimi-k3.1呢" 命中的是 kimi-k3.1-pro 行，若标题沿用口语名，
@@ -1143,12 +1885,7 @@ def _model_evidence(rows: list[dict], token: str, region: str = "") -> list[str]
         display = token if token in official_ids else min(official_ids, key=len)
     id_note = ""
     if display != token:
-        others = [i for i in official_ids if i != display]
-        id_note = (
-            f"\n\n官方模型 ID：`{display}`（问题里的 `{token}` 对应此型号；"
-            "回答模型名/模型 ID 时以此为准，不得简写或另造）"
-            + ("；同族另有：" + "、".join(f"`{i}`" for i in others[:3]) if others else "")
-        )
+        id_note = _id_note(display, token, [i for i in official_ids if i != display])
     # 视频/图像模型按秒/按张计费：直接出「分辨率 × 单价」表，不套用 LLM 列。
     # 强拉进输入/输出/缓存六列会让标题（每 1M tokens）与数值（每秒）互相矛盾，
     # 丢失分辨率与单位，模型只能靠推理猜哪行属于哪个型号。
@@ -1167,6 +1904,7 @@ def _model_evidence(rows: list[dict], token: str, region: str = "") -> list[str]
     all_rows: list[tuple[tuple, bool]] = []  # (六元组行, 是否带 scope 标注)
     seen: set = set()
     has_cc = False
+    catalog_used = False
     for r in selected[:8]:
         cells = r["cells"]
         first = cells[0].lower()
@@ -1247,19 +1985,19 @@ def _model_evidence(rows: list[dict], token: str, region: str = "") -> list[str]
             if key in seen:
                 continue
             seen.add(key)
-            all_rows.append(
-                (
-                    (
-                        label,
-                        ip or "—",
-                        cache_in or "—",
-                        op or "—",
-                        cache_w or "—",
-                        "；".join(notes) or "—",
-                    ),
-                    bool(scope),
-                )
+            row6 = (
+                label,
+                ip or "—",
+                cache_in or "—",
+                op or "—",
+                cache_w or "—",
+                "；".join(notes) or "—",
             )
+            # 文档页（含旧缓存子表）未给缓存价 → 官方结构化目录补位
+            filled = _fill_cache(row6, catalog or {}, _official_id(r["model_id"]), qual)
+            if filled:
+                row6, catalog_used = filled, True
+            all_rows.append((row6, bool(scope)))
 
     # 同 region 同价且同备注的无 scope 行若已被带 scope 行覆盖 → 丢弃；
     # 备注不同（如 batch 折扣档）则保留，避免吞掉分档信息
@@ -1280,8 +2018,12 @@ def _model_evidence(rows: list[dict], token: str, region: str = "") -> list[str]
     ) + id_note
     # 主表路径同样附来源 URL：Prompt 硬约束"引用证据里的 URL、不得自拼"，
     # 证据不给 URL 会让模型在思考里反复权衡（2026-11-16 实测）
-    block += f"\n来源链接（回答时**直接引用此 URL**，不要自己拼接）：{_pricing_url_for_region(selected_regions[0])}"
-    # 支持缓存折扣但主表未给命中单价（DeepSeek/Qwen 系常态）→ 附官方规则，防 LLM 臆造
+    block += (
+        f"\n来源链接（回答时**直接引用此 URL**，不要自己拼接）："
+        f"{_pricing_url_for_region(selected_regions[0])}"
+    )
+    block += _catalog_source_note(catalog_used, table_rows)
+    # 支持缓存折扣但文档页未给命中单价、目录也没取到（DeepSeek/Qwen 系常态）→ 附官方规则，防 LLM 臆造
     if has_cc and not any(r[2] != "—" for r in table_rows):
         i = _CACHE_RULE_POS.get("rule")
         if i:
@@ -1292,9 +2034,10 @@ def _model_evidence(rows: list[dict], token: str, region: str = "") -> list[str]
             )
             snippet = m1.group(0).strip() if m1 else rule[:180].strip()
             block += (
-                "\n\n注：该模型 intl 主表未单列缓存命中/显式创建单价"
-                f"（仅 context caching discount 标记）。官方规则节选：{snippet} "
-                "具体单价以官方页为准，禁止估算。"
+                "\n\n注：官方文档页主表未单列缓存命中/显式创建单价"
+                f"（仅 context caching discount 标记），本次也未能从官方价格目录取到缓存单价。"
+                f"官方规则节选：{snippet} "
+                "具体单价以官方页/控制台为准，禁止估算。"
             )
     return [block]
 
@@ -1318,7 +2061,9 @@ def _find_windows(page_text: str, token: str, width: int = 300, max_windows: int
 # ──────────────────── 校验主入口 ────────────────────
 
 
-async def verify_price_for(model: str, competitor: str = "", region: str = "") -> dict:
+async def verify_price_for(
+    model: str, competitor: str = "", region: str = "", search_web: bool = True
+) -> dict:
     """工具入口：给定型号（口语写法可）与可选竞品厂商，产出价格证据块。
 
     与旧 verify_prices（已删）的区别：型号与竞品由调用方（LLM 工具调用）
@@ -1335,44 +2080,114 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
           "competitor_md": 竞品证据（审计白名单，非阿里云口径），
           "competitor":  竞品名或空串,
           "sources":    [{title, url, kind}],
-          "checked_at":  核实时间 ISO
+          "checked_at":  核实时间 ISO,
+          "unlisted":   官方价格来源（模型广场目录 + 定价页）里都没有、且没有目录候选的型号；
+                        仅当 sources_ok 为真才有内容——来源没取到不等于未上架
+          "sources_ok": 官方价格来源至少取到一个（目录或定价页），False 表示本次无从判断
         }
-    """
-    # ⓪ 目录优先：主定价页每次核价本来就要抓（6h TTL 缓存），提前到此处
-    #    零额外网络开销；先用实时在售行目录裁决官方 ID，再取价格证据。
-    #    正则白名单不再裁决 ID，防 -27b / -2.4t-a95b 等新后缀被削成家族
-    #    前缀后"假命中"同族合并行（2026-11-17 事故）。
-    pricing_html = await _get_pricing_html()
-    rows = _parse_pricing_rows(pricing_html) if pricing_html else []
-    models = _resolve_official_ids(model, rows)
 
+    search_web=False 时跳过搜索旁证：流水线在调模型前用本函数判定「百炼未上架」，
+    不需要那 10 秒的搜索。
+    """
+    # ⓪ 主信源：官方模型广场结构化目录——先用实时在售目录裁决官方 ID，再取单价。
+    #    正则白名单不再裁决 ID，防 -27b / -2.4t-a95b 等新后缀被削成家族前缀后
+    #    "假命中"同族合并行（2026-11-17 事故）。缓存目录里查不到时强制刷新一次
+    #    （新型号刚上架、TTL 内的缓存还没有它）。
     requested_region = _normalize_region(region)
     selected_region = requested_region or "Singapore"
     region_fallback = False
-    # 仅在用户未指定地域时回退：默认 Singapore 主表没有该型号、Beijing 主表有，
-    # 则直接按 Beijing 取价，避免把“单一地域未列出”误报成“整体无法核实”。
+    catalog = await _get_catalog(selected_region)
+    models = _resolve_official_ids(model, [], list(catalog))
+    if models and not any(m in catalog for m in models):
+        fresh = await _freshen_catalog(selected_region)
+        if fresh:
+            catalog = fresh
+            models = _resolve_official_ids(model, [], list(catalog))
+
+    # ① 目录能直接出证据的型号走目录；其余（未收录 / 计费项套不进标准表）
+    #    才抓文档页（第二信源）。文档页行目录同时参与 ID 裁决，补充目录未收录的存量型号。
+    pricing_html = ""
+    rows: list[dict] = []
+    if not models or any(not _catalog_renderable(catalog.get(m) or []) for m in models):
+        pricing_html = await _get_pricing_html()
+        rows = _parse_pricing_rows(pricing_html) if pricing_html else []
+        models = _resolve_official_ids(model, rows, list(catalog))
+
+    # 仅在用户未指定地域时回退：默认 Singapore 没有该型号的价格、Beijing 有，则直接
+    # 按 Beijing 取价，避免把“单一地域未列出”误报成“整体无法核实”。在售状态先看
+    # 两节点的目录（实时；只登记无单价的条目不算已定价），目录均未收录的存量型号
+    # 再看文档页分表。
     # 显式 Singapore 查询绝不跨区；多型号句仍由调用方逐型号查询，不在此混区。
     if not requested_region and len(models) == 1:
         token = models[0]
-        has_sg = any(
-            r["region"] == "Singapore" and _row_matches(r["model_id"], token)
-            for r in rows
-        )
-        has_bj = any(
-            r["region"] == "China (Beijing)" and _row_matches(r["model_id"], token)
-            for r in rows
-        )
+        has_sg = _catalog_renderable(catalog.get(token) or [])
+        bj_catalog: dict = {}
+        has_bj = False
+        if not has_sg and selected_region not in _CATALOG_FAILED_AT:
+            # 目录不可达时不再逐节点重试（避免每个节点各等一次连接超时）
+            bj_catalog = await _get_catalog("China (Beijing)")
+            has_bj = _catalog_renderable(bj_catalog.get(token) or [])
+        if not has_sg and not has_bj and not pricing_html:
+            pricing_html = await _get_pricing_html()
+            rows = _parse_pricing_rows(pricing_html) if pricing_html else []
+        if not has_sg and not has_bj:
+            # 存在精确同型行时只按精确行判断是否列出，宽松匹配的相邻型号不算数
+            sg_rows = [
+                r for r in rows
+                if r["region"] == "Singapore" and _row_matches(r["model_id"], token)
+            ]
+            bj_rows = [
+                r for r in rows
+                if r["region"] == "China (Beijing)" and _row_matches(r["model_id"], token)
+            ]
+            exact_any = any(
+                _exact_row(r["model_id"], token) for r in sg_rows + bj_rows
+            )
+            has_sg = any(_exact_row(r["model_id"], token) for r in sg_rows) if exact_any else bool(sg_rows)
+            has_bj = any(_exact_row(r["model_id"], token) for r in bj_rows) if exact_any else bool(bj_rows)
         if not has_sg and has_bj:
             selected_region = "China (Beijing)"
             region_fallback = True
+            catalog = bj_catalog
     checked_at = datetime.now().astimezone().isoformat(timespec="seconds")
     sources: list[dict] = []
     official_blocks: list[str] = []
     web_blocks: list[str] = []
     need_main_page_models: list[str] = []  # 详情页未命中、回退主定价页的模型
 
-    # 〇级证据：模型详情页（含分辨率分档/缓存等细项价，优先）
+    # 主信源证据：官方模型广场目录（标准 token 价 / 按秒按张价）
+    docs_models: list[str] = []
+    raw_key = _norm_model_key(model)
+    # 口语型号（用于别名说明；含汉字噪声时退回原词）
+    raw_token = (extract_model_names(model) or [model.strip().lower()])[0]
     for m in models:
+        # 目录未按原名收录的口语型号（wan3.0-prime）按 slug 候选还原的官方 ID 查目录
+        targets = [m] if m in catalog else (_catalog_alias_ids(m, catalog) or [m])
+        found = [
+            (mid, b)
+            for mid in targets
+            for b in [_catalog_evidence(mid, catalog.get(mid) or [], selected_region)]
+            if b
+        ]
+        if not found:
+            docs_models.append(m)
+            continue
+        for mid, blocks in found:
+            if _norm_model_key(mid) != raw_key:
+                # 「同族另有」只列目录里的其他官方 ID；口语型号本身不是目录 ID，不列
+                others = [x for x in [*models, *targets] if x != mid and x in catalog]
+                blocks[0] += _id_note(mid, raw_token, sorted(set(others)))
+            official_blocks.extend(blocks)
+            sources.append(
+                {
+                    "title": f"QwenCloud 官方模型广场（{mid} · {selected_region} · 权威）",
+                    "url": _model_page_url(mid, selected_region),
+                    "kind": "official",
+                }
+            )
+
+    # 第二信源：模型详情页（含分辨率分档/缓存等细项价），仅目录给不出证据的型号
+    for m in docs_models:
         # 默认 SG→BJ 回退直接使用主定价页 Beijing 分表，来源与用户所见地域锚点一致。
         if region_fallback:
             need_main_page_models.append(m)
@@ -1418,10 +2233,10 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
                     continue
             pricing = _parse_model_pricing(text)
             if pricing:
-                detail_blocks = _detail_evidence(m, url, pricing, selected_region)
+                detail_blocks = _detail_evidence(m, url, pricing, selected_region, catalog)
                 if detail_blocks:
                     official_blocks.append(
-                        f"#### {m} · 模型详情页定价（权威，优先于主定价页）"
+                        f"#### {m} · 模型详情页定价（Model Studio 文档页 · 权威）"
                     )
                     official_blocks.extend(detail_blocks)
                     sources.append(
@@ -1436,28 +2251,36 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
         if not got:
             need_main_page_models.append(m)
 
-    # 一级证据：官方定价页主表（详情页未命中时；html/rows 已在 ⓪ 步
-    # 抓取解析，此处直接复用，不重复请求）
+    # 官方价格来源是否取到：目录（所选节点）或定价页任一非空。
+    sources_ok = bool(catalog) or bool(rows) or bool(pricing_html)
+
+    # 第二信源：官方定价页主表（详情页未命中时）
     catalog_hints: list[str] = []
-    if pricing_html and need_main_page_models:
-        unmatched: list[str] = []
-        for m in need_main_page_models:
-            blocks = _model_evidence(rows, m, selected_region)
-            if blocks:
-                official_blocks.extend(blocks)
-            else:
-                unmatched.append(m)
+    unmatched: list[str] = []
+    unlisted: list[str] = []
+    main_page_hit = False
+    for m in need_main_page_models:
+        blocks = _model_evidence(rows, m, selected_region, catalog) if rows else []
+        if blocks:
+            official_blocks.extend(blocks)
+            main_page_hit = True
+        else:
+            unmatched.append(m)
+    # 忙/闲分时价必须附官方时段定义（不然回答有价无时段）：目录不承载该说明，
+    # 取自文档定价页；文档页取不到则不附，不影响报价。
+    if not pricing_html and any("busy hours" in b for b in official_blocks):
+        pricing_html = await _get_pricing_html()
+    if pricing_html:
         text = _strip_tags(pricing_html)
-        # 网页文本窗口只能证明“页面提到型号”，不能证明解析出了价格。
-        # 不再把这类介绍片段塞进 official_blocks，否则 status=official 却没有报价证据。
-        # 命中忙/闲分时价格时，附带官方的忙时时间段定义（不然回答有价无时段）
-        if any("busy" in b.lower() for b in official_blocks):
+        if any("busy hours" in b for b in official_blocks):
             i = text.lower().find("busy hours are")
             if i >= 0:
-                official_blocks.append(
-                    "- 【忙/闲时段官方定义】" + text[max(0, i - 60) : i + 260].strip()
-                )
-        if official_blocks and need_main_page_models:
+                snippet = text[max(0, i - 60) : i + 260].strip()
+            else:
+                snippet = _peak_hours_snippet(text)
+            if snippet:
+                official_blocks.append("- 【忙/闲时段官方定义】" + snippet)
+        if main_page_hit:
             sources.append(
                 {
                     "title": f"Model Studio 官方定价页（{selected_region} · 权威）",
@@ -1465,22 +2288,46 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
                     "kind": "official",
                 }
             )
-        # 实时在售目录候选：官方页未直接命中时，从行目录召回相近官方 ID 供 LLM
-        # 用官方 ID 重核。在售状态以定价页为准，知识库/Prompt 滞后不得断言"尚未上架"。
+
+    # 文档页也没有证据：目录里若有单价（按模态/模式拆分的计费项、混合计价单位等
+    # 套不进标准表的型号），原样列出计费项，胜于报“未能核实”
+    if unmatched:
+        for m in list(unmatched):
+            blocks = _catalog_generic_evidence(m, catalog.get(m) or [], selected_region)
+            if blocks:
+                official_blocks.extend(blocks)
+                unmatched.remove(m)
+                sources.append(
+                    {
+                        "title": f"QwenCloud 官方模型广场（{m} · {selected_region} · 分项计费 · 权威）",
+                        "url": _model_page_url(m, selected_region),
+                        "kind": "official",
+                    }
+                )
+        # 实时在售目录候选：官方价格来源均未直接命中时，召回相近官方 ID 供 LLM
+        # 用官方 ID 重核。有候选就不下「未上架」结论——口语写法可能只是没对上官方 ID。
+        dir_rows = [{"model_id": mid} for mid in catalog] + rows
         if not official_blocks:
             for m in unmatched:
-                cands = _catalog_candidates(m, rows)
+                cands = _catalog_candidates(m, dir_rows)
                 if cands:
                     catalog_hints.append(
-                        f"- `{m}` 未在官方定价页直接命中，实时在售目录中的相近官方 ID："
+                        f"- `{m}` 未在官方价格来源直接命中，官方模型广场在售目录中的相近官方 ID："
                         + "、".join(f"`{c}`" for c in cands)
                     )
+        # 官方价格来源都查过了、既没命中也没有目录候选 → 判定「未上架百炼」。
+        # 前提是来源确实取到了（sources_ok）：目录 / 定价页抓取失败不等于未上架。
+        unlisted = (
+            [m for m in unmatched if not _catalog_candidates(m, dir_rows)]
+            if sources_ok
+            else []
+        )
 
     # 二级证据：搜索旁证。官方证据已就绪时跳过（官方页更权威，且 web_search 单次 12-14s，
     # 跳过可把价格题核实耗时从 ~25s 降到秒级）；仅官方证据缺失时用作兜底。
     # 有目录候选时同样跳过：重核官方 ID 才是正路，搜索摘要只会引入第三方旧价。
     web_results = []
-    if not official_blocks and not catalog_hints:
+    if search_web and not official_blocks and not catalog_hints:
         queries = [f"{m} alibabacloud model studio pricing" for m in models]
         if not queries:
             queries = ["阿里云百炼 模型 定价 pricing"]
@@ -1538,6 +2385,18 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
                     }
                 )
 
+    # 缓存单价取自官方结构化目录时，来源面板并列给出目录页（证据来源可追溯）
+    if any("缓存单价来源" in b for b in official_blocks):
+        sources.append(
+            {
+                "title": "QwenCloud 官方定价页（缓存单价 · 权威）",
+                "url": CATALOG_PAGE_URL.format(
+                    region=_CATALOG_REGION.get(selected_region, "ap-southeast-1")
+                ),
+                "kind": "official",
+            }
+        )
+
     # 去重 sources
     seen: set[str] = set()
     deduped: list[dict] = []
@@ -1553,8 +2412,8 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
     if official_blocks:
         if region_fallback:
             region_rule = (
-                "用户未指定地域；默认 Singapore 分表未列出该型号，已自动回退 "
-                "China (Beijing) 分表。回答时先用一句话说明此回退，只输出 Beijing 价格，"
+                "用户未指定地域；默认 Singapore 节点未列出该型号，已自动回退 "
+                "China (Beijing) 节点。回答时先用一句话说明此回退，只输出 Beijing 价格，"
                 "不得再说整体未能核实，也不得补充其他 Region。\n"
             )
         else:
@@ -1564,7 +2423,7 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
             )
         evidence_md += (
             region_rule
-            + "### 官方定价页证据（权威 — 具体价格数字仅可引用此处）\n"
+            + "### 官方价格证据（权威 — 具体价格数字仅可引用此处）\n"
             "输出规则：证据块里的「表格部分」（表头行 + 数据行）必须逐字原样输出，"
             "不得改写列名/行序/“—”占位，不得增删行列或自行重组表格；\n"
             "证据块的 `####` 标题行仅供你定位，**不要复制到回答里**；但题目下方的来源 URL 请直接引用，不要自己拼接或改动；\n"
@@ -1578,7 +2437,13 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
             + "\n".join(catalog_hints)
             + "\n若判断为同一模型的口语写法，请用官方 ID 重新调用 verify_price 核实；"
             "候选不止一个且无法唯一确定时（如正式版与 preview），向用户说明或反问，"
-            "不得静默选一个报价；重核后仍未核到的，只说『未能核实』，不得断言『尚未上架』。\n"
+            "不得静默选一个报价；重核后仍未核到、且证据给出「未上架说明」的，按该说明回答；两者都没有时只说『未能核实』。\n"
+        )
+    if unlisted:
+        evidence_md += (
+            "### 未上架说明（系统已核对百炼官方价格来源，照此回答）\n"
+            + "".join(f"- {unlisted_reply(m)}\n" for m in unlisted)
+            + "用上面这几句回答：不报任何单价、不推荐其他型号、不追加自选建议。\n"
         )
     if web_blocks:
         evidence_md += (
@@ -1617,6 +2482,8 @@ async def verify_price_for(model: str, competitor: str = "", region: str = "") -
         "region": selected_region,
         "region_fallback": region_fallback,
         "checked_at": checked_at,
+        "unlisted": unlisted,
+        "sources_ok": sources_ok,
     }
 
 
@@ -1788,6 +2655,15 @@ _TOKEN_QTY_RE = re.compile(
 _COST_FOLLOWUP_RE = re.compile(
     r"算一下|帮我算|算算|加起来|总共多少|合计多少|算总|算下来", re.IGNORECASE
 )
+# 成本对象守卫（2026-12-04 事故，#539）：“17台机器…月度价格，以及月底汇总价格”
+# +实例列表截图命中“汇总”被判成 token 用量成本题：get_ecs_price 被裁掉、正文
+# 被替换成澄清话术。闸门只服务 calculate_token_cost，成本对象是 ECS/机器而非
+# 模型用量时必须放行。型号常只在截图里，故“机器/实例/N台”等对象词也算 ECS；
+# “机器学习”不是机器，排除。
+_ECS_COST_OBJECT_RE = re.compile(
+    r"机器(?!学习)|实例|\d+\s*台|包年包月|按量付费|vcpu|显存", re.IGNORECASE
+)
+_TOKEN_USAGE_OBJECT_RE = re.compile(r"tokens?", re.IGNORECASE)
 
 
 def is_usage_cost_question(
@@ -1821,6 +2697,15 @@ def is_usage_cost_question(
         and _UNIT_PRICE_WORD_RE.search(q)
         and not _COST_SIGNAL_RE.search(q)
         and not _TOKEN_QTY_RE.search(q)
+    ):
+        return False
+    # 成本对象是 ECS/机器（当前问句）且没有任何模型用量信号（型号名 / token 数量）
+    # 时不是 token 成本题，交工具循环（get_ecs_price 等仍在可用列表）。
+    # 历史里的用量词不参与判定：对象以当前问句为准。
+    if (
+        (_ECS_CONTEXT_RE.search(q) or _ECS_COST_OBJECT_RE.search(q))
+        and not extract_model_names(q)
+        and not _TOKEN_USAGE_OBJECT_RE.search(q)
     ):
         return False
     texts = [question or ""]

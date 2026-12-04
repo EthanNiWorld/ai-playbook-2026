@@ -38,9 +38,19 @@ SPARSE_DIRS = (
 KB_SYNC_INTERVAL_HOURS = float(os.getenv("KB_SYNC_INTERVAL_HOURS") or "24")
 
 # ── 价格校验 ──
-# 口径：阿里云国际站（新加坡节点）USD 列表价；alibabacloud.com 为静态页可直接抓取
+# 口径：阿里云国际站（新加坡节点）USD 列表价。
+# 信源顺序（用户 2026-12-04 指定）：QwenCloud 官方模型广场为主，alibabacloud.com
+# 国际站定价页/模型详情页为第二信源。
+# 模型广场是 JS 渲染页，程序化读取走其背后的官方结构化目录（匿名可读 JSON）：实时
+# 在售目录 + 逐型号单价，新型号上架当天即可查；文档页当天可能缺行，且后续可能下线，
+# 任何路径都不得强依赖它（取不到即降级）。
+QWENCLOUD_MODELS_URL = "https://www.qwencloud.com/models?region={region}"
+QWENCLOUD_MODEL_URL = "https://www.qwencloud.com/models/{model}?region={region}"
 PRICE_PAGE_URL = "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
 PRICE_PAGE_TTL_HOURS = float(os.getenv("PRICE_PAGE_TTL_HOURS", "6"))
+# 抓取失败时过期缓存的最长沿用时长（小时）：源站长期不可达或页面下线后，
+# 不再拿陈旧快照当官方价报价（短时抖动仍由过期缓存兜底）。
+PRICE_STALE_MAX_HOURS = float(os.getenv("PRICE_STALE_MAX_HOURS", "72"))
 
 
 def get_data_dir() -> Path:

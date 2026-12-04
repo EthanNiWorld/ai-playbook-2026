@@ -53,6 +53,8 @@ print(f"\n[1] 'Qoder 是怎么计费的？'")
 check("[1] 不触发百炼价格校验（无 tool 阶段）", "tool" not in st1, str(st1))
 check("[1] price_status 为空（非模型价格题）", d1.get("price_status") == "", str(d1))
 check("[1] 回答不含百炼定价页链接（事故表象）", "model-studio/model-pricing" not in a1, a1[:300])
+check("[1] 回答不含模型广场链接（产品定价不串到模型价格引导页）",
+      "qwencloud.com" not in a1 + json.dumps(s1, ensure_ascii=False), a1[:300])
 check("[1] 回答不含拒答话术", "暂未能联网核实" not in a1, a1[:200])
 check("[1] 回答含席位/Credits 计费信息", ("席位" in a1 and "Credits" in a1) or "$40" in a1, a1[:400])
 
@@ -60,6 +62,7 @@ check("[1] 回答含席位/Credits 计费信息", ("席位" in a1 and "Credits" 
 a2, d2, s2, st2 = ask("qoder多少钱", "e2e-qoder-2")
 print(f"\n[2] 'qoder多少钱'")
 check("[2] 不含百炼定价页链接", "model-studio/model-pricing" not in a2, a2[:300])
+check("[2] 不含模型广场链接", "qwencloud.com" not in a2, a2[:300])
 check("[2] 不把 qoder 当百炼模型拒答", "暂未能联网核实" not in a2, a2[:200])
 check("[2] 回答含订阅/席位计费信息", "席位" in a2 or "Credits" in a2 or "订阅" in a2, a2[:400])
 

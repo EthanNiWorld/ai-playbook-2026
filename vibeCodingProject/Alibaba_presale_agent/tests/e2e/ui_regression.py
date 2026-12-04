@@ -50,7 +50,7 @@ MOCK_API = r"""
       throw new TypeError('模拟连接中断');
     }
     const table = '## 测试价格表（仅用于 UI 回归）\n\n' +
-      '| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |\n' +
+      '| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n' +
       '| --- | --- | --- | --- | --- | --- |\n' +
       '| Singapore | $1.00 | $0.10 | $2.00 | — | 测试 |\n' +
       '| Beijing | $1.00 | $0.10 | $2.00 | — | 测试 |\n';

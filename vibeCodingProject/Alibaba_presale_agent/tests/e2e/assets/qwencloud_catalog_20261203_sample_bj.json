@@ -1,0 +1,98 @@
+{
+ "requestId": "01A23C42-682E-390E-B65D-E44B2BA993DB",
+ "code": "200",
+ "message": null,
+ "data": {
+  "Ext": {
+   "pageNo": 1,
+   "pageSize": 95,
+   "totalCount": 95
+  },
+  "Data": [
+   {
+    "Group": true,
+    "Name": "Qwen4-Max",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.413",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.24",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.071",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.707",
+        "PriceName": "Input(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.12",
+        "PriceName": "Output(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.767",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_1h",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.827",
+        "PriceName": "1-Hour Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.071",
+        "PriceName": "Explicit Cache Read"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_batch_chat",
+        "Discount": "0.5",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.413",
+        "PriceName": "Input(Batch Chat)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token_batch_chat",
+        "Discount": "0.5",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.24",
+        "PriceName": "Output(Batch Chat)"
+       }
+      ],
+      "Model": "qwen4-max"
+     }
+    ]
+   }
+  ]
+ }
+}

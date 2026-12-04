@@ -288,7 +288,8 @@ docker build \
 | `KNOWLEDGE_REPO_URL` | 否 | 知识库仓库，默认本仓库 |
 | `KB_SYNC_INTERVAL_HOURS` | 否 | 自动同步间隔，默认 `24` |
 | `KB_AUTO_SYNC` | 否 | 置 `0` 关闭定时同步 |
-| `PRICE_PAGE_TTL_HOURS` | 否 | 官方定价页缓存时长，默认 `6` |
+| `PRICE_PAGE_TTL_HOURS` | 否 | 官方模型广场目录与文档页缓存时长，默认 `6` |
+| `PRICE_STALE_MAX_HOURS` | 否 | 抓取失败时过期缓存最长沿用时长，默认 `72` |
 
 ### 4.2 写入 `.env`
 
@@ -352,7 +353,7 @@ docker run -d --name alibaba-presale-agent --restart unless-stopped \
 
 三个关键点：
 
-- **数据全在卷里**：`qa.db`、知识库 clone、定价页缓存都在 `alibaba-presale-agent-data`，容器删了数据也在。
+- **数据全在卷里**：`qa.db`、知识库 clone、价格缓存都在 `alibaba-presale-agent-data`，容器删了数据也在。
 - **知识库自动 clone**：首次启动会 `git clone --filter=blob:none --sparse` 到卷里（境内可能较慢，健康检查的 `start-period` 已放宽到 90 秒）。**不要**在容器里设 `LOCAL_KNOWLEDGE_PATH`，那样自动同步会失效。
 - **非 root 运行**：容器内是 `appuser(10001)`，卷首次挂载会继承该属主，所以不要用宿主目录做 bind mount。
 

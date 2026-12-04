@@ -4,13 +4,14 @@ TPM/成本互算与账单 token 成本 — 确定性测算层（数值不进模�
 口径（用户 2026-11-10 指定，基于官方动态限流文档）：
 - 适用「模型与限流档位」章节的 auto TPM 模型，默认顶格 2000 万 TPM / 20000 RPM
 - input : output = 30 : 1，缓存命中率 85%，利用率跑满 70%
-- 价格取自模型详情页 Singapore 分表（USD / 百万 tokens），
+- 价格信源顺序与报价一致（用户 2026-12-04 指定）：QwenCloud 官方模型广场结构化目录
+  （Singapore，USD / 百万 tokens）为主，Model Studio 模型详情页为第二信源；
   忙闲分时模型（DeepSeek 系）按 24h 加权（忙时 14h + 闲时 10h）
 - 正算：TPM → 日成本；反算：日预算 → 所需 TPM
 
 架构定位：与 fx.py 同类的确定性计算模块，由 tools.py 注册为
 estimate_tpm_cost 工具供 LLM 调用；价格从 price_verifier 的官方证据
-链取数（详情页 Singapore 结构化计费项），保证与报价口径同源。
+链取数（与 verify_price 同源同口径），保证与报价一致。
 """
 
 import re
@@ -45,8 +46,9 @@ def _usd(v: str) -> float | None:
 async def get_sg_prices(model: str) -> dict | None:
     """模型 → Singapore 结构化价格 {input, cache, output, busy(bool), 分时价}。
 
-    数据源复用 price_verifier 的详情页抓取与 _parse_model_pricing（与报价
-    证据链同源）；未命中详情页返回 None（不猜价）。
+    信源顺序与 verify_price 一致：先查 QwenCloud 官方模型广场目录（主信源），
+    未收录或非标准 token 计费时退回模型详情页 Singapore 分表（第二信源，复用
+    price_verifier 的抓取与 _parse_model_pricing）；都未命中返回 None（不猜价）。
     """
     import asyncio
 
@@ -54,7 +56,32 @@ async def get_sg_prices(model: str) -> dict | None:
     if not models:
         t = (model or "").strip().lower()
         models = [t] if t else []
+    # 目录优先：官方 ID 按 verify_price 同一套裁决（qwen4-35b-a3b 等参数量后缀型号
+    # 不在正则白名单里），再按 slug 候选还原的 ID 逐个试（wan3.0-prime → wan3.0-video-prime）
+    catalog = await price_verifier._get_catalog("Singapore")
+    ids: list[str] = []
+    for m in price_verifier._resolve_official_ids(model, [], list(catalog)) or models:
+        for mid in [m] + price_verifier._catalog_alias_ids(m, catalog):
+            if mid not in ids:
+                ids.append(mid)
+    for mid in ids:
+        p = price_verifier.catalog_token_price(catalog.get(mid) or [])
+        if not p:
+            continue
+        if not p["busy"]:
+            return {"model": m, **p, "url": price_verifier._model_page_url(mid, "Singapore")}
+        b_c, i_c = p["busy_cache"], p["idle_cache"]
+        return {
+            "model": m, "busy": True,
+            "input": p["busy_input"] * _BUSY_W + p["idle_input"] * _IDLE_W,
+            "cache": (b_c * _BUSY_W + i_c * _IDLE_W) if (b_c is not None and i_c is not None) else None,
+            "output": p["busy_output"] * _BUSY_W + p["idle_output"] * _IDLE_W,
+            "busy_input": p["busy_input"], "idle_input": p["idle_input"],
+            "busy_output": p["busy_output"], "idle_output": p["idle_output"],
+            "url": price_verifier._model_page_url(mid, "Singapore"),
+        }
     m = models[0]
+    # 第二信源：Model Studio 模型详情页 Singapore 分表
     for slug in price_verifier._slug_candidates(m):
         url = f"https://www.alibabacloud.com/help/en/model-studio/{slug}"
         try:
@@ -159,8 +186,8 @@ async def estimate(
     p = await get_sg_prices(model)
     if not p:
         return {
-            "error": f"未取到 {model} 的 Singapore 官方定价（详情页未命中），"
-            "无法测算。请确认模型名，或以官方定价页为准。"
+            "error": f"未取到 {model} 的 Singapore 官方定价（官方模型广场与文档页均未命中），"
+            "无法测算。请确认模型名，或以官方模型广场定价为准。"
         }
     in_out = in_out or DEFAULT_IN_OUT
     hit = hit if hit is not None else DEFAULT_HIT

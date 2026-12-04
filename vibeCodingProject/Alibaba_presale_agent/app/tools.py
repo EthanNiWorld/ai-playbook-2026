@@ -38,14 +38,15 @@ TOOLS = [
         "function": {
             "name": "verify_price",
             "description": (
-                "联网核实阿里云百炼模型的官方定价（国际站 USD）。默认先查 Singapore；未指定地域且 Singapore 未列出时自动回退 China (Beijing)；"
+                "联网核实阿里云百炼模型的官方定价（国际站 USD）。价格取自 QwenCloud 官方模型广场（实时在售目录与单价），"
+                "Model Studio 文档页作兜底。默认先查 Singapore；未指定地域且 Singapore 未列出时自动回退 China (Beijing)；"
                 "用户明确提到北京时只返回 China (Beijing)，明确提到 Singapore 时不跨区。"
                 "凡是涉及任何具体模型的价格/计费/多少钱的问题（含追问、对比），必须先调用本工具"
                 "取得证据再回答，严禁凭记忆报价。用户追问上一轮价格表里的字段或节点"
                 "（如「China (Beijing) 那行多少」「cache input 是什么」）时，对同一型号重新调用。"
                 "跨云比价时填写 competitor 参数。"
                 "仅适用于百炼在售模型（qwen/wan/deepseek/kimi/glm/cosyvoice 等）；"
-                "Qoder/QoderWake/QwenWork 等席位订阅制产品不在百炼定价页，不要对它们调用。"
+                "Qoder/QoderWake/QwenWork 等席位订阅制产品不在百炼模型价格目录，不要对它们调用。"
                 "返回证据若附「官方在售目录候选」，说明口语写法未直接命中："
                 "判断是否同一模型后用候选官方 ID 重新调用本工具核实，不得直接断言模型尚未上架。"
             ),
@@ -345,7 +346,7 @@ async def execute_tool(name: str, arguments: str) -> dict:
         except Exception as e:
             log.exception("verify_price 执行失败")
             return {"content": f"价格核实失败（{e}）。请说明暂未能联网核实，"
-                    f"并引导用户访问官方定价页：{price_verifier.PRICE_PAGE_URL}"}
+                    f"并引导用户访问官方模型广场：{price_verifier.models_page_url('Singapore')}"}
         return {
             "content": ev["evidence_md"] or "未核实到该模型的官方定价。",
             "sources": ev["sources"],
@@ -474,8 +475,8 @@ async def execute_tool(name: str, arguments: str) -> dict:
         if "error" in r:
             return {"content": r["error"]}
         src = {
-            "title": f"{r['model']} 模型详情页（Singapore 定价 · 权威）",
-            "url": r.get("source_url", price_verifier.PRICE_PAGE_URL),
+            "title": f"{r['model']} 官方模型广场（Singapore 定价 · 权威）",
+            "url": r.get("source_url", price_verifier.models_page_url("Singapore")),
             "kind": "official",
         }
         return {"content": tpm_calc.format_md(r), "sources": [src]}

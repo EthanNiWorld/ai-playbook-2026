@@ -23,13 +23,17 @@ from . import fx, prompts, store, tools
 from .config import REPO_BROWSE_URL, get_llm_config
 from .knowledge import get_index, search_with_models
 from .llm import stream_chat
+from .unlisted import unlisted_reply
 from .price_verifier import (
     _ECS_CONTEXT_RE,
+    _PRODUCT_NAME_RE,
     _STOCK_CONTEXT_RE,
     PRICE_KEYWORDS_RE,
+    _id_in_query,
     audit_answer_prices,
     audit_price_completeness,
     extract_model_names,
+    verify_price_for,
     is_price_question,
     is_usage_cost_question,
     needs_model_clarify,
@@ -114,6 +118,47 @@ def is_ecs_price_only(question: str, history: list | None = None) -> bool:
     )
 
 
+# 模型纯询价题不检索本地知识库（用户 2026-12-04 指示：定价相关不需要搜索知识库）。
+# 价格数字只能来自 verify_price 的联网证据，资料片段里的定价段帮不上忙：它常不含
+# 所问型号（“qwen3.8-omni-flash 价格”召出的是 qwen.md 定价段，模型还得先说一句
+# “片段里没有”再联网），只会白耗 token 并在参考来源区挂一条无关引用。
+# 仍检索的三类：混合题（价格之外还问能力/选型/限流等，知识库要答另一半）、
+# 产品订阅价（Qoder 等，没有联网工具，只能靠资料片段）、没有具体型号的问法
+# （家族词/列举式，资料片段提供在售型号清单）。
+_NON_PRICE_TOPIC_RE = re.compile(
+    r"能力|支持|区别|差异|对比|比较|选型|推荐|适合|上下文|benchmark|评测|跑分|"
+    r"效果|质量|速度|性能|限流|并发|rpm|rps|部署|微调|调用|接入|"
+    r"哪个(?!便宜|划算)",
+    re.IGNORECASE,
+)
+# 纯比价说法（“价格对比”）不算混合题：先剔除再匹配话题词。
+_PRICE_COMPARE_RE = re.compile(r"价格对比|价格比较|对比价格|比较价格|比价|价格差异")
+
+
+def is_model_price_only(question: str, history: list | None = None) -> bool:
+    """是否为纯模型询价会话（含省略式追问），命中则跳过本地知识检索。
+
+    本轮句同时含价格意图与具体型号即命中；省略式追问（“价格。”“新加坡呢？”）
+    自身可能缺价格词或型号，用本轮 + 最近两条 user 轮的窗口补齐（同
+    is_ecs_price_only），且当前句须短（≤30 字），长句是新话题而非追问。
+    能力/选型/限流等话题词与产品订阅名（Qoder 等）是硬排除：混合题仍检索。"""
+    q = question or ""
+    recent = [str(h.get("content", ""))[:300]
+              for h in (history or []) if h.get("role") == "user"][-2:]
+    recent.append(q)
+    if any(_PRODUCT_NAME_RE.search(t) for t in recent):
+        return False
+    if _NON_PRICE_TOPIC_RE.search(_PRICE_COMPARE_RE.sub("", q)):
+        return False
+    if PRICE_KEYWORDS_RE.search(q) and extract_model_names(q):
+        return True
+    return bool(
+        len(q) <= 30
+        and any(PRICE_KEYWORDS_RE.search(t) for t in recent)
+        and any(extract_model_names(t) for t in recent)
+    )
+
+
 MAX_CHUNKS = 6          # 注入知识库片段数
 CHUNK_CHARS = 1500       # 每个片段截断长度
 MAX_HISTORY = 8          # 注入对话历史轮数（user+assistant 条数）
@@ -145,6 +190,32 @@ def _format_kb(chunks: list[dict]) -> str:
             f"### 片段[{i}]（已整理的内部资料）· {c['title']}\n{c['text'][:CHUNK_CHARS]}"
         )
     return "\n\n".join(parts)
+
+
+async def _unlisted_block(models: list[str]) -> str:
+    """百炼未上架口径：代码先核对官方价格来源，查不到的型号把答复原句放到用户问题旁边。
+
+    任何型号只要官方模型广场目录与定价页里都没有（且没有目录候选），都按
+    app/unlisted.py 里的口径回答。2026-12-04 实测：口径只靠提示词或埋在资料
+    片段里，问法一变就漏（漏联系人、多推荐别的型号）；放在问题旁边后十种问法一致。
+    判定失败或来源没取到时不注入，交正常工具流程。
+    """
+    found: list[str] = []
+    for m in (models or [])[:3]:
+        try:
+            ev = await verify_price_for(m, search_web=False)
+        except Exception:
+            log.exception("未上架判定失败 %s", m)
+            continue
+        if ev.get("unlisted") and ev.get("sources_ok"):
+            found.extend(unlisted_reply(u) for u in ev["unlisted"])
+    if not found:
+        return ""
+    return (
+        "\n\n## 已确认：百炼未上架口径（系统已核对官方模型广场目录与定价页，无需再调工具核实；"
+        "问到该型号的价格或是否上架时，就用这几句回答——不报任何单价、不推荐其他型号、不追加自选建议）\n"
+        + "".join(f"- {t}\n" for t in found)
+    )
 
 
 def _mm_user_content(text: str, images: list[str]) -> str | list[dict]:
@@ -263,10 +334,15 @@ async def stream_answer(
             sources.append(s)
 
     # ── 1. 本地知识检索（仅业务范围内问题：出界题（爱情/股票/寒暄）不注入
-    # 无关片段，参考来源区也因此不再展示凭单字噪声匹配出来的假链接）──
+    # 无关片段，参考来源区也因此不再展示凭单字噪声匹配出来的假链接；
+    # 纯询价题（ECS / 模型）同样不检索，价格只走联网证据）──
     yield {"type": "status", "stage": "retrieving", "message": "🔍 检索资料..."}
     chunks = []
-    if is_domain_question(question, history) and not is_ecs_price_only(question, history):
+    if (
+        is_domain_question(question, history)
+        and not is_ecs_price_only(question, history)
+        and not is_model_price_only(question, history)
+    ):
         chunks = search_with_models(
             question, extract_model_names(question), top_k=MAX_CHUNKS
         )
@@ -313,6 +389,21 @@ async def stream_answer(
         ):
             direct_text = prompts.MODEL_CLARIFY_TEXT
             price_status = "clarify"
+
+    # ── 2c. 百炼未上架口径 ──
+    # 调模型之前由代码判定，避免模型拿着「未能核实」自由发挥；带截图 / 成本测算 /
+    # 已走反问快路径时不做。任一环节失败就不注入，照常走工具流程。
+    unlisted_block = ""
+    if (
+        not direct_text
+        and not cost_intent
+        and not images
+        and not _history_has_images(history)
+        and is_domain_question(question, history)
+    ):
+        pre_models = extract_model_names(question)
+        if pre_models and not is_ecs_price_only(question, history):
+            unlisted_block = await _unlisted_block(pre_models)
 
     yield {"type": "sources", "sources": order_sources(sources)}
 
@@ -389,6 +480,7 @@ async def stream_answer(
             "content": _mm_user_content(
                 "## 资料片段（按相关度排序）\n"
                 + _format_kb(chunks)
+                + unlisted_block
                 + f"\n\n## 用户问题\n{question}",
                 images,
             ),
@@ -533,6 +625,18 @@ async def stream_answer(
         log.exception("LLM 流式生成失败")
         yield {"type": "error", "message": f"生成失败：{e}"}
         return
+
+    # ── 3.5 空回答兜底 ──
+    # 最后一轮不带工具却一个字没说：2026-12-04 实测证据自相矛盾时，模型连续重核到
+    # 轮数耗尽，收尾轮输出空正文——用户对着空白，徽章却亮「价格已联网核实」。
+    # 宁可给一句如实的重试提示，并撤掉核实徽章，不给空回答背书。
+    if not cost_intent and not "".join(parts).strip():
+        empty_text = "抱歉，这次没能生成有效回答，请换个说法再问一次。"
+        parts.append(empty_text)
+        price_status = ""
+        finish_reason = finish_reason if finish_reason in ("length", "aborted") else "empty"
+        log.warning("模型收尾轮输出空正文，已落兜底提示（finish_reason=%s）", finish_reason)
+        yield {"type": "delta", "text": empty_text}
 
     # ── 4. 成本题代码闸门：只允许 calculated_md 或澄清话术 ──
     # 不信任模型自由文本：#198 曾把非缓存输入放大 10 倍，追问后才纠正。

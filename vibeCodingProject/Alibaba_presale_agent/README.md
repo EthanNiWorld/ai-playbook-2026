@@ -2,7 +2,7 @@
 
 面向阿里云百炼售前 / BD / SA 及外部客户的问答服务：回答**百炼模型价格、模型能力与选型、AI Agent 产品**相关问题。
 
-核心特征是「价格与模型记忆解耦」——价格类问题先抓官方定价页取证据，证据缺失就拒答并引导官方页，而不是让 LLM 凭记忆报价。每条回答落库为交付记录，支持 👍/👎 反馈闭环与后台分析。
+核心特征是「价格与模型记忆解耦」——价格类问题先查 QwenCloud 官方模型广场的实时在售目录与单价取证据（Model Studio 文档页兜底），证据缺失就拒答并引导官方页，而不是让 LLM 凭记忆报价。每条回答落库为交付记录，支持 👍/👎 反馈闭环与后台分析。
 
 交互上支持生成中「停止」（断开 SSE 即取消上游 LLM 调用，已生成部分仍落库并标记 `interrupted`）与连续提问排队（串行自动发送，最多 3 条）。
 
@@ -10,7 +10,7 @@
 
 ```
 提问 → BM25 检索本地知识库（alibaba-ai-hub/ + knowledge/ai-general-notes/）
-     → 命中价格特征？→ 联网核实：官方定价页直抓（权威）+ 搜索引擎旁证
+     → 命中价格特征？→ 联网核实：官方模型广场目录（主信源）→ 文档定价页（第二信源）+ 搜索引擎旁证
      → LLM 流式生成（价格数字只能引用证据块，无证据则拒答并附官方页链接）
      → 回答落库（交付记录）→ 用户 👍/👎（点踩需选原因）→ 反馈写回同一条记录
 ```
@@ -20,7 +20,7 @@
 | 编排 | 纯 Python async 管线 | 单轮「检索→校验→流式作答」无 HITL，LangGraph 只增加依赖与冷启动成本 |
 | Web UI | FastAPI + 原生 SSE + 零构建前端 | 需要原生 👍/👎、点踩原因、后台分析页；无 CDN 运行时依赖 |
 | 交付记录 | SQLite（WAL）单表 | 踩率统计、原因过滤、CSV 导出需要可查询结构 |
-| 价格来源 | 官方定价页抓取证据 + prompt 硬约束 | 价格写进 prompt 属反模式：过期不可控、不可追溯 |
+| 价格来源 | 官方模型广场目录 / 文档页抓取证据 + prompt 硬约束 | 价格写进 prompt 属反模式：过期不可控、不可追溯 |
 | 检索 | 自实现 BM25（中文 bigram + 拉丁词） | 文档量百级，向量库只增加运维复杂度 |
 
 ## 快速开始（Docker Compose，推荐）
@@ -105,10 +105,11 @@ python run.py                     # http://127.0.0.1:8000
 | `KNOWLEDGE_REPO_URL` | 否 | `EthanNiWorld/ai-playbook-2026` | 知识库仓库（须含 `alibaba-ai-hub/`） |
 | `KB_SYNC_INTERVAL_HOURS` | 否 | `24` | 自动同步间隔：定时检查远端提交，有更新才拉取并重建索引 |
 | `KB_AUTO_SYNC` | 否 | `1` | 置 `0` 关闭知识库定时自动同步 |
-| `PRICE_PAGE_TTL_HOURS` | 否 | `6` | 官方定价页缓存有效期 |
+| `PRICE_PAGE_TTL_HOURS` | 否 | `6` | 官方目录与文档页缓存有效期 |
+| `PRICE_STALE_MAX_HOURS` | 否 | `72` | 抓取失败时过期缓存最长沿用时长；超限不再拿旧快照当官方价 |
 | `LOCAL_KNOWLEDGE_PATH` | 否 | 自动探测 | 直读本地知识库根目录（容器内不要设置） |
 
-定价口径：阿里云国际站（新加坡节点）USD 列表价，信源为 `alibabacloud.com/help/en/model-studio/model-pricing`。
+定价口径：阿里云国际站（新加坡节点）USD 列表价。信源顺序：**QwenCloud 官方模型广场**（`qwencloud.com/models?region=ap-southeast-1`，实时在售目录 + 单价）为主，`alibabacloud.com/help/en/model-studio/model-pricing` 定价页与模型详情页为第二信源（新型号上架当天可能缺行，且后续可能下线，取不到即降级）。
 
 ## API
 
@@ -130,7 +131,7 @@ Alibaba_presale_agent/
 │   ├── server.py          # FastAPI 入口（SSE / 反馈 / admin API）
 │   ├── pipeline.py         # 问答管线：检索 → 价格校验 → 流式生成 → 落库
 │   ├── knowledge.py        # GitHub sparse clone/pull + BM25 检索
-│   ├── price_verifier.py   # 官方定价页抓取（TTL 缓存）+ 搜索旁证
+│   ├── price_verifier.py   # 官方模型广场目录（主信源）+ 文档定价页（第二信源）抓取（TTL 缓存）+ 搜索旁证
 │   ├── searcher.py         # Tavily / DuckDuckGo 联网搜索
 │   ├── prompts.py          # System Prompt（价格硬约束）
 │   ├── store.py            # SQLite 交付记录 + 反馈
@@ -138,6 +139,7 @@ Alibaba_presale_agent/
 │   └── config.py           # 配置（路径全部动态推导，无硬编码绝对路径）
 ├── static/                 # 聊天页 + 后台分析页（零构建，vendored marked.min.js）
 ├── tests/                  # 离线单测 + 联调脚本（详见 tests/README.md）
+├── eval-based-loop/       # 评测闭环：golden set 回归 + 线上只读日报（不进镜像）
 ├── deploy/
 │   ├── deploy-ecs.sh       # ECS 一键部署（Docker + nginx 限流，幂等可重跑）
 │   └── nginx.conf.example  # 反代示例（SSE 不缓冲）
@@ -170,7 +172,8 @@ Alibaba_presale_agent/
 - `/admin` 页面 HTML 本身不鉴权，仅数据接口受 `X-Admin-Token` 保护，页面骨架公网可见。
 - 知识库默认从 GitHub 拉取，**依赖外网**。知识库更新有 24h 延迟（或用后台「同步知识库」立即更新）。
 - SQLite 单机存储，**不支持多副本水平扩展**；横向扩容前需换成 PostgreSQL。
-- 价格类回答仅覆盖官方定价页能抓到的模型；页面上没有的模型会拒答并给出官方链接，这是预期行为。
+- 价格类回答仅覆盖官方模型广场目录与文档页能查到的模型；都查不到的模型会拒答并给出官方模型广场链接，这是预期行为。
+- 官方模型广场目录走页面背后的未公开接口（匿名可读）：接口变更或不可达时自动退回文档页口径，不会报错，但缓存价等目录独有列可能渲染为「—」。
 
 ## License
 

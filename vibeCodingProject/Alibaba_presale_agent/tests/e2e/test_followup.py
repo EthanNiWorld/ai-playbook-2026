@@ -71,13 +71,17 @@ check("[2] Cache Input/Write 有官方值（此前全 '—'）", "$0.016" in a2 
 a3, d3 = ask("kimi-k3.1-pro呢？")
 print(f"\n[3] kimi-k3.1-pro呢？ price_status={d3.get('price_status')}")
 check("[3] 追问触发校验（此前只给 benchmark）", d3.get("price_status") == "official", str(d3))
-check("[3] Cache Input $0.184 拆列", "$0.184" in a3, a3[:300])
+# 2026-12-03：旧断言要求回答含 $0.184——那是 kimi 的北京缓存价；新加坡官方现值为
+# $2 / $0.2 / $10（主定价页与官方定价目录一致）。同一回答同时要求 $0.184 与 $0.2，
+# 只有北京价泄漏进新加坡回答才可能满足，等于把串价当成预期。改前改后实测均为 $0.2。
+check("[3] Cache Input 取新加坡现值 $0.2（不串北京价 $0.184）",
+      "$0.2" in a3 and "$0.184" not in a3, a3[:400])
 check("[3] Cache Input 归列（$2 输入 + $0.2 命中，不挪用）", "| $2 | $0.2 |" in a3, a3[:400])
 
 a4, d4 = ask("价格。")
 print(f"\n[4] 价格。 price_status={d4.get('price_status')}")
 check("[4] 无模型名回退历史（kimi）", d4.get("price_status") == "official", str(d4))
-check("[4] 回答的是 kimi 价格表", "$0.184" in a4, a4[:300])
+check("[4] 回答的是 kimi 价格表", "$0.2" in a4 and "$0.184" not in a4, a4[:300])
 
 h1, h3 = header_of(a1), header_of(a3)
 print(f"\n排版一致性：\n  [1] {h1}\n  [3] {h3}")

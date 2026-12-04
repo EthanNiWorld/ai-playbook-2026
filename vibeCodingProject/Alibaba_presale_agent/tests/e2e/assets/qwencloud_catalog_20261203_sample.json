@@ -1,0 +1,343 @@
+{
+ "requestId": "01A23C41-D18F-384A-A3B2-7D2F4E1A46DF",
+ "code": "200",
+ "message": null,
+ "data": {
+  "Ext": {
+   "pageNo": 1,
+   "pageSize": 86,
+   "totalCount": 86
+  },
+  "Data": [
+   {
+    "Group": true,
+    "Name": "Qwen4-Max",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.5",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.075",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.875",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_1h",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "1-Hour Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.075",
+        "PriceName": "Explicit Cache Read"
+       }
+      ],
+      "Model": "qwen4-max"
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-Max",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1",
+        "PriceName": "Input(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "Output(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.17",
+        "PriceName": "Explicit Cache Read"
+       }
+      ],
+      "Model": "qwen3.8-max"
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-Omni-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.47",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.016",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ],
+      "Model": "qwen3.8-omni-flash"
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "DeepSeek",
+    "Provider": "deepseek",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.3",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.6",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.2",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.003",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.006",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ],
+      "Model": "deepseek-v4.1-flash"
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Kimi",
+    "Provider": "moonshot-ai",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "10",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.2",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_1h",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4",
+        "PriceName": "1-Hour Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.2",
+        "PriceName": "Explicit Cache Read"
+       }
+      ],
+      "Model": "kimi-k3.1-pro"
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-LiveTranslate-Flash-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "translate_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_vision_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.55",
+        "PriceName": "Input: Image"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "20",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "30",
+        "PriceName": "Output: Audio"
+       }
+      ],
+      "Model": "qwen3.8-livetranslate-flash-realtime"
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "GLM",
+    "Provider": "zhipu-ai",
+    "Items": [
+     {
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.28",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ],
+      "Model": "glm-5.3"
+     }
+    ]
+   }
+  ]
+ }
+}

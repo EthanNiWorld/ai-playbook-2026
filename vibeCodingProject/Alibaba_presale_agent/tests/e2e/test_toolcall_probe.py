@@ -60,8 +60,8 @@ TOOLS = [
 VERIFY_PRICE_RESULT = (
     "### 官方定价页证据（权威 — 具体价格数字仅可引用此处）\n"
     "**qwen3.8-max · 官方定价页（每 1M tokens USD）**\n\n"
-    "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) |"
-    " 显式缓存创建 (Cache Write) | 备注 |\n"
+    "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) |"
+    " 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n"
     "|---|---|---|---|---|---|\n"
     "| Singapore | $2 | $0.2 | $10 | $2.5 | — |\n"
     "| China (Beijing) | $1.65 | $0.165 | $8 | $2 | — |\n\n"

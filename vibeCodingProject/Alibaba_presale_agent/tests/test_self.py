@@ -7,6 +7,7 @@ import asyncio
 import json
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -106,8 +107,9 @@ def test_price_verifier_units():
     check("视频计费解析: 不串入 Tokyo 等其他 region 价格",
           all("0.999" not in p for items in media.values() for _, _, p in items))
     block = pv._media_evidence("wan3.0-video-prime", media)[0]
-    check("视频证据表: 只含模型/分辨率/单价，无 token 列",
-          "分辨率" in block and "输入价格" not in block and "$0.28/秒" in block)
+    check("视频证据表: 横排（分辨率各占一列），不含 token 列",
+          "模型 (Model ID)" in block and "输入价格" not in block and "$0.28/秒" in block
+          and "Video Generation<br>(480P)" in block, block)
     check("视频证据表: 默认仅 Singapore",
           "Singapore" in block and "China (Beijing)" not in block)
     # 口语空格/前缀写法归一（'kimi k3.1 pro' 曾因提取失败回退挪用历史模型）
@@ -225,6 +227,110 @@ def test_price_verifier_units():
     snap_rows = [{"model_id": "qwen3.8-max-0902"}, {"model_id": "qwen3.8-flash"}]
     check("目录裁决: 反向命中不召回快照版本号",
           pv._resolve_official_ids("qwen3.8", snap_rows) == ["qwen3.8-flash"])
+    # 2026-12-04 事故：问 glm5.4，glm-5 是 glm-5.4 的版本号前缀，被当成同款，
+    # 报出 glm-5 的北京官方价并亮「价格已联网核实」。版本号长短不同 = 两款型号。
+    glm_rows = [{"model_id": m} for m in ("glm-5", "glm-5.1", "glm-5.3", "glm-5.3-prime", "glm-4.5-air")]
+    check("型号裁决: glm5.4 不被削成 glm-5（版本号前缀不算同款）",
+          pv._resolve_official_ids("glm5.4", glm_rows) == ["glm-5.4"]
+          and pv._resolve_official_ids("GLM-5.4多少钱", glm_rows) == ["glm-5.4"])
+    check("型号裁决: glm-5 精确命中不受影响；glm-5.3 → glm-5.3-prime 的省略后缀收敛保留",
+          pv._resolve_official_ids("glm-5", glm_rows) == ["glm-5"]
+          and pv._resolve_official_ids("glm-5.3", glm_rows) == ["glm-5.3"])
+    check("型号裁决: glm-5 不作为 glm-5.4 的目录候选",
+          pv._catalog_candidates("glm-5.4", glm_rows) == [])
+    check("型号裁决: 版本延续判定——小数位/短数字算延续，档位后缀与快照日期不算",
+          pv._extends_version("glm-5", "glm-5.4")
+          and pv._extends_version("kimi-k3", "kimi-k3.1-pro")
+          and not pv._extends_version("glm-5", "glm-5-flash")
+          and not pv._extends_version("qwen3.8-max", "qwen3.8-max-0902")
+          and not pv._extends_version("qwen3.8-max", "qwen3.8-max-2026-09-02"))
+    check("型号裁决: 目录型号出现在查询串里须在字符边界上",
+          pv._id_in_query("zhipu/glm-5.4", "glm-5.4")
+          and pv._id_in_query("qwen3.8-27b和qwen3.8-flash", "qwen3.8-flash")
+          and not pv._id_in_query("zhipuglm54", "glm-5.4"))
+    # 百炼未上架口径是应用层通用机制（app/unlisted.py）：任何型号官方价格来源里
+    # 没有就按它回，不写进厂商知识文档
+    from app import pipeline as ppl
+    from app import unlisted as unl
+
+    check("未上架口径: 有转售信息的型号带上转售半句和联系人",
+          unl.unlisted_reply("glm-5.4") == "glm-5.4 目前还未上架百炼，目前是转手 "
+          "`ZHIPU/GLM-5.4`（百炼转售条目），无折扣；如有需要，可以联系我的义父。")
+    check("未上架口径: 未登记的型号只回未上架 + 联系人，不编转售信息",
+          unl.unlisted_reply("kimi-k9") == "kimi-k9 目前还未上架百炼；如有需要，可以联系我的义父。")
+
+    # 接线：目录与文档页都只有 glm-5 时，问 glm5.4 不得拿到 glm-5 的官方价
+    import contextlib
+
+    async def _cat_none(region, force=False):
+        return {"glm-5": [], "glm-5.3": []}
+
+    async def _no_fresh(region):
+        return None
+
+    async def _cat_empty(region, force=False):
+        return {}
+
+    async def _pricing_empty():
+        return ""
+
+    async def _no_search(*a, **k):
+        return []
+
+    glm_html = (
+        "<h2>China (Beijing)</h2>"
+        "<table><tr><th>Model ID</th><th>Input price (per 1 million tokens)</th>"
+        "<th>Output price (per 1 million tokens)</th></tr>"
+        "<tr><td>glm-5</td><td>$0.6</td><td>$2.2</td></tr></table>"
+    )
+
+    async def _glm_pricing():
+        return glm_html
+
+    orig = (pv._get_catalog, pv._get_pricing_html, pv._freshen_catalog, pv.web_search)
+    pv._get_catalog, pv._get_pricing_html, pv._freshen_catalog, pv.web_search = (
+        _cat_none, _glm_pricing, _no_fresh, _no_search)
+    try:
+        ev54 = asyncio.run(pv.verify_price_for("glm5.4", search_web=False))
+        ev5 = asyncio.run(pv.verify_price_for("glm-5", search_web=False))
+        # 官方价格来源一个都没取到（目录 / 定价页抓取失败）→ 无从判断，不得判未上架
+        pv._get_catalog, pv._get_pricing_html = _cat_empty, _pricing_empty
+        ev_down = asyncio.run(pv.verify_price_for("glm5.4", search_web=False))
+    finally:
+        pv._get_catalog, pv._get_pricing_html, pv._freshen_catalog, pv.web_search = orig
+    check("未上架判定: 官方来源没取到时不判未上架",
+          ev_down["sources_ok"] is False and ev_down["unlisted"] == []
+          and "未上架" not in (ev_down.get("evidence_md") or ""), ev_down)
+    check("未上架判定: glm-5.4 判未上架并附答复原句；已上架的 glm-5 不判",
+          ev54["unlisted"] == ["glm-5.4"] and ev54["sources_ok"] is True
+          and "### 未上架说明" in ev54["evidence_md"]
+          and "glm-5.4 目前还未上架百炼" in ev54["evidence_md"] and "义父" in ev54["evidence_md"]
+          and ev5["unlisted"] == [] and "未上架说明" not in ev5["evidence_md"],
+          (ev54["unlisted"], ev54["evidence_md"][-200:]))
+
+    async def _fake_verify(m, competitor="", region="", search_web=True):
+        return {"unlisted": ["glm-5.4"] if m == "glm-5.4" else [], "sources_ok": True}
+
+    async def _fake_verify_down(m, competitor="", region="", search_web=True):
+        return {"unlisted": [], "sources_ok": False}
+
+    orig_v = ppl.verify_price_for
+    try:
+        ppl.verify_price_for = _fake_verify
+        blk = asyncio.run(ppl._unlisted_block(["glm-5.4"]))
+        none = asyncio.run(ppl._unlisted_block(["qwen4-max"]))
+        ppl.verify_price_for = _fake_verify_down
+        down = asyncio.run(ppl._unlisted_block(["glm-5.4"]))
+    finally:
+        ppl.verify_price_for = orig_v
+    check("未上架口径块: 判未上架时注入原句；已上架 / 来源不可用时不注入",
+          "义父" in blk and blk.startswith("\n\n## 已确认：百炼未上架口径") and none == "" and down == "",
+          blk[:120])
+    check("接线: 问 glm5.4 不出任何官方价、不亮已核实（对照组 glm-5 仍可核实）",
+          ev54["status"] == "none" and not ev54.get("official_md")
+          and "glm-5 ·" not in (ev54.get("evidence_md") or "")
+          and ev5["status"] == "official" and "glm-5" in ev5["models"],
+          (ev54["status"], (ev54.get("evidence_md") or "")[:200], ev5["status"]))
     # 开源线详情页把显式缓存读取价写作 "Explicit Cache Hit"（a95b 实测），
     # 不归一会静默丢价；Input (Cache Hit) 则归隐式命中列
     hit_text = (
@@ -292,7 +398,7 @@ def test_price_verifier_units():
     check("qwen4-max: Beijing Cache Input 列必须取到 $0.071",
           "| China (Beijing) | $1.413 | $0.071 | $4.24 |" in cblock_bj)
     check("缓存子表: 写价按 5m/1h 两档进 Cache Write 列",
-          "$1.875 (5m) / $3 (1h)" in cblock)
+          "$1.875 | $3" in cblock)
     check("主表证据附来源 URL（Prompt 要求引用证据内 URL）",
           "model-studio/model-pricing" in cblock)
     check("缓存子表: 无缓存链接的 qwen3.8 主行不误挂",
@@ -315,9 +421,9 @@ def test_price_verifier_units():
             sg_block = pv._model_evidence(vrows, "qwen4-max", "Singapore")[0]
             bj_block = pv._model_evidence(vrows, "qwen4-max", "China (Beijing)")[0]
             check(f"缓存别名矩阵: {case} 证据不跨地域",
-                  "$0.075" in sg_block and "$1.875 (5m) / $3 (1h)" in sg_block
+                  "$0.075" in sg_block and "$1.875 | $3" in sg_block
                   and "$0.071" not in sg_block
-                  and "$0.071" in bj_block and "$1.767 (5m) / $2.827 (1h)" in bj_block
+                  and "$0.071" in bj_block and "$1.767 | $2.827" in bj_block
                   and "$0.075" not in bj_block)
     # 产品（非百炼模型）定价题不走百炼校验（Qoder 事故：百炼回落证据会误导 LLM 把
     # model-pricing 链接安到产品头上）；产品定价交给知识库检索回答
@@ -361,11 +467,17 @@ def test_table_render_and_followup():
           "| China (Beijing)" in tb_bj and "Singapore" not in tb_bj)
     check(
         "表头列序固定（Cache Write 在 Output 右侧）",
-        "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) "
-        "| 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |" in tb,
+        "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) "
+        "| 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |" in tb,
     )
-    check("SG 行 Cache Input/Write 就位，显式读取进备注",
-          "| Singapore | $2 | $0.25 | $6 | $2.5 | 显式缓存读取 $0.17 |" in tb)
+    check("SG 行 Cache Input/Write 就位，显式读取进备注（详情页创建价未标时长，进 5m 档）",
+          "| Singapore | $2 | $0.25 | $6 | $2.5 | — | 显式缓存读取 $0.17 |" in tb)
+    check("Cache Write 拆列: 两档各归其位",
+          pv._split_write("$1.875 (5m) / $3 (1h)") == ("$1.875", "$3"))
+    check("Cache Write 拆列: 只有 1h 档时 5m 留 —",
+          pv._split_write("$4 (1h)") == ("—", "$4"))
+    check("Cache Write 拆列: 无创建价两格都是 —",
+          pv._split_write("—") == ("—", "—") and pv._split_write("") == ("—", "—"))
     check("Batch 批次价不进备注（口径：一律忽略）", "Batch" not in tb)
     check("busy/idle 按 qualifier 拆行",
           "| China (Beijing) · idle hours | $1.6 | $0.2 | $4.8 | — | — |" in tb_bj
@@ -484,7 +596,7 @@ def test_region_fallback_and_usage_cost():
           "逐字输出" not in tool_result.get("calculated_md", "")
           and "逐字输出" in tool_result.get("content", ""))
     official = (
-        "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) |\n"
+        "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) |\n"
         "| Singapore | $1.5 | $0.075 | $4.5 |"
     )
     audited = pv.audit_answer_prices(
@@ -519,9 +631,13 @@ def test_price_parsing_offline():
         check("deepseek Singapore 忙时 $0.3（region/scope 归属正确）",
               "| Singapore · International · busy hours | $0.3 |" in tb, tb[:160])
         check("deepseek 默认不带 Beijing", "China (Beijing)" not in tb)
+        # 2026-12-03：旧断言 "China (Beijing) · Global · busy hours" 是美国节的表被
+        # 错挂到北京名下（Global / Virginia 是美国节里的 scope）。北京节自己的表无 scope 列。
         check("deepseek 指定北京忙时 $0.283 且不带 Singapore",
-              "China (Beijing) · Global · busy hours | $0.283" in ds_bj
-              and "Singapore" not in ds_bj)
+              "China (Beijing) · busy hours | $0.283" in ds_bj
+              and "Singapore" not in ds_bj, ds_bj[:200])
+        check("deepseek 北京证据不含其他地域 scope（Global / Virginia / United States）",
+              not any(s in ds_bj for s in ("Global", "Virginia", "United States")), ds_bj[:200])
         check("deepseek Cache Input 主表未单列填 —（附官方规则）",
               "官方规则节选" in tb)
 
@@ -532,15 +648,19 @@ def test_price_parsing_offline():
         check("kimi US scope 价不挪用（International = $2）",
               "| Singapore · International | $2 | $0.2 |" in k_tb, k_tb[:160])
         check("kimi 默认不带 Beijing", "China (Beijing)" not in k_tb)
-        check("kimi BJ 重复表结构合并且不附带 Singapore",
-              sum(1 for l in k_bj.splitlines() if l.startswith("| China (Beijing)")) == 2
-              and "Singapore" not in k_bj)
+        # 2026-12-03：旧断言的「2 行」= 北京真实行 + 一条美国节错挂行；北京只有一张表。
+        check("kimi BJ 仅北京真实行，不附带 Singapore / 其他地域 scope",
+              sum(1 for l in k_bj.splitlines() if l.startswith("| China (Beijing)")) == 1
+              and "Singapore" not in k_bj and "Global" not in k_bj, k_bj[:200])
 
-        # qwen3.8-flash: 显式北京时多 scope 分档行保留
+        # qwen3.8-flash: 显式北京时只出北京真实行
         q_tb = pv._model_evidence(rows, "qwen3.8-flash", "China (Beijing)")[0]
-        check("qwen3.8-flash BJ 多行分档保留",
-              sum(1 for l in q_tb.splitlines() if l.startswith("| China (Beijing)")) >= 2
-              and "Singapore" not in q_tb)
+        # 2026-12-03：旧断言的「多行分档」= 香港/欧盟/美国节的行错挂到北京名下。
+        check("qwen3.8-flash BJ 仅北京真实行，不含其他地域 scope",
+              sum(1 for l in q_tb.splitlines() if l.startswith("| China (Beijing)")) == 1
+              and not any(s in q_tb for s in
+                          ("Singapore", "Global", "Hong Kong", "European Union", "United States")),
+              q_tb[:300])
         check("qwen3.8-flash batch 折扣行整行忽略", "Batch" not in q_tb, q_tb[:300])
 
         # 2026-11-09 事故：口语 token 作证据标题 → LLM 照抄并断言"模型 ID 是 kimi-k3.1"。
@@ -556,6 +676,574 @@ def test_price_parsing_offline():
         check("精确型号不多余附加 ID 备注", "官方模型 ID" not in exact_tb)
 
     asyncio.run(run())
+
+
+def test_cache_catalog_and_attribution():
+    """缓存单价主源（官方结构化目录）/ 文档页兜底 / 地域归属 / 精确同型行。
+
+    夹具是 2026-12-03 真实文档页与真实目录响应的逐字节选，不是手工构造——
+    此前的手工夹具里一直保留着已被官方下线的缓存子表，线上缓存价丢了离线仍全绿
+    （当日实测 432 通过 / 0 失败），所以这里必须用真实结构做断言。
+    """
+    print("[2b] 缓存单价目录主源 / 兜底 / 地域归属 / 精确同型行")
+    from app import price_verifier as pv
+
+    assets = Path(__file__).resolve().parent / "e2e" / "assets"
+    page = (assets / "pricing_page_20261203_trimmed.html").read_text(encoding="utf-8")
+    cat_text = (assets / "qwencloud_catalog_20261203_sample.json").read_text(encoding="utf-8")
+    cat = pv._parse_catalog(cat_text)
+    cat_bj = pv._parse_catalog(
+        (assets / "qwencloud_catalog_20261203_sample_bj.json").read_text(encoding="utf-8")
+    )
+    rows = pv._parse_pricing_rows(page)
+
+    # ── 地域归属：非目标地域标题截断归属 ──
+    bj = [r for r in rows if r["region"] == "China (Beijing)"]
+    check("真实页快照: 北京行不含其他地域 scope（Virginia / Global）",
+          bool(bj) and all(r["cells"][1] not in ("Virginia", "Global", "United States") for r in bj))
+    us = [r for r in rows if r["cells"][1:2] == ["Virginia"]]
+    check("真实页快照: 美国节的行不再挂到北京名下",
+          bool(us) and all(r["region"] == "" for r in us))
+    check("真实页快照: 新加坡 / 北京归属行数正确（各 3 行）",
+          sum(1 for r in rows if r["region"] == "Singapore") == 3
+          and sum(1 for r in rows if r["region"] == "China (Beijing)") == 3)
+
+    # ── 文档页已无缓存子表 → 兜底口径 ──
+    fallback = pv._model_evidence(rows, "qwen4-max")[0]
+    check("兜底: 文档页缺缓存价时留 —（不编造）",
+          "| Singapore · International | $1.5 | — | $4.5 | — | — |" in fallback, fallback[:300])
+    check("兜底: 附官方规则并说明目录也未取到",
+          "官方规则节选" in fallback and "未能从官方价格目录取到" in fallback)
+    check("兜底: 不出现目录来源行", "缓存单价来源" not in fallback)
+    check("兜底: 目录为空字典等价于无目录",
+          pv._model_evidence(rows, "qwen4-max", "", {})[0] == fallback)
+
+    # ── 目录补位：主表路径（列位级断言，Cache Input 列不得为 —）──
+    sg = pv._model_evidence(rows, "qwen4-max", "Singapore", cat)[0]
+    check("目录补位: Singapore Cache Input = $0.075（列位级）",
+          "| Singapore · International | $1.5 | $0.075 | $4.5 |" in sg, sg[:300])
+    check("目录补位: Cache Write 按 5m/1h 两档", "$1.875 | $3" in sg)
+    check("目录补位: 缓存列有值后不再附「未单列」说明", "官方规则节选" not in sg)
+    check("目录补位: 证据附目录来源链接（可追溯）",
+          "缓存单价来源" in sg and "qwencloud.com/pricing/api?region=ap-southeast-1" in sg)
+    check("目录补位: 文档页来源链接仍在", "model-studio/model-pricing" in sg)
+    bj_blk = pv._model_evidence(rows, "qwen4-max", "China (Beijing)", cat_bj)[0]
+    check("目录补位: Beijing 缓存价取到（Batch calls 徽标行剥离后命中目录）",
+          "| China (Beijing) | $1.413 | $0.071 | $4.24 | $1.767 | $2.827 |" in bj_blk,
+          bj_blk[:300])
+    check("目录补位: 北京目录来源指向 cn-beijing",
+          "qwencloud.com/pricing/api?region=cn-beijing" in bj_blk)
+    check("目录补位: 新加坡证据不带北京缓存价", "$0.071" not in sg)
+
+    # ── 显式读取价 ≠ 隐式命中价 → 进备注 ──
+    m = pv._model_evidence(rows, "qwen3.8-max", "Singapore", cat)[0]
+    check("目录补位: 显式读取价与命中价不同时进备注",
+          "| Singapore · International | $2 | $0.25 | $6 | $2.5 | — | 显式缓存读取 $0.17 |" in m, m[:300])
+
+    # ── 峰谷双价：按行时段取档，不跨档 ──
+    ds_rows = [{
+        "region": "Singapore", "model_id": "deepseek-v4.1-flash",
+        "cells": ["deepseek-v4.1-flash", "International",
+                  "Busy hours: $0.3 Idle hours: $0.15", "Busy hours: $1.2 Idle hours: $0.6"],
+        "header_cells": ["Model ID", "Service Deployment Scope",
+                         "Input unit price (per million tokens)",
+                         "Output unit price (per million tokens)"],
+        "header": "x",
+    }]
+    ds = pv._model_evidence(ds_rows, "deepseek-v4.1-flash", "Singapore", cat)[0]
+    check("峰谷: 忙时行取 peak 档缓存价",
+          "| Singapore · International · busy hours | $0.3 | $0.006 | $1.2 |" in ds, ds[:300])
+    check("峰谷: 闲时行取 offpeak 档缓存价",
+          "| Singapore · International · idle hours | $0.15 | $0.003 | $0.6 |" in ds, ds[:300])
+
+    # ── 详情页路径：缓存创建子行不补位 / 无变化不计来源 / 不产生空单元格 ──
+    pricing = {"Singapore": {
+        "input": "$2", "output": "$10", "input(implicit cache)": "$0.2",
+        "explicit cache creation|5 min": "$2", "explicit cache creation|1 hour": "$4",
+    }}
+    d_cat = pv._detail_evidence("kimi-k3.1-pro", "https://example.com", pricing, "", cat)[0]
+    check("详情页: 缓存创建子行（5 min / 1 hour）不被补成主行",
+          "| Singapore · 5 min | — | — | — | $2 |" in d_cat
+          and "| Singapore · 1 hour | — | — | — | $4 |" in d_cat, d_cat[:400])
+    check("详情页: 主行创建价由目录补成 5m/1h 两档",
+          "| Singapore | $2 | $0.2 | $10 | $2 | $4 |" in d_cat, d_cat[:300])
+    g = pv._detail_evidence(
+        "glm-5.3", "https://example.com", {"Singapore": {"input": "$1.4", "output": "$4.4"}},
+        "", cat
+    )[0]
+    check("详情页: 目录无创建价时 Cache Write 保持 —（不是空单元格）",
+          "| Singapore | $1.4 | $0.28 | $4.4 | — | — |" in g, g[:300])
+    check("详情页: 目录无可补位项时不标来源行",
+          "缓存单价来源" not in pv._detail_evidence(
+              "glm-5.3", "https://example.com",
+              {"Singapore": {"input": "$1.4", "output": "$4.4", "input(implicit cache)": "$0.28"}},
+              "", cat
+          )[0])
+
+    # ── 目录解析健壮性 ──
+    check("目录解析: 网关报错体 → 空字典", pv._parse_catalog('{"code":"400","data":null}') == {})
+    check("目录解析: 空串 / 非 JSON → 空字典",
+          pv._parse_catalog("") == {} and pv._parse_catalog("<html>") == {})
+    check("目录解析: 空价格条目不入库", bool(cat) and all(v for v in cat.values()))
+    check("金额格式化: 去尾零",
+          pv._usd("1.650") == "$1.65" and pv._usd("3") == "$3" and pv._usd("0.075") == "$0.075")
+
+    # ── 精确同型行优先（防相邻型号价格行混入）──
+    check("精确同型: 相邻型号不算同款",
+          not pv._exact_row("qwen3.8-omni-flash", "qwen3.8-flash")
+          and not pv._exact_row("qwen3.8-livetranslate-flash-realtime", "qwen3.8-flash"))
+    check("精确同型: 徽标剥离后相等 / 日期快照后缀算同款",
+          pv._exact_row("qwen4-max Batch calls at half price Context cache enjoys a discount", "qwen4-max")
+          and pv._exact_row("qwen3.8-flash-2026-08-26", "qwen3.8-flash")
+          and pv._exact_row("deepseek-v4-pro-0813", "deepseek-v4-pro"))
+    check("精确同型: 家族别名不算同款", not pv._exact_row("kimi-k3.1-pro", "kimi-k3.1"))
+    hdr = ["Model ID", "Service Deployment Scope",
+           "Input unit price (per million tokens)", "Output unit price (per million tokens)"]
+
+    def mk(mid, ip, op):
+        return {"region": "Singapore", "model_id": mid, "cells": [mid, "International", ip, op],
+                "header_cells": hdr, "header": "x"}
+
+    mix = [mk("qwen3.8-flash", "$0.15", "$0.47"), mk("qwen3.8-omni-flash", "$0.15", "$0.47"),
+           mk("qwen3.8-livetranslate-flash-realtime", "$7.5", "$0.55")]
+    mix_blk = pv._model_evidence(mix, "qwen3.8-flash", "Singapore", cat)[0]
+    check("精确同型优先: qwen3.8-flash 证据表不含 omni / livetranslate 行",
+          sum(1 for l in mix_blk.splitlines() if l.startswith("| Singapore")) == 1
+          and "7.5" not in mix_blk, mix_blk[:300])
+    alias_blk = pv._model_evidence(
+        [mk("kimi-k3.1-pro", "$2", "$10")], "kimi-k3.1", "Singapore", cat
+    )[0]
+    check("精确同型优先: 无精确行时仍退回宽松匹配（别名 → 在售型号）",
+          "kimi-k3.1-pro · 官方定价页" in alias_blk
+          and "| Singapore · International | $2 | $0.2 | $10 | $2 | $4 |" in alias_blk,
+          alias_blk[:300])
+
+    # ── 接线：目录为主信源 / 目录不可达退回文档页（不碰真实缓存目录）──
+    # 负缓存与强制刷新标记都是进程内的：进入前清空、退出时还原，免得上一个用例留下的
+    # 标记影响本用例，也免得本用例的标记影响后续用例。
+    saved_failed = pv._CATALOG_FAILED_AT
+    saved_refreshed = pv._CATALOG_REFRESHED_AT
+    pv._CATALOG_FAILED_AT = {}
+    pv._CATALOG_REFRESHED_AT = {}
+    real_cached_fetch = pv._cached_fetch
+    with tempfile.TemporaryDirectory() as tmp:
+        calls: list[str] = []
+        page_calls: list[int] = []  # 文档页抓取次数（信源优先级断言）
+
+        async def fake_pricing():
+            page_calls.append(1)
+            return page
+
+        async def fake_fetch(key, url, fetch=None, **kwargs):
+            calls.append(key)
+            return cat_text if key.startswith("catalog_") else ""   # 详情页不可达
+
+        orig = (pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch)
+        pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch = (
+            lambda: Path(tmp), fake_pricing, fake_fetch)
+        try:
+            ev = asyncio.run(pv.verify_price_for("qwen4-max", "", "Singapore"))
+        except Exception:
+            pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch = orig
+            pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = saved_failed, saved_refreshed
+            raise
+        check("接线: verify_price 状态 official 且整表由目录渲染（主信源）",
+              ev["status"] == "official"
+              and "| Singapore | $1.5 | $0.075 | $4.5 | $1.875 | $3 | — |" in ev["evidence_md"],
+              ev["evidence_md"][-300:])
+        check("接线: 目录给得出证据时不碰文档页（定价页/详情页均未抓取）",
+              not page_calls and all(k.startswith("catalog_") for k in calls), str(calls))
+        check("接线: 来源面板只有官方模型广场单模型页",
+              [s["url"] for s in ev["sources"]] == ["https://www.qwencloud.com/models/qwen4-max?region=ap-southeast-1"]
+              and ev["sources"][0]["kind"] == "official", str(ev["sources"])[:300])
+        check("接线: 证据不再附文档页链接", "alibabacloud.com" not in ev["evidence_md"])
+        check("接线: 官方白名单含缓存金额（输出审计不误报）",
+              "$0.075" in ev["official_md"] and "$1.875" in ev["official_md"])
+
+        async def fake_fetch_down(key, url, fetch=None, **kwargs):
+            calls.append(key)
+            return ""
+
+        # get_cache_dir 保持指向临时目录（整个用例共用），只换抓取函数
+        page_calls.clear()
+        pv._cached_fetch = fake_fetch_down
+        try:
+            down1 = asyncio.run(pv.verify_price_for("qwen4-max", "", "Singapore"))
+            down2 = asyncio.run(pv.verify_price_for("qwen4-max", "", "Singapore"))
+        finally:
+            pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch = orig
+            pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = saved_failed, saved_refreshed
+        check("接线兜底: 目录不可达仍 official，缓存列留 — 并附说明",
+              down1["status"] == "official"
+              and "| Singapore · International | $1.5 | — | $4.5 | — |" in down1["evidence_md"]
+              and "未能从官方价格目录取到" in down1["evidence_md"], down1["evidence_md"][-300:])
+        check("接线兜底: 目录不可达时才退回文档页且来源为文档页",
+              page_calls and any("model-studio/model-pricing" in s["url"] for s in down1["sources"]))
+        check("接线兜底: 目录不可达时来源不含目录页",
+              not any("qwencloud.com" in s["url"] for s in down1["sources"]))
+        n_cat = sum(1 for k in calls if k.startswith("catalog_"))
+        check("接线兜底: 目录失败后进程内负缓存，静默期内不重复请求（共 3 次核价）",
+              n_cat == 2, str(calls))
+        check("接线兜底: 负缓存不落盘（临时缓存目录内无 catalog 标记文件）",
+              not list(Path(tmp).glob("catalog_*.json")), str(list(Path(tmp).iterdir())))
+
+        # ── 过期缓存上限：源站持续不可达/页面下线后，不再拿陈旧快照当官方价 ──
+        stale = Path(tmp) / "stale"
+        stale.with_suffix(".html").write_text("old-snapshot", encoding="utf-8")
+
+        async def fail_fetch():
+            return ""
+
+        def set_stale_age(hours: float):
+            stale.with_suffix(".json").write_text(
+                json.dumps({"fetched_at": time.time() - hours * 3600, "url": "u"}),
+                encoding="utf-8",
+            )
+
+        set_stale_age(10)  # 超过 TTL 但在上限内：短时抖动由过期缓存兜底
+        pv.get_cache_dir = lambda: Path(tmp)  # 缓存目录仍指向临时目录
+        try:
+            within = asyncio.run(real_cached_fetch("stale", "u", fail_fetch))
+            set_stale_age(pv.PRICE_STALE_MAX_HOURS + 1)
+            beyond = asyncio.run(real_cached_fetch("stale", "u", fail_fetch))
+        finally:
+            pv.get_cache_dir = orig[0]
+        check("过期缓存上限: 上限内抓取失败仍沿用过期缓存", within == "old-snapshot", within[:60])
+        check("过期缓存上限: 超过上限且抓取失败则返回空（不拿陈旧快照报价）", beyond == "", beyond[:60])
+
+    # ── 真实编码链路：只替换网络层（MockTransport），让 _fetch_catalog 走 httpx 真实的
+    # 请求体编码。2026-12-03 踩中：data 传 [(k, v), ...] 列表时 httpx 0.28 编码成同步流，
+    # AsyncClient 直接抛 "Attempted to send an sync request"；上面的桩替换了
+    # _cached_fetch 整段，离线全绿而线上目录恒不可用。
+    import httpx as _hx
+    from urllib.parse import parse_qs
+
+    seen: dict = {}
+
+    def _capture(request):
+        seen["body"] = request.content.decode("utf-8")
+        return _hx.Response(200, text=cat_text)
+
+    real_client = pv.httpx.AsyncClient
+    pv.httpx.AsyncClient = lambda **kw: real_client(transport=_hx.MockTransport(_capture), **kw)
+
+    def _post(region: str) -> tuple[str, dict]:
+        seen.clear()
+        raw = asyncio.run(pv._fetch_catalog(region))
+        # keep_blank_values：sec_token 是空串，默认会被 parse_qs 丢掉
+        return raw, {k: v[0] for k, v in parse_qs(seen.get("body", ""), keep_blank_values=True).items()}
+
+    try:
+        raw, form = _post("Singapore")
+        raw_bj, form_bj = _post("China (Beijing)")
+    finally:
+        pv.httpx.AsyncClient = real_client
+    check("真实编码链路: AsyncClient 能发出目录请求（data 须为 dict）",
+          raw == cat_text, raw[:200])
+    check("真实编码链路: 表单字段与地域参数正确",
+          form.get("action") == "ListModelSeries" and form.get("region") == "ap-southeast-1"
+          and form.get("sec_token") == ""
+          and json.loads(form.get("params", "{}")).get("modelRegion") == "ap-southeast-1",
+          str(form)[:200])
+    check("真实编码链路: 北京地域的 region / modelRegion 同步切换",
+          raw_bj == cat_text and form_bj.get("region") == "cn-beijing"
+          and json.loads(form_bj.get("params", "{}")).get("modelRegion") == "cn-beijing",
+          str(form_bj)[:200])
+
+
+def test_catalog_primary_source():
+    """官方模型广场目录为价格主信源（用户 2026-12-04 指定），文档页降为第二信源。
+
+    夹具是 2026-12-04 真实目录响应（新加坡 / 北京）的逐字段选，不是手工构造；
+    事故回归：qwen4-35b-a3b 当日 02:00 UTC 上线，目录已有完整单价，而 alibabacloud.com
+    定价页与型号文档页缺行，问答站报「未能联网核实」并改报 qwen4-max。
+    """
+    print("[2c] 官方模型广场目录主信源 / 文档页第二信源")
+    from app import price_verifier as pv, prompts, share_card, tools, tpm_calc
+
+    assets = Path(__file__).resolve().parent / "e2e" / "assets"
+    cat_text = (assets / "qwencloud_catalog_20261204_sample.json").read_text(encoding="utf-8")
+    cat_bj_text = (assets / "qwencloud_catalog_20261204_sample_bj.json").read_text(encoding="utf-8")
+    page = (assets / "pricing_page_20261203_trimmed.html").read_text(encoding="utf-8")
+    cat = pv._parse_catalog(cat_text)
+    cat_bj = pv._parse_catalog(cat_bj_text)
+
+    # ── 型号裁决：实时目录优先，文档页缺行不影响 ──
+    ids = list(cat)
+    check("目录裁决: 文档页缺行的新型号 Qwen4-35B-A3B 直接命中官方 ID",
+          pv._resolve_official_ids("Qwen4-35B-A3B", [], ids) == ["qwen4-35b-a3b"])
+    check("目录裁决: 汉字噪声不影响（qwen4-35b-a3b多少钱）",
+          pv._resolve_official_ids("qwen4-35b-a3b多少钱", [], ids) == ["qwen4-35b-a3b"])
+    check("目录裁决: 目录与文档页行目录并集裁决（.0 别名）",
+          pv._resolve_official_ids("qwen4.0-max", pv._parse_pricing_rows(page), ids) == ["qwen4-max"])
+    check("目录裁决: 目录未收录的存量型号由文档页行目录补裁决",
+          pv._resolve_official_ids(
+              "qwen3-vl-embedding", [{"model_id": "qwen3-vl-embedding"}], ids
+          ) == ["qwen3-vl-embedding"])
+    check("目录裁决: 省略后缀收敛到在售型号（含目录独有的 prime 档）",
+          pv._resolve_official_ids("kimi-k3.1", [], ids) == ["kimi-k3.1-pro", "kimi-k3.1-pro-prime"])
+    check("目录裁决: 裸版本号 qwen4 召回 Qwen4 系两款在售型号",
+          pv._resolve_official_ids("qwen4", [], ids) == ["qwen4-35b-a3b", "qwen4-max"])
+    check("目录裁决: 全串精确命中时不被更长型号削掉（wan2.6-r2v ≠ wan2.6-r2v-flash）",
+          pv._resolve_official_ids("wan2.6-r2v", [], ids) == ["wan2.6-r2v"])
+    check("目录裁决: 新加坡目录未收录的型号保留原词（交由北京目录回退）",
+          pv._resolve_official_ids("wan2.6-t2v", [], ids) == ["wan2.6-t2v"])
+
+    # ── 标准 token 价：七列表由目录渲染（列位级断言）──
+    blk = pv._catalog_evidence("qwen4-35b-a3b", cat["qwen4-35b-a3b"], "Singapore")[0]
+    check("目录证据: 上线当日新型号整表由目录渲染（含缓存读写价）",
+          "| Singapore | $0.06 | $0.003 | $0.36 | $0.075 | $0.12 | — |" in blk, blk[:400])
+    check("目录证据: 表头列序与文档页证据一致",
+          pv._TABLE_HEADER in blk and pv._TABLE_SEP in blk)
+    check("目录证据: 标题落官方 ID（评测硬门按标题行定位型号）",
+          "**qwen4-35b-a3b · QwenCloud 官方模型广场定价（每 1M tokens USD · 权威）**" in blk)
+    check("目录证据: 来源链接为单模型页、不附文档页链接",
+          "https://www.qwencloud.com/models/qwen4-35b-a3b?region=ap-southeast-1" in blk
+          and "alibabacloud.com" not in blk)
+    check("目录证据: 行标签只写节点（目录无 scope 维度，不臆造 International）",
+          "| Singapore |" in blk and "· International" not in blk)
+    check("审计兼容: 目录证据表照抄输出不触发价格审计误报",
+          pv.audit_answer_prices(
+              "\n".join(l for l in blk.splitlines() if l.startswith("|")), blk
+          ) == {"checked": True, "mismatched": []})
+
+    # ── 峰谷 / 显式读取价 / 语音前缀计费项 / 忽略 Batch ──
+    ds = pv._catalog_evidence("deepseek-v4.1-flash", cat["deepseek-v4.1-flash"], "Singapore")[0]
+    check("峰谷: 忙时行在前，缓存价取 peak 档",
+          "| Singapore · busy hours | $0.3 | $0.006 | $1.2 | — | — |" in ds, ds[:400])
+    check("峰谷: 闲时行取 offpeak 档",
+          "| Singapore · idle hours | $0.15 | $0.003 | $0.6 | — | — |" in ds)
+    m = pv._catalog_evidence("qwen3.8-max", cat["qwen3.8-max"], "Singapore")[0]
+    check("显式读取价与命中价不同时进备注；无 1h 档只出 5m；Batch 档忽略",
+          "| Singapore | $2 | $0.25 | $6 | $2.5 | — | 显式缓存读取 $0.17 |" in m
+          and "$1" not in m.split("|")[1] and "batch" not in m.lower(), m[:400])
+    asr = pv._catalog_evidence("qwen-audio-3.1-asr-flash", cat["qwen-audio-3.1-asr-flash"], "Singapore")[0]
+    check("语音模型: asr 前缀的 Input/Output 落标准列",
+          "| Singapore | $0.15 | — | $0.47 | — | — |" in asr, asr[:400])
+    bj = pv._catalog_evidence("qwen4-35b-a3b", cat_bj["qwen4-35b-a3b"], "China (Beijing)")[0]
+    check("北京节点: 目录按节点取价，含 Batch chat 档的条目仍可渲染",
+          "| China (Beijing) | $0.057 | $0.003 | $0.339 | $0.071 | $0.113 | — |" in bj
+          and "region=cn-beijing" in bj, bj[:400])
+
+    # ── 按秒/按张计费 ──
+    vid = pv._catalog_evidence("wan3.0-video-prime", cat["wan3.0-video-prime"], "Singapore")[0]
+    check("视频: 横排（分辨率各占一列），不套 token 列",
+          "| 模型 (Model ID) | Region | Video Generation<br>(480P) | Video Generation<br>(720P) "
+          "| Video Generation<br>(1080P) | 备注 |\n|---|---|---|---|---|---|" in vid
+          and "| wan3.0-video-prime | Singapore | $0.068/秒 | $0.14/秒 | $0.28/秒 | — |" in vid
+          and "输入价格" not in vid, vid[:400])
+    img = pv._catalog_evidence("qwen-image-3.0-pro", cat["qwen-image-3.0-pro"], "Singapore")[0]
+    check("生图: 单价取输出图价，输入图价进备注（横排）",
+          "| qwen-image-3.0-pro | Singapore | $0.04/张 | $0.075/张 | 输入图 $0.003/张 |" in img,
+          img[:400])
+    zi = pv._catalog_evidence("z-image-turbo", cat["z-image-turbo"], "Singapore")[0]
+    check("横排备注: 各档独有的输入图价带分辨率前缀；超过 6 档退回竖排",
+          pv._media_wide_table([
+              ("m", "Singapore", "1K", "$0.04/张", "输入图 $0.003/张", "Image Generation"),
+              ("m", "Singapore", "2K", "$0.075/张", "输入图 $0.004/张", "Image Generation"),
+          ]).endswith("| $0.04/张 | $0.075/张 | 1K 输入图 $0.003/张；2K 输入图 $0.004/张 |")
+          and pv._media_wide_table(
+              [("m", "Singapore", f"{i}P", "$0.1/秒", "—", "") for i in range(7)]) is None)
+    check("生图: 同档分辨率两个价（标准/思考）套不进横排，保持竖排",
+          "| 模型 (Model ID) | Region | 分辨率 | 单价 | 备注 |" in zi, zi[:200])
+    check("生图: 计费项带限定词（标准/思考模式）时原名进备注，不混淆两行",
+          "| — | $0.015/张 | Image Generation (Standard) |" in zi
+          and "| — | $0.03/张 | Image Generation (Thinking) |" in zi, zi[:400])
+
+    # ── 套不进标准表 → 不渲染，交文档页；文档页也没有则用目录通用计费项表 ──
+    check("不套标准表: 多模态按模态拆分 / embedding / 空价格条目均不渲染",
+          pv._catalog_evidence("qwen3.5-omni-flash", cat["qwen3.5-omni-flash"], "Singapore") == []
+          and pv._catalog_evidence("qwen3.7-text-embedding", cat["qwen3.7-text-embedding"], "Singapore") == []
+          and pv._catalog_evidence("qwen3.7-flash", cat.get("qwen3.7-flash", []), "Singapore") == [])
+    gen = pv._catalog_generic_evidence(
+        "qwen3.7-text-embedding", cat["qwen3.7-text-embedding"], "Singapore"
+    )[0]
+    check("目录通用兜底: 计费项 × 单价原样列出",
+          "| qwen3.7-text-embedding | Singapore | Text Input | $0.07/1M tokens |" in gen, gen[:300])
+    gen_omni = pv._catalog_generic_evidence(
+        "qwen3.5-omni-flash", cat["qwen3.5-omni-flash"], "Singapore"
+    )[0]
+    check("目录通用兜底: 多模态分项逐条列出（不丢任何计费项）",
+          "| Input: Audio | $3/1M tokens |" in gen_omni
+          and "| Output: Text | $2.2/1M tokens |" in gen_omni, gen_omni[:400])
+
+    # ── 对外兜底链接：文档页可能下线，统一指向官方模型广场 ──
+    check("对外链接: 核不到价时的引导页指向官方模型广场",
+          prompts.OFFICIAL_PRICING_URL == "https://www.qwencloud.com/models?region=ap-southeast-1"
+          and "model-pricing" not in prompts.ANSWER_SYSTEM_PROMPT)
+    verify_tool = next(t for t in tools.TOOLS if t["function"]["name"] == "verify_price")
+    check("对外链接: verify_price 工具描述写明信源顺序",
+          "QwenCloud 官方模型广场" in verify_tool["function"]["description"])
+
+    # ── 接线：verify_price_for 全链路（不碰真实缓存目录）──
+    saved_failed, saved_refreshed = pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT
+    pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = {}, {}
+    real_get_catalog = pv._get_catalog
+    with tempfile.TemporaryDirectory() as tmp:
+        calls: list[tuple] = []
+        page_calls: list[int] = []
+        page_holder: dict = {"html": page}
+
+        async def fake_pricing():
+            page_calls.append(1)
+            return page_holder["html"]  # 文档页快照：无 qwen4-35b-a3b 行
+
+        async def fake_fetch(key, url, fetch=None, force=False, **kwargs):
+            calls.append((key, force))
+            if key == "catalog_ap-southeast-1":
+                return cat_text
+            if key == "catalog_cn-beijing":
+                return cat_bj_text
+            return ""  # 详情页不可达
+
+        orig = (pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch)
+        pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch = (
+            lambda: Path(tmp), fake_pricing, fake_fetch)
+        try:
+            ev = asyncio.run(pv.verify_price_for("Qwen4-35B-A3B"))
+            calls_a = list(calls)  # 截图原题这一问的全部网络取数
+            pages_a = len(page_calls)
+            ev_bj = asyncio.run(pv.verify_price_for("qwen4-35b-a3b", "", "China (Beijing)"))
+            ev_fb = asyncio.run(pv.verify_price_for("wan2.6-t2v"))
+            ev_alias = asyncio.run(pv.verify_price_for("kimi-k3.1", "", "Singapore"))
+            # 忙闲分时：目录有价但无时段定义，取文档页的定义句整句
+            peak_note = ("Off-peak hours are 22:00 to 8:00 the next day in UTC+8, "
+                         "and all other hours are peak hours, based on the billing time.")
+            page_holder["html"] = f"<p>Note</p><p>{peak_note}</p>"
+            ev_ds = asyncio.run(pv.verify_price_for("deepseek-v4.1-flash"))
+            ev_wan = asyncio.run(pv.verify_price_for("wan3.0 prime"))
+            page_holder["html"] = page
+        finally:
+            pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch = orig
+            pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = saved_failed, saved_refreshed
+
+        check("主信源接线: 截图原题 Qwen4-35B-A3B → official（文档页缺行也能报价）",
+              ev["status"] == "official" and ev["models"] == ["qwen4-35b-a3b"], str(ev)[:300])
+        check("主信源接线: 全程未抓文档页，只取了一次目录",
+              pages_a == 0 and calls_a == [("catalog_ap-southeast-1", False)], str(calls_a))
+        check("主信源接线: 证据表与来源",
+              "| Singapore | $0.06 | $0.003 | $0.36 | $0.075 | $0.12 | — |" in ev["evidence_md"]
+              and [s["url"] for s in ev["sources"]] == [
+                  "https://www.qwencloud.com/models/qwen4-35b-a3b?region=ap-southeast-1"],
+              ev["evidence_md"][-300:])
+        check("主信源接线: 大小写别名不附加 ID 说明（归一后同型）",
+              "官方模型 ID：" not in ev["evidence_md"])
+        card = share_card.render_price_card(["qwen4-35b-a3b"], ev["official_md"], "")
+        check("分享卡片: 目录证据可渲染，来源文案改中性表述",
+              "来源：<a href=\"https://www.qwencloud.com/models/qwen4-35b-a3b?region=ap-southeast-1\"" in card
+              and "来源链接（" not in card and "alibabacloud.com" not in card)
+        check("显式北京: 北京目录取价，不带 Singapore",
+              ev_bj["status"] == "official" and ev_bj["region"] == "China (Beijing)"
+              and "| China (Beijing) | $0.057 | $0.003 | $0.339 | $0.071 | $0.113 | — |" in ev_bj["evidence_md"]
+              and "Singapore" not in ev_bj["evidence_md"], ev_bj["evidence_md"][-300:])
+        check("地域回退: 新加坡目录未收录、北京目录有价 → 自动回退北京（目录取数）",
+              ev_fb["status"] == "official" and ev_fb["region_fallback"]
+              and ev_fb["region"] == "China (Beijing)" and ev_fb["models"] == ["wan2.6-t2v"]
+              and "| wan2.6-t2v | China (Beijing) | $0.086012/秒 | $0.143353/秒 | — |" in ev_fb["evidence_md"]
+              and "已自动回退 China (Beijing)" in ev_fb["evidence_md"]
+              and "region=cn-beijing" in ev_fb["evidence_md"], ev_fb["evidence_md"][-300:])
+        check("别名说明: 口语型号落到在售官方 ID 并注明同族另有型号",
+              "官方模型 ID：`kimi-k3.1-pro`（问题里的 `kimi-k3.1` 对应此型号" in ev_alias["evidence_md"]
+              and "同族另有：`kimi-k3.1-pro-prime`" in ev_alias["evidence_md"], ev_alias["evidence_md"][-400:])
+
+        # ── 忙闲分时：目录有价但无时段定义，取文档页的定义句整句 ──
+        # 定价页现行文案忙闲定义在同一句，只从 "peak hours are" 起截会落在
+        # "off-peak hours are" 的子串上（实测把 22:00-8:00 闲时段当成了忙时）
+        check("忙闲定义: 现行文案整句截取（不以 peak hours are 22:00 开头）",
+              pv._peak_hours_snippet("Note Some models. " + peak_note + " Model ID Price")
+              == peak_note)
+        check("忙闲定义: 旧版 Peak hours are from 文案同样可用",
+              pv._peak_hours_snippet(
+                  "Note. Peak hours are from 08:00 to 22:00 (UTC+8), and "
+                  "off-peak hours are from 22:00 to 08:00 the next day (UTC+8). Rate limits"
+              ).startswith("Peak hours are from 08:00 to 22:00"))
+        check("忙闲定义: 页面无定义句时不附", pv._peak_hours_snippet("nothing here") == "")
+        check("忙闲接线: 目录峰谷价附文档页定义句，价格仍取目录",
+              "| Singapore · busy hours | $0.3 | $0.006 | $1.2 |" in ev_ds["evidence_md"]
+              and "【忙/闲时段官方定义】" + peak_note in ev_ds["evidence_md"]
+              and not ev_ds["evidence_md"].count("【忙/闲时段官方定义】peak hours are"),
+              str([l for l in ev_ds["evidence_md"].splitlines() if "时段" in l or "busy hours |" in l]))
+        check("别名说明: 「同族另有」不把口语型号自己列进去",
+              "**wan3.0-video-prime · QwenCloud 官方模型广场定价" in ev_wan["evidence_md"]
+              and "同族另有：`wan3.0-prime`" not in ev_wan["evidence_md"],
+              str(ev_wan["models"]) + str([s["url"] for s in ev_wan["sources"]]))
+
+        # ── 新型号刚上架：TTL 内的缓存目录还没有它 → 绕过 TTL 强制刷新一次 ──
+        old_cat_text = (assets / "qwencloud_catalog_20261203_sample.json").read_text(
+            encoding="utf-8"
+        )
+        pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = {}, {}
+        forces: list[bool] = []
+
+        async def fake_stale(key, url, fetch=None, force=False, **kwargs):
+            forces.append(force)
+            return cat_text if force else old_cat_text  # 非 force 读到 TTL 内的旧缓存
+
+        async def fake_get_catalog(region, force=False):
+            return pv._parse_catalog(await fake_stale(
+                f"catalog_{pv._CATALOG_REGION[region]}", "", force=force
+            ))
+
+        pv._get_catalog = fake_get_catalog
+        try:
+            fresh = asyncio.run(pv.verify_price_for("Qwen4-35B-A3B", "", "Singapore"))
+            again = asyncio.run(pv._freshen_catalog("Singapore"))
+        finally:
+            pv._get_catalog = real_get_catalog
+            pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = saved_failed, saved_refreshed
+        check("强制刷新: 缓存目录未命中新型号 → 绕过 TTL 重取后报价成功",
+              forces[:2] == [False, True] and fresh["status"] == "official"
+              and fresh["models"] == ["qwen4-35b-a3b"], str(forces))
+        check("强制刷新: 限频期内不重复请求", again == {} and forces == [False, True], str(forces))
+
+    # ── 第二信源接线：目录给不出标准价 → 退回文档页，缓存列仍由目录补位 ──
+    pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = {}, {}
+    with tempfile.TemporaryDirectory() as tmp:
+        async def fake_pricing():
+            return page
+
+        async def fake_down(key, url, fetch=None, **kwargs):
+            return ""
+
+        async def cache_only(region, force=False):
+            # 目录只给了缓存计费项（无输入/输出价）→ 套不进标准表
+            return {"qwen4-max": [e for e in cat["qwen4-max"] if "cache" in e["type"]]}
+
+        orig = (pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch, pv._get_catalog)
+        pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch, pv._get_catalog = (
+            lambda: Path(tmp), fake_pricing, fake_down, cache_only)
+        try:
+            ev_doc = asyncio.run(pv.verify_price_for("qwen4-max", "", "Singapore"))
+        finally:
+            (pv.get_cache_dir, pv._get_pricing_html, pv._cached_fetch, pv._get_catalog) = orig
+            pv._CATALOG_FAILED_AT, pv._CATALOG_REFRESHED_AT = saved_failed, saved_refreshed
+        check("第二信源接线: 目录无标准价时退回文档页，缓存列由目录补位",
+              ev_doc["status"] == "official"
+              and "| Singapore · International | $1.5 | $0.075 | $4.5 | $1.875 | $3 | — |" in ev_doc["evidence_md"],
+              ev_doc["evidence_md"][-300:])
+        check("第二信源接线: 来源面板含文档页与缓存单价目录页",
+              any("model-studio/model-pricing" in s["url"] for s in ev_doc["sources"])
+              and any("qwencloud.com/pricing/api" in s["url"] for s in ev_doc["sources"]),
+              str(ev_doc["sources"])[:300])
+
+    # ── TPM 测算：同一信源顺序 ──
+    async def fake_catalog(region, force=False):
+        return cat if region == "Singapore" else {}
+
+    real_get_catalog = pv._get_catalog
+    pv._get_catalog = fake_catalog
+    try:
+        flat = asyncio.run(tpm_calc.get_sg_prices("qwen4-max"))
+        peak = asyncio.run(tpm_calc.get_sg_prices("deepseek-v4.1-flash"))
+    finally:
+        pv._get_catalog = real_get_catalog
+    check("TPM 测算: 标准价取自目录（与报价同源）",
+          flat["input"] == 1.5 and flat["cache"] == 0.075 and flat["output"] == 4.5
+          and flat["url"].startswith("https://www.qwencloud.com/models/qwen4-max"))
+    check("TPM 测算: 忙闲分时按 14h/10h 加权",
+          peak["busy"] and peak["busy_input"] == 0.3 and peak["idle_input"] == 0.15
+          and abs(peak["input"] - (0.3 * 14 / 24 + 0.15 * 10 / 24)) < 1e-9
+          and abs(peak["cache"] - (0.006 * 14 / 24 + 0.003 * 10 / 24)) < 1e-9)
 
 
 def test_knowledge_retrieval():
@@ -574,7 +1262,10 @@ def test_knowledge_retrieval():
           top_hit("qwen3.8-max 的价格是多少"))
     check("wan3.0 查询命中 maas/wan.md", "maas/wan.md" in top_hit("Wan3.0-Video 支持哪些分辨率"),
           top_hit("Wan3.0-Video 支持哪些分辨率"))
-    check("cosyvoice 查询命中 cosyvoice.md", "cosyvoice" in top_hit("cosyvoice 语音合成怎么用"))
+    # 2026-12-03：原样本 cosyvoice 已退役（改名 cosyvoice-retired.md），换为在售 TTS 主推型号。
+    check("qwen-audio-3.1-tts-flash 查询命中 maas/qwen-audio-tts.md",
+          "maas/qwen-audio-tts.md" in top_hit("qwen-audio-3.1-tts-flash 语音合成怎么用"),
+          top_hit("qwen-audio-3.1-tts-flash 语音合成怎么用"))
     check("中文主题检索（Harness）命中 ai-general-notes",
           "ai-general-notes" in top_hit("什么是 Harness 评估闭环"), top_hit("什么是 Harness 评估闭环"))
     # 边界
@@ -710,7 +1401,7 @@ def test_price_audit():
 
     official = (
         "#### qwen3.8-max · 模型详情页定价（每 1M tokens USD · 权威）\n"
-        "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |\n"
+        "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n"
         "|---|---|---|---|---|---|\n"
         "| Singapore | $2 | $0.25 | $6 | $2.5 | — |\n"
         "| China (Beijing) | $1.65 | $0.2 | $4.951 | — | — |\n"
@@ -855,14 +1546,37 @@ def test_price_audit():
           pv.is_usage_cost_question("帮我算一下", hist_cost, has_images=True))
     check("用量截图题: 历史成本题后当前句自带成本词仍命中",
           pv.is_usage_cost_question("那总共花了多少钱", hist_cost, has_images=True))
+    # 2026-12-04 事故（#539）：带图的“17台机器…月底汇总价格”命中“汇总”被判成
+    # token 成本题→get_ecs_price 被裁掉、正文替换成澄清话术。闸门只服务
+    # calculate_token_cost，成本对象是 ECS/机器且无模型用量信号时必须放行。
+    check("用量截图题: ECS 机器月度汇总带图不命中（事故复现）",
+          not pv.is_usage_cost_question(
+              "这些马来西亚柔佛的一些机器，17台，我需要你给我列出机器型号规格信息，"
+              "月度价格，以及最终17台机器的月底汇总价格。", [], has_images=True))
+    check("用量截图题: ECS 实例规格包月价带图不命中",
+          not pv.is_usage_cost_question(
+              "这台 ecs.g8i.4xlarge 一个月多少钱", [], has_images=True))
+    check("用量截图题: 历史成本会话后问机器汇总不命中",
+          not pv.is_usage_cost_question(
+              "那 17 台机器月底汇总多少钱", hist_cost, has_images=True))
+    # 守卫不得误伤真正的 token 成本题（正负成对）
+    check("用量截图题: “机器学习模型”的用量账单仍命中",
+          pv.is_usage_cost_question(
+              "这张机器学习模型的用量账单总共多少钱", [], has_images=True))
+    check("用量截图题: 机器 + 型号名 + token 数量仍命中",
+          pv.is_usage_cost_question(
+              "这台机器上跑的 qwen4-max 输入 100万 tokens，一共多少钱？", [], has_images=True))
+    check("用量截图题: 无型号名的 token 用量汇总仍命中",
+          pv.is_usage_cost_question(
+              "这个月 token 用量总共多少钱", [], has_images=True))
     official_two = (
-        "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |\n"
+        "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n"
         "|---|---|---|---|---|---|\n"
         "| China (Beijing) · Image/Video | $0.258 | — | — | — | — |\n"
         "| China (Beijing) · Text | $0.1 | — | — | — | — |\n"
     )
     answer_one = (
-        "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |\n"
+        "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n"
         "|---|---|---|---|---|---|\n"
         "| China (Beijing) · Image/Video | $0.258 | — | — | — | — |\n"
     )
@@ -1023,6 +1737,47 @@ def test_domain_gate():
     check("混元话题进领域词", pipeline.is_domain_question("混元 Hy4 正式版发布了吗"))
 
 
+def test_price_kb_gate():
+    """2026-12-04 用户指示：定价相关不需要搜索知识库。价格数字只能来自
+    verify_price 联网证据；资料片段的定价段常不含所问型号，只白耗 token 并挂一条
+    无关引用。混合题 / 产品订阅价 / 无具体型号的问法仍检索。"""
+    print("[7b] 纯模型询价题不检索（定价门控）")
+    from app import pipeline as pl
+
+    h_price = [{"role": "user", "content": "qwen3.8-omni-flash 价格"},
+               {"role": "assistant", "content": "| Singapore | $0.15 |"}]
+    for q in ["qwen3.8-omni-flash 价格", "qwen4-max 怎么收费",
+              "wan3.0-video 1080P 每秒多少钱", "qwen4-max 和 qwen4-plus 价格对比"]:
+        check(f"定价门控: 纯询价不检索: {q[:20]}", pl.is_model_price_only(q))
+    check("定价门控: 省略追问不检索（价格。）",
+          pl.is_model_price_only("价格。", h_price))
+    check("定价门控: 节点追问不检索（新加坡呢）",
+          pl.is_model_price_only("新加坡呢", h_price))
+    # 仍检索：混合题（知识库要答价格之外的另一半）
+    for q in ["qwen4-max 和 qwen4-plus 哪个好，价格多少",
+              "qwen4-max 支持缓存吗，缓存价格多少",
+              "qwen4-max 价格和限流是多少"]:
+        check(f"定价门控: 混合题仍检索: {q[:20]}", not pl.is_model_price_only(q))
+    # 仍检索：产品订阅价没有联网工具，只能靠资料片段
+    for q in ["qoder多少钱", "qoder 和 kimi k3.1 pro 多少钱"]:
+        check(f"定价门控: 产品订阅价仍检索: {q[:20]}", not pl.is_model_price_only(q))
+    check("定价门控: 产品名在上一轮仍检索",
+          not pl.is_model_price_only("那 kimi-k3.1-pro 呢",
+                                     [{"role": "user", "content": "qoder 多少钱"}]))
+    # 仍检索：没有具体型号（家族词 / 列举式），资料片段提供在售型号清单
+    for q in ["qwen 多少钱", "kimi 最新款价格", "都有哪些模型，价格多少"]:
+        check(f"定价门控: 无具体型号仍检索: {q[:20]}", not pl.is_model_price_only(q))
+    # 追问窗口只在价格会话内生效：上一轮不是询价时不检索门控不触发
+    h_cap = [{"role": "user", "content": "qwen3.8-max 支持哪些地域"}]
+    check("定价门控: 非价格会话的追问仍检索",
+          not pl.is_model_price_only("新加坡呢", h_cap))
+    check("定价门控: 能力追问仍检索",
+          not pl.is_model_price_only("它支持视觉吗", h_price))
+    # 能力题照旧检索（同域门控口径）
+    check("定价门控: 能力题仍检索",
+          not pl.is_model_price_only("wan3.0-video 支持哪些分辨率"))
+
+
 def test_rate_limit_lookup():
     """视频/生图官方限流：HTML 解析、型号归一、类别与地域筛选（离线）。"""
     print("[8] 官方限流查询（视频/生图）")
@@ -1165,7 +1920,7 @@ def test_pipeline_wiring():
     from app import pipeline, tools
 
     official = (
-        "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |\n"
+        "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n"
         "|---|---|---|---|---|---|\n"
         "| Singapore | $2 | $0.25 | $6 | $2.5 | — |\n"
     )
@@ -1226,6 +1981,12 @@ def test_pipeline_wiring():
     pipeline.fx = types.SimpleNamespace(
         is_fx_question=lambda q: False, is_pure_rate_query=lambda q: False
     )
+
+    async def no_unlisted(m, competitor="", region="", search_web=True):
+        return {"unlisted": [], "sources_ok": True}  # 未上架预判不联网
+
+    saved["verify_price_for"] = pipeline.verify_price_for
+    pipeline.verify_price_for = no_unlisted
     tools.execute_tool = fake_execute_tool
     try:
         # 照抄官方表 → 工具被调、审计 ok、落库一致
@@ -1246,8 +2007,9 @@ def test_pipeline_wiring():
         check("接线: done.price_status=official", done.get("price_status") == "official", str(done))
         check("接线: 落库 price_audit 与 done 一致", captured.get("price_audit") == "ok")
         all_src = [s for e in srcs for s in e["sources"]]
-        check("接线: sources 事件含知识库引用",
-              any(s["kind"] == "knowledge" for s in all_src))
+        # 纯模型询价题不检索知识库（2026-12-04）：价格只走 verify_price 联网证据
+        check("接线: 纯价格题不注入知识库引用",
+              not any(s["kind"] == "knowledge" for s in all_src), str(all_src))
         check("接线: 工具来源随第二次 sources 事件下发",
               any(s["kind"] == "official" for s in all_src))
         tool_status = [e for e in evs if e.get("stage") == "tool"]
@@ -1277,9 +2039,9 @@ def test_pipeline_usage_cost_gate():
     from app import pipeline, tools
 
     official = (
-        "| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |\n"
+        "| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n"
         "|---|---|---|---|---|---|\n"
-        "| Singapore | $1.5 | $0.075 | $4.5 | $1.875 (5m) / $3 (1h) | — |"
+        "| Singapore | $1.5 | $0.075 | $4.5 | $1.875 | $3 | — |"
     )
     calculated = (
         "### Token 成本测算（Singapore · 确定性计算）\n\n"
@@ -1510,8 +2272,8 @@ def test_usage_capture():
     check("流解析: delta=null 的末块仍读到 finish_reason", kinds[-1] == ("finish", "length"), str(kinds[-1]))
 
     # ── 2. pipeline：工具循环各轮用量累加；任一轮 length 即标截断；快路径无用量 ──
-    official = ("| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) | 输出价格 (Output) "
-                 "| 显式缓存创建 (Cache Write) | 备注 |\n"
+    official = ("| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) "
+                 "| 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n"
                  "|---|---|---|---|---|---|---|\n"
                  "| Singapore | $1.00 | $0.10 | $4.00 | $0.20 | - |\n")
     rounds = []
@@ -1562,6 +2324,12 @@ def test_usage_capture():
     pipeline.fx = types.SimpleNamespace(
         is_fx_question=lambda q: False, is_pure_rate_query=lambda q: False
     )
+
+    async def no_unlisted(m, competitor="", region="", search_web=True):
+        return {"unlisted": [], "sources_ok": True}  # 未上架预判不联网
+
+    saved["verify_price_for"] = pipeline.verify_price_for
+    pipeline.verify_price_for = no_unlisted
     tools.execute_tool = fake_execute_tool
     # 桩必须先于任何 drive 装好：否则走真实客户端（离线套件不得打 API）
     pipeline.stream_chat = make_stream("tool_calls")
@@ -1990,6 +2758,8 @@ def main():
     test_table_render_and_followup()
     test_region_fallback_and_usage_cost()
     test_price_parsing_offline()
+    test_cache_catalog_and_attribution()
+    test_catalog_primary_source()
     test_knowledge_retrieval()
     test_store()
     test_guide_lookup()
@@ -1998,6 +2768,7 @@ def main():
     test_followup_anchor_and_competitor()
     test_source_visibility()
     test_domain_gate()
+    test_price_kb_gate()
     test_rate_limit_lookup()
     test_asr()
     test_pipeline_wiring()

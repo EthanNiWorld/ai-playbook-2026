@@ -73,7 +73,9 @@ def main():
     low = answer.lower()
     check("先解释币种含义（US/USD = 美元）", "usd" in low or "美元" in answer, answer[:200])
     check("给出该节点价格（北京 $0.141）", "0.141" in answer, answer[:200])
-    check("明确北京时只给北京（不附 Singapore）", "singapore" not in low, answer[:300])
+    # 判「不附新加坡价格行」而非裸字符串：解释性对比句（"区别于 Singapore 新加坡节点"）
+    # 不算串价，2026-12-03 实测被裸字符串断言误判为失败
+    check("明确北京时只给北京（不附 Singapore 价格行）", "| singapore" not in low, answer[:300])
     check("不是停留在术语解释（含价格表格）", "|" in answer and "$" in answer, answer[:200])
     check("未整体拒答", "暂未能联网核实" not in answer, answer[:200])
     check("price_status=official", done.get("price_status") == "official", str(done))

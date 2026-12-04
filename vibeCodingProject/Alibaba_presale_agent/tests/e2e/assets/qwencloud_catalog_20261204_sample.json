@@ -1,0 +1,5021 @@
+{
+ "requestId": "01A23F28-496B-3D89-96E7-D5DD7A4985D7",
+ "code": "200",
+ "message": null,
+ "data": {
+  "Ext": {
+   "pageNo": 1,
+   "pageSize": 87,
+   "totalCount": 87
+  },
+  "Data": [
+   {
+    "Group": true,
+    "Name": "Qwen4-Max",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen4-max",
+      "LatestOnlineAt": "2026-11-16T02:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.5",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.075",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.875",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_1h",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "1-Hour Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.075",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen4-Open-Source",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen4-35b-a3b",
+      "LatestOnlineAt": "2026-12-04T02:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.06",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.36",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.003",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.075",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_1h",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.12",
+        "PriceName": "1-Hour Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.003",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-Max",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.8-max",
+      "LatestOnlineAt": "2026-08-02T04:16:52.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1",
+        "PriceName": "Input(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "Output(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.17",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.8-max-0902",
+      "LatestOnlineAt": "2026-09-01T09:03:25.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.17",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.8-flash",
+      "LatestOnlineAt": "2026-08-25T12:15:44.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.47",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.016",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.2",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.016",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-Open-Source",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.8-2.4t-a95b",
+      "LatestOnlineAt": "2026-08-12T04:21:22.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.17",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.8-27b",
+      "LatestOnlineAt": "2026-08-17T07:38:32.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.5",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.625",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.05",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan3.0-Video",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan3.0-video-prime",
+      "LatestOnlineAt": "2026-08-20T10:08:50.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.068",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.28",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan3.0-video",
+      "LatestOnlineAt": "2026-08-06T06:35:58.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.05",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.2",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Image-3.0",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-image-3.0",
+      "LatestOnlineAt": "2026-08-04T15:55:59.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "qima_input_1k",
+        "PriceUnit": "Per image",
+        "Price": "0.003",
+        "PriceName": "1K Image Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "qima_input_2k",
+        "PriceUnit": "Per image",
+        "Price": "0.003",
+        "PriceName": "2K Image Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "qima_output_1k",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "1K Image Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "qima_output_2k",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "2K Image Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-image-3.0-pro",
+      "LatestOnlineAt": "2026-07-20T14:02:36.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "qima_input_1k",
+        "PriceUnit": "Per image",
+        "Price": "0.003",
+        "PriceName": "1K Image Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "qima_input_2k",
+        "PriceUnit": "Per image",
+        "Price": "0.003",
+        "PriceName": "2K Image Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "qima_output_1k",
+        "PriceUnit": "Per image",
+        "Price": "0.04",
+        "PriceName": "1K Image Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "qima_output_2k",
+        "PriceUnit": "Per image",
+        "Price": "0.075",
+        "PriceName": "2K Image Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-Omni-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.8-omni-flash",
+      "LatestOnlineAt": "2026-09-09T08:51:31.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.47",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.016",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "DeepSeek",
+    "Provider": "deepseek",
+    "Items": [
+     {
+      "Model": "deepseek-v4.1-flash",
+      "LatestOnlineAt": "2026-09-12T16:10:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.3",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.6",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.2",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.003",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.006",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "deepseek-v4.1-flash-1017",
+      "LatestOnlineAt": "2026-10-18T16:27:49.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.3",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.6",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.2",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.003",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.006",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "deepseek-v4-pro-0813",
+      "LatestOnlineAt": "2026-08-14T05:44:49.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.66",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.32",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.98",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.96",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.066",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.132",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "deepseek-v4-flash-0731",
+      "LatestOnlineAt": "2026-07-31T16:09:40.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.22",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.44",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.66",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.32",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "offpeak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.022",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "peak",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.044",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "deepseek-v4-pro",
+      "LatestOnlineAt": "2026-05-11T02:55:02.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.8",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.2",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Zhipu GLM Series Text Models",
+    "Provider": "zhipu-ai",
+    "Items": [
+     {
+      "Model": "ZHIPU/GLM-5.3",
+      "LatestOnlineAt": "2026-08-17T08:43:47.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.4",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.26",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "ZHIPU/GLM-5.2",
+      "LatestOnlineAt": "2026-08-07T03:00:40.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.4",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.26",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Kimi",
+    "Provider": "moonshot-ai",
+    "Items": [
+     {
+      "Model": "kimi-k3.1-pro-prime",
+      "LatestOnlineAt": "2026-11-19T14:05:09.117+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "20",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.2",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "kimi-k3.1-pro",
+      "LatestOnlineAt": "2026-11-04T16:30:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "10",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.2",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_1h",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4",
+        "PriceName": "1-Hour Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.2",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "kimi-k3",
+      "LatestOnlineAt": "2026-08-19T12:05:17.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "15",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.3",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "kimi-k2.7-code",
+      "LatestOnlineAt": "2026-06-25T07:51:05.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.95",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.19",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-LiveTranslate-Flash-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.8-livetranslate-flash-realtime",
+      "LatestOnlineAt": "2026-09-11T09:59:17.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "translate_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_vision_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.55",
+        "PriceName": "Input: Image"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "20",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "30",
+        "PriceName": "Output: Audio"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "GLM-5.2-Fast",
+    "Provider": "zhipu-ai",
+    "Items": [
+     {
+      "Model": "glm-5.2-fast-preview",
+      "LatestOnlineAt": "2026-07-10T02:22:38.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.8",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "8.8",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.56",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "GLM",
+    "Provider": "zhipu-ai",
+    "Items": [
+     {
+      "Model": "glm-5.3-prime",
+      "LatestOnlineAt": "2026-09-21T03:44:04.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.8",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "8.8",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.56",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "glm-5.3",
+      "LatestOnlineAt": "2026-09-15T10:50:01.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.28",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "glm-5.2",
+      "LatestOnlineAt": "2026-06-25T09:11:17.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.28",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "glm-5.1",
+      "LatestOnlineAt": "2026-04-14T11:34:59.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.26",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-ASR-Flash-Filetrans",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.0-asr-flash-filetrans",
+      "LatestOnlineAt": "2026-07-30T07:18:37.000+00:00",
+      "Prices": [
+       {
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.000035",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan-T2V",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan2.7-t2v",
+      "LatestOnlineAt": "2026-04-03T03:21:49.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.6-t2v",
+      "LatestOnlineAt": "2025-12-03T13:03:19.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "wan2.5-t2v-preview",
+      "LatestOnlineAt": "2025-09-23T11:29:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.05",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.2-t2v-plus",
+      "LatestOnlineAt": "2025-07-28T13:16:41.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.02",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.1-t2v-plus",
+      "LatestOnlineAt": "2025-01-08T16:13:12.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.1-t2v-turbo",
+      "LatestOnlineAt": "2025-01-08T16:12:34.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.036",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.036",
+        "PriceName": "Video Generation(720P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.7-t2v-2026-06-12",
+      "LatestOnlineAt": "2026-07-01T11:02:31.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.7-t2v-2026-04-25",
+      "LatestOnlineAt": "2026-04-26T08:47:52.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan - Image to Video",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan2.7-i2v",
+      "LatestOnlineAt": "2026-04-03T03:21:36.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.6-i2v-flash",
+      "LatestOnlineAt": "2026-01-15T07:18:54.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.05",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.075",
+        "PriceName": "Video Generation(1080P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "720P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.025",
+        "PriceName": "Video Generation(720P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "1080P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.0375",
+        "PriceName": "Video Generation(1080P no audio)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.6-i2v",
+      "LatestOnlineAt": "2025-12-03T13:03:01.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "wan2.2-animate-move",
+      "LatestOnlineAt": "2025-11-10T03:33:10.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio",
+        "PriceUnit": "Per second",
+        "Price": "0.12",
+        "PriceName": "Video Generation(std)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_pro",
+        "PriceUnit": "Per second",
+        "Price": "0.18",
+        "PriceName": "Video Generation(pro)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.2-animate-mix",
+      "LatestOnlineAt": "2025-11-10T03:33:03.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio",
+        "PriceUnit": "Per second",
+        "Price": "0.18",
+        "PriceName": "Video Generation(std)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_pro",
+        "PriceUnit": "Per second",
+        "Price": "0.26",
+        "PriceName": "Video Generation(pro)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.5-i2v-preview",
+      "LatestOnlineAt": "2025-09-23T11:29:03.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.05",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.2-kf2v-flash",
+      "LatestOnlineAt": "2025-09-12T05:38:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.015",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.036",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.07",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.2-i2v-flash",
+      "LatestOnlineAt": "2025-08-15T03:03:03.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.015",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.036",
+        "PriceName": "Video Generation(720P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.2-i2v-plus",
+      "LatestOnlineAt": "2025-07-28T13:16:33.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.02",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.1-kf2v-plus",
+      "LatestOnlineAt": "2025-04-06T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(std)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.1-i2v-turbo",
+      "LatestOnlineAt": "2025-02-27T02:24:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio",
+        "PriceUnit": "Per second",
+        "Price": "0.036",
+        "PriceName": "Video Generation(std)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.1-i2v-plus",
+      "LatestOnlineAt": "2025-01-20T03:30:02.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(std)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.7-i2v-2026-04-25",
+      "LatestOnlineAt": "2026-04-26T08:47:58.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan-R2V",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan2.7-r2v-2026-06-12",
+      "LatestOnlineAt": "2026-07-01T11:02:38.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.7-r2v",
+      "LatestOnlineAt": "2026-04-03T03:21:15.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.6-r2v-flash",
+      "LatestOnlineAt": "2026-01-29T10:15:01.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.05",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.075",
+        "PriceName": "Video Generation(1080P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "720P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.025",
+        "PriceName": "Video Generation(720P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "1080P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.0375",
+        "PriceName": "Video Generation(1080P no audio)"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.6-r2v",
+      "LatestOnlineAt": "2025-12-15T16:08:49.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan-VideoEdit",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan2.7-videoedit",
+      "LatestOnlineAt": "2026-04-03T03:19:35.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan-Image",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan2.7-image-pro",
+      "LatestOnlineAt": "2026-04-01T02:53:24.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.075",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.7-image",
+      "LatestOnlineAt": "2026-04-01T02:53:17.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.6-image",
+      "LatestOnlineAt": "2025-12-15T11:55:32.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.5-i2i-preview",
+      "LatestOnlineAt": "2025-09-23T16:28:56.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "Image Generation"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.7-Max",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.7-max",
+      "LatestOnlineAt": "2026-05-21T09:06:44.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.5",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.125",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.7-max-2026-06-08",
+      "LatestOnlineAt": "2026-06-10T06:59:45.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.5",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.125",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.7-max-2026-05-20",
+      "LatestOnlineAt": "2026-05-21T09:07:12.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.125",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.7-max-preview",
+      "LatestOnlineAt": "2026-05-19T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.7-max-2026-05-17",
+      "LatestOnlineAt": "2026-05-19T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.7-Plus",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.7-plus",
+      "LatestOnlineAt": "2026-06-01T12:18:21.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen3.7-plus-2026-05-26",
+      "LatestOnlineAt": "2026-06-01T13:18:13.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.7-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.7-flash",
+      "LatestOnlineAt": "2026-07-20T17:17:29.000+00:00",
+      "Prices": [
+       {}
+      ]
+     },
+     {
+      "Model": "qwen3.7-flash-2026-07-15",
+      "LatestOnlineAt": "2026-07-20T17:28:24.000+00:00",
+      "Prices": [
+       {}
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.6-Plus",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.6-plus",
+      "LatestOnlineAt": "2026-04-01T13:09:15.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen3.6-plus-2026-04-02",
+      "LatestOnlineAt": "2026-04-01T13:13:18.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.6-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.6-flash",
+      "LatestOnlineAt": "2026-04-17T02:39:02.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen3.6-flash-2026-04-16",
+      "LatestOnlineAt": "2026-04-17T02:38:35.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-Omni-Plus",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.5-omni-plus",
+      "LatestOnlineAt": "2026-03-26T07:57:46.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "11",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "44",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "8.3",
+        "PriceName": "Output: Text"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-omni-plus-2026-03-15",
+      "LatestOnlineAt": "2026-03-26T07:07:42.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "11",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "44",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "8.3",
+        "PriceName": "Output: Text"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-Omni-Plus-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.5-omni-plus-realtime",
+      "LatestOnlineAt": "2026-03-26T07:07:50.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "16.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "62",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.1",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "12.4",
+        "PriceName": "Output: Text"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-omni-plus-realtime-2026-03-15",
+      "LatestOnlineAt": "2026-03-25T02:27:52.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "16.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "62",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.1",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "12.4",
+        "PriceName": "Output: Text"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.5-flash",
+      "LatestOnlineAt": "2026-02-23T12:34:08.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.125",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.01",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-flash-2026-02-23",
+      "LatestOnlineAt": "2026-02-23T12:33:59.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-Plus",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.5-plus",
+      "LatestOnlineAt": "2026-02-15T09:15:31.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen3.5-plus-2026-04-20",
+      "LatestOnlineAt": "2026-04-23T02:02:44.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen3.5-plus-2026-02-15",
+      "LatestOnlineAt": "2026-02-15T09:17:16.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-LiveTranslate-Flash-Realtime",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen3.5-livetranslate-flash-realtime",
+      "LatestOnlineAt": "2026-05-19T08:25:35.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "translate_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_vision_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.55",
+        "PriceName": "Input: Image"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "20",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "30",
+        "PriceName": "Output: Audio"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-livetranslate-flash-realtime-2026-05-19",
+      "LatestOnlineAt": "2026-05-19T08:25:49.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "translate_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_vision_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.55",
+        "PriceName": "Input: Image"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "20",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "translate_multi_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "30",
+        "PriceName": "Output: Audio"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Fun-ASR-Realtime",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "fun-asr-realtime",
+      "LatestOnlineAt": "2025-09-23T11:05:02.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "CosyVoice",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "cosyvoice-v3-plus",
+      "LatestOnlineAt": "2026-02-10T03:09:57.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per 10,000 characters",
+        "Price": "0.26",
+        "PriceName": "TTS"
+       }
+      ]
+     },
+     {
+      "Model": "cosyvoice-v3-flash",
+      "LatestOnlineAt": "2026-02-09T12:38:54.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per 10,000 characters",
+        "Price": "0.13",
+        "PriceName": "TTS"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Plus",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-plus",
+      "LatestOnlineAt": "2025-09-15T16:00:00.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen-plus-latest",
+      "LatestOnlineAt": "2025-07-30T16:00:00.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen-plus-2025-12-01",
+      "LatestOnlineAt": "2025-12-01T02:32:00.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen-plus-2025-07-14",
+      "LatestOnlineAt": "2025-07-22T17:58:58.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.2",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input(Thinking)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4",
+        "PriceName": "Output(Thinking)"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-plus-2025-04-28",
+      "LatestOnlineAt": "2025-04-29T03:00:53.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.2",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input(Thinking)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4",
+        "PriceName": "Output(Thinking)"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-plus-2025-01-25",
+      "LatestOnlineAt": "2025-01-30T15:30:20.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.2",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Fun-ASR",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "fun-asr",
+      "LatestOnlineAt": "2025-09-23T16:03:27.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.000035",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.6-Open-Source",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.6-27b",
+      "LatestOnlineAt": "2026-04-22T12:39:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.6",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.6",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.6-35b-a3b",
+      "LatestOnlineAt": "2026-04-17T02:38:53.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.375",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.25",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-Open-Source",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.5-27b",
+      "LatestOnlineAt": "2026-02-23T12:34:42.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.3",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.4",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-35b-a3b",
+      "LatestOnlineAt": "2026-02-23T12:34:33.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.25",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-122b-a10b",
+      "LatestOnlineAt": "2026-02-23T12:34:19.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.2",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-397b-a17b",
+      "LatestOnlineAt": "2026-02-15T09:18:22.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.6",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.6",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-VL-Plus",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-vl-plus",
+      "LatestOnlineAt": "2025-09-23T15:25:15.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-ASR-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-asr-flash",
+      "LatestOnlineAt": "2025-09-16T10:47:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.000035",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-ASR-Flash-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-asr-flash-realtime",
+      "LatestOnlineAt": "2025-10-29T02:00:45.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.00009",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Image-2.0",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-image-2.0-pro",
+      "LatestOnlineAt": "2026-04-22T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.075",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-image-2.0",
+      "LatestOnlineAt": "2026-03-03T11:31:36.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.035",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-image-2.0-pro-2026-06-22",
+      "LatestOnlineAt": "2026-06-25T07:34:52.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.075",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-image-2.0-pro-2026-04-22",
+      "LatestOnlineAt": "2026-04-23T14:11:16.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.075",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-image-2.0-pro-2026-03-03",
+      "LatestOnlineAt": "2026-03-03T11:32:19.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.075",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-image-2.0-2026-03-03",
+      "LatestOnlineAt": "2026-03-03T11:32:11.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.035",
+        "PriceName": "Image Generation"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Voice-Enrollment",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-voice-enrollment",
+      "LatestOnlineAt": "2025-11-27T05:44:15.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per voice",
+        "Price": "0.01",
+        "PriceName": "TTS"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-Omni-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.5-omni-flash",
+      "LatestOnlineAt": "2026-03-26T07:07:23.000+00:00",
+      "Prices": [
+       {
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "11.9",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.2",
+        "PriceName": "Output: Text"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-omni-flash-2026-03-15",
+      "LatestOnlineAt": "2026-03-26T07:58:50.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "11.9",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.2",
+        "PriceName": "Output: Text"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.5-Omni-Flash-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.5-omni-flash-realtime",
+      "LatestOnlineAt": "2026-03-26T07:08:12.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "17.7",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.55",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.3",
+        "PriceName": "Output: Text"
+       }
+      ]
+     },
+     {
+      "Model": "qwen3.5-omni-flash-realtime-2026-03-15",
+      "LatestOnlineAt": "2026-03-26T07:07:59.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.5",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "17.7",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.55",
+        "PriceName": "Input：Text/Image/Video"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.3",
+        "PriceName": "Output: Text"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Flash-Character",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-flash-character",
+      "LatestOnlineAt": "2026-01-13T04:04:02.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.05",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.01",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-ASR-Flash-Filetrans",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-asr-flash-filetrans",
+      "LatestOnlineAt": "2025-11-18T15:05:18.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.000035",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-VL-OCR",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen-vl-ocr",
+      "LatestOnlineAt": "2025-11-19T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.07",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.16",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-vl-ocr-2025-11-20",
+      "LatestOnlineAt": "2025-11-21T10:30:59.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.07",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.16",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-MT-Flash",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen-mt-flash",
+      "LatestOnlineAt": "2025-11-11T01:38:46.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.16",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.49",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Z-Image-Turbo",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "z-image-turbo",
+      "LatestOnlineAt": "2025-12-21T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "Type": "image_standard",
+        "PriceUnit": "Per image",
+        "Price": "0.015",
+        "PriceName": "Image Generation (Standard)"
+       },
+       {
+        "Type": "image_thinking",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "Image Generation (Thinking)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-TTS-Flash-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-tts-flash-realtime",
+      "LatestOnlineAt": "2025-11-26T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per 10,000 characters",
+        "Price": "0.13",
+        "PriceName": "TTS"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Rerank",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen3-rerank",
+      "LatestOnlineAt": "2026-01-27T11:25:59.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Text Input"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Tongyi Multimodal Embedding",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "tongyi-embedding-vision-plus",
+      "LatestOnlineAt": "2025-10-31T14:47:19.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_image_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.09",
+        "PriceName": "Image Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.09",
+        "PriceName": "Text Input"
+       }
+      ]
+     },
+     {
+      "Model": "tongyi-embedding-vision-flash",
+      "LatestOnlineAt": "2025-10-31T14:46:54.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_image_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.03",
+        "PriceName": "Image Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.09",
+        "PriceName": "Text Input"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-LiveTranslate-Flash",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen3-livetranslate-flash",
+      "LatestOnlineAt": "2025-12-04T12:21:57.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen3-livetranslate-flash-2025-12-01",
+      "LatestOnlineAt": "2025-12-04T12:13:22.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-MT-Lite",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen-mt-lite",
+      "LatestOnlineAt": "2025-11-19T11:49:54.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.12",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.36",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Embedding",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen3.7-text-embedding",
+      "LatestOnlineAt": "2026-07-31T03:37:52.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.07",
+        "PriceName": "Text Input"
+       }
+      ]
+     },
+     {
+      "Model": "text-embedding-v4",
+      "LatestOnlineAt": "2025-08-25T06:26:36.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.07",
+        "PriceName": "Text Input"
+       }
+      ]
+     },
+     {
+      "Model": "text-embedding-v3",
+      "LatestOnlineAt": "2024-07-12T09:44:51.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.035",
+        "PriceName": "Embedding(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "embedding_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.07",
+        "PriceName": "Text Input"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-MT-Plus",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen-mt-plus",
+      "LatestOnlineAt": "2025-07-24T10:45:21.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.46",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "7.37",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Plus-Character",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen-plus-character",
+      "LatestOnlineAt": "2026-01-29T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-plus-character-ja",
+      "LatestOnlineAt": "2025-07-21T10:11:45.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.5",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-Coder-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-coder-flash",
+      "LatestOnlineAt": "2025-07-29T08:43:13.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen3-coder-flash-2025-07-28",
+      "LatestOnlineAt": "2025-07-29T08:42:49.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-flash",
+      "LatestOnlineAt": "2025-08-01T05:38:11.000+00:00",
+      "Prices": []
+     },
+     {
+      "Model": "qwen-flash-2025-07-28",
+      "LatestOnlineAt": "2025-08-01T07:40:03.000+00:00",
+      "Prices": []
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan-T2I",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan2.6-t2i",
+      "LatestOnlineAt": "2025-12-15T08:05:15.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.5-t2i-preview",
+      "LatestOnlineAt": "2025-09-23T16:30:19.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.03",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.2-t2i-plus",
+      "LatestOnlineAt": "2025-07-28T13:16:22.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.05",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.2-t2i-flash",
+      "LatestOnlineAt": "2025-07-28T13:16:09.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.025",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.1-t2i-plus",
+      "LatestOnlineAt": "2025-05-22T04:29:02.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.05",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "wan2.1-t2i-turbo",
+      "LatestOnlineAt": "2025-05-22T04:28:50.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.025",
+        "PriceName": "Image Generation"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-TTS-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-tts-flash",
+      "LatestOnlineAt": "2025-11-26T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per 10,000 characters",
+        "Price": "0.1",
+        "PriceName": "TTS"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-Omni-Flash",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-omni-flash",
+      "LatestOnlineAt": "2025-12-03T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "text_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.43",
+        "PriceName": "Input: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.81",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "vision_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.78",
+        "PriceName": "Input: Vision"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "purein_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.66",
+        "PriceName": "Output: Text (When input contains only text) "
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "multiin_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.06",
+        "PriceName": "Output: Text (When input contains images/audio/video)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "multi_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "15.11",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_text_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.43",
+        "PriceName": "Input: Text(Thinking)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.81",
+        "PriceName": "Input: Audio(Thinking)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_vision_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.78",
+        "PriceName": "Input: Vision(Thinking)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_purein_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.66",
+        "PriceName": "Output: Text (in thinking mode, when input contains only text)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "thinking_multiin_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.06",
+        "PriceName": "Output: Text (in thinking mode, when the input contains images/audio/video)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3-Omni-Flash-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3-omni-flash-realtime-2025-09-15",
+      "LatestOnlineAt": "2025-09-16T16:43:22.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "text_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.52",
+        "PriceName": "Input: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "4.57",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "vision_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.94",
+        "PriceName": "Input: Vision"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "purein_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.99",
+        "PriceName": "Output: Text (When input contains only text) "
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "multiin_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.67",
+        "PriceName": "Output: Text (When input contains images/audio/video)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "multi_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "18.13",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Wan2.1-VACE-Plus",
+    "Provider": "wan",
+    "Items": [
+     {
+      "Model": "wan2.1-vace-plus",
+      "LatestOnlineAt": "2025-05-13T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio",
+        "PriceUnit": "Per second",
+        "Price": "0.1",
+        "PriceName": "Video Generation(std)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Max",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-max",
+      "LatestOnlineAt": "2025-01-30T15:30:22.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.6",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6.4",
+        "PriceName": "Output"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.32",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "input_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.8",
+        "PriceName": "Input(Batch File)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "output_token_batch",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.2",
+        "PriceName": "Output(Batch File)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Fun-ASR-Flash",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "fun-asr-flash-2026-06-15",
+      "LatestOnlineAt": "2026-06-17T08:56:49.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.000035",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "HappyHorse-1.1",
+    "Provider": "happyhorse",
+    "Items": [
+     {
+      "Model": "happyhorse-1.1-t2v",
+      "LatestOnlineAt": "2026-06-16T06:14:47.000+00:00",
+      "Prices": [
+       {
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.07",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.18",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "happyhorse-1.1-i2v",
+      "LatestOnlineAt": "2026-06-16T03:16:14.000+00:00",
+      "Prices": [
+       {
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.07",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.18",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "happyhorse-1.1-r2v",
+      "LatestOnlineAt": "2026-06-16T03:16:08.000+00:00",
+      "Prices": [
+       {
+        "Type": "video_ratio_480p",
+        "PriceUnit": "Per second",
+        "Price": "0.07",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.18",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "HappyHorse-1.0",
+    "Provider": "happyhorse",
+    "Items": [
+     {
+      "Model": "happyhorse-1.0-video-edit",
+      "LatestOnlineAt": "2026-04-26T11:54:26.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.24",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "happyhorse-1.0-r2v",
+      "LatestOnlineAt": "2026-04-26T07:53:40.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.24",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "happyhorse-1.0-t2v",
+      "LatestOnlineAt": "2026-04-21T17:07:19.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.24",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "happyhorse-1.0-i2v",
+      "LatestOnlineAt": "2026-04-21T17:06:59.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.24",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.1-Live",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.1-live",
+      "LatestOnlineAt": "2026-11-23T07:06:07.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.00071",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "MindLab",
+    "Provider": "mindlab",
+    "Items": [
+     {
+      "Model": "mindlab/macaron-v1.1-venti-pro",
+      "LatestOnlineAt": "2026-11-20T01:58:32.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "10",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "Type": "thinking_input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Explicit Cache Creation(Thinking)"
+       },
+       {
+        "Type": "thinking_input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.1",
+        "PriceName": "Explicit Cache Read(Thinking)"
+       }
+      ]
+     },
+     {
+      "Model": "mindlab/macaron-v1.1-venti",
+      "LatestOnlineAt": "2026-10-15T02:22:37.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.19",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.74",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.22",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.22",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.22",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "mindlab/macaron-v1.1-coding-venti",
+      "LatestOnlineAt": "2026-10-15T02:22:33.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.19",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3.74",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.22",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.22",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.22",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     },
+     {
+      "Model": "mindlab/macaron-v1-tall",
+      "LatestOnlineAt": "2026-10-15T02:22:27.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.45",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "2.6",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.08",
+        "PriceName": "Input(Implicit Cache)"
+       },
+       {
+        "Type": "input_token_cache_creation_5m",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.08",
+        "PriceName": "5-Minute Explicit Cache Creation"
+       },
+       {
+        "Type": "input_token_cache_read",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.08",
+        "PriceName": "Explicit Cache Read"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "PixVerse V6",
+    "Provider": "pixverse",
+    "Items": [
+     {
+      "Model": "pixverse/pixverse-v6-t2v",
+      "LatestOnlineAt": "2026-06-02T09:47:32.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_360p",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(360P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_540p",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.054",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.103",
+        "PriceName": "Video Generation(1080P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "360P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.023",
+        "PriceName": "Video Generation(360P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "540P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(540P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "720P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(720P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "1080P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.08",
+        "PriceName": "Video Generation(1080P no audio)"
+       }
+      ]
+     },
+     {
+      "Model": "pixverse/pixverse-v6-it2v",
+      "LatestOnlineAt": "2026-06-02T09:47:26.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_360p",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(360P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_540p",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.054",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.103",
+        "PriceName": "Video Generation(1080P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "360P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.023",
+        "PriceName": "Video Generation(360P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "540P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(540P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "720P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(720P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "1080P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.08",
+        "PriceName": "Video Generation(1080P no audio)"
+       }
+      ]
+     },
+     {
+      "Model": "pixverse/pixverse-v6-kf2v",
+      "LatestOnlineAt": "2026-06-02T09:47:22.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_360p",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(360P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_540p",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.054",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.103",
+        "PriceName": "Video Generation(1080P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "360P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.023",
+        "PriceName": "Video Generation(360P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "540P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(540P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "720P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(720P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "1080P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.08",
+        "PriceName": "Video Generation(1080P no audio)"
+       }
+      ]
+     },
+     {
+      "Model": "pixverse/pixverse-v6-r2v",
+      "LatestOnlineAt": "2026-06-02T09:47:17.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_360p",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(360P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_540p",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.054",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.103",
+        "PriceName": "Video Generation(1080P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "360P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.023",
+        "PriceName": "Video Generation(360P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "540P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(540P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "720P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.04",
+        "PriceName": "Video Generation(720P no audio)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "1080P_no_audio",
+        "PriceUnit": "Per second",
+        "Price": "0.08",
+        "PriceName": "Video Generation(1080P no audio)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.1-TTS-Next",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.1-tts-next",
+      "LatestOnlineAt": "2026-10-16T03:33:27.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "tts_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.93",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "tts_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.87",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.1-TTS",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.1-tts-plus",
+      "LatestOnlineAt": "2026-10-21T12:02:09.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per 10,000 characters",
+        "Price": "0.3",
+        "PriceName": "TTS"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-audio-3.1-tts-flash",
+      "LatestOnlineAt": "2026-09-18T11:04:10.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "tts_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.23",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "tts_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.87",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Image-2.1",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-image-2.1-pro",
+      "LatestOnlineAt": "2026-10-09T16:00:00.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.04",
+        "PriceName": "Image Generation"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-image-2.1-turbo",
+      "LatestOnlineAt": "2026-10-09T12:40:43.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.016",
+        "PriceName": "Image Generation"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Decision Model",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "decision-model",
+      "LatestOnlineAt": "2026-11-25T13:24:03.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.042",
+        "PriceName": "Input"
+       }
+      ]
+     },
+     {
+      "Model": "decision-model-preview",
+      "LatestOnlineAt": "2026-09-24T07:08:30.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "Discount": "0",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0",
+        "PriceName": "Input"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.1-ASR",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.1-asr-flash-filetrans",
+      "LatestOnlineAt": "2026-09-10T14:32:51.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "asr_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "asr_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.47",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-audio-3.1-asr-flash",
+      "LatestOnlineAt": "2026-09-10T14:32:41.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "asr_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.15",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "asr_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.47",
+        "PriceName": "Output"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-audio-3.1-asr-flash-streaming",
+      "LatestOnlineAt": "2026-09-10T14:30:16.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "asr_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.93",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "asr_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.7",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.1-ASR-Message",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.1-asr-flash-message",
+      "LatestOnlineAt": "2026-09-21T15:49:23.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "asr_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.93",
+        "PriceName": "Input"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "asr_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.7",
+        "PriceName": "Output"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.0-TTS",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.0-tts-flash",
+      "LatestOnlineAt": "2026-07-14T09:49:14.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per 10,000 characters",
+        "Price": "0.15",
+        "PriceName": "TTS"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-audio-3.0-tts-plus",
+      "LatestOnlineAt": "2026-07-14T09:48:32.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "cosy_tts_number",
+        "PriceUnit": "Per 10,000 characters",
+        "Price": "0.2",
+        "PriceName": "TTS"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.0-ASR",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.0-asr-flash",
+      "LatestOnlineAt": "2026-07-30T15:11:55.000+00:00",
+      "Prices": [
+       {
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.000035",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     },
+     {
+      "Model": "qwen-audio-3.0-asr-flash-streaming",
+      "LatestOnlineAt": "2026-07-30T15:11:21.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "content_duration",
+        "PriceUnit": "Per second",
+        "Price": "0.00009",
+        "PriceName": "Audio Duration "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.0-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.0-realtime-plus",
+      "LatestOnlineAt": "2026-08-10T06:10:41.000+00:00",
+      "Prices": [
+       {
+        "Type": "audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6.4",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "Type": "audio_text_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.8",
+        "PriceName": "Input: Text"
+       },
+       {
+        "Type": "audio_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6.4",
+        "PriceName": "Output: Text"
+       },
+       {
+        "Type": "audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "24",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-audio-3.0-realtime-flash",
+      "LatestOnlineAt": "2026-08-10T06:10:29.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.93",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_text_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.23",
+        "PriceName": "Input: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.7",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.87",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen3.8-Omni-Flash-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen3.8-omni-flash-realtime",
+      "LatestOnlineAt": "2026-09-10T14:50:29.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.93",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.7",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.87",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "omni_no_audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.23",
+        "PriceName": "Input：Text/Image/Video"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-Audio-3.1-Realtime",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "qwen-audio-3.1-realtime-flash",
+      "LatestOnlineAt": "2026-10-27T12:34:42.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.93",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_text_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.23",
+        "PriceName": "Input: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.7",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "1.87",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       }
+      ]
+     },
+     {
+      "Model": "qwen-audio-3.1-realtime-plus",
+      "LatestOnlineAt": "2026-09-20T08:22:17.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "audio_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6.4",
+        "PriceName": "Input: Audio"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_text_input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.8",
+        "PriceName": "Input: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_text_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "6.4",
+        "PriceName": "Output: Text"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "audio_output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "24",
+        "PriceName": "Output: Text&Audio (Output text is not charged)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "HappyOyster-1.0",
+    "Provider": "happyoyster",
+    "Items": [
+     {
+      "Model": "happyoyster-1.0-adventure",
+      "LatestOnlineAt": "2026-09-11T07:10:05.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "ct_wld_adven_user_frame",
+        "PriceUnit": "Per voice",
+        "Price": "0.0077",
+        "PriceName": "World Creation "
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "HO_adventure_480P",
+        "PriceUnit": "Per second",
+        "Price": "0.0308",
+        "PriceName": "World Experience (480P)"
+       }
+      ]
+     },
+     {
+      "Model": "happyoyster-1.0-directing",
+      "LatestOnlineAt": "2026-09-11T07:05:08.000+00:00",
+      "Prices": [
+       {
+        "TimeBand": "standard",
+        "Type": "ct_wld_dir_no_ref",
+        "PriceUnit": "Per voice",
+        "Price": "0.3113",
+        "PriceName": "World Creation (No Reference Image)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "ct_wld_dir_with_ref",
+        "PriceUnit": "Per voice",
+        "Price": "0.0077",
+        "PriceName": "World Creation (With Reference Image)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "dir_travel_pe",
+        "PriceUnit": "Per voice",
+        "Price": "0.0154",
+        "PriceName": "Prompt Injection"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "HO_directing_480P",
+        "PriceUnit": "Per second",
+        "Price": "0.0539",
+        "PriceName": "World Experience (480P)"
+       },
+       {
+        "TimeBand": "standard",
+        "Type": "HO_directing_720P",
+        "PriceUnit": "Per second",
+        "Price": "0.0858",
+        "PriceName": "World Experience (720P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Vidu Image Generation",
+    "Provider": "vidu",
+    "Items": [
+     {
+      "Model": "vidu/vidu-image_reference2image",
+      "LatestOnlineAt": "2026-07-27T11:12:57.000+00:00",
+      "Prices": [
+       {
+        "Type": "image_type_1k",
+        "PriceUnit": "Per image",
+        "Price": "0.1",
+        "PriceName": "Image Generation (1K)"
+       },
+       {
+        "Type": "image_type_2k",
+        "PriceUnit": "Per image",
+        "Price": "0.16",
+        "PriceName": "Image Generation (2K)"
+       },
+       {
+        "Type": "image_type_4k",
+        "PriceUnit": "Per image",
+        "Price": "0.24",
+        "PriceName": "Image Generation (4K)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Vidu Video Generation",
+    "Provider": "vidu",
+    "Items": [
+     {
+      "Model": "vidu/viduq2-pro-fast_img2video",
+      "LatestOnlineAt": "2026-07-27T11:13:09.000+00:00",
+      "Prices": [
+       {
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.016",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.032",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "vidu/viduq3-mix_reference2video",
+      "LatestOnlineAt": "2026-07-27T11:13:03.000+00:00",
+      "Prices": [
+       {
+        "Type": "video_ratio_540p",
+        "PriceUnit": "Per second",
+        "Price": "0.08",
+        "PriceName": "Video Generation(480P)"
+       },
+       {
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.12",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.145",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "vidu/viduq3-drama_reference2video",
+      "LatestOnlineAt": "2026-07-27T11:12:51.000+00:00",
+      "Prices": [
+       {
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.14",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     },
+     {
+      "Model": "vidu/viduq3-ad_reference2video",
+      "LatestOnlineAt": "2026-07-27T11:12:44.000+00:00",
+      "Prices": [
+       {
+        "Type": "video_ratio_720p",
+        "PriceUnit": "Per second",
+        "Price": "0.125",
+        "PriceName": "Video Generation(720P)"
+       },
+       {
+        "Type": "video_ratio_1080p",
+        "PriceUnit": "Per second",
+        "Price": "0.15",
+        "PriceName": "Video Generation(1080P)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Voice-Enrollment",
+    "Provider": "qwen",
+    "Items": [
+     {
+      "Model": "voice-enrollment",
+      "LatestOnlineAt": "2026-04-15T12:02:09.000+00:00",
+      "Prices": [
+       {
+        "Type": "tts_vc_model",
+        "PriceUnit": "Per voice",
+        "Price": "0",
+        "PriceName": "Voice Enrollment And Design"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Qwen-MT-Image",
+    "Provider": "qwen-domain-model",
+    "Items": [
+     {
+      "Model": "qwen-mt-image-2.0",
+      "LatestOnlineAt": "2026-08-28T09:30:08.000+00:00",
+      "Prices": [
+       {
+        "Type": "image_number",
+        "PriceUnit": "Per image",
+        "Price": "0.0006",
+        "PriceName": "Image Generation"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "Group": true,
+    "Name": "Kimi",
+    "Provider": "moonshot-ai",
+    "Items": [
+     {
+      "Model": "kimi/kimi-k3",
+      "LatestOnlineAt": "2026-08-07T11:17:31.000+00:00",
+      "Prices": [
+       {
+        "Type": "input_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "3",
+        "PriceName": "Input"
+       },
+       {
+        "Type": "output_token",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "15",
+        "PriceName": "Output"
+       },
+       {
+        "Type": "input_token_cache",
+        "PriceUnit": "Per 1M tokens",
+        "Price": "0.3",
+        "PriceName": "Input(Implicit Cache)"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
