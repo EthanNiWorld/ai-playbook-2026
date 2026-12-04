@@ -1,6 +1,6 @@
 # Gemini
 
-> 最后更新: 2026-12-03
+> 最后更新: 2026-12-04
 > 所属厂商: GCP
 > 产品类别: MaaS
 > 状态: Published
@@ -141,7 +141,6 @@
 > 来源：[Google 官方发布博客](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)（2026-11-18 发布、11-23 更新，2026-12-03 全文抓取）；[AA 官方分析文章](https://artificialanalysis.ai/articles/gemini-4-neon-intelligence-gain)（2026-11-18）；AA 四模型对照为 2026-11-19 快照（经 [valyu](https://www.valyu.ai/blogs/gemini-4-neon-vs-carbon-vs-hydrogen-vs-argon) 转述，AA 官网直连未取）
 
 - **模型**：Gemini 4 Neon，Google 七周内第四款模型（Argon → Carbon → Hydrogen → Neon）
-- **公司**：Google
 - **时间**：2026-11-18 发布，发布即公开 API + Gemini Enterprise Agent Platform + Antigravity（Pro/Ultra）
 - **Benchmark**：AA Intelligence Index v5.0.1（xhigh）= **61，总榜第 3**（仅次 Fable 5.2 65、GPT-6.2 Astra 62）；比 Carbon（high）高 1 分；Coding Agent Index 59（Antigravity CLI，Carbon 55）；GDP.pdf 33.4%（+5pt）；AA-Briefcase 1700 Elo（Presentation Quality 1771 超 Sonnet 5.5 居首）
 - **定价**：标准价与缓存命中价见[定价概览](#定价概览)；成本对比统一采用标准列表价
@@ -460,6 +459,7 @@ Gemini 通过 **Gemini Enterprise Agent Platform** 统一交付（见 [`vertex-a
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明） |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：3.8 Flash 改引官方 4.1 榜；移除 Neon「仅 4.1 不可并列」例外，补 Neon / Carbon 官方 4.1 榜值 |
 | 2026-12-03 | 合并 Gemini 4 世代复核素材：新增 Live 专章、更新 Neon 评测并修正 Argon 生命周期；同日完成可读性重构——摘要与主推表瘦身、新增统一定价概览、家族能力按型号限定、Argon 历史内容折叠；路由目标等待直核项保留 |
 | 2026-11-24 | 校验修复：清理 Carbon/3.7/3.8 Flash 入门价、促销期与免费试用表述，仅保留标准价口径；历史任务成本标注待复核 |

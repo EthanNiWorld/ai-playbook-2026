@@ -531,7 +531,7 @@
         <div class="mx-panel mx-p1">
           <div class="mx-group">
             <div class="mx-names">
-              <span><b>Q</b>wen4-Max</span><span><b>Q</b>wen3.8-27B<em>开源</em></span><span><b>Q</b>wen3.8-Flash</span>
+              <span><b>Q</b>wen4-Max</span><span><b>Q</b>wen4-35B-A3B<em>开源</em></span><span><b>Q</b>wen3.8-Flash</span>
             </div>
             <div class="mx-bar">Qwen · 自研旗舰</div>
           </div>
@@ -672,12 +672,12 @@
             <tr>
               <td><span class="model-name">Qwen4-Max</span><span class="badge badge-max">旗舰</span></td>
               <td>代码工程 · 全栈开发<br>专业办公 · 复杂推理<br>长程 Agent · 图文视频理解</td>
-              <td>2.4T MoE / 71B 激活 + 328B N-gram · 1M 上下文<br>文本+图像+视频输入 · 思考默认开启（low/high/xhigh）<br><span style="font-size:11px;color:var(--text-muted);">最大输出 131K（非思考）· 新加坡 $1.5/$4.5 · 任务成本较上代降约 60% · 2026-11-16 GA · 本体闭源，私有化选 Qwen3.8-27B</span></td>
+              <td>2.4T MoE / 71B 激活 + 328B N-gram · 1M 上下文<br>文本+图像+视频输入 · 思考默认开启（low/high/xhigh）<br><span style="font-size:11px;color:var(--text-muted);">最大输出 131K（非思考）· 新加坡 $1.5/$4.5 · 任务成本较上代降约 60% · 2026-11-16 GA · 本体闭源，私有化选 Qwen4-35B-A3B</span></td>
             </tr>
             <tr>
-              <td><span class="model-name">Qwen3.8-27B</span><span class="badge badge-plus">开源版本</span></td>
-              <td>开源私有化 / 稳定版本镜像<br>对话、客服、实时交互<br>VL 视觉分析 · GUI/CLI Agent</td>
-              <td>27B Dense 原生多模态（图/视频）<br>262K 原生上下文（可扩展 1M）<br><span style="font-size:11px;color:var(--text-muted);">开源权重 + 百炼 API 双形态 · GUI Agent 官方 OSWorld-Verified 84.3（超 Opus 4.6 Max）· 新加坡 $0.5/$3</span></td>
+              <td><span class="model-name">Qwen4-35B-A3B</span><span class="badge badge-plus">开源版本</span></td>
+              <td>开源私有化 / 版本可控<br>对话、客服、实时交互<br>VL 视觉分析 · 高性价比 Agent</td>
+              <td>35B MoE / 约 3B 激活 · 原生多模态（图/视频输入）<br>1M 上下文（最大输出 128K）· 思考可关闭<br><span style="font-size:11px;color:var(--text-muted);">开源版本 + 百炼 API 双形态 · 新加坡 $0.06/$0.48（缓存命中 $0.003）· TPM 5M · 2026-12-04 上线，官方基准尚未公布 · Qwen3.8-27B 仍在售，存量项目可沿用</span></td>
             </tr>
             <tr>
               <td><span class="model-name">Qwen3.8-Flash</span><span class="badge badge-green">轻量极速</span></td>
@@ -693,7 +693,7 @@
         <ul>
           <li><strong>90% 客户</strong>用 <strong>Qwen3.8-Flash</strong> 就够了 — 成本敏感场景的最优解（IPC / 审校 / 大批量打标 / 高并发）</li>
           <li>需要<strong>旗舰能力</strong>（重度代码 / 复杂推理 / 长程 Agent / 图文视频理解）→ <strong>Qwen4-Max</strong>，旗舰场景首选</li>
-          <li>要求<strong>开源与稳定版本镜像</strong>（私有化部署 / 数据合规 / 版本可控）→ <strong>Qwen3.8-27B</strong>，兼顾秒级响应对话 / 客服 / GUI Agent</li>
+          <li>要求<strong>开源与稳定版本镜像</strong>（私有化部署 / 数据合规 / 版本可控）→ <strong>Qwen4-35B-A3B</strong>，兼顾秒级响应对话 / 客服 / 视觉理解</li>
         </ul>
       </div>
 
@@ -772,7 +772,7 @@
         <div class="notice-icon">⚠️</div>
         <div>
           <h3>PTU / TPM 预留支持的模型</h3>
-          <p>支持 Qwen4-Max、Qwen3.8-Flash、Qwen3.8-27B、DeepSeek-V4.1-Flash 等核心模型（以控制台为准）。</p>
+          <p>支持 Qwen4-Max、Qwen3.8-Flash、Qwen3.8-27B、DeepSeek-V4.1-Flash 等核心模型（以控制台为准；Qwen4-35B-A3B 2026-12-04 新上线，是否支持预留以控制台为准）。</p>
         </div>
       </div>
 
@@ -824,8 +824,8 @@
             </tr>
             <tr>
               <td><span class="badge badge-plus">推理</span></td>
-              <td class="model-name">qwen3.8-27b<span style="font-size:11px;color:var(--text-muted);">（开源版本）</span></td>
-              <td>开源多模态 Dense 模型（GUI Agent 官方 OSWorld-Verified 84.3），百炼 API + 开源权重双形态，适合对话、客服、VL 视觉、GUI/CLI Agent 及私有化部署</td>
+              <td class="model-name">qwen4-35b-a3b<span style="font-size:11px;color:var(--text-muted);">（开源版本）</span></td>
+              <td>开源多模态 MoE 模型（35B 总参 / 约 3B 激活），1M 上下文，文本+图像+视频输入，思考可关闭，百炼 API + 开源权重双形态，适合对话、客服、VL 视觉、轻量 Agent 及私有化部署（2026-12-04 上线，官方基准尚未公布）</td>
             </tr>
             <tr>
               <td><span class="badge badge-green">轻量推理</span></td>

@@ -1,6 +1,6 @@
 # Anthropic Claude 模型
 
-> 最后更新: 2026-12-03
+> 最后更新: 2026-12-04
 > 所属厂商: Anthropic
 > 产品类别: MaaS
 > 状态: Published
@@ -67,7 +67,6 @@
 > 来源：[Anthropic 官方公告](https://www.anthropic.com/claude-haiku-5-5)（2026-10-07）、[Haiku 5.5 System Card](https://www.anthropic.com/document/claude-haiku-5-5-system-card)、[Claude Platform 模型总览](https://platform.claude.com/docs/en/models/overview)、[Simon Willison 独立评测](https://simonwillison.net/2026/Oct/7/claude-haiku-5-5/)；2026-10-09 合并入库
 
 - **模型 ID**：`claude-haiku-5-5`
-- **公司**：Anthropic
 - **时间**：2026 年 10 月 7 日（Claude 5.5 家族最后成员；Opus 5.5 09-22、Sonnet 5.5 09-28）
 - **上下文**：**1M tokens**（Haiku 4.5 为 200K，5×），最大输出 **128K tokens**（上代 64K）
 - **知识截止**：2026-06（System Card）；输入：文本 + 图像
@@ -280,6 +279,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明） |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径改为官方 tbench 4.1 榜；Fable 5.2 补官方榜值；场景表与主推表 TB 值同步 |
 | 2026-12-03 | 结构优化：当前型号独立成节并前置于历史模型；修复上下文、长上下文计费与高并发适用边界的跨章节冲突；明确 Fable 上代同价指代，未新增外部事实；核心限制移除价格项，访问限制移至当前主推模型，不适用表原因改为指向权威章节 |
 | 2026-11-24 | 校验修复：回填 Fable 5.2 cache write $10 / read $0.20；修复 2 处指向不存在竞品文档的内部链接 |

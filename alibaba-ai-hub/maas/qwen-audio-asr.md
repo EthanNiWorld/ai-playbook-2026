@@ -1,6 +1,6 @@
 # Qwen-Audio-3.1-ASR 系列
 
-> 最后更新: 2026-11-11
+> 最后更新: 2026-12-04
 > 所属厂商: Alibaba (Alibaba Cloud)
 > 产品类别: MaaS（AI 语音识别）
 > 状态: Published
@@ -27,6 +27,8 @@
 
 > **3.0 代际（并售，非主推）**：qwen-audio-3.0-asr-flash / -filetrans / -streaming 仍在售且按"音频秒数"计费，可直接沿用存量代码；新项目与新报价一律以 3.1 为准。两者能力与计费口径差异见「与 3.0 代际的替换要点」。
 > 相关产品线：语音合成见 [Qwen-Audio TTS](qwen-audio-tts.md)，实时双工对话见 [Qwen-Audio Realtime](qwen-audio-realtime.md)。
+>
+> **新增型号（待补研）**：`qwen-audio-3.1-captioner` 于 2026-11-23 上架百炼北京节点——面向音频全信息理解、复杂声学场景分析与大规模数据处理的音频全要素转写与分离模型（说话人、时间戳、环境音/音效/音乐等多维信息，具备说话人与背景音频分离能力）；规格、计费与是否上架新加坡 [⚠️ 待补充] [来源: 百炼模型上架与更新页，2026-12-04 查询]。
 
 ### qwen-audio-3.1-asr-flash
 - 模型：qwen-audio-3.1-asr-flash
@@ -156,8 +158,9 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-04 | 校验修复：补录 qwen-audio-3.1-captioner 上架（百炼北京，2026-11-23，规格待补研）；Changelog 按时间倒序重排并修正变体名拼写 |
 | 2026-11-11 | 代际切换：主推由 qwen-audio-3.0-asr-flash 系列切至 qwen-audio-3.1-asr-flash 四变体（flash / filetrans / streaming / message）；补全 3.1 规格（≤5min/≤2GB、≤12h/≤2GB、实时不限时长）、Token 计费表（新加坡 + 北京）、新增说话人分离 / 原生润色 / 方言 AST / 古诗词优化；修正 flash 音频上限旧口径（≤10MB → 官方 ≤2GB）；新增 3.0→3.1 替换要点与代码迁移清单；3.0 档降为并售过渡 |
+| 2026-10-30 | 补充 3.1 代际提示：官方已上架 qwen-audio-3.1-asr-flash / -flash-streaming / -flash-filetrans / -flash-message（规格待补全，暂不切主推）；新增与 TTS / Realtime 产品线的交叉引用 |
 | 2026-09-02 | 校验修复（knowledge-verifier 2026-09-02 报告）：填充 filetrans 定价（新加坡 $0.000035/秒、北京 $0.000032/秒）；新增 qwen-audio-3.0-asr-flash-streaming 条目（流式，新加坡 $0.00009/秒）——主推表 / 定价概览 / 独立小节同步 |
-| 2026-10-30 | 补充 3.1 代际提示：官方已上架 qwen-audio-3.1-asr-flash / -flash-streaming / -flash-filetrans / -flash-messages（规格待补全，暂不切主推）；新增与 TTS / Realtime 产品线的交叉引用 |
 | 2026-08-04 | 补充 qwen-audio-3.0-asr-flash 定价 $0.000035/秒（用户确认，直接入库） |
 | 2026-08-04 | 初始创建：基于 inbox/ai-knowledge-by-qoder-ai-native-agent-20260804.md 提炼，含官方口径与中英混说实测对比 |

@@ -1,6 +1,6 @@
 # 通义千问 (Qwen)
 
-> 最后更新: 2026-12-03
+> 最后更新: 2026-12-04
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 
@@ -23,7 +23,6 @@
 ### Qwen4-Max（2026-11-16 GA，当前旗舰）
 
 - **模型**：Qwen4-Max（Model ID: `qwen4-max`），Qwen4 系列首款模型，**取代 Qwen3.8-Max**（官方定位"新一代旗舰"；AA 已将 3.8-Max 标记 deprecated 并建议改用 Qwen4 Max）
-- **公司**：阿里云
 - **时间**：**2026-11-16 GA**，按量计费可用，当日 CN / 国际站 SG / 国际站 BJ 三端点实测调通（报告：`maas-solution-and-api-sample/test_qwen4_max_preview_results_20261116.md`）
 - **尺寸**：主干 **2.4T MoE，每 token 激活 71B**，另配 **328B N-gram Embedding**（第二层查表，不进每 token 矩阵乘预算）[来源: qwen.ai 官方博客，经 IT之家/凤凰/网易多源转述交叉确认]
 - **上下文**：**1M tokens**（输入 991K / 思考模式 983K）；最大输出非思考 **131,072**，**思考+回答总预算 262,144** [来源: help.aliyun.com/zh/model-studio/qwen4-max]
@@ -128,7 +127,6 @@
 ### Qwen3.8-Flash / Qwen3.8-Flash-Next（2026-08-26 发布）
 
 - **模型**：Qwen3.8-Flash（API 生产版，`qwen3.8-flash`）/ Qwen3.8-Flash-Next（开源架构预览权重）——官方区分两个交付形态：Flash-Next 为架构预览 + 开放权重，Flash 为基于 Flash-Next 的生产 API（默认 1M 上下文 + 内置工具）
-- **公司**：阿里云
 - **时间**：2026 年 8 月 26 日晚发布并同步开源 [来源: qwen.ai/blog?id=qwen3.8-flash-next（全文经官方知乎镜像核验）+ 新京报]
 - **定位**：轻量快速档主力，取代 Qwen3.7-Flash；多模态 MoE，**下一代（Next）新架构首发载体**——官方原文"Next 新架构将是全新一代 Qwen4 系列模型的雏形……先让社区对其进行检验"（延续 Qwen3-Next → 3.5/3.8 的打法）；首发上线"千问办公"
 - **尺寸**：主模型 **125B MoE，每 token 激活 6B**（激活占比约 4.8%）；另配 **51B N-gram Embedding**（确定性查表、不进每 token 矩阵乘预算、可卸载 Host Memory 异步 prefetch 与计算重叠，仅前部一层）；MTP 多步训练提升 speculative decoding 接受率（MTP 参数量官方博客未公布 [⚠️ 待补充]）
@@ -249,6 +247,7 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明） |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：Benchmark 表 TB 行改为官方 4.1 榜（Qwen4-Max 自报值并列标注）；代际锚点表与口径警告同步 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：3.8-Max 基准行改用官方 tbench 4.0 榜单值，删除 TB 2.1 行；同步对齐 Benchmark 表与口径警告 |
 | 2026-11-20 | 合并：inbox Qwen4-Max 对比素材 - 补全当前代公开 benchmark，解除 Batch 节点支持口径矛盾，补齐多模态规格与标准 Batch 定价 |

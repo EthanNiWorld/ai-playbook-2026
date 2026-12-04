@@ -1,6 +1,6 @@
 # 百炼平台
 
-> 最后更新: 2026-11-24
+> 最后更新: 2026-12-04
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 > 状态: Published
@@ -84,7 +84,7 @@
 | 成功请求 | 346 | 3,359 | ×9.7 |
 | 平均延迟 | 12.0s | 9.3s | ⬇️ 22% |
 
-**结论**：2 个独立 UID 实测 TPM **突破单 UID 文档额度（1.2M）达到 1.84M+**，且零限流。各账号分摄均衡（13:47% vs 47:53%，几乎对半分）。
+**结论**：2 个独立 UID 实测 TPM **突破单 UID 文档额度（1.2M）达到 1.84M+**，且零限流。各账号分摊均衡（13:47% vs 47:53%，几乎对半分）。
 
 ### 架构需求
 
@@ -104,7 +104,7 @@
 
 **关键点**：
 1. **N 个独立 UID**（大陆站 vs 国际站、或多个大陆站账号）——同账号下多 Key 无效
-2. **base_url 与地域匹配**，法事账号使用错误 base_url 将返回鉴权错误
+2. **base_url 与地域匹配**，国际站账号使用错误 base_url 将返回鉴权错误
 3. **客户端资源需要优化**：httpx 连接池 max_connections ≥ 600、AsyncOpenAI 复用、ulimit 调高
 4. **总并发控制在 N × 单账号甜点**，避免客户端自我 DDoS
 
@@ -133,7 +133,7 @@
 | 场景 | 说明 | 典型客户/案例 |
 |------|------|--------------|
 | 多模型联调 | Qwen + DeepSeek + Wan 统一接入 | 企业智能助手 |
-| 快速 POC | 免部署、按 token 计费 | 创创业公司 MVP |
+| 快速 POC | 免部署、按 token 计费 | 创业公司 MVP |
 | 多地域调用 | 大陆/新加坡/美国三点均提供 OpenAI 兼容 API | 出海业务 |
 
 ### ❌ 不适用场景
@@ -161,8 +161,8 @@
    - "Requests rate limit exceeded" → RPM 超限，限流调用频率
    - "Allocated quota exceeded" → TPM 超限，压缩输入输出长度
    - "Request rate increased too quickly" → 秒级保护，平滑调用曲线
-2. **调用侧退避**：指数退避 + 拖全、请求队列缓冲
-3. **备用模型**：qwen-plus 被限 → 自动切 qwen-plus-2025-07-14 或 qwen-flash
+2. **调用侧退避**：指数退避 + 抖动、请求队列缓冲
+3. **备用模型**：qwen-plus 被限 → 自动切 qwen-flash 或其他备用模型（快照版本以百炼模型广场为准）
 4. **多账号池化**（本页上述方案）
 
 ### 选型建议
@@ -172,7 +172,7 @@
 | 中文推理 | qwen4-max / qwen3.8-27b | 任意 |
 | 思考推理 | deepseek-v4.1-flash / deepseek-v4-pro | 大陆 / 新加坡 / 美国 |
 | 中文生成 | qwen3.8-flash / qwen3.8-27b | 任意 |
-| 图像生成 | qwen-image-3.0-pro（Qwen-Image 系列，图像线已自 Wan*-Image 移交） | [⚠️ 待补充] |
+| 图像生成 | qwen-image-2.1-pro / 2.1-turbo（2026-10 上新；Qwen-Image 系列，图像线已自 Wan*-Image 移交；qwen-image-3.0-pro 仍在北京在售） | 2.1 系列：北京 + 新加坡；3.0-pro 仅北京 |
 
 ### 踩坑记录
 
@@ -208,3 +208,4 @@
 | 2026-09-02 | 校验修复（knowledge-verifier 2026-09-02 报告）：选型建议表更新—— 中文推理主推切换 qwen3.7-max → qwen3.8-max；图像生成 wan2.7 → qwen-image-3.0-pro（Wan*-Image 图像线已移交 Qwen-Image）；状态 Draft → Published |
 | 2026-11-05 | 模型代际同步：地域接入点表 DeepSeek-V4 / V3.2 → V4.1-Flash / V4-Pro（V3.2 已于 2026-07-24 下线，V4-Flash 0731 已于 2026-09-10 下线）；选型建议「思考推理」行更新为 deepseek-v4.1-flash，「中文推理/中文生成」行去除已退出主推的 qwen3.7-plus、改推 qwen3.8-max / qwen3.8-27b / qwen3.8-flash；历史压测记录（deepseek-v4-flash-0731）统一加旧快照标注 |
 | 2026-11-24 | 校验修复：中文推理主推由 qwen3.8-max 更新为 qwen4-max（2026-11-16 GA，取代 3.8-Max） |
+| 2026-12-04 | 校验修复：图像生成选型更新为 qwen-image-2.1 系列并回填地域（百炼上新页）；备用模型去掉过期快照名；修正 4 处错字 |

@@ -1,6 +1,6 @@
 # FunASR
 
-> 最后更新: 2026-09-20
+> 最后更新: 2026-12-04
 > 所属厂商: Alibaba (Alibaba Cloud)
 > 产品类别: AI 语音识别（ASR）
 > 状态: Published
@@ -10,7 +10,7 @@
 **适用**: 会议转写、字幕生成、通话分析、客服质检、直播字幕、语音助手、舆情分析
 **不适用**: 仅需基础语音转文字且预算极低的场景（可用 Qwen3-ASR 过渡）
 **竞品**: OpenAI Whisper、Google Speech-to-Text、AssemblyAI、Deepgram
-**常搭配**: CosyVoice（语音合成）、百炼平台（MaaS）、Qwen 系列（LLM）
+**常搭配**: Qwen-Audio-TTS（语音合成，CosyVoice 已退役）、百炼平台（MaaS）、Qwen 系列（LLM）
 <!-- SUMMARY_END -->
 
 ## 产品原理解析
@@ -34,7 +34,7 @@ FunASR 是一套完整的语音理解流水线：原始音频输入 → VAD 切�
 | **fun-asr-realtime** | WebSocket | 实时流式识别（边说边出字） | 实时 |
 | fun-asr-mtl | HTTP 异步 | 多语言增强版 | 在售 |
 
-> **Qwen3-ASR**（qwen3-asr-flash-filetrans / qwen3-asr-flash-realtime）仍可在百炼调用（旧版）；2026-11-11 起售前 ASR 主推为 qwen-audio-3.1-asr-flash（详见 qwen-audio-asr.md），FunASR 系列仍在售。
+> **Qwen3-ASR**（qwen3-asr-flash-filetrans / qwen3-asr-flash-realtime）仍可在百炼调用（旧版）；2026-11-11 起售前 ASR 主推为 qwen-audio-3.1-asr-flash（详见 qwen-audio-asr.md），FunASR 系列仍在售。另有 qwen-audio-3.1-captioner（2026-11-23 上架北京，音频全要素转写与分离），详见同一文档。
 
 ### 核心限制
 
@@ -143,6 +143,8 @@ FunASR 是一套完整的语音理解流水线：原始音频输入 → VAD 切�
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-04 | 校验修复：常搭配由已退役的 CosyVoice 改为 Qwen-Audio-TTS；头部「最后更新」对齐实际修改；补记 captioner 上架 |
+| 2026-11-11 | 补记：主推口径更新——售前 ASR 主推由 qwen-audio-3.0-asr-flash 移交 qwen-audio-3.1-asr-flash（正文已于当日改写，当时未记日志） |
 | 2026-09-20 | 移除定价表「免费额度」列（用户规范：材料不再考虑免费额度）；主推口径更新：2026-09-18 起售前 ASR 主推移交 qwen-audio-3.0-asr-flash |
 | 2026-09-02 | 校验修复（knowledge-verifier 2026-09-02 报告）：fun-asr-realtime 国内（北京）单价 $0.000085 → $0.000047（按国际站定价页 China (Beijing) 口径修正；新加坡 $0.00009 核实一致不变） |
 | 2026-07-04 | 适用边界分析新增「踩坑记录」：TTS→ASR 链路中的 ASR 幻觉问题 |
