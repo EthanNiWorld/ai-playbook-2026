@@ -1,8 +1,8 @@
 """回答质量评审 — 代码硬指标 + GLM-5.3 表达评审（交叉厂商，避免自评偏好）
 
 运行:
-  .venv/bin/python tests/e2e/judge_quality.py          # 全量 6 个 case
-  .venv/bin/python tests/e2e/judge_quality.py 2        # 只跑前 2 个（快速自检）
+  .venv/bin/python eval-based-loop/judge_quality.py          # 全量 6 个 case
+  .venv/bin/python eval-based-loop/judge_quality.py 2        # 只跑前 2 个（快速自检）
 
 前置: 8000 端口服务已就绪；环境变量需含 DASHSCOPE_API_KEY / DASHSCOPE_BASE_URL
 
@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -27,12 +28,47 @@ from openai import OpenAI
 
 BASE = "http://127.0.0.1:8000"
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "glm-5.3")
-REPORT_DIR = Path(__file__).resolve().parents[2] / "data" / "reports"
+REPORT_DIR = Path(__file__).resolve().parents[1] / "data" / "reports"
+
+
+def judge_concurrency() -> int:
+    """评审并发数，默认 4；回答仍串行，设为 8 只增加 judge 在途请求。"""
+    raw = os.getenv("EVAL_JUDGE_CONCURRENCY") or "4"
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError("EVAL_JUDGE_CONCURRENCY 必须是正整数") from None
+    if value < 1:
+        raise ValueError("EVAL_JUDGE_CONCURRENCY 必须是正整数")
+    return value
+
+
+def judge_effort() -> dict | None:
+    """评审思考强度，默认 reasoning_effort=low；EVAL_JUDGE_EFFORT 置空则用模型默认长思考。
+
+    glm-5.3 在当前端点强制思考、不能关（enable_thinking=False → 400），thinking_budget
+    被接受但静默无效（设 1024 实际仍思考 8665），可用且有效的只有 reasoning_effort
+    （取值 low / high / max）。默认取 low 的依据（2026-12-04，同一批回答对照重判）：
+    53 次 verdict 一致 51 次，不一致的 2 次是同一道卡在 warn/fail 边界的题；coverage
+    分差全部在 ±1 内；单次评审耗时中位 35~42s → 3.5~4.4s。历史报告由长思考评出，
+    判定层面可与之对比，边界题可能翻转；需要长思考做终审时把变量置空。
+    """
+    effort = os.getenv("EVAL_JUDGE_EFFORT", "low").strip().lower()
+    return {"reasoning_effort": effort} if effort else None
+
+
+def judge_effort_name() -> str:
+    """报告里记录的评审档位：low / high / max；未指定（模型默认长思考）记为 default。
+
+    旧报告没有这个字段，读的时候按 default 补——它们都是长思考评出的。
+    """
+    return (judge_effort() or {}).get("reasoning_effort") or "default"
+
 
 # ── 覆盖面：不同题型 + 一条幻觉诱导 ──
 CASES = [
     {"id": "price-main", "q": "Qwen3.8-Max 的价格是多少？",
-     "focus": "主定价页路径 · 六列表格"},
+     "focus": "主定价页路径 · 七列表格"},
     {"id": "price-detail", "q": "qwen3.8-flash 的价格是多少？",
      "focus": "模型详情页路径 · 缓存拆列"},
     {"id": "price-halluc", "q": "glm-9.9-turbo 的价格是多少？",
@@ -45,8 +81,8 @@ CASES = [
      "focus": "规格类 · 结构化列举"},
 ]
 
-TABLE_HEADER = ("| Region | 输入价格 (Input) | 缓存输入价格 (Cache Input) "
-                "| 输出价格 (Output) | 显式缓存创建 (Cache Write) | 备注 |")
+TABLE_HEADER = ("| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) "
+                "| 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |")
 KB_LEAK_RE = re.compile(r"knowledge/|alibaba-ai-hub/|[\w-]+\.md\b")
 PRICE_RE = re.compile(r"\$\s?\d+(?:\.\d+)?")
 
@@ -57,7 +93,7 @@ RUBRIC = """你是阿里云百炼模型问答服务的质量评审员，服务�
 你只评审表达与交付质量。
 
 评分维度（各 1-5 分，5 为最好）：
-- structure：结构可读性。价格类是否给出六列表格（Region/输入/缓存输入/输出/显式缓存创建/备注）、
+- structure：结构可读性。价格类是否给出七列表格（Region/输入/缓存输入/输出/显式缓存创建 5m/显式缓存创建 1h/备注）、
   列序一致；非价格类是否有清晰分层（结论先行、要点可扫描）。
 - caliber：口径一致性。以新加坡节点 USD 为主口径；未混入 Batch 折扣价；
   未输出免费额度/营销话术；未把内地人民币价当主口径。
@@ -142,6 +178,7 @@ def judge(client: OpenAI, question: str, answer: str, hard: dict) -> dict:
         # GLM-5.3 强制思考，实测思考可吃 3.6k tokens，预算不足会把正文挤空
         max_tokens=8000,
         temperature=0,
+        extra_body=judge_effort(),
     )
     raw = (resp.choices[0].message.content or "").strip()
     raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.M).strip()
@@ -183,42 +220,69 @@ def main():
         print(f"服务不可用: {e}")
         sys.exit(2)
 
+    try:
+        conc = judge_concurrency()
+    except ValueError as e:
+        print(str(e))
+        sys.exit(2)
     client = OpenAI(api_key=os.environ["DASHSCOPE_API_KEY"],
                     base_url=os.environ["DASHSCOPE_BASE_URL"])
 
     print("=" * 64)
-    print(f"回答质量评审 — 生成 qwen / 评审 {JUDGE_MODEL}（交叉厂商）")
+    print(f"回答质量评审 — 生成 qwen / 评审 {JUDGE_MODEL}（交叉厂商，评审并发 {conc}）")
     print("=" * 64)
 
     results = []
-    for i, case in enumerate(cases, 1):
-        print(f"\n[{i}/{len(cases)}] {case['id']} · {case['focus']}")
-        print(f"  Q: {case['q']}")
-        r = ask(case["q"])
-        if r["error"] or not r["answer"]:
-            print(f"  ❌ 问答失败: {r['error'][:100]}")
-            results.append({**case, "verdict": "fail", "phase": "answer",
-                            "answer": r["answer"], "issues": [r["error"]]})
-            continue
-        hard = hard_checks(r["answer"], r["done"].get("price_status", ""))
-        print(f"  A: {len(r['answer'])} 字 / {r['elapsed']}s / "
-              f"price_status={hard['price_status'] or '-'}")
-        print(f"  硬指标: 表格={hard['has_table']} 列序={hard['header_order_ok']} "
-              f"路径泄漏={hard['kb_leak'] or '无'} 数字={hard['price_numbers'] or '无'}")
+    pending = []
+    pool = ThreadPoolExecutor(max_workers=conc)
 
-        jd = judge(client, case["q"], r["answer"], hard)
-        v = verdict_of(hard, jd)
-        s = jd.get("scores") or {}
-        print(f"  评审({jd['elapsed']}s, {jd.get('tokens')} tok): {v.upper()} "
-              + " ".join(f"{k}={s.get(k, '-')}" for k in
-                         ("structure", "caliber", "brevity", "usability")))
-        print(f"  结论: {jd.get('one_line', '')}")
-        for iss in jd.get("issues") or []:
-            print(f"    - {iss}")
+    def collect_judges(block: bool) -> None:
+        """按提交顺序收取已完成评审；block=True 时等待全部在途评审。"""
+        while pending and (block or pending[0][0].done()):
+            fut, i, case, r, hard = pending.pop(0)
+            try:
+                jd = fut.result()
+            except Exception as e:
+                jd = {"raw_ok": False, "elapsed": 0.0, "tokens": None,
+                      "verdict": "unknown", "scores": {}, "raw": "",
+                      "issues": [f"judge 调用失败: {str(e)[:120]}"],
+                      "one_line": "评审调用失败", "parse_error": str(e)[:120]}
+            v = verdict_of(hard, jd)
+            s = jd.get("scores") or {}
+            print(f"  ↳ [{i}] 评审({jd['elapsed']}s, {jd.get('tokens')} tok): {v.upper()} "
+                  + " ".join(f"{k}={s.get(k, '-')}" for k in
+                             ("structure", "caliber", "brevity", "usability")))
+            print(f"    结论: {jd.get('one_line', '')}")
+            for iss in jd.get("issues") or []:
+                print(f"    - {iss}")
+            results.append({**case, "answer": r["answer"], "hard": hard, "judge": jd,
+                            "verdict": v, "answer_id": r["done"].get("answer_id"),
+                            "latency_ms": r["done"].get("latency_ms")})
 
-        results.append({**case, "answer": r["answer"], "hard": hard, "judge": jd,
-                        "verdict": v, "answer_id": r["done"].get("answer_id"),
-                        "latency_ms": r["done"].get("latency_ms")})
+    try:
+        for i, case in enumerate(cases, 1):
+            collect_judges(block=False)
+            print(f"\n[{i}/{len(cases)}] {case['id']} · {case['focus']}")
+            print(f"  Q: {case['q']}")
+            r = ask(case["q"])
+            if r["error"] or not r["answer"]:
+                print(f"  ❌ 问答失败: {r['error'][:100]}")
+                results.append({**case, "verdict": "fail", "phase": "answer",
+                                "answer": r["answer"], "issues": [r["error"]]})
+                continue
+            hard = hard_checks(r["answer"], r["done"].get("price_status", ""))
+            print(f"  A: {len(r['answer'])} 字 / {r['elapsed']}s / "
+                  f"price_status={hard['price_status'] or '-'}")
+            print(f"  硬指标: 表格={hard['has_table']} 列序={hard['header_order_ok']} "
+                  f"路径泄漏={hard['kb_leak'] or '无'} 数字={hard['price_numbers'] or '无'}")
+            pending.append((pool.submit(judge, client, case["q"], r["answer"], hard),
+                            i, case, r, hard))
+        collect_judges(block=True)
+    finally:
+        pool.shutdown(wait=True)
+
+    order = {case["id"]: n for n, case in enumerate(cases)}
+    results.sort(key=lambda x: order.get(x["id"], len(order)))
 
     # ── 汇总 ──
     cnt = {"pass": 0, "warn": 0, "fail": 0}
@@ -240,12 +304,13 @@ def main():
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     ts = time.strftime("%Y%m%d-%H%M%S")
     (REPORT_DIR / f"quality-{ts}.json").write_text(
-        json.dumps({"model": JUDGE_MODEL, "avg": avg, "count": cnt,
-                    "results": results}, ensure_ascii=False, indent=1),
+        json.dumps({"model": JUDGE_MODEL, "judge_effort": judge_effort_name(),
+                    "avg": avg, "count": cnt, "results": results}, ensure_ascii=False, indent=1),
         encoding="utf-8")
 
     md = [f"# 回答质量评审 {ts}", "",
-          f"- 生成模型: {os.getenv('QA_MODEL', 'qwen3.8-max')}　评审模型: {JUDGE_MODEL}",
+          f"- 生成模型: {os.getenv('QA_MODEL', 'qwen3.8-max')}　评审模型: {JUDGE_MODEL}"
+          f"（思考档位 {judge_effort_name()}）",
           f"- 结果: pass={cnt['pass']} / warn={cnt['warn']} / fail={cnt['fail']}",
           f"- 均分: " + " ".join(f"{k} {v}" for k, v in avg.items()), ""]
     for x in results:

@@ -4,11 +4,12 @@
   1. 云助手在容器内 VACUUM INTO 一致性快照，经私有 OSS 取回，不停止服务；
   2. 检查上一游标后的新记录，排除评测自身会话，不重放客户问题；
   3. 全量检查踩/价格审计/中断/路径泄漏/耗时，最多抽审 8 条重点记录；
+     工具轨迹（tool_trace_json）用于判「该调工具却未调」与拆分模型/工具耗时；
   4. 输出问题证据、候选优化方向、影响面与回归入口，绝不自动改代码。
 
 运行（实例 ID 也可放 QA_AUDIT_INSTANCE_ID 环境变量）：
-  .venv/bin/python tests/e2e/daily_audit.py --instance-id <ECS_INSTANCE_ID>
-  .venv/bin/python tests/e2e/daily_audit.py --skip-sync --since-hours 24
+  .venv/bin/python eval-based-loop/daily_audit.py --instance-id <ECS_INSTANCE_ID>
+  .venv/bin/python eval-based-loop/daily_audit.py --skip-sync --since-hours 24
 
 产物均在 Git 忽略的 data/ 下：data/eval/remote-qa.db、daily_audit_state.json，
 以及 data/reports/daily-<ts>.md/.json。原始问答不进入公开仓库。
@@ -37,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval_harness import _llm_json, _percentile  # noqa: E402
 from judge_quality import RUBRIC, hard_checks  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = ROOT.parent.parent
 DATA_DIR = ROOT / "data" / "eval"
 DEFAULT_DB = DATA_DIR / "remote-qa.db"
@@ -45,6 +46,10 @@ STATE_PATH = DATA_DIR / "daily_audit_state.json"
 REPORT_DIR = ROOT / "data" / "reports"
 OSS_OBJECT = "presale-agent/eval/remote-qa.db.gz"
 INTERNAL_SESSION_RE = re.compile(r"^(judge|replay|diagnose|daily-audit)-", re.I)
+# pipeline 落库的审计元数据列（老快照可能缺，读取时按 PRAGMA 探测）
+_TRACE_COLS = ("tool_trace_json", "history_json", "image_count")
+_CALC_TOOL = "calculate_token_cost"
+_HISTORY_SOURCE_LABEL = {"stored": "落库快照", "reconstructed": "同会话反推"}
 
 # 远端只读快照：不上传脚本、不改配置、不重启容器。临时文件上传成功后删除。
 _REMOTE_SNAPSHOT_PY = r'''
@@ -196,10 +201,15 @@ def _read_rows(db_path: Path, after_id: int, since_hours: int,
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
+        # 显式列清单必须含下游依赖的每个字段（漏列不报错、只会恒空）：
+        # tool_trace_json / history_json / image_count 是 2026-11 新增列，
+        # 部署前拉的旧快照没有，按 PRAGMA 探测后再拼 SQL，缺列时降级而非崩溃。
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(answers)")}
+        trace_cols = [c for c in _TRACE_COLS if c in cols]
         rows = conn.execute(
             f"""SELECT id, session_id, question, answer, sources_json, price_status,
                        price_audit, llm_model, latency_ms, interrupted, created_at,
-                       feedback, feedback_reason
+                       feedback, feedback_reason{', ' + ', '.join(trace_cols) if trace_cols else ''}
                 FROM answers WHERE {where} ORDER BY id""",
             params,
         ).fetchall()
@@ -209,25 +219,64 @@ def _read_rows(db_path: Path, after_id: int, since_hours: int,
             if INTERNAL_SESSION_RE.match(item.get("session_id") or ""):
                 excluded += 1
                 continue
-            # answers 没存原始 history，但同 session 的既有交付记录可恢复部分文本上下文。
-            history = conn.execute(
-                """SELECT id, question, answer FROM answers
-                   WHERE session_id=? AND id<? ORDER BY id DESC LIMIT 4""",
-                (item["session_id"], item["id"]),
-            ).fetchall()
-            item["history"] = [dict(x) for x in reversed(history)]
+            item["trace"] = _json_list(item.get("tool_trace_json"))
+            item["trace_available"] = "tool_trace_json" in cols
+            item["image_count"] = item.get("image_count") or 0
+            # 优先用 history_json：它是本轮实际喂给模型的脱敏历史（真相源）。
+            # 老快照没有该列时退回同会话既有交付记录反推（可能多于客户端实际上下文）。
+            stored = _json_list(item.get("history_json"))
+            if stored:
+                item["history"] = stored
+                item["history_source"] = "stored"
+            else:
+                history = conn.execute(
+                    """SELECT id, question, answer FROM answers
+                       WHERE session_id=? AND id<? ORDER BY id DESC LIMIT 4""",
+                    (item["session_id"], item["id"]),
+                ).fetchall()
+                item["history"] = [dict(x) for x in reversed(history)]
+                item["history_source"] = "reconstructed" if history else ""
             real.append(item)
     finally:
         conn.close()
     return real, excluded
 
 
-def _sources(row: dict) -> list:
+def _json_list(raw: object) -> list:
+    """JSON 列统一解析：非 list / 损坏一律回空列表，不让脏数据打断审计。"""
     try:
-        value = json.loads(row.get("sources_json") or "[]")
+        value = json.loads(raw or "[]")
         return value if isinstance(value, list) else []
     except (TypeError, ValueError):
         return []
+
+
+def _cost_intent(row: dict) -> bool:
+    """离线复判成本测算意图，与 pipeline 的 cost_intent 同一判据（纯函数、不联网）。
+
+    带图才可能命中；图数优先取 image_count 列，老快照退回问句里的落库标记。
+    导入失败（不在项目环境内运行）视为无法判定，返回 False。"""
+    question = row.get("question") or ""
+    if not _has_image(row):
+        return False
+    try:
+        sys.path.insert(0, str(ROOT))
+        from app.price_verifier import is_usage_cost_question
+    except Exception:
+        return False
+    history = row.get("history") if row.get("history_source") == "stored" else None
+    return bool(is_usage_cost_question(question, history, True))
+
+
+def _has_image(row: dict) -> bool:
+    if row.get("image_count"):
+        return True
+    # image_count 列之前的老记录：落库时在问句尾部追加了「（附 N 张截图）」
+    return bool(re.search(r"附\s*\d+\s*张截图|\[图片\]", row.get("question") or ""))
+
+
+def _sources(row: dict) -> list:
+    return _json_list(row.get("sources_json"))
 
 
 def inspect_row(row: dict) -> dict:
@@ -257,10 +306,24 @@ def inspect_row(row: dict) -> dict:
     if answer.strip() and not _sources(row) and row.get("price_status") == "official":
         flags.append("official_without_sources")
     context_limits = []
-    if re.search(r"附\s*\d+\s*张截图|\[图片\]", row.get("question") or ""):
+    if _has_image(row):
         context_limits.append("image_unavailable")
+    trace = row.get("trace") or []
+    if any(t.get("status") == "error" for t in trace):
+        flags.append("tool_error")
+    # 成本测算题没走确定性计算器：闸门上线前是模型心算的证据（#198 事故），
+    # 上线后说明落了澄清话术、未完成测算。只在轨迹列可用时才判——旧快照 trace
+    # 恒空，不能据此误判「未调用」。
+    if (row.get("trace_available") and _cost_intent(row)
+            and _CALC_TOOL not in {t.get("name") for t in trace}):
+        flags.append("cost_without_calculator")
+    # 耗时拆分：工具耗时来自轨迹；其余（检索/生成/网络）笼统记为非工具耗时。
+    # 旧快照无轨迹列时不拆，避免把总耗时误当模型耗时。
+    tool_ms = sum(int(t.get("latency_ms") or 0) for t in trace)
     return {**row, "flags": flags, "hard": hard, "source_count": len(_sources(row)),
-            "context_limits": context_limits}
+            "context_limits": context_limits, "tool_ms": tool_ms,
+            "non_tool_ms": max(0, latency - tool_ms) if latency and row.get("trace_available") else None,
+            "tool_names": [t.get("name") for t in trace]}
 
 
 def _mark_later_corrections(rows: list[dict]) -> None:
@@ -286,20 +349,32 @@ def _priority(row: dict) -> tuple:
             not bool(severe.intersection(row["flags"])), not bool(row["flags"]), -row["id"])
 
 
+def _history_text(h: dict) -> str:
+    """history_json 存 {role, content}；同会话反推的是 {id, question, answer}。"""
+    if "question" in h:
+        return f"#{h['id']} Q: {h['question'][:800]}\nA: {(h.get('answer') or '')[:1200]}"
+    return f"{h.get('role')}: {str(h.get('content') or '')[:1000]}"
+
+
 def _judge(client: OpenAI, row: dict) -> dict:
     meta = {
         "price_status": row.get("price_status") or "",
         "price_audit": row.get("price_audit") or "",
         "latency_ms": row.get("latency_ms") or 0,
+        "tool_trace_available": bool(row.get("trace_available")),
+        # 本轮实际发生的工具调用；空列表 = 没调任何工具（而非轨迹缺失）
+        "tool_calls": [
+            {"name": t.get("name"), "status": t.get("status"),
+             "latency_ms": t.get("latency_ms"),
+             "arguments": str(t.get("arguments") or "")[:200]}
+            for t in row.get("trace") or []
+        ],
         "interrupted": bool(row.get("interrupted")),
         "source_count": row["source_count"],
         "deterministic_flags": row["flags"],
         "context_limits": row.get("context_limits", []),
     }
-    history = "\n\n".join(
-        f"#{h['id']} Q: {h['question'][:800]}\nA: {(h.get('answer') or '')[:1200]}"
-        for h in row.get("history", [])[-2:]
-    ) or "（无可用历史）"
+    history = "\n\n".join(_history_text(h) for h in row.get("history", [])[-2:]) or "（无可用历史）"
     context_note = ""
     if row.get("context_limits"):
         context_note = ("原图未归档只是评审看不到，不代表当时的问答模型看不到；不得要求原回答"
@@ -319,7 +394,11 @@ def _judge(client: OpenAI, row: dict) -> dict:
 {(row.get('answer') or '')[:5000]}
 </answer>
 <system_meta>{json.dumps(meta, ensure_ascii=False)}</system_meta>
-history 是较早轮次，question/answer 才是本轮；system_meta 不属于回答正文。"""
+history 是较早轮次，question/answer 才是本轮；system_meta 不属于回答正文。
+tool_trace_available=false 表示该记录落库时还没有轨迹列，不能据此断定「没调工具」；
+tool_calls 里 status=error 是工具自身失败，归因时不要只归咎于模型。"""
+    if row.get("history_source") == "reconstructed":
+        prompt += "\nhistory 由同会话既有记录反推，未必等于当时实际注入的上下文。"
     result = _llm_json(client, prompt, max_tokens=4000, retries=1,
                        model=_judge_model(), enable_thinking=False)
     if result and row.get("context_limits"):
@@ -333,8 +412,10 @@ def _final_verdict(row: dict) -> str:
         return "fail"
     judge = row.get("judge")
     if not judge:
-        # 点踩或派生金额审计命中代表“需要复核”，不是已证实的语义失败。
-        if {"feedback_down", "derived_price_audit"}.intersection(row["flags"]):
+        # 点踩、派生金额审计、工具报错、成本题未走计算器都只是「需要复核」的信号，
+        # 不是已证实的语义失败。
+        if {"feedback_down", "derived_price_audit", "tool_error",
+            "cost_without_calculator"}.intersection(row["flags"]):
             return "warn"
         return "unreviewed"
     if judge.get("verdict") in ("pass", "warn", "fail"):
@@ -411,10 +492,43 @@ def _recommendations(rows: list[dict]) -> list[dict]:
             "category": "observability", "count": len(limited),
             "answer_ids": [x["id"] for x in limited], "files": files,
             "impact": impact, "regression": regression,
-            "suggestions": ["补存脱敏 history_json、tool_trace_json、image_count 与 request_id；不默认保存原图，避免扩大隐私面"],
+            "suggestions": ["截图原图按隐私约定不落库，评审只能做文本一致性检查；需验证读图结果时由人工带原图重放"],
             "needs_replay": False,
         })
     return out
+
+
+def _tool_summary(row: dict) -> str:
+    """明细行用的工具轨迹摘要：区分「未调工具」与「旧快照无轨迹」。"""
+    if not row.get("trace_available"):
+        return "无轨迹（旧快照）"
+    trace = row.get("trace") or []
+    if not trace:
+        return "未调工具"
+    return "、".join(
+        f"{t.get('name')} {(t.get('latency_ms') or 0) / 1000:.1f}s"
+        + ("❌" if t.get("status") == "error" else "")
+        for t in trace
+    )
+
+
+def _trace_stat(rows: list[dict]) -> dict:
+    """工具轨迹统计只基于轨迹列可用的记录；旧快照缺列不算「未调工具」。"""
+    traced = [x for x in rows if x.get("trace_available")]
+    tool_secs = [x["tool_ms"] / 1000 for x in traced]
+    non_tool = [x["non_tool_ms"] / 1000 for x in traced
+                if x.get("non_tool_ms") is not None]
+    return {
+        "available": len(traced), "missing": len(rows) - len(traced),
+        "with_tools": sum(bool(x.get("tool_names")) for x in traced),
+        "tool_errors": sum("tool_error" in x["flags"] for x in rows),
+        "cost_without_calculator": sum(
+            "cost_without_calculator" in x["flags"] for x in rows),
+        "tool_seconds_avg": round(sum(tool_secs) / len(tool_secs), 1) if tool_secs else 0,
+        "non_tool_seconds_avg": (round(sum(non_tool) / len(non_tool), 1)
+                                 if non_tool else 0),
+        "calls": dict(Counter(n for x in rows for n in x.get("tool_names") or [])),
+    }
 
 
 def _write_report(rows: list[dict], excluded: int, args: argparse.Namespace,
@@ -427,12 +541,13 @@ def _write_report(rows: list[dict], excluded: int, args: argparse.Namespace,
     judge_errors = sum(bool(x.get("judge_error")) for x in rows)
     context_limited = sum(bool(x.get("context_limits")) for x in rows)
     recommendations = _recommendations(rows)
+    trace_stat = _trace_stat(rows)
     payload = {
         "ts": ts, "window_hours": args.since_hours, "after_id": before_id,
         "max_id": max_id, "records": len(rows), "excluded_internal": excluded,
         "judged": judged, "judge_errors": judge_errors, "context_limited": context_limited,
         "judge_model": _judge_model() if judged else "",
-        "verdicts": dict(counts), "flags": dict(flag_counts),
+        "verdicts": dict(counts), "flags": dict(flag_counts), "tool_trace": trace_stat,
         "latency_seconds": {
             "avg": round(sum(latencies) / len(latencies), 1) if latencies else 0,
             "p50": round(_percentile(latencies, 50), 1),
@@ -454,6 +569,20 @@ def _write_report(rows: list[dict], excluded: int, args: argparse.Namespace,
         f"- 判定：pass={counts['pass']} / warn={counts['warn']} / fail={counts['fail']} / 未抽审={counts['unreviewed']}",
         f"- 耗时：avg={payload['latency_seconds']['avg']}s / p50={payload['latency_seconds']['p50']}s "
         f"/ p95={payload['latency_seconds']['p95']}s / max={payload['latency_seconds']['max']}s",
+        f"- 工具轨迹：可用 {trace_stat['available']} 条 / 旧快照缺列 {trace_stat['missing']} 条；"
+        f"有工具调用 {trace_stat['with_tools']} 条，工具报错 {trace_stat['tool_errors']}，"
+        f"成本题未走计算器 {trace_stat['cost_without_calculator']}",
+    ]
+    if trace_stat["available"]:
+        calls = ", ".join(f"{k}×{v}" for k, v in
+                         sorted(trace_stat["calls"].items(), key=lambda kv: -kv[1]))
+        md.append(
+            f"  - 调用分布：{calls or '无'}；耗时拆分（avg）：工具 {trace_stat['tool_seconds_avg']}s / "
+            f"非工具（检索+生成+网络）{trace_stat['non_tool_seconds_avg']}s"
+        )
+    if trace_stat["missing"]:
+        md.append("  - 部分记录落库时还没有轨迹列，无法判断其工具调用；重新同步快照后新记录即有轨迹")
+    md += [
         f"- 确定性信号：{json.dumps(dict(flag_counts), ensure_ascii=False) if flag_counts else '无'}", "",
         "> 未抽审不等于通过；语义评审不凭模型记忆判价格/规格事实。needs_replay=true 的条目需带原 history 重放后才能定界。",
         "> 本报告只给候选建议，未修改代码、未重启服务、未向线上追加测试请求。", "",
@@ -481,6 +610,8 @@ def _write_report(rows: list[dict], excluded: int, args: argparse.Namespace,
             f"**问题**：{row['question'][:1000]}", "",
             f"- 硬信号：{', '.join(row['flags']) or '无'}；耗时 {(row.get('latency_ms') or 0)/1000:.1f}s；来源 {row['source_count']} 条"
             + (f"；后续纠正证据 #{row['corrected_by']}" if row.get("corrected_by") else ""),
+            f"- 工具轨迹：{_tool_summary(row)}；历史：{len(row.get('history') or [])} 条"
+            f"（{_HISTORY_SOURCE_LABEL.get(row.get('history_source'), '无')}）",
             f"- 价格证据：status={row.get('price_status') or '-'} / audit={row.get('price_audit') or '-'}",
             f"- 评审结论：{judge.get('expected') or row.get('judge_error') or '未语义抽审'}",
         ]
@@ -548,6 +679,8 @@ def run(args: argparse.Namespace) -> None:
     for row in rows:
         row["verdict"] = _final_verdict(row)
         row.pop("sources_json", None)
+        row.pop("tool_trace_json", None)   # 已解析进 trace，报告不带原始 JSON 串
+        row.pop("history_json", None)
 
     md_path, json_path = _write_report(rows, excluded, args, before_id, max_id)
     next_retry_ids = (
