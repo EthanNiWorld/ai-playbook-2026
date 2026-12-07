@@ -1,3 +1,8 @@
+---
+trigger: always_on
+alwaysApply: true
+---
+
 # 读取 .env 统一使用 python-dotenv 规则
 
 ## 核心约束
