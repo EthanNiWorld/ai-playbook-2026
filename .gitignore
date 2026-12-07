@@ -34,6 +34,9 @@ alibaba-ai-hub/maas/maas-solution-and-api-sample/output/
 # 知识飞轮 - 敏感/临时目录
 inbox/*.md
 archive/*.md
+# archive 目录整体不入库（仅保留占位的 .gitkeep）
+archive/*
+!archive/.gitkeep
 # ai-general-notes 下文件名包含 ethan（大小写不敏感）
 knowledge/ai-general-notes/*[Ee][Tt][Hh][Aa][Nn]*
 # Skill-all-you-need 目录
