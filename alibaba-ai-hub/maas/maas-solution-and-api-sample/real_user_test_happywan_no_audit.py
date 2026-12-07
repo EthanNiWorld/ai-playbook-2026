@@ -14,14 +14,15 @@ dashscope.base_http_api_url = 'https://dashscope-intl.aliyuncs.com/api/v1'
 # dashscope.base_http_api_url = 'https://dashscope.aliyuncs.com/api/v1'
 
 # 获取API密钥
-api_key = os.getenv("DASHSCOPE_API_KEY_WAN")
+api_key = os.getenv("DASHSCOPE_API_KEY_SCG_Spicy")
 if not api_key:
-    raise ValueError("请设置DASHSCOPE_API_KEY_WAN环境变量")
+    raise ValueError("请设置DASHSCOPE_API_KEY_SCG_Spicy环境变量")
 
 # 配置关闭内容安全检测(绿网)的headers
-DISABLE_INSPECTION_HEADERS = {
-    'X-DashScope-DataInspection': '{"input":"disable", "output":"disable"}'
-}
+# 【2026-12-08 停用】走平台默认内容审核，以下关闭绿网的配置保留备查，不生效
+# DISABLE_INSPECTION_HEADERS = {
+#     'X-DashScope-DataInspection': '{"input":"disable", "output":"disable"}'
+# }
 
 # 视频生成参数
 # 如果需要图片到视频，加上这条以及修改model name以及去掉img_url=IMG_URL注释 IMG_URL = "https://cdn77-pic.xvideos-cdn.com/videos/thumbs169poster/4e/9d/f6/4e9df642593c9a96848d07afb0be62b3/4e9df642593c9a96848d07afb0be62b3.30.jpg"
@@ -36,8 +37,8 @@ def sample_async_call_i2v():
         # 异步调用视频合成API，添加关闭绿网的headers
         rsp = VideoSynthesis.async_call(
             api_key=api_key,
-            model='wan2.7-t2v',
-            prompt='极致特写，微距摄影，奥黛丽赫本的脸庞与身体，大量*****。',
+            model='happywan-prime',
+            prompt='微距镜头，清晨露珠在花瓣上缓慢滑落，金色侧光，浅景深，镜头缓慢推近，画面唯美安静。',
 
             #img_url=IMG_URL,
             # audio_url=AUDIO_URL,  # 可选，不提供则自动生成背景音乐
@@ -47,7 +48,7 @@ def sample_async_call_i2v():
             watermark=False,
             negative_prompt="",
             seed=12345,
-            headers=DISABLE_INSPECTION_HEADERS  # 关键：添加关闭绿网的header
+            # headers=DISABLE_INSPECTION_HEADERS  # 关键：添加关闭绿网的header（2026-12-08 停用，走默认审核）
         )
         
         print("API响应:", rsp)
