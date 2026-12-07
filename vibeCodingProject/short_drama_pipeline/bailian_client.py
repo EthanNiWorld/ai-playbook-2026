@@ -2,9 +2,10 @@
 
 覆盖三类生成接口（均为异步任务：提交 -> 轮询 GET /api/v1/tasks/{task_id}）：
 - 文生图：POST /services/aigc/text2image/image-synthesis
-- 视频（文生/图生/参考生，wan3.0-video / wan2.7 系列）：
+- 视频（文生/图生/参考生，happywan / wan3.0-video / wan2.7 系列）：
   POST /services/aigc/video-generation/video-synthesis
-- 生成式视频编辑（wan2.7-videoedit）：同 video-synthesis 路径，input 带 video_url
+- 生成式视频编辑：同 video-synthesis 路径，input.media 带 reference_video（HappyWan/wan3.0）
+  或 type=video（wan2.7-videoedit 老格式）
 
 统一处理：限流（Throttling）退避重试、模型不可用降级候选、任务结果下载。
 """
@@ -26,6 +27,16 @@ QWEN_IMAGE_SYNC_PATH = "/services/aigc/multimodal-generation/generation"
 THROTTLING_CODES = {"Throttling", "Throttling.RateQuota", "Throttling.AssociatedFlowControl"}
 # 模型不可用类错误码（触发候选模型降级）
 MODEL_UNAVAILABLE_CODES = {"model_not_found", "Model.AccessDenied", "AccessDenied"}
+# All-in-One 代际（input.media 格式）：HappyWan 系与 wan3.0 系接口同构（素材指代
+# 「图1/视频1/音频1」、reference 系与 first_frame/last_frame 互斥、ratio=adaptive），
+# 差异仅在 HappyWan 多一个 reference_task_type（auto/reference/edit/extend）显式任务类型，
+# 默认输出 24fps（wan3.0 为 30fps），输入视频按秒计费
+ALL_IN_ONE_PREFIXES = ("wan3.0", "happywan")
+
+
+def is_all_in_one(model):
+    """模型是否走 All-in-One 的 input.media 请求格式。"""
+    return model.startswith(ALL_IN_ONE_PREFIXES)
 
 
 class ModelNotAvailableError(Exception):
@@ -265,12 +276,12 @@ class BailianAsyncClient:
         """图生视频（首帧驱动），按候选列表降级。返回 (task_id, model)。
 
         输入格式按模型代际分流（实测 2026-11-20）：
-        - wan3.0-video 系（All-in-One）：input.media + type=first_frame；
+        - All-in-One 系（happywan / wan3.0-video）：input.media + type=first_frame；
           否则 images 字段被静默忽略 → 退化为纯 T2V 且 duration 不生效（实测输出 2s）
         - wan2.7-i2v：input.images + type=image（老格式）
         """
         def build_input(model):
-            if model.startswith("wan3.0"):
+            if is_all_in_one(model):
                 return {
                     "prompt": prompt,
                     "media": [{"type": "first_frame", "url": image_url}],
@@ -286,7 +297,7 @@ class BailianAsyncClient:
     def ref2video(self, prompt, ref_image_urls, model_candidates, resolution="480P", duration=None):
         """参考生视频（角色锚定）：纯 reference_image 输入驱动，保证角色一致性。
 
-        实测约束（2026-11-20 探测）：wan3.0 的 first_frame 不能与 reference_image
+        实测约束（2026-11-20 探测）：All-in-One 系的 first_frame 不能与 reference_image
         混用（InvalidParameter: first_frame cannot be combined with other media
         types except last_frame），角色一致性只能走纯 reference_image 形态；
         图像首帧构图控制与角色一致性不可兼得，由 prompt 描述构图。"""
@@ -295,21 +306,22 @@ class BailianAsyncClient:
             return {"prompt": prompt, "media": media}
         return self._submit_video(
             model_candidates, build_input, resolution=resolution, duration=duration,
+            task_type="reference",
         )
 
     def lipsync2video(self, prompt, image_url, audio_url, model_candidates,
                        resolution="720P", duration=None):
         """口型同步对白镜头，按模型代际分流。返回 (task_id, model)。
 
-        - wan3.0 系（2026-11-22 实测迁入）：reference_image + reference_audio
-          组合参考（reference 系与 first_frame 互斥，音频只能走 reference_audio）。
-          实测 prime 91s/条、ASR 92%、抽帧口型开合交替清晰且人物一致性好于
-          wan2.7-i2v（后者时间维度有发型漂移）。素材指代：图1=人物剧照、
-          音频1=台词；须显式要求口型同步，否则模型可能不说话。
+        - All-in-One 系（happywan / wan3.0，2026-11-22 实测迁入）：reference_image +
+          reference_audio 组合参考（reference 系与 first_frame 互斥，音频只能走
+          reference_audio）。实测 wan3.0 prime 91s/条、ASR 92%、抽帧口型开合交替清晰
+          且人物一致性好于 wan2.7-i2v（后者时间维度有发型漂移）。素材指代：图1=人物
+          剧照、音频1=台词；须显式要求口型同步，否则模型可能不说话。
         - wan2.7-i2v（降级候选）：first_frame + driving_audio（官方口型同步定位）；
           每种 type 最多 1 个；音频 2-30s，超出 duration 截断、不足部分无声。"""
         def build_input(model):
-            if model.startswith("wan3.0"):
+            if is_all_in_one(model):
                 return {
                     "prompt": (prompt + "；图1中的人物直视镜头说出台词，语音内容与"
                                "音频1完全一致，口型与语音逐字同步，保持图1人物的"
@@ -328,6 +340,7 @@ class BailianAsyncClient:
             }
         return self._submit_video(
             model_candidates, build_input, resolution=resolution, duration=duration,
+            task_type="reference",
         )
 
     def text2video(self, prompt, model_candidates, resolution="480P", duration=None):
@@ -340,10 +353,11 @@ class BailianAsyncClient:
     def video_edit(self, prompt, video_url, model_candidates, resolution="720P"):
         """生成式视频编辑（元素替换/运镜/特效复刻，多候选降级）。
 
-        按模型代际分流（2026-11-22 实测，官方 wan3 视频生成指南）：
-        - wan3.0-video 系（All-in-One）：type=reference_video + 提示词含编辑
-          意图关键词，ratio=adaptive + duration=-1 自动保持原视频宽高比与时长；
-          实测 prime 编辑一条 8s 素材约 60-80s（wan2.7-videoedit 同任务 8-10 分钟）
+        按模型代际分流（2026-11-22 实测，官方 wan3 / HappyWan 视频生成指南）：
+        - All-in-One 系（happywan / wan3.0-video）：type=reference_video + 提示词含编辑
+          意图关键词，ratio=adaptive + duration=-1 自动保持原视频宽高比与时长
+          （HappyWan 另传 reference_task_type=edit；输出可能比原片短约 0.2s）；
+          实测 wan3.0 prime 编辑一条 8s 素材约 60-80s（wan2.7-videoedit 同任务 8-10 分钟）
         - wan2.7-videoedit（老格式降级候选）：type=video，仅 720P/1080P
 
         注意：提交时不校验 resolution，执行时才报 InvalidParameter，
@@ -354,9 +368,12 @@ class BailianAsyncClient:
         for model in model_candidates:
             for reso in reso_chain:
                 try:
-                    if model.startswith("wan3.0"):
-                        # wan3.0 编辑路由：reference_video + 编辑意图关键词前置，
+                    if is_all_in_one(model):
+                        # All-in-One 编辑路由：reference_video + 编辑意图关键词前置，
                         # 确保模型按编辑意图路由而非参考生成新内容
+                        params = {"resolution": reso, "ratio": "adaptive", "duration": -1}
+                        if model.startswith("happywan"):
+                            params["reference_task_type"] = "edit"
                         body = {
                             "_kind": "video",
                             "model": model,
@@ -364,7 +381,7 @@ class BailianAsyncClient:
                                 "prompt": f"编辑视频：{prompt}（保持原视频宽高比与时长）",
                                 "media": [{"type": "reference_video", "url": video_url}],
                             },
-                            "parameters": {"resolution": reso, "ratio": "adaptive", "duration": -1},
+                            "parameters": params,
                         }
                     else:
                         body = {
@@ -389,8 +406,10 @@ class BailianAsyncClient:
                     raise
         raise ModelNotAvailableError("视频编辑提交失败: " + "; ".join(errors[-3:]))
 
-    def _submit_video(self, model_candidates, input_builder, resolution="480P", duration=None):
+    def _submit_video(self, model_candidates, input_builder, resolution="480P", duration=None,
+                      task_type="auto"):
         # 参数不合法时逐级放宽：480P->720P；缺省时长 -> 5s -> 2s
+        # task_type 仅 HappyWan 生效（reference_task_type：auto/reference）
         reso_candidates = [resolution, "720P"]
         dur_candidates = [duration, 5, 2] if duration is None else [duration, 2, 5]
         errors = []
@@ -401,9 +420,11 @@ class BailianAsyncClient:
                         params = {"resolution": reso}
                         if dur is not None:
                             params["duration"] = dur
-                        if model.startswith("wan3.0"):
-                            # wan3.0 All-in-One：adaptive 自适应输入素材比例
+                        if is_all_in_one(model):
+                            # All-in-One：adaptive 自适应输入素材比例
                             params["ratio"] = "adaptive"
+                            if model.startswith("happywan"):
+                                params["reference_task_type"] = task_type
                         body = {
                             "_kind": "video",
                             "model": model,

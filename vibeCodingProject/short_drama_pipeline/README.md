@@ -4,15 +4,16 @@
 
 **节点**：阿里云百炼 北京（cn-beijing），workspace 专属端点（`{WorkspaceId}.cn-beijing.maas.aliyuncs.com`）。
 
-## 模型与接口可用性（2026-11-20 实测）
+## 模型与接口可用性（2026-12-08 实测）
 
 | 模型 | 用途 | 接口 | 北京节点状态 |
 |------|------|------|------|
 | qwen4-max | 剧本/分镜结构化生成 + 多模态质量验收 | OpenAI 兼容 `/compatible-mode/v1/chat/completions` | ✅ 可用 |
 | qwen-image-3.0-pro | 海报/剧照文生图 | **同步** `/api/v1/services/aigc/multimodal-generation/generation` | ✅ 可用 |
-| wan3.0-video-prime（默认）/ wan3.0-video | 图生视频（剧照首帧驱动） | 异步 `/api/v1/services/aigc/video-generation/video-synthesis` | ✅ 实测出片（prime 为官方「高速版」，480P/5s 约 45-90s 完成；首帧用 `input.media` type=first_frame） |
+| happywan-prime（默认） | 图生视频（剧照首帧驱动）/ 口型语音带入 / 生成式编辑 | 异步 `/api/v1/services/aigc/video-generation/video-synthesis` | ✅ 实测出片（HappyWan All-in-One「优速版」，2026-12-07 上线，最长 45s；首帧用 `input.media` type=first_frame，编辑/参考额外传 `reference_task_type`，详见关键技术要点 11） |
+| wan3.0-video-prime / wan3.0-video | 降级候选（上一代 All-in-One） | 同上 | ✅ 实测出片（wan3.0-video-prime 480P/5s 约 45-90s 完成） |
 | wan2.7-i2v / wan2.7-t2v | 降级候选 | 同上 | ✅ 均可提交 |
-| wan2.7-videoedit | 生成式编辑（元素替换/运镜/特效复刻） | 同上，但输入用 `input.media` 数组 | ✅ 实测出片（720P，141 秒） |
+| wan2.7-videoedit | 生成式编辑的末级降级候选 | 同上，但输入用 `input.media` 数组（type=video 老格式） | ✅ 实测出片（720P，141 秒） |
 | IMS VideoDetext（algo-video-detext-new） | 字幕擦除 | `SubmitIProductionJob` / `QueryIProductionJob` | Mock（SDK：`alibabacloud_ice20201109`，真实模式需开通 IMS） |
 | IMS MediaProducing | 剧集剪辑合成 | `SubmitMediaProducingJob` / `GetMediaProducingJob` | Mock（同上） |
 
@@ -42,7 +43,8 @@
 7. **异步任务统一管理**：[task_manager.py](task_manager.py) 实现自适应爬坡限速（遇 `Throttling`/BurstRate 全抖动退避），对应客户「任务状态查询 ≥500 QPS」诉求提供 `--pressure` 压测模式，实测当前 workspace 可持续查询 QPS 与限流触发点。
 8. **长流水线的网络韧性（Web 界面实测补强）**：①所有 HTTP 调用（提交/查询/下载/LLM）均带全抖动退避重试——长流水线跑几十分钟，任何一次网络抖动都会整条失败；②qwen4-max 多模态验收前将 1728*2368 原图（~5MB）降采样到 ≤1024px JPEG（~220KB），否则 base64 单请求体约 6.4MB，长距链路频繁 write timeout；③任务终态集合必须同时包含百炼的 `SUCCEEDED` 与 IMS 的 `SUCCESS`，漏写会让 IMS 任务永不算完成、轮询被迫跑满 max_wait。
 9. **断点续传（checkpoint）**：[pipeline.py](pipeline.py) 每步完成后把关键产物写入 run 目录下的 `checkpoint.json`（分镜、图片 URL、验收结果、已提交的异步任务 task_id，原子写防损坏）。网络中断等异常后传入 `resume_dir` 复用同一 run 目录：已完成的步骤直接跳过、复用已落盘的分镜与图片产物；已提交的异步任务在服务端仍在跑，凭 task_id 重新登记轮询即可，**不重复提交、不重复计费**。恢复时以 checkpoint 内的主题/场数为准。验收：`scripts/test_checkpoint_resume.py`（全程 mock，不调真实模型）。
-10. **口型同步镜头的分层路由（多镜头 shot list 架构）**：分镜阶段 qwen4-max 为镜头标记 `needs_lipsync`（仅【正面近景/特写 + 开口说台词】才 true，全片 ≤1-2 个，中远景台词走画外音+字幕）；视频步三层路由：口型镜头 → wan2.7-i2v（first_frame + driving_audio，**单 take 省成本**），其余 → wan3.0 参考生视频（角色锚定）。口型镜头的 driving_audio 音轨由 qwen-audio-3.1-tts-plus 现场合成，直接用 TTS 响应自带的公网签名 URL 提交（合成后立即用，时效足够）。**两个实测坑**：① 百炼 uploads 两步上传（getPolicy→OSS）返回的 `oss://` 地址 wan 不认（报 `Failed to download oss://…`，且对象私有 403），driving_audio 仅接受公网 HTTP(S)；② 含口型镜头的场景会**跳过 wan2.7-videoedit 生成式编辑**（重绘会破坏逐字口型并丢失台词音轨，直接用场内拼接原片作成片），第 8.5 步配音也对口型场景**跳过二次 TTS 混入**（台词已在视频音轨，只烧字幕），避免双声重叠。
+10. **口型同步镜头的分层路由（多镜头 shot list 架构）**：分镜阶段 qwen4-max 为镜头标记 `needs_lipsync`（仅【正面近景/特写 + 开口说台词】才 true，全片 ≤1-2 个，中远景台词走画外音+字幕）；视频步三层路由：口型镜头 → happywan-prime 语音带入（reference_image + reference_audio，**单 take 省成本**；wan2.7-i2v first_frame + driving_audio 仅作降级），其余 → 首帧驱动图生视频（角色参考时走参考生视频）。口型镜头的 reference_audio 音轨由 qwen-audio-3.1-tts-plus 现场合成，直接用 TTS 响应自带的公网签名 URL 提交（合成后立即用，时效足够）。**两个实测坑**：① 百炼 uploads 两步上传（getPolicy→OSS）返回的 `oss://` 地址 wan 不认（报 `Failed to download oss://…`，且对象私有 403），driving_audio 仅接受公网 HTTP(S)；② 含口型镜头的场景会**跳过 wan2.7-videoedit 生成式编辑**（重绘会破坏逐字口型并丢失台词音轨，直接用场内拼接原片作成片），第 8.5 步配音也对口型场景**跳过二次 TTS 混入**（台词已在视频音轨，只烧字幕），避免双声重叠。
+11. **视频三链路默认 happywan-prime（2026-12-08 切换，探测脚本 `scripts/probe_happywan.py`）**：HappyWan 是 All-in-One（2026-12-07 上线，最长 45s），与 wan3.0 同为 `input.media` 格式，客户端用 `is_all_in_one(model)` 统一分流（首帧 first_frame / 口型 reference_image + reference_audio / 编辑 reference_video），差异只有 HappyWan 额外传 `parameters.reference_task_type`（首帧 auto、口型与参考 reference、编辑 edit），编辑仍须 `ratio: adaptive` + `duration: -1`。降级链保留上一代：视频 `wan3.0-video-prime → wan3.0-video → wan2.7-i2v/t2v`，编辑 `wan3.0-video-prime → wan3.0-video → wan2.7-videoedit`，口型 `wan3.0-video-prime → wan3.0-video → wan2.7-i2v`。北京 workspace 节点实测（单次样本）：首帧 480P/8s 60s 出片、口型 480P/8s 91s（ASR 92%，抽帧口型开合交替）、编辑 720P/8s 素材 181s。**三点差异**：① 输出 24fps（wan3.0/wan2.7 为 30fps），与降级链混排时 `-c copy` 拼接会时间戳抖动，场内/全片拼接已改为同时校验分辨率与帧率，不一致走统一画布转码；② 输入视频按秒计费（编辑一条 8s 素材计费 16s：输入 8s + 输出 8s；新加坡列表价 720P 输入 $0.084/s、输出 $0.14/s，wan3.0 系只计输出）；③ `duration=5` 同样命中平台「<8s 档位输出 2s」问题，流水线既有的 <8 规整为 8 继续生效。音频/图像支持 Base64 data URI，reference_video 仅接受公网 URL。注：本轮只跑了探测脚本，未重跑完整流水线。
 
 ## 目录结构
 
@@ -62,6 +64,7 @@ short_drama_pipeline/
 │   └── app.js          # 原生 JS，SSE 消费 /api/run 流式事件
 ├── scripts/
 │   ├── probe_models.py # 模型可用性探测（供售前答复口径使用）
+│   ├── probe_happywan.py # happywan-prime 三链路（首帧/口型/编辑）实测探测
 │   └── exp_*.py        # wan3.0 时长/首帧格式对照实验
 └── output/             # 运行产物（git 忽略，全部文件不进仓库）
 ```
@@ -128,8 +131,8 @@ short_drama_pipeline/
 |------|------|
 | qwen4-max：资料整理、检索、图像理解及质量验收 | 分镜 JSON 生成 + 剧照多模态验收（含流式/多模态形态验证） |
 | qwen-image-3.0-pro：剧照、海报、Banner | `text2image`（9:16 海报 1536*2688、3:4 剧照 1728*2368） |
-| wan3.0-video / prime：文生/图生/参考生视频 | 剧照首帧驱动图生视频（480P/720P，2-5s） |
-| wan2.7-videoedit：元素替换、运镜及特效复刻 | 对成片执行 `edit_instruction` 生成式编辑 |
+| wan3.0-video / prime（现由 happywan-prime 承接）：文生/图生/参考生视频 | 剧照首帧驱动图生视频（480P/720P，2-8s） |
+| wan2.7-videoedit：元素替换、运镜及特效复刻（现由 happywan-prime 承接，降级链末级） | 对成片执行 `edit_instruction` 生成式编辑 |
 | IMS QueryIProductionJob / GetMediaProducingJob ≥500 QPS | IMS 层接口封装 + TaskManager 统一轮询、`--pressure` 压测 |
 | 回调/批量查询 | 当前百炼任务查询为拉模式（`GET /api/v1/tasks/{id}`，task_id 有效 24h）；IMS 支持 StatusURL 回调，真实模式已预留 |
 
@@ -142,7 +145,7 @@ short_drama_pipeline/
 
 可选（通过环境变量传入，不写入仓库）：
 
-- `SDP_LLM_MODEL` / `SDP_IMAGE_MODEL` / `SDP_VIDEO_MODEL`：覆盖默认模型
+- `SDP_LLM_MODEL` / `SDP_IMAGE_MODEL` / `SDP_VIDEO_MODEL` / `SDP_VIDEOEDIT_MODEL` / `SDP_LIPSYNC_MODEL`：覆盖默认模型（设为 `wan3.0-video-prime` 可临时切回上一代链路）
 - `SDP_IMS_REAL=1` + `IMS_ACCESS_KEY_ID` / `IMS_ACCESS_KEY_SECRET` / `IMS_OUTPUT_OSS`：开启 IMS 真实调用（需开通智能媒体服务、安装 `alibabacloud_ice20201109`）
 
 ## 运行产物

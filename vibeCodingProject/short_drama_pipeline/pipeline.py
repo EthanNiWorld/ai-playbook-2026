@@ -4,8 +4,8 @@
 1. qwen4-max        → 剧本/分镜结构化生成（资料整理）
 2. qwen-image-3.0-pro → 海报 + 场景剧照（图像生成）
 3. qwen4-max 多模态   → 剧照质量验收（图像理解 + 质量验收）
-4. wan3.0-video     → 剧照首帧驱动图生视频（视频生成）
-5. wan2.7-videoedit  → 生成式编辑：背景替换/运镜复刻（生成式视频编辑）
+4. happywan-prime   → 剧照首帧驱动图生视频（视频生成）
+5. happywan-prime   → 生成式编辑：背景替换/运镜复刻（生成式视频编辑）
 6. IMS VideoDetext   → 字幕擦除（Mock/真实可切换）
 7. IMS MediaProducing → 剧集成片剪辑合成（Mock/真实可切换）
 全部异步任务统一进 TaskManager 批量轮询（自适应限速 + 限流观测）。
@@ -46,7 +46,7 @@ class ShortDramaPipeline:
         "storyboard": "剧本分镜已生成（storyboard.json），请确认后再生成海报/剧照",
         "images": "海报与剧照已生成，请确认后再进入质量验收",
         "qa": "质量验收已完成，请确认后再提交图生视频任务（此步开始视频计费）",
-        "video": "场景视频已生成，请确认后再进入生成式编辑（wan2.7-videoedit）",
+        "video": "场景视频已生成，请确认后再进入生成式编辑",
     }
 
     def __init__(self, theme="都市逆袭短剧", num_scenes=None, ims_real=False, target_qps=10,
@@ -446,7 +446,8 @@ class ShortDramaPipeline:
                 self._log(f"场景{sc['id']}-镜头{shot['shot_id']} duration={dur} 规整为 8（平台 <8s 档位 2s 故障规避）")
                 dur = 8
             # 客户图库模式：图无公网 URL，降采样转 base64 data URI 直传
-            # （实测 wan3.0/wan2.7 均接受，探测脚本 scripts/test_datauri_first_frame.py）
+            # （实测 wan3.0/wan2.7 均接受，探测脚本 scripts/test_datauri_first_frame.py；
+            # HappyWan 官方文档明确支持 Base64 编码图像）
             if not still_url:
                 b64, mime = self.llm._encode_image(still_local)
                 still_url = f"data:{mime};base64,{b64}"
@@ -476,7 +477,7 @@ class ShortDramaPipeline:
                 continue
             # 新提交：三层路由（口型镜头 / 角色锚定参考 / 首帧驱动）。
             # 真实照片角色参考时首帧已携带照片人物（换人重制/参考生图），
-            # 首帧驱动即可保人物一致，不再叠加 reference_image（wan3.0 的
+            # 首帧驱动即可保人物一致，不再叠加 reference_image（All-in-One 系的
             # first_frame 与 reference_image 互斥，构图控制优先走首帧）。
             ref_urls = [char_ref_url, still_url] \
                 if (char_ref_url and not self.char_ref_image) else []
@@ -496,8 +497,8 @@ class ShortDramaPipeline:
                     dur = self._lipsync_duration(sc, dur)
             for take_id in range(TAKES if not needs_lipsync else 1):  # 口型镜头单 take（成本高）
                 if needs_lipsync:
-                    # 口型路径：默认 wan3.0 语音带入（reference_image+reference_audio，
-                    # 91s/条实测），wan2.7-i2v first_frame+driving_audio 作降级
+                    # 口型路径：默认 happywan-prime 语音带入（reference_image+reference_audio；
+                    # wan3.0 同路线 91s/条实测），wan2.7-i2v first_frame+driving_audio 作降级
                     task_id, model = self.gen.lipsync2video(
                         shot["video_prompt"], still_url, audio_url,
                         [config.LIPSYNC_MODEL] + config.LIPSYNC_MODEL_FALLBACKS,
@@ -630,10 +631,13 @@ class ShortDramaPipeline:
                 with open(lst, "w") as f:
                     f.writelines("file '" + os.path.relpath(chosen_take_local[k], self.run_dir) + "'" + chr(10)
                                  for k in keys)
-                ok = subprocess.run(
+                # HappyWan（24fps）与降级链 wan3.0/wan2.7（30fps）混排时 -c copy 会“成功”
+                # 但时间戳抖动：规格不一致直接走转码兜底
+                ok = (subprocess.run(
                     ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", merged],
                     capture_output=True)
-                if ok.returncode == 0:
+                    if self._uniform_video_spec([chosen_take_local[k] for k in keys]) else None)
+                if ok is not None and ok.returncode == 0:
                     scene_raw[sc["id"]] = merged
                     self._log(f"场景 {sc['id']} 场内 {len(keys)} 镜硬切拼接完成")
                 else:  # concat 失败（编码不一致等）→ 统一画布转码拼接兜底
@@ -941,10 +945,28 @@ class ShortDramaPipeline:
         except (OSError, json.JSONDecodeError, KeyError):
             return set()
 
+    @staticmethod
+    def _uniform_video_spec(paths):
+        """各片段分辨率与帧率是否一致（concat -c copy 零转码拼接的前提）。
+        -c copy 对混合规格会“成功”但只保留首段规格（分辨率不同时其余段被
+        播放器拉伸），或产生时间戳抖动（HappyWan 24fps 与 wan3.0/wan2.7 30fps 混排）。"""
+        specs = set()
+        for p in paths:
+            try:
+                r = subprocess.run(
+                    ["ffprobe", "-v", "error", "-select_streams", "v:0",
+                     "-show_entries", "stream=width,height,r_frame_rate",
+                     "-of", "csv=p=0", p], capture_output=True, text=True, timeout=30)
+            except (subprocess.SubprocessError, OSError):
+                return False
+            if r.stdout.strip():
+                specs.add(r.stdout.strip())
+        return len(specs) <= 1
+
     def _concat_final_cut(self):
         """把各场景成片按场景号顺序拼接为 final_cut.mp4（第 8 步，自动）。
 
-        同代 wan3.0/wan2.7 产物分辨率/帧率/编码一致，用 concat demuxer -c copy
+        同规格产物（分辨率/帧率/编码一致）用 concat demuxer -c copy
         零转码无损拼接；成片不足 2 段（如部分场景视频失败）时跳过不报错。
         ffmpeg 不存在时降级为提示，不阻断流水线。"""
         clips = sorted(glob.glob(os.path.join(self.run_dir, "scene_*_edited.mp4")))
@@ -961,16 +983,8 @@ class ShortDramaPipeline:
             f.writelines(f"file '{os.path.basename(c)}'\n" for c in clips)
         out = os.path.join(self.run_dir, "final_cut.mp4")
         print(f"\n[8] 剪辑合成：拼接 {len(clips)} 段成片 → final_cut.mp4")
-        # 主动检测分辨率一致性：-c copy 对多分辨率混合会“成功”但只保留首段规格
-        # （其余段被播放器拉伸，客户图库模式必踩）；不一致时直接走统一画布转码
-        resos = set()
-        for c in clips:
-            r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
-                                "-show_entries", "stream=width,height",
-                                "-of", "csv=p=0", c], capture_output=True, text=True)
-            if r.stdout.strip():
-                resos.add(r.stdout.strip())
-        uniform = len(resos) <= 1
+        # 主动检测分辨率/帧率一致性（见 _uniform_video_spec）；不一致时直接走统一画布转码
+        uniform = self._uniform_video_spec(clips)
         try:
             if not uniform:
                 raise subprocess.CalledProcessError(1, "ffmpeg")  # 直接走转码兑底

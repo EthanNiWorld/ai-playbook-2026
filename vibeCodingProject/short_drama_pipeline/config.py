@@ -43,17 +43,21 @@ LLM_MODEL = os.getenv("SDP_LLM_MODEL", "qwen4-max")
 IMAGE_MODEL = os.getenv("SDP_IMAGE_MODEL", "qwen-image-3.0-pro")
 # 限流降级链：3.0-pro → 3.0（同代非 pro，额度独立）→ 2.1 系 → wan 系（异步路径）
 IMAGE_MODEL_FALLBACKS = ["qwen-image-3.0", "qwen-image-2.1-pro", "qwen-image-2.1-turbo", "wan2.7-image-pro"]
-# 2026-11-20 起默认 prime（用户指定，画质增强档，480P 列表价 $0.068/s vs 标准 $0.05/s）
-VIDEO_MODEL = os.getenv("SDP_VIDEO_MODEL", "wan3.0-video-prime")
-VIDEO_MODEL_FALLBACKS = ["wan3.0-video", "wan2.7-i2v", "wan2.7-t2v"]
-# 生成式编辑：2026-11-22 起默认 wan3.0 All-in-One 编辑路由（type=reference_video +
-# 编辑意图提示词，实测 prime 60-80s/条，约为 wan2.7-videoedit 的 1/8），老格式作降级
-VIDEOEDIT_MODEL = os.getenv("SDP_VIDEOEDIT_MODEL", "wan3.0-video-prime")
-VIDEOEDIT_MODEL_FALLBACKS = ["wan3.0-video", "wan2.7-videoedit"]
-# 口型镜头：2026-11-22 起默认 wan3.0 语音带入（reference_image+reference_audio，
-# 实测 91s/条、ASR 92%、口型开合交替清晰），wan2.7-i2v first_frame+driving_audio 作降级
-LIPSYNC_MODEL = os.getenv("SDP_LIPSYNC_MODEL", "wan3.0-video-prime")
-LIPSYNC_MODEL_FALLBACKS = ["wan3.0-video", "wan2.7-i2v", "wan2.7-i2v-2026-06-12"]
+# 2026-12-08 起默认 happywan-prime（HappyWan All-in-One 优速版，2026-12-07 上线，
+# 最长 45s；新加坡列表价 480P 输出 $0.068/s，输入视频另计 $0.0408/s），
+# wan3.0 系（上一代 All-in-One，30s 上限）转为降级链
+VIDEO_MODEL = os.getenv("SDP_VIDEO_MODEL", "happywan-prime")
+VIDEO_MODEL_FALLBACKS = ["wan3.0-video-prime", "wan3.0-video", "wan2.7-i2v", "wan2.7-t2v"]
+# 生成式编辑：2026-12-08 起默认 happywan-prime（reference_task_type=edit + type=
+# reference_video + 编辑意图提示词；输入视频按秒计费，wan3.0 系不计），
+# wan3.0 All-in-One 编辑路由（实测 prime 60-80s/条）与 wan2.7 老格式作降级
+VIDEOEDIT_MODEL = os.getenv("SDP_VIDEOEDIT_MODEL", "happywan-prime")
+VIDEOEDIT_MODEL_FALLBACKS = ["wan3.0-video-prime", "wan3.0-video", "wan2.7-videoedit"]
+# 口型镜头：2026-12-08 起默认 happywan-prime 语音带入（reference_image+reference_audio，
+# reference_task_type=reference）；wan3.0 同路线（实测 prime 91s/条、ASR 92%）与
+# wan2.7-i2v first_frame+driving_audio 作降级
+LIPSYNC_MODEL = os.getenv("SDP_LIPSYNC_MODEL", "happywan-prime")
+LIPSYNC_MODEL_FALLBACKS = ["wan3.0-video-prime", "wan3.0-video", "wan2.7-i2v", "wan2.7-i2v-2026-06-12"]
 
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "output")
 
