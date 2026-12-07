@@ -545,7 +545,7 @@
             <div class="mx-vendors">
               <div class="mx-vendor">
                 <span class="v">智谱</span>
-                <span class="n"><span><b>G</b>LM-5.3</span></span>
+                <span class="n"><span><b>G</b>LM-5.4</span></span>
               </div>
               <div class="mx-vendor">
                 <span class="v">深度求索</span>
@@ -563,7 +563,7 @@
         <div class="mx-panel mx-p2">
           <div class="mx-group">
             <div class="mx-names">
-              <span><b>W</b>an3.0<em>主推 · 30s</em></span><span><b>H</b>appy-Wan<em>coming soon</em></span>
+              <span><b>H</b>appyWan<em>主推 · 45s</em></span><span><b>W</b>an3.0<em>30s · 多模态参考</em></span>
             </div>
             <div class="mx-bar">Video Generation</div>
           </div>
@@ -639,7 +639,7 @@
         <div class="scenario-card" style="background:linear-gradient(135deg,#431407,#ea580c);box-shadow:0 8px 32px rgba(234,88,12,0.3);">
           <div class="tag">策略二 · 平替</div>
           <h4>海外 SOTA → 国产旗舰，追求降本</h4>
-          <p>客户在用 Claude / OpenAI 等海外 SOTA，可用 <strong>Kimi-K3.1-Pro</strong>（编程）/ <strong>Qwen</strong> / <strong>GLM-5.3</strong> / <strong>DeepSeek-V4.1</strong> 平替，同等任务大幅降本。</p>
+          <p>客户在用 Claude / OpenAI 等海外 SOTA，可用 <strong>Kimi-K3.1-Pro</strong>（编程）/ <strong>Qwen</strong> / <strong>GLM-5.4</strong> / <strong>DeepSeek-V4.1</strong> 平替，同等任务大幅降本。</p>
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:12px;line-height:1.7;">
             <div><strong>💸 降本</strong> — 同等任务下，国产旗舰 token 单价远低于 Claude / OpenAI 等海外旗舰 API 价格</div>
             <div><strong>⚡ 时延</strong> — 新加坡等国际站节点就近接入，网络时延显著低于跨境调用海外 API</div>
@@ -652,7 +652,7 @@
         <h4>拓新话术</h4>
         <ul>
           <li><strong>同模型平切</strong> — “模型一样、效果一样，价格更低、SLA 更有保障、合规更省心，为什么要分开维护？”</li>
-          <li><strong>海外 SOTA 平替</strong> — “Claude / OpenAI 能做的，Kimi-K3.1-Pro / Qwen / GLM-5.3 / DeepSeek 也能做，目标是把成本降下来。”</li>
+          <li><strong>海外 SOTA 平替</strong> — “Claude / OpenAI 能做的，Kimi-K3.1-Pro / Qwen / GLM-5.4 / DeepSeek 也能做，目标是把成本降下来。”</li>
         </ul>
         <div class="hint">平切讲“零风险”，平替讲“降本增效”，双策略并进覆盖存量与增量客户。</div>
       </div>
@@ -703,9 +703,9 @@
           <thead><tr><th>模型</th><th>模型定位</th><th>说明</th></tr></thead>
           <tbody>
             <tr>
-              <td class="model-name">GLM-5.3（智谱旗舰）</td>
-              <td>把 Agent 放进生产环境跑命令、查漏洞<br><span style="font-size:11px;color:var(--text-muted);">典型场景：安全审计 · Shell 执行 · 仓库级长程任务</span></td>
-              <td>百炼直接调用，无需对接智谱独立接口；新加坡 $1.40/$4.40（1M 上下文 / 128K 输出）</td>
+              <td class="model-name">GLM-5.4（智谱旗舰）</td>
+              <td>Loop Transformer 新旗舰 · 泛 Coding<br><span style="font-size:11px;color:var(--text-muted);">典型场景：长程任务 · 视觉 Coding · 视频 / 游戏 / 3D 制作</span></td>
+              <td>百炼直接调用，无需对接智谱独立接口；新加坡 $1.40/$4.40（缓存命中 $0.28；1M 上下文 / 128K 输出）</td>
             </tr>
             <tr>
               <td class="model-name">DeepSeek-V4.1-Flash</td>
@@ -783,6 +783,11 @@
       <div class="section-title">视频生成产品线 Video Generation</div>
       <div class="scenario-card" style="background:linear-gradient(135deg,#1e1b4b,#7c3aed);box-shadow:0 8px 32px rgba(124,58,237,0.3);margin-bottom:16px;">
         <div class="tag">🆕 新旗舰 · 主推</div>
+        <h4>HappyWan</h4>
+        <p>一次生成 <strong>45 秒</strong> · 同时参考 <strong>70 个素材</strong> · 并能精准改局部<br>把视频生成从“拼片段”推向“出成片”<br><span style="font-size:12px;opacity:.8;">API 型号与定价以百炼官方公告 / 定价页为准</span></p>
+      </div>
+      <div class="scenario-card" style="background:linear-gradient(135deg,#0f172a,#334155);box-shadow:0 8px 32px rgba(15,23,42,0.3);margin-bottom:16px;">
+        <div class="tag">旗舰 · 30s 长视频</div>
         <h4>Wan3.0</h4>
         <p>30 秒长视频（2× 时长）· 文 / 图 / 音 / 视频 / 文档（PPT、PDF）多模态输入<br>All-in-One 统一入口：T2V / I2V / R2V / 视频编辑全链路覆盖（API：wan3.0-video，2026-08-06 上线）<br>API 定价 $0.05/秒起（国际站新加坡节点，折扣以官方定价页为准）</p>
         <div style="margin-top:14px;">
@@ -792,15 +797,11 @@
           <span style="font-size:10.5px;color:rgba(255,255,255,.65);margin-left:10px;">微信内打开播放</span>
         </div>
       </div>
-      <div class="scenario-card" style="background:linear-gradient(135deg,#0f172a,#334155);box-shadow:0 8px 32px rgba(15,23,42,0.3);margin-bottom:16px;">
-        <div class="tag">🔜 Coming Soon</div>
-        <h4>Happy-Wan</h4>
-        <p>视频生成新品 · 即将上线<br>上线时间与能力规格以官方公告为准，可提前向客户预告。</p>
-      </div>
       <div class="formula">
         <h4>选型口诀</h4>
         <ul>
-          <li><strong>通用视频创作 / 长视频 / 文档转视频（PPT、PDF → 营销素材）</strong> → Wan3.0（主推）</li>
+          <li><strong>一次出成片 / 45 秒长镜头 / 多素材参考（70 个）/ 局部精准修改</strong> → HappyWan（主推）</li>
+          <li><strong>通用视频创作 / 30s 长视频 / 文档转视频（PPT、PDF → 营销素材）</strong> → Wan3.0</li>
         </ul>
       </div>
     </div>
@@ -839,8 +840,8 @@
             </tr>
             <tr>
               <td><span class="badge badge-max">旗舰</span></td>
-              <td class="model-name">glm-5.3</td>
-              <td>把 Agent 放进生产环境跑命令、查漏洞（安全审计 / Shell 执行）；智谱最新旗舰（2026-08-14 发布，开源 SOTA：Terminal-Bench 4.0 41.82%、CyberGym 84.5%），1M 上下文 / 128K 输出，新加坡 $1.40/$4.40</td>
+              <td class="model-name">glm-5.4</td>
+              <td>智谱最新旗舰（2026-11-23 发布，2026-12-04 上线百炼国际站）：系列首个 Loop Transformer 架构，官方称智能水平达 2-3T 级模型；旗舰首次原生视觉输入（图像 / 视频 / 文件），主打泛 Coding（视频制作 / 游戏 / 3D）与长程任务，1M 上下文 / 128K 输出，新加坡 $1.40/$4.40</td>
             </tr>
             <tr>
               <td><span class="badge badge-green">推理+编程</span></td>
@@ -854,11 +855,12 @@
       <div class="model-subsection">视频生成</div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>类别</th><th>模型</th></tr></thead>
+          <thead><tr><th>类别</th><th>模型</th><th>说明</th></tr></thead>
           <tbody>
             <tr>
-              <td class="model-name">旗舰 · 长视频</td>
-              <td>wan3.0-video · 30s 长视频 · All-in-One（文/图/参考生视频统一入口）· 2026-08-06 上线</td>
+              <td><span class="badge badge-max">新旗舰 · 主推</span></td>
+              <td class="model-name">HappyWan</td>
+              <td>一次生成 45 秒 · 同时参考 70 个素材 · 精准修改局部，把视频生成从“拼片段”推向“出成片”</td>
             </tr>
           </tbody>
         </table>
