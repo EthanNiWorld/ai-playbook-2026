@@ -1,6 +1,6 @@
 # vLLM
 
-> 最后更新: 2026-09-20
+> 最后更新: 2026-12-08
 > 领域: AI Infra / LLM Inference
 > 状态: Published
 
@@ -39,6 +39,28 @@ vLLM 是 UC Berkeley Sky Computing Lab（Ion Stoica 团队）于 2023 年发布�
 | Automatic Prefix Caching (APC) | 跨请求复用共享前缀 KV（对标 SGLang RadixAttention） |
 | TP / PP / EP 并行 | 多卡张量/流水/专家并行 |
 | 量化 + CUDA Graph + 投机解码 | FP8/INT8、消除 kernel 启动开销、加速 decode |
+
+### 调度器的优先级与抢占
+
+下表按源码核对，对应镜像内的 vLLM 版本 `0.1.dev26393+gf247de72b`，涉及文件为 `v1/core/sched/scheduler.py`、`v1/core/sched/request_queue.py` 和 `config/scheduler.py`。其他版本以源码为准。
+
+| 问题 | 这个版本的行为 |
+|---|---|
+| 默认按什么顺序取请求 | 先到先服务（`fcfs`） |
+| 优先级怎么排序 | 设 `--scheduling-policy priority` 后，排队队列按 `(priority, arrival_time)` 出队：`priority` 数值小的先处理，相同时先到的先处理 |
+| 每一步先处理谁 | 先推进已经开始处理的请求，再从排队队列里取新请求；新请求申请不到 KV 块时才会反过来抢占前者 |
+| 什么时候抢占 | 新请求申请 KV 块失败时才抢占。高优先级请求到达本身不会触发抢占 |
+| 抢占哪个请求 | `priority` 策略下抢占 `priority` 数值最大、到达最晚的那个正在处理的请求；`fcfs` 下抢占 `running` 队列里的最后一个请求 |
+| 被抢占的请求怎么办 | 释放它占用的全部 KV 块，已计算的 token 数清零，回到排队队列后从头计算 |
+
+由此有两个容易判断错的地方：
+
+- **优先级只能决定排队中的请求谁先开始，不能中断已经开始处理的请求。** 长请求一旦开始，只要 KV 块够用，就会一直处理到完成，这期间到达的请求不论优先级高低都要等。
+- **Chunked prefill 解决的是 Prefill 挡住 Decode，不解决一个长请求的 Prefill 挡住其他请求的 Prefill。** 长请求的一块就能占满每一步的 token 预算，其他请求在这一步里分不到额度。上表「Chunked prefill」一行说的头阻塞指的是前者。
+
+实测例子见 [Qwen4-35B-A3B PD 部署与排障](qwen4-35b-a3b-production-serving/pd/README.md)：Prefill 侧处理一个很长的首轮请求时，同时在处理的请求数一直是 1，排队的请求要等它完成。
+
+如果要让长请求给其他请求让路，只能改调度器，或者把长请求分流到单独的实例。改调度器时要同时处理上表最后两行带来的问题：长请求被抢占后要重新计算，在请求持续到达的负载下可能被反复抢占。
 
 ### 数据面集成（PD 分离时代）
 
@@ -93,6 +115,7 @@ vLLM v1 提供 KV Connector 插件体系，把跨节点 KV cache 传输/存储�
 | "PagedAttention 与 RadixAttention 互斥" | 同一问题（KV cache 管理）的两个切面：请求内显存利用率 vs 跨请求前缀复用；现代引擎两者兼备 |
 | "vLLM 支持 PD 分离 = 自带高速传输层" | PD 分离的 KV 传输依赖外部数据面（Mooncake / NIXL），引擎只提供 Connector 接口 |
 | "vLLM 是研究项目，不能上生产" | Red Hat 企业化背书、云厂商广泛托管，是生产级事实标准之一 |
+| "给请求设优先级，长请求就会给短请求让路" | 优先级只决定排队中的请求谁先开始；抢占只在 KV 块不够时触发，已经开始处理的长请求不会被中断（见「调度器的优先级与抢占」） |
 
 ## 参考资料
 
@@ -107,5 +130,6 @@ vLLM v1 提供 KV Connector 插件体系，把跨节点 KV cache 传输/存储�
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-08 | 新增「调度器的优先级与抢占」小节：按镜像内版本源码核对默认策略、优先级排序、抢占触发条件与被抢占请求的处理方式，并限定 Chunked prefill 解决的头阻塞范围；常见误区补充优先级一条 |
 | 2026-09-20 | 新建文档：vLLM 定位、PagedAttention、调度栈、数据面集成与 vLLM vs SGLang 选型维度 |
 | 2026-09-20 | 联动：EPD 分离独立成文（epd-disaggregation.md）——数据面集成补原生 EPD（PR #25233）条目，相关产品新增交叉引用 |
