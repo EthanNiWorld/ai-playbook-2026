@@ -1,0 +1,311 @@
+{
+  "prefill": {
+    "file": "/data/logs/sglang-official5-prefill.log",
+    "start": "2026-12-07 02:25:03",
+    "end": "2026-12-07 02:40:10",
+    "prefill": {
+      "batch_count": 481,
+      "new_tokens": {
+        "count": 481,
+        "min": 421.0,
+        "p50": 8192.0,
+        "p90": 8192.0,
+        "max": 8192.0,
+        "avg": 8048.449
+      },
+      "cached_tokens": {
+        "count": 481,
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "max": 80896.0,
+        "avg": 644.258
+      },
+      "full_token_usage": {
+        "count": 481,
+        "min": 0.03,
+        "p50": 0.59,
+        "p90": 0.82,
+        "max": 1.0,
+        "avg": 0.555
+      },
+      "mamba_usage": {
+        "count": 481,
+        "min": 0.01,
+        "p50": 0.03,
+        "p90": 0.04,
+        "max": 0.06,
+        "avg": 0.029
+      },
+      "running_requests": {
+        "count": 481,
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "max": 0.0,
+        "avg": 0.0
+      },
+      "queued_requests": {
+        "count": 481,
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 2.0,
+        "max": 3.0,
+        "avg": 0.669
+      },
+      "pending_tokens": {
+        "count": 481,
+        "min": 0.0,
+        "p50": 137214.0,
+        "p90": 331963.0,
+        "max": 585890.0,
+        "avg": 158659.57
+      },
+      "bootstrap_requests": {
+        "count": 481,
+        "min": 0.0,
+        "p50": 16.0,
+        "p90": 19.0,
+        "max": 20.0,
+        "avg": 11.559
+      },
+      "inflight_requests": {
+        "count": 481,
+        "min": 0.0,
+        "p50": 2.0,
+        "p90": 3.0,
+        "max": 5.0,
+        "avg": 1.879
+      },
+      "input_throughput": {
+        "count": 481,
+        "min": 59.22,
+        "p50": 17533.3,
+        "p90": 18625.66,
+        "max": 540268.08,
+        "avg": 30668.349
+      },
+      "cached_positive_batches": 6,
+      "new_token_sum": 3871304,
+      "cached_token_sum": 309888,
+      "cached_fraction": 0.0741
+    }
+  },
+  "decode": {
+    "file": "/data/logs/sglang-official5-decode.log",
+    "start": "2026-12-07 02:25:03",
+    "end": "2026-12-07 02:40:10",
+    "decode": {
+      "batch_count": 335,
+      "full_tokens": {
+        "count": 335,
+        "min": 301952.0,
+        "p50": 497472.0,
+        "p90": 589696.0,
+        "max": 626304.0,
+        "avg": 505410.293
+      },
+      "full_token_usage": {
+        "count": 335,
+        "min": 0.48,
+        "p50": 0.79,
+        "p90": 0.94,
+        "max": 1.0,
+        "avg": 0.802
+      },
+      "preallocated_usage": {
+        "count": 335,
+        "min": 0.0,
+        "p50": 0.49,
+        "p90": 0.69,
+        "max": 0.85,
+        "avg": 0.489
+      },
+      "running_requests": {
+        "count": 335,
+        "min": 1.0,
+        "p50": 1.0,
+        "p90": 2.0,
+        "max": 2.0,
+        "avg": 1.128
+      },
+      "preallocated_requests": {
+        "count": 335,
+        "min": 0.0,
+        "p50": 17.0,
+        "p90": 19.0,
+        "max": 21.0,
+        "avg": 13.863
+      },
+      "transfer_requests": {
+        "count": 335,
+        "min": 0.0,
+        "p50": 3.0,
+        "p90": 3.0,
+        "max": 4.0,
+        "avg": 2.496
+      },
+      "retracted_requests": {
+        "count": 335,
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "max": 0.0,
+        "avg": 0.0
+      },
+      "queued_requests": {
+        "count": 335,
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "max": 0.0,
+        "avg": 0.0
+      },
+      "generation_throughput": {
+        "count": 335,
+        "min": 0.04,
+        "p50": 133.85,
+        "p90": 223.44,
+        "max": 242.63,
+        "avg": 136.868
+      }
+    }
+  },
+  "aggregated": {
+    "file": "/data/logs/sglang-aggregated.log",
+    "start": "2026-12-07 03:03:17",
+    "end": "2026-12-07 03:18:40",
+    "prefill": {
+      "batch_count": 1399,
+      "new_tokens": {
+        "count": 1399,
+        "min": 116.0,
+        "p50": 8192.0,
+        "p90": 8192.0,
+        "max": 8192.0,
+        "avg": 7536.264
+      },
+      "cached_tokens": {
+        "count": 1399,
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 0.0,
+        "max": 270400.0,
+        "avg": 9801.47
+      },
+      "full_token_usage": {
+        "count": 1399,
+        "min": 0.0,
+        "p50": 0.89,
+        "p90": 0.97,
+        "max": 0.99,
+        "avg": 0.745
+      },
+      "mamba_usage": {
+        "count": 1399,
+        "min": 0.0,
+        "p50": 0.12,
+        "p90": 0.15,
+        "max": 0.18,
+        "avg": 0.111
+      },
+      "running_requests": {
+        "count": 1399,
+        "min": 0.0,
+        "p50": 12.0,
+        "p90": 15.0,
+        "max": 18.0,
+        "avg": 11.115
+      },
+      "queued_requests": {
+        "count": 1399,
+        "min": 0.0,
+        "p50": 4.0,
+        "p90": 6.0,
+        "max": 9.0,
+        "avg": 3.645
+      },
+      "pending_tokens": {
+        "count": 1399,
+        "min": 0.0,
+        "p50": 455076.0,
+        "p90": 814415.0,
+        "max": 1768247.0,
+        "avg": 469590.916
+      },
+      "bootstrap_requests": {
+        "count": 0
+      },
+      "inflight_requests": {
+        "count": 0
+      },
+      "input_throughput": {
+        "count": 1399,
+        "min": 177.13,
+        "p50": 17086.46,
+        "p90": 17904.62,
+        "max": 581450.78,
+        "avg": 38306.75
+      },
+      "cached_positive_batches": 124,
+      "new_token_sum": 10543233,
+      "cached_token_sum": 13712256,
+      "cached_fraction": 0.5653
+    },
+    "decode": {
+      "batch_count": 609,
+      "full_tokens": {
+        "count": 609,
+        "min": 80640.0,
+        "p50": 539712.0,
+        "p90": 2076288.0,
+        "max": 2139584.0,
+        "avg": 770962.601
+      },
+      "full_token_usage": {
+        "count": 609,
+        "min": 0.04,
+        "p50": 0.25,
+        "p90": 0.96,
+        "max": 0.99,
+        "avg": 0.358
+      },
+      "preallocated_usage": {
+        "count": 0
+      },
+      "running_requests": {
+        "count": 609,
+        "min": 1.0,
+        "p50": 4.0,
+        "p90": 14.0,
+        "max": 18.0,
+        "avg": 5.888
+      },
+      "preallocated_requests": {
+        "count": 0
+      },
+      "transfer_requests": {
+        "count": 0
+      },
+      "retracted_requests": {
+        "count": 0
+      },
+      "queued_requests": {
+        "count": 609,
+        "min": 0.0,
+        "p50": 0.0,
+        "p90": 4.0,
+        "max": 7.0,
+        "avg": 0.739
+      },
+      "generation_throughput": {
+        "count": 609,
+        "min": 0.25,
+        "p50": 378.19,
+        "p90": 778.38,
+        "max": 1000.38,
+        "avg": 377.544
+      }
+    }
+  }
+}

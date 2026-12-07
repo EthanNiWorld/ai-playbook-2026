@@ -1,0 +1,11 @@
+{
+  "tested_at": "2026-12-07T03:38:16Z",
+  "image": "lmsysorg/sglang:qwen4",
+  "transfer_backend": "mooncake",
+  "kv_cache_dtype": "fp4_e4m3_block16",
+  "prefill_status": "exited_1_before_weight_load",
+  "decode_status": "exited_1_before_weight_load",
+  "error": "--kv-cache-dtype fp4_e4m3_block16 does not support prefill context parallelism, --enable-nvidia-megakernel, PD disaggregation or host KV tiers yet",
+  "source_location": "/sgl-workspace/sglang/python/sglang/srt/arg_groups/model_overrides/qwen4_exp.py:141",
+  "conclusion": "The tested Day-0 image rejects explicit FP4 KV in PD disaggregation for both roles."
+}

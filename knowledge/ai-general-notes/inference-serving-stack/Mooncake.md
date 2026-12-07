@@ -84,6 +84,8 @@ Mooncake 是 Moonshot AI（月之暗面）Kimi 的生产 serving 平台架构，
 | "做 PD 分离就必须用 Mooncake" | SGLang/vLLM 的 PD 传输也支持 NVIDIA NIXL；Mooncake 是主流选项而非唯一 |
 | "KV cache 只是显存里的临时数据，不值得专门系统" | PD 分离后它是要跨节点流动的资产；长上下文单请求 KV 达 GB 级，传输与共享直接决定成本 |
 | "Mooncake 只服务 Kimi" | 已开源并被 vLLM/SGLang/TRT-LLM/LMCache/腾讯 FlexKV 等广泛集成，GLM-5.3 生产栈亦在用 |
+| "P、D 可以各自选不同的 TP 或 MTP 配置" | 两侧 KV 布局必须逐字节一致，任一布局参数（TP、MTP、KV dtype、max-model-len）不同都会让 KV 传输直接失败；MTP 尤其容易只在 Decode 侧开启而踩坑 |
+| "TP 越大每卡 KV 越少，异构 TP 总能对上" | 仅当 `num_key_value_heads ≥ TP` 时 KV 才被切分；`num_key_value_heads < TP` 走复制，region 长度不随 TP 变化，Mooncake 的 `tp_ratio` 校验必然失败 |
 
 ## 参考资料
 
@@ -99,3 +101,4 @@ Mooncake 是 Moonshot AI（月之暗面）Kimi 的生产 serving 平台架构，
 |------|----------|
 | 2026-09-20 | 新建文档：Mooncake 定位（数据面非引擎）、KVCache 中心架构、开源组件、引擎集成时间线、GLM-5.3 案例与四层解耦框架 |
 | 2026-09-20 | 联动：EPD 分离独立成文（epd-disaggregation.md）——核心洞察 3 补"embedding 传输/缓存是数据面第二战场"，相关产品新增交叉引用 |
+| 2026-12-07 | 补充 PD 工程约束两条：两侧 KV 布局须逐字节一致、异构 TP 受 KV head 数限制；Qwen4-35B-A3B 实测见 [qwen4-35b-a3b-production-serving/pd/README.md](qwen4-35b-a3b-production-serving/pd/README.md) |

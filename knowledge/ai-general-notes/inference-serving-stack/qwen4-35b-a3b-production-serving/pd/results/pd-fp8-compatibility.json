@@ -1,0 +1,17 @@
+{
+  "tested_at": "2026-12-07T03:44:59Z",
+  "image": "lmsysorg/sglang:qwen4",
+  "transfer_backend": "mooncake",
+  "kv_cache_dtype_requested": "fp8_e4m3",
+  "kv_cache_dtype_observed": "torch.float8_e4m3fn",
+  "kv_pool_tokens": 1239744,
+  "prefill_health": "passed",
+  "decode_health": "passed",
+  "router_readiness": "passed",
+  "simple_request": "OK",
+  "simple_usage": {"prompt_tokens": 27, "completion_tokens": 2},
+  "rdma_ready_ack_observed": true,
+  "kv_transfer_errors_observed_during_smoke": false,
+  "decode_radix_cache": "disabled",
+  "conclusion": "FP8 KV PD works end-to-end in the tested Day-0 image; this does not yet establish long-context performance or output parity."
+}

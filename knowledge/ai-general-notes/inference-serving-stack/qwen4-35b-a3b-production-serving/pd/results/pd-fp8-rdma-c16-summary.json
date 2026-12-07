@@ -1,0 +1,27 @@
+{
+  "requests": 76,
+  "warmup_requests_excluded": 35,
+  "failures": 0,
+  "duration_s": 928.0817318400001,
+  "ttft_ms": {
+    "p50": 208980.232,
+    "p90": 259985.024,
+    "p95": 264647.02,
+    "p99": 272131.218
+  },
+  "tpot_ms": {
+    "p50": 7.411,
+    "p90": 8.798,
+    "p95": 8.958,
+    "p99": 9.653
+  },
+  "input_tokens_p50": 87009,
+  "output_tokens_p50": 339,
+  "input_tokens": 9874523,
+  "output_tokens": 46476,
+  "input_tok_s": 10639.71,
+  "output_tok_s": 50.08,
+  "cache_hit_tokens": 3646720,
+  "cache_query_tokens": 9874523,
+  "cache_hit_rate_pct": 36.93
+}

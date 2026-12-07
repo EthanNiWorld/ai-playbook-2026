@@ -1,13 +1,13 @@
 # EPD 分离（Encode-Prefill-Decode Disaggregation）
 
-> 最后更新: 2026-09-20
+> 最后更新: 2026-12-06
 > 领域: AI Infra / LLM Inference
 > 状态: Published
 
 <!-- SUMMARY_START -->
 **一句话说明**: 多模态推理的三级分离架构——把视觉编码（ViT）从 LLM prefill 中拆出，Encoder/Prefill/Decode 三个资源池独立扩缩容，中间经 Mooncake/NIXL/ZMQ 传输 embedding
 **核心价值**: 解决多模态"编码阻塞"：ViT 不吃 TP 只能横向扩、文本请求不再被图像请求堵（混合流量文本 TTFT -42.2%）、编码可用低档 GPU 池承接（同 SLO 多服务 70% 流量）；图像重负载下 TTFT 低 6-8×
-**相关产品**: [SGLang](sglang.md), [vLLM](vllm.md), [Mooncake](Mooncake.md), [GLM 系列](../../zhipu/glm-series.md)
+**相关产品**: [SGLang](sglang.md), [vLLM](vllm.md), [Mooncake](Mooncake.md), [GLM 系列](../../zhipu/glm-series.md), [Qwen4-35B-A3B 部署实测](qwen4-35b-a3b-production-serving/README.md)
 <!-- SUMMARY_END -->
 
 ## 是什么
@@ -38,7 +38,7 @@ EPD = Encode–Prefill–Decode 三级分离。多模态（VLM）请求在 LLM p
 
 - **三级角色**：`--encoder-only`（只载视觉权重）/ `--language-only` prefill / decode 实例
 - **图像分发**：数据并行——7 张图拆给 3 个 encoder（3/2/2），多实例负载均衡
-- **传输后端**：ZMQ（默认，单机）/ Mooncake（RDMA，多机零拷贝）/ NIXL
+- **传输后端**：ZMQ（默认，单机）/ Mooncake（RDMA，多机零拷贝）/ NIXL；RDMA 路径需满足[传输层前置条件](#传输层前置条件三道门)，否则自动退回 TCP
 - **Embedding 缓存**：重复图片不再重复编码（本地前缀缓存默认 4GB；Mooncake 全局 ViT embedding 缓存可跨实例共享）
 - **实测**（Qwen3-VL-235B-FP8，8×H20，1080p 平均 4 图/请求）：高负载下 TTFT 低 **6-8×**、TPOT 低 **8-10×**、吞吐约 **2×**（2E1P 配置，代价为多 50% GPU）
 
@@ -99,6 +99,22 @@ $$\text{EPD 收益} \propto \frac{\text{每请求 ViT 计算量}}{\text{LLM 每 
 | Colocated encoder | encoder 与 PD 共享 GPU（分离调度不独占卡） | 同构集群默认更优 |
 | Disaggregated encoder | 独立低档 GPU tier 承接编码 | 有异构硬件时（低档卡编码、高档卡专供 PD） |
 
+### 传输层前置条件（三道门）
+
+EPD/PD 的跨节点传输能否走 RDMA，由三层能力共同决定，缺任一层即退回 TCP（Mooncake / NIXL 会自动降级，无需改代码）：
+
+| 门 | 判据 | 探针 / 确认方式 |
+|---|---|---|
+| ① GPU 侧 | 显存能否被 NIC 直接 DMA 注册（GDR）：`cuDeviceGetAttribute` 的 `GPU_DIRECT_RDMA_SUPPORTED` / `DMA_BUF_SUPPORTED` 等非 0，且 `cuMemGetHandleForAddressRange(DMA_BUF_FD)` 不返回 `CUDA_ERROR_NOT_SUPPORTED`(801) | 注册机制为 nvidia-peermem 或 DMA-BUF export；消费卡与专业卡结论不同，须实测 |
+| ② 网卡侧 | 实例是否枚举出 RNIC / HCA（云上常需显式开通，如挂载 ERI 并安装软件栈） | `ibv_devices`、`ls /sys/class/infiniband`、`rdma link` |
+| ③ 网络侧 | RoCE 的无损队列（PFC/ECN）与 MTU；IB 的子网管理器；云上对应 eRDMA 网络平面 | 由平台 / 网络侧确认；客户端可见的是 MTU 与队列配置 |
+
+- **只查 GPU 会误判**：GPU 支持 GDR 只说明显存可被网卡 DMA，不等于实例有网卡；内核加载 `nvidia_peermem` / `ib_uverbs` / `erdma` 等模块也不代表有设备（驱动 ≠ 硬件）。
+- **降级路径**：①不满足 → host-staged（多一次 PCIe 往返）或 TCP；②不满足 → 只能 TCP；③不满足 → RDMA 建链失败或性能异常。跨机不存在 PCIe 通路，PCIe 只参与节点内 GPU↔NIC / GPU↔CPU 的搬运。
+- **云上多为显式开通**：以阿里云 eRDMA 为例，需规格族在支持清单内 + 绑定开启弹性 RDMA 接口（ERI）的网卡 + 安装 eRDMA 软件栈（不支持该软件栈的镜像创建后无法补装）；开通后有约束——开 ERI 后不支持 IPv6、ERI 链路中间不能跨网元（如 SLB）、跨可用区时延大幅上升、GPU 实例默认兼容模式额外占用一段 TCP 端口、双 ERI 经控制台绑定不指定通道会使总带宽减半。**规格族支持 ≠ 默认已开通**。
+- **消费卡不可照搬**：GeForce RTX 4090/5090 实测不支持 GDR（Mooncake issue #5423）；RTX PRO / RTX A 等专业线须按上表实测。
+- **机型绑定的实测案例**（含两侧探针脚本与跨机带宽）见 [Qwen4-35B-A3B 生产部署调研](qwen4-35b-a3b-production-serving/README.md)，本篇不复制其数值。
+
 ## 关键认知框架
 
 ### 核心洞察 1：EPD 与 PD 同源——"计算特性不同 → 资源池分开专精"
@@ -151,6 +167,8 @@ $$\text{EPD 收益} \propto \frac{\text{每请求 ViT 计算量}}{\text{LLM 每 
 | "拆开就一定好" | 同构 GPU 集群拆独立 encoder tier 始终不如 colocated（NVIDIA 明示） |
 | "EPD 能优化全部 TTFT" | 43% TTFT 在 ViT 开始前（下载/预处理），需前端并行媒体解码等配套 |
 | "ViT 也可以靠 TP 扩" | 实测 tp8 比 tp2 更慢——参数小、通信开销主导，只能横向扩实例 |
+| "GPU 支持 GDR 就能跑 RDMA" | GDR 只说明显存可被 NIC DMA；还需实例枚举出 RNIC 与网络侧无损/MTU，三道门缺一即退回 TCP（见「传输层前置条件」） |
+| "规格族支持 RDMA 就默认有 RDMA" | 云上多为显式开通（如 eRDMA 需挂 ERI + 装软件栈）；未开通时 `ibv_devices` 为空，传输层自动退回 TCP |
 
 ## 参考资料
 
@@ -169,3 +187,5 @@ $$\text{EPD 收益} \propto \frac{\text{每请求 ViT 计算量}}{\text{LLM 每 
 | 日期 | 变更内容 |
 |------|----------|
 | 2026-09-20 | 新建文档：EPD 分离原理与机制、收益判据（ViT/LLM 有效计算比值论）、技术溯源（华为 ICML 2025 论文 vs 各厂商工程实现）、NVIDIA 三拓扑选型、厂商对照表 |
+| 2026-12-06 | 新增「传输层前置条件（三道门）」小节：GPU 侧 GDR / 网卡侧 RNIC / 网络侧无损与 MTU 的分层判据、探针与降级路径，补消费卡不可照搬提醒；误区表增补 GDR 误判条目；机型实测数值仍归机型绑定文档，本篇只引用 |
+| 2026-12-06 | 修正三道门口径：核实阿里云官方文档后确认「规格未挂 HCA」实为实例未显式开通（gn9gc 在 ERI 支持清单内）；② 门补「云上常需显式开通」与 eRDMA 开通约束，误区表增补「规格族支持 ≠ 默认已开通」 |

@@ -1,0 +1,23 @@
+{
+  "tested_at": "2026-12-07",
+  "base_image": "vllm/vllm-openai:qwen4",
+  "kv_cache_dtype": "nvfp4",
+  "connector": "MooncakeConnector",
+  "transport": "RDMA on erdma_0",
+  "prefill_health": "passed",
+  "decode_health": "passed",
+  "real_request": "OK",
+  "rdma_ready_ack_observed": true,
+  "nixl_gpu_buffer": "failed: ibv_reg_dmabuf_mr Invalid argument",
+  "nixl_host_staging": "failed: NIXL host staging does not preserve CSA-linear shared tensors",
+  "long_context_transfer_timeout_initial": "default 30 seconds caused multi-GB transfer failures",
+  "long_context_transfer_timeout_used": 180,
+  "prompt_tokens_details_enabled": true,
+  "flashinfer_autotune": "disabled as requested",
+  "repeated_request_usage": {
+    "prompt_tokens": 27,
+    "cached_tokens": 26,
+    "created_cache_tokens": 0
+  },
+  "output_parity": "pending"
+}

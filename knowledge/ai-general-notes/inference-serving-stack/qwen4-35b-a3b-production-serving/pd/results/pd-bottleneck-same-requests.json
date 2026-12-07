@@ -1,0 +1,48 @@
+{
+  "match_method": "source_trace_id + source_outer_idx + source_inner_idx + turn_index",
+  "matched_requests": 26,
+  "pd_profiling_requests": 26,
+  "aggregated_profiling_requests": 211,
+  "metrics": {
+    "ttft_ms": {
+      "pd_median": 225984.444,
+      "aggregated_median": 2273.373,
+      "pd_sum": 6052330.57,
+      "aggregated_sum": 381576.121
+    },
+    "decode_ms": {
+      "pd_median": 2110.095,
+      "aggregated_median": 17821.135,
+      "pd_sum": 117409.323,
+      "aggregated_sum": 1325081.706
+    },
+    "request_ms": {
+      "pd_median": 226527.879,
+      "aggregated_median": 21459.357,
+      "pd_sum": 6169739.893,
+      "aggregated_sum": 1706657.827
+    },
+    "cached_tokens": {
+      "pd_median": 0.0,
+      "aggregated_median": 30080.0,
+      "pd_sum": 309888,
+      "aggregated_sum": 1984704
+    },
+    "prompt_tokens": {
+      "pd_median": 102307.0,
+      "aggregated_median": 102308.0,
+      "pd_sum": 3702404,
+      "aggregated_sum": 3702420
+    },
+    "output_tokens": {
+      "pd_median": 281.0,
+      "aggregated_median": 281.0,
+      "pd_sum": 15117,
+      "aggregated_sum": 15117
+    }
+  },
+  "cache_positive_requests": {
+    "pd": 6,
+    "aggregated": 14
+  }
+}
