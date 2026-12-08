@@ -25,7 +25,9 @@ if not api_key:
 # }
 
 # 视频生成参数
-# 如果需要图片到视频，加上这条以及修改model name以及去掉img_url=IMG_URL注释 IMG_URL = "https://cdn77-pic.xvideos-cdn.com/videos/thumbs169poster/4e/9d/f6/4e9df642593c9a96848d07afb0be62b3/4e9df642593c9a96848d07afb0be62b3.30.jpg"
+# 如需图片到视频（首帧驱动）：准备一个公网可访问的图片 URL（或 Base64 data URI），
+# 赋值给下面的 IMG_URL，解开 async_call 中的 img_url=IMG_URL 注释，并把 model 换成 i2v 型号。
+# IMG_URL = "https://your-image-host.example.com/first_frame.jpg"
 # AUDIO_URL = "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250925/ozwpvi/rap.mp3"  # 可选的音频URL
 
 

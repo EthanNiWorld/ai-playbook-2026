@@ -1,7 +1,7 @@
 # qwen3-vl-embedding 新加坡节点可用性探测结果
 
 > 测试时间：2026-11-19
-> 脚本：[test_qwen3_vl_embedding_probe.py](test_qwen3_vl_embedding_probe.py)
+> 脚本：`test_qwen3_vl_embedding_probe.py`（已于 2026-12 随过期测试脚本清理一并移除，本报告保留结论）
 > 端点：DashScope 原生 `/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding` + OpenAI 兼容 `/compatible-mode/v1/embeddings`
 
 ## 结论
