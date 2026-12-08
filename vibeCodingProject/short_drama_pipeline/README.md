@@ -65,7 +65,13 @@ short_drama_pipeline/
 ├── scripts/
 │   ├── probe_models.py # 模型可用性探测（供售前答复口径使用）
 │   ├── probe_happywan.py # happywan-prime 三链路（首帧/口型/编辑）实测探测
-│   └── exp_*.py        # wan3.0 时长/首帧格式对照实验
+│   ├── make_dubbed_final.py # 独立补制配音（pipeline 运行时 import）
+│   ├── qa_dubbing.py / qa_continuity.py # 台词质检 / 成片连贯性检查
+│   ├── rework_lipsync_scene.py # 单镜头重造（换图/换台词/换声音/换动作）
+│   ├── fork_video_rerun.py # 指定 run 的视频链重跑
+│   ├── test_checkpoint_resume.py / smoke_manual_gate.py # 续跑与打磨门禁回归
+│   ├── test_datauri_first_frame.py / test_voice_clone.py # data URI 首帧 / 克隆音色探测
+│   └── smoke_ui_sse.sh # SSE 事件流冒烟
 └── output/             # 运行产物（git 忽略，全部文件不进仓库）
 ```
 
