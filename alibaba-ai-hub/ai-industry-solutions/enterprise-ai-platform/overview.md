@@ -4,6 +4,8 @@
 > 客群标签: enterprise-ai-platform, gpu-hosting, llm-inference, aws-migration
 > 状态: Published
 
+> ⚠️ 素材截止：2026-05-18，含未填充项。GPU 型号、百炼模型与定价可能已有更新，使用前请验证。
+
 <!-- SUMMARY_START -->
 **客群特征**: 大型集团企业（500 强），有大量 LLM 调用需求，追求自主可控 + 云端弹性双轨；典型场景为从 AWS 迁移至阿里云自建 GPU 推理集群。
 **核心产品组合**: 阿里云灵骏裸金属 H20 + ACK + Higress AI Gateway + 百炼 API (Fallback)

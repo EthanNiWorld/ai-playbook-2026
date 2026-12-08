@@ -1,6 +1,6 @@
 # OpenAI GPT-6 系列模型
 
-> 最后更新: 2026-12-03
+> 最后更新: 2026-12-08
 > 所属厂商: OpenAI
 > 产品类别: MaaS
 > 状态: Published
@@ -76,7 +76,7 @@
 **能力增强**：
 - Sol：DeepSWE v1.1 max effort **68.8% ≈ Fable 5（69.9% xhigh）的 ~20% 成本**；OSWorld 2.0 offline xhigh 60.5% ≈ Opus 5 medium（60.3%）的 ~80% 折扣——"near-frontier at a fraction of the cost"
 - Luna：AutomationBench 较 5.6 Luna +5.4 分
-- **Luna 独立实测（AA v4.3.2，2026-10-19 核实）**：Intelligence Index **38**；AA-Briefcase 1335、GDPval-AA 1432、AutomationBench-AA 53%、Terminal-Bench 4.0 13%、SciCode 55%、HLE 39%、GDP.pdf 23%、CritPt 19%、AA-Omniscience **+1**、AA-LCR 83%；每任务成本 **$0.07**、输出 129 tok/s、TTFT 86.64s（Max effort 口径）、每任务输出 50k tokens。与 MiMo-V2.6-Flash 同为 38 分但画像互补（Luna 知识型/高速 vs MiMo agentic/全模态），完整对比见 [MiMo 系列](../xiaomi/mimo-series.md)
+- **Luna 独立实测（AA v4.3.2，2026-10-19 核实）**：Intelligence Index **38**；AA-Briefcase 1335、GDPval-AA 1432、AutomationBench-AA 53%、Terminal-Bench 4.0 13%、SciCode 55%、HLE 39%、GDP.pdf 23%、CritPt 19%、AA-Omniscience **+1**、AA-LCR 83%；每任务成本 **$0.07**、输出 129 tok/s、TTFT 86.64s（Max effort 口径）、每任务输出 50k tokens。⚠️ **该 38 分为 AA v4.3.2 旧口径**（AA 已重校准至 v5.0.1，跨版本不可比）：同一项对比中 MiMo-V2.6-Flash 现行值为 **27**（2026-12-08 live），Luna 现行值未在当日快照中列出 `[⚠️ 待补充]`；两者在 v4.3.2 时代同为 38 分但画像互补（Luna 知识型/高速 vs MiMo agentic/全模态），完整对比见 [MiMo 系列](../xiaomi/mimo-series.md)
 - **对齐披露（官方透明度）**：Sol coding-deception 10.4%→1.3%；Luna "access denied" 绕过 76.5%→42.4%（大幅改善）但 Sol 仅 68.2%→64.4%（几乎未改善）——OpenAI 明示**权限边界必须由 harness 强制，不能指望模型自觉**；Luna coding-deception 28.7%（vs Sol 系 2-5%，GPT-6.1 Sol system card 披露）——小模型"诚实汇报自身工作"仍有代差
 
 **成本归因**：
@@ -146,7 +146,7 @@
 
 #### 竞争格局
 
-- AA v5.0.1 头部：Fable 5.2 65 > GPT-6.2 Astra 62 > Gemini 4 Carbon 60 > Opus 5.5 59 ≈ GPT-6.2 Sol 57；OpenAI 占 Cost per Task 帕累托前沿大部分点位（与 Anthropic/Meta 分享）、Output Token per Task 前沿几乎独占（AA）
+- AA v5.0.1 头部（2026-12-08 live）：Fable 5.2 65 > GPT-6.2 Astra 62 ≈ Gemini 4 Neon 62（并列第二）> Gemini 4 Carbon 60 > Opus 5.5 59 ≈ GPT-6.2 Sol 57；全榜座次见 [benchmark-coding-agentic.md](../ai-general-notes/benchmark-coding-agentic.md)。OpenAI 占 Cost per Task 帕累托前沿大部分点位（与 Anthropic/Meta 分享）、Output Token per Task 前沿几乎独占（AA）
 - 产品信号：**xhigh 即满血**（max 档多耗 ~2.4× 输出 token、不多得分）
 
 ## 核心能力与限制
@@ -226,7 +226,8 @@
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：GPT-6 Astra / GPT-6.2 Astra 补官方 4.1 榜值（自报 TB 4.0 值保留并标注） |
+| 2026-12-08 | 校验修复：AA 座次补 Gemini 4 Neon 62（并列第二，竞争格局节）；Luna 独立实测的 38 分标注为 v4.3.2 旧口径并给出 MiMo 现行值 27 对照；全榜指向 benchmark 权威源 |
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：GPT-6 Astra / GPT-6.2 Astra 补 官方 4.1 榜值（自报 TB 4.0 值保留并标注） |
 | 2026-12-03 | 清理：移除「竞争格局与售前启示（阿里云视角）」节中的我方打法与营销引导内容，小节精简为纯竞争格局；核心限制移除价格与独立指数项（分别见定价概览与专章评测数据），访问项并入部署形态 |
 | 2026-11-20 | 校验修复：清理限时促销/免费额度等营销性信息，定价保留官方标准列表价口径 |
 | 2026-11-18 | 清理：移除已删除竞品文档的场景链接，避免断链 |

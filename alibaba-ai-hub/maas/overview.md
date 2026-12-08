@@ -1,6 +1,6 @@
 # 百炼平台
 
-> 最后更新: 2026-12-04
+> 最后更新: 2026-12-08
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 > 状态: Published
@@ -172,7 +172,7 @@
 | 中文推理 | qwen4-max / qwen3.8-27b | 任意 |
 | 思考推理 | deepseek-v4.1-flash / deepseek-v4-pro | 大陆 / 新加坡 / 美国 |
 | 中文生成 | qwen3.8-flash / qwen3.8-27b | 任意 |
-| 图像生成 | qwen-image-2.1-pro / 2.1-turbo（2026-10 上新；Qwen-Image 系列，图像线已自 Wan*-Image 移交；qwen-image-3.0-pro 仍在北京在售） | 2.1 系列：北京 + 新加坡；3.0-pro 仅北京 |
+| 图像生成 | qwen-image-2.1-pro / 2.1-turbo（2026-10 上新；Qwen-Image 系列，图像线已自 Wan*-Image 移交；qwen-image-3.0-pro 仍在售） | 2.1 系列：北京 + 新加坡；3.0-pro / 3.0：北京 + 新加坡 |
 
 ### 踩坑记录
 
@@ -197,6 +197,7 @@
 - [DeepSeek API 接入说明](https://www.alibabacloud.com/help/en/model-studio/deepseek-api)
 - [Harness 调用层治理模式](../../knowledge/ai-general-notes/harness.md#调用层-harness容量与限流治理)
 - 2026-05-22 双 UID deepseek-v4-flash 压测实践（1.84M TPM 验证）
+- 评测/实测报告：[第三方模型双协议面接入实测：kimi-k3.1-pro Responses / Anthropic Messages（2026-11-19）](maas-solution-and-api-sample/test_kimi_k31_protocol_support_results_20261119.md) — MaaS 专属端点下同一个模型 ID 是否能走两套协议面的实测结论
 
 ## Changelog
 | 日期 | 变更内容 |
@@ -208,4 +209,6 @@
 | 2026-09-02 | 校验修复（knowledge-verifier 2026-09-02 报告）：选型建议表更新—— 中文推理主推切换 qwen3.7-max → qwen3.8-max；图像生成 wan2.7 → qwen-image-3.0-pro（Wan*-Image 图像线已移交 Qwen-Image）；状态 Draft → Published |
 | 2026-11-05 | 模型代际同步：地域接入点表 DeepSeek-V4 / V3.2 → V4.1-Flash / V4-Pro（V3.2 已于 2026-07-24 下线，V4-Flash 0731 已于 2026-09-10 下线）；选型建议「思考推理」行更新为 deepseek-v4.1-flash，「中文推理/中文生成」行去除已退出主推的 qwen3.7-plus、改推 qwen3.8-max / qwen3.8-27b / qwen3.8-flash；历史压测记录（deepseek-v4-flash-0731）统一加旧快照标注 |
 | 2026-11-24 | 校验修复：中文推理主推由 qwen3.8-max 更新为 qwen4-max（2026-11-16 GA，取代 3.8-Max） |
-| 2026-12-04 | 校验修复：图像生成选型更新为 qwen-image-2.1 系列并回填地域（百炼上新页）；备用模型去掉过期快照名；修正 4 处错字 |
+| 2026-12-04 | 校验修复：图像生成选型更新为 qwen-image-2.1 系列并回填地域（百炼 上新页）；备用模型去掉过期快照名；修正 4 处错字 |
+| 2026-12-08 | 校验修复：qwen-image-3.0-pro 地域由「仅北京」改为北京+新加坡（QwenCloud SG 目录已列入 3.0-pro / 3.0） |
+| 2026-12-08 | 索引补录：参考资料新增 kimi-k3.1-pro 双协议面接入实测报告链接（之前全库无引用）；内容无改动 |

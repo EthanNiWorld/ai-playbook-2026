@@ -1,6 +1,6 @@
 # MiMo 系列（小米）
 
-> 最后更新: 2026-12-04
+> 最后更新: 2026-12-08
 > 所属厂商: 小米（Xiaomi MiMo）
 > 产品类别: MaaS
 > 状态: Published
@@ -59,7 +59,7 @@
 | 能力 | 说明 |
 |------|------|
 | 原生全模态 | 文本/图像/视频/音频联合输入，1M 上下文适配会议录像、监控流、长视频理解 |
-| Agentic 任务 | AA 独立实测 AutomationBench-AA 64%、Terminal-Bench 4.0 23%、AA-Briefcase 1491，均高于同分的 GPT-6 Luna |
+| Agentic 任务 | AA 独立实测 AutomationBench-AA 64%、Terminal-Bench 4.1 **16.06%**（发布时 TB 4.0 为 23%，两版难度不同不可混比）、AA-Briefcase 1491，均高于同分档的 GPT-6 Luna |
 | 高性价比 | AA 每任务成本 $0.06，输出价 $0.28（GPT-6 Luna $0.50）；训练成本约 85 万美元 / 6 天 |
 | 开源可自部署 | MIT + 172.9GB FP8，小团队可在租用算力上自托管 |
 | Harness 协同 | 基于真实 Harness 环境优化，适配 MiMo Desktop / MiMo Claw 等 Agent Harness |
@@ -75,11 +75,11 @@
 | 输出速度 / 延迟 | 49.8 tok/s / TTFT 5.19s | 不适合交互式低延迟场景 |
 | 高价值安全任务 | ExploitGym 6.0（Pro 17.8） | 与 Pro 差约 3 倍，安全类任务应选 Pro |
 
-### 与同档模型的独立对比（AA v4.3.2）
+### 与同档模型的独立对比（AA v4.3.2 历史快照）
 
 | 指标 | MiMo-V2.6-Flash | GPT-6 Luna (Max) |
 |------|-----------------|------------------|
-| Intelligence Index | 38 | 38 |
+| Intelligence Index（v4.3.2） | 38 | 38 |
 | AutomationBench-AA | 64% | 53% |
 | Terminal-Bench 4.0 | 23% | 13% |
 | AA-Briefcase | 1491 | 1335 |
@@ -91,7 +91,11 @@
 | 每任务成本 | $0.06 | $0.07 |
 | 输出速度 | 50 tok/s | 129 tok/s |
 
-> 同为 38 分的第三方参照：Step 5 Preview AA 指数 44、每任务成本 $1.03（素材仅提供这两项，其余待补充）。
+> ⚠️ **AA 指数版本口径**：上表 38 分为 **v4.3.2** 历史快照；AA 已逐版本重校准至 **v5.0.1**，现行值为 **MiMo-V2.6-Flash 27 / MiMo-V2.6-Pro 30**（2026-12-08 live），跨版本不可比，引用时须注明版本。
+>
+> Terminal-Bench 4.1 官方榜：Flash **16.06%**、Pro **26.97%**（2026-12-06 快照）；发布时公布的 TB 4.0 23% 为旧版口径，不参与跨模型对比。
+>
+> 同为轻量档的第三方参照：Step 5（正式版）AA 指数 **40**（v5.0.1，2026-12-08），每任务成本 $1.03；Step 5 Preview 未在 AA 现行榜单，厂商发布口径为 29（此前文档引用的 44 疑为 Coding Index，以 [Step 系列](../stepfun/step-series.md) 为准）。
 
 > 结论：Flash 与 Luna **同分不同命**——Flash 是「agentic + 全模态 + 可自部署」的轻量档，Luna 是「知识型 + 高速 + 低延迟」的轻量档，选型应按任务类型而非指数分。完整 GPT-6 Luna 侧数据见 [GPT-6 系列](../openai/gpt-6-series.md)。
 
@@ -157,6 +161,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-08 | 口径修复：补 TB 4.1（Flash 16.06% / Pro 26.97%）；AA 38 分标为 v4.3.2 历史快照并给出 v5.0.1 现行值（Flash 27 / Pro 30）；原「Step 5 Preview AA 44」更正为 Step 5 正式版 40、Preview 口径 29；对比表标题加历史快照标识 |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明） |
 | 2026-11-03 | 文档名与标题泛化为 MiMo 系列（mimo-series.md），保留 V2.6 当前主推与 V2.5 历史模型口径 |
 | 2026-11-03 | 校验修复（knowledge-verification-2026-11-03）：Pro 定价与配额回填、UltraSpeed 规格回填（20× 速度 / 10× 价格，数值见正文），区分 V2.5/百炼「10× 提速」历史口径；补 Pro 官方 AA 指数 46.32（官方称）；适用场景新增强实时交互行；均官方模型页核实 |

@@ -5,6 +5,8 @@
 > 产品类别: AI Application（桌面通用 Agent）
 > 状态: Published
 
+> ⚠️ 素材截止：2026-06-09，含未填充项。桌面 Agent 产品形态与订阅档位迭代快，使用前请验证。
+
 <!-- SUMMARY_START -->
 **定位**: "Claude Code for the rest of your work" — 将 Claude Code 的能力 GUI 化，面向非技术知识工作者的桌面 Agent 产品。用户在 Claude Desktop 应用中进入 Cowork 模式，指向本地文件夹，Claude 自主完成文件操作、文档生成、研究综合等知识工作
 **适用**: 运营/营销/财务/法务等知识工作者的文件处理、报告生成、数据分析任务

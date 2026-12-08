@@ -1,6 +1,6 @@
 # Anthropic Claude 模型
 
-> 最后更新: 2026-12-04
+> 最后更新: 2026-12-08
 > 所属厂商: Anthropic
 > 产品类别: MaaS
 > 状态: Published
@@ -51,13 +51,13 @@
 
 **Claude Opus 5.5**（2026-09-22）：
 - 定价 **$4/$20**（比 Opus 5 的 $5/$25 降 20%；与 Gemini 4 Argon 标准价同价）
-- 关键评测（第三方/竞对发布会口径）：Terminal-Bench 4.0 **66.4%**（领先 Gemini 4 Argon 57.4%）、DeepSWE v1.1 74.2%、AutomationBench 42.5%、Harvey Legal Agent 3.8%、Gray Swan IPI 攻击成功率 1.0%；AA Intelligence Index **59**（v5，2026-11-08 查询；2026-10 曾为独立榜第一，10-28 起 Gemini 4 Carbon 接棒、11-09 起 Fable 5.2 登顶）（Sonnet 5.5 56 次之）；AA 实测 $5.98/task、max effort 平均 $23.21/task（GPT-6.1 Sol 对比口径）
+- 关键评测（第三方/竞对发布会口径）：Terminal-Bench 4.0 **66.4%**（领先 Gemini 4 Argon 57.4%）、DeepSWE v1.1 74.2%、AutomationBench 42.5%、Harvey Legal Agent 3.8%、Gray Swan IPI 攻击成功率 1.0%；AA Intelligence Index **59**（v5，2026-11-08 查询；2026-10 曾为独立榜第一，10-28 起 Gemini 4 Carbon 接棒、11-09 起 Fable 5.2 登顶）（Sonnet 5.5 **55** 次之）；AA 实测 $5.98/task、max effort 平均 $23.21/task（GPT-6.1 Sol 对比口径）
 - **⚠️ TB 4.1 统一对比口径**：跨模型横向对比统一取 **官方 tbench 4.1 榜单**（2026-12-02 快照）——Fable 5.2 **65.76%** / Opus 5.5 **65.76%** / Sonnet 5.5 **63.94%** / Haiku 5.5 40.00%（均 Claude Code·max）；厂商自报值 Opus 5.5 66.4% / Sonnet 5.5 70.6% / Haiku 5.5 39.2%（TB 4.0，Claude Code harness）仅用于单产品宣传，不参与跨模型对比。TB 4.1（2026-11-09，题集同 4.0、验证器加固后重评分）为当前统一基准版本；**TB 2.x 时代的老模型（Opus 4.7/4.8 等）同样只引 4.1**：Opus 4.8 官方榜单 23.64%、Opus 4.7 无 4.1 记录写“未公布”，旧 TB 2.1 分数已停用。
 - 其余规格：1M 上下文；最大输出、知识截止与 Model ID [⚠️ 待补充——素材未提供]
 
 **Claude Sonnet 5.5**（2026-09-28）：
 - 定价 **$2/$10**（低于 Sonnet 5 标准价 $3/$15）；**cache 读减半（$0.20→$0.10），agentic 任务成本 -20%**
-- Terminal-Bench 4.0 **70.6%**（厂商自报；官方 4.1 榜 63.94%。领先 Haiku 5.5 的 39.2%——复杂 agentic coding 仍是 Sonnet/Opus 首选；榜单当前值见上方统一口径注）；GDPval-AA v2.1 1840；AA 指数 56
+- Terminal-Bench 4.0 **70.6%**（厂商自报；官方 4.1 榜 63.94%。领先 Haiku 5.5 的 39.2%——复杂 agentic coding 仍是 Sonnet/Opus 首选；榜单当前值见上方统一口径注）；GDPval-AA v2.1 1840；AA 指数 **55**（v5.0.1，2026-12-08 live；旧快照 56）
 - 其余规格：1M 上下文；最大输出、知识截止与 Model ID [⚠️ 待补充——素材未提供]
 
 **家族级成本攻势**（同期）：Max/Team 订阅月度 API credits——Max 5x $100 / Max 20x $200 / Team 至 $500（不滚存），等于订阅费全额返还 API 额度（来源：Simon Willison 实测）。
@@ -279,6 +279,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-08 | 校验修复：Sonnet 5.5 AA Intelligence Index 由 56 改为 55（v5.0.1，2026-12-08 live，两处同步） |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明） |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径改为官方 tbench 4.1 榜；Fable 5.2 补官方榜值；场景表与主推表 TB 值同步 |
 | 2026-12-03 | 结构优化：当前型号独立成节并前置于历史模型；修复上下文、长上下文计费与高并发适用边界的跨章节冲突；明确 Fable 上代同价指代，未新增外部事实；核心限制移除价格项，访问限制移至当前主推模型，不适用表原因改为指向权威章节 |
@@ -287,6 +288,11 @@
 | 2026-11-11 | 补研（knowledge-verification-2026-11-11 B 组）：Fable 5.2 官方发布细节入库（发布日、官方 TB-Science/HLE 口径、快 30%、预发布成果），定价由 AA 口径升为官方公布（AA+媒体双源）；新增 Mythos 5.2 同期限制访问模型；anthropic.com 发布页 404、System Card 待补 |
 | 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：补记 Fable 5.2 并切为最高能力档（AA 口径，官方发布页未直取、细节待补研），Fable 5.1 移入历史；TB 4.1 已发布注记（榜单数值待复核）；竞品对比注 AA 座次残留改指向 benchmark 全库统一口径；Changelog 折叠最早 2 条 |
 | 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：AA Intelligence Index 刷新（Opus 5.5 58→59，全文 4 处同步，标查询日期）；**TB 4.0 定为统一对比口径**——跨模型对比取 tbench.ai 榜单值，厂商自报值仅单产品宣传，TB 2.x 时代模型（Opus 4.7/4.8）不追溯更新 |
+<details>
+<summary>历史记录（2026-11-03 及更早）</summary>
+
+| 日期 | 变更内容 |
+|------|-------|
 | 2026-11-03 | 校验修复（knowledge-verification-2026-11-03）：Opus 5.5「AA 当前独立榜第一」改为带版本/日期的历史口径（v5，2026-10 登顶；10-28 起 Gemini 4 Carbon 接棒），共 5 处同步；Carbon 分数价格未预填 |
 | 2026-10-19 | 校验修复（knowledge-verification-2026-10-19）：定价表 cache 价格回填（官方定价页核实）——Fable 5.1 write $12.50 / read $0.25、Opus 5.5 write $5 / read $0.20、Sonnet 5.5 write $2.50；补注 Opus 5.5 fast mode（2.5× 速度、2× 定价） |
 | 2026-10-19 | 历史世代瘦身（用户确认无存量客户使用 Opus 4.x / Sonnet 4.6）：Opus 5 86→6 行、Fable 5 31→5 行、Mythos 5 27→8 行、Opus 4.7/4.8 合并为历史表、Sonnet 5 48→5 行、Sonnet 4.6 与 Haiku 4.5 小节删除；定价表只保留当前 5 款在售型号；删除 Fable 5 / Opus 4.8 时期两节跨厂商对比；核心能力/限制/适用场景表全部改为当前世代口径；保留 tokenizer ×1.0–1.35 等不随版本失效的认知 |
@@ -295,6 +301,8 @@
 | 2026-06-15 | 合并 ai-native-expert 素材：Fable 5 新增「days-long 自主执行」和「主动自验证（Proactive Self-Verification）」详细行为描述（来自官方 Prompting Guide）；补充并行子 Agent 委托能力 |
 | 2026-06-14 | 新增 Claude Fable 5（2026.06.09）与 Claude Mythos 5 完整信息：定价 $10/$50、Mythos-class 架构、自动降级机制、SWE-Bench Pro 80.3%、关键 benchmarks；更新 Haiku 为 4.5；定价表补全 Prompt Caching；更新竞品对比 |
 | 2026-06-03 | 合并 ai-native-expert 素材：新增 Agentic 基准（Online-Mind2Web 84%）、Legal Agent Benchmark、Tool calling 改进、Messages API 系统条目、42 天迭代策略分析 |
+
+</details>
 
 <details>
 <summary>历史早期记录（2026-05 建档阶段）</summary>

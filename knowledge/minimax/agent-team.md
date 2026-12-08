@@ -5,6 +5,8 @@
 > 产品类别: Agent 协作系统
 > 状态: Published
 
+> ⚠️ 素材截止：2026-05-29，含未填充项。产品形态、定价与模型版本可能已有更新，使用前请验证。
+
 <!-- SUMMARY_START -->
 **定位**: 桌面端多 Agent 协作系统（Mavis = MiniMax as a Jarvis），通过 Leader–Worker–Verifier 三角制衡 + Team Engine 确定性状态机，将长程复杂任务拆分为可并行、可验收、可恢复的执行流水线
 **适用**: 长程复杂任务（跨文件开发、多源研究、办公文档流水线）、IM 异步场景、需要角色分工和质量门禁的 Agent 工作流

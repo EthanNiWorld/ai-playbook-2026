@@ -4,6 +4,8 @@
 > 领域: AI Engineering
 > 状态: Published
 
+> ⚠️ 素材截止：2026-07-30，含未填充项。算法生态与样本厂商迭代快，使用前请验证。
+
 <!-- SUMMARY_START -->
 **一句话说明**: RL 算法选择 = f(rollout 成本, 任务时程)——rollout 便宜 + 短时程用 GRPO，rollout 昂贵 + 长时程必须回归学习型价值函数（critic-based PPO）
 **核心价值**: 以 GLM-5.2 长程 Agentic RL 从 GRPO 切换回 critic-based PPO 为开源可验证样本，给出后训练 RL 算法的任务相关选型框架

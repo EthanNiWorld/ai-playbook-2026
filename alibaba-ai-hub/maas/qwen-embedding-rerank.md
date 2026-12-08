@@ -1,6 +1,6 @@
 # Qwen 向量与重排序（Embedding & Rerank）
 
-> 最后更新: 2026-12-04
+> 最后更新: 2026-12-08
 > 所属厂商: 阿里云（通义实验室）
 > 产品类别: MaaS
 > 状态: Published
@@ -108,6 +108,7 @@
 - qwen3.7-text-rerank 模型信息: https://help.aliyun.com/zh/model-studio/qwen3-7-text-rerank
 - 向量化（Embedding）API 与选型: https://help.aliyun.com/zh/model-studio/embedding
 - 重排序（Rerank）API: https://help.aliyun.com/zh/model-studio/rerank
+- 实测记录: [qwen3-vl-embedding 新加坡节点可用性探测（2026-11-19）](maas-solution-and-api-sample/test_qwen3_vl_embedding_probe_results_20261119.md) — 本文档未覆盖的多模态向量模型，原生 multimodal-embedding 与 OpenAI 兼容 embeddings 双端点连通性结论
 
 ## Changelog
 | 日期 | 变更内容 |
@@ -115,3 +116,4 @@
 | 2026-09-20 | 移除定价表备注列「免费额度」信息（用户规范：材料不再考虑免费额度） |
 | 2026-09-17 | 校验修复（knowledge-verification-2026-09-17）：embedding-flash 与 text-rerank 上线时间回填 2026-09-01（百炼上新页）；新增"国际站 USD 定价页未收录 qwen3.7-text-* 全系"显式标注；旗舰 embedding 上线时间仍待补充 |
 | 2026-12-04 | 校验修复：旗舰向量模型上线时间回填（百炼上新页，北京节点）；USD 定价上架状态本轮未能核实 |
+| 2026-12-08 | 索引补录：参考资料新增 qwen3-vl-embedding 新加坡可用性探测报告链接（多模态向量线实测证据，与本文档「不适用」口径对应），内容无改动 |

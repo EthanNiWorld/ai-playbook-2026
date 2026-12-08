@@ -7,7 +7,7 @@
 <!-- SUMMARY_START -->
 **一句话说明**: 生成模型的能力上限由训练数据的质量密度决定而非数量；当领域内不存在可蒸馏的开源 SOTA 时，自建高质量数据管线是唯一路径
 **核心价值**: 解释 Seedance 2.0 "坐拥抖音却不用 UGC 数据"的反直觉决策，提供"闭源领先、开源缺位"赛道的可迁移判断框架
-**相关产品**: [Seedance 系列](../bytedance/seedance-series.md), [万相](../../alibaba-ai-hub/maas/wan.md)
+**相关产品**: [Seedance 系列](../bytedance/seedance-series.md), [HappyWan](../../alibaba-ai-hub/maas/happywan.md)（Wan + HappyHorse 合并后新一代）, [万相 Wan3.0（已进入退役流程）](../../alibaba-ai-hub/maas/wan-tobe-retired.md)
 <!-- SUMMARY_END -->
 
 ## 是什么

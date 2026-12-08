@@ -1,6 +1,6 @@
 # Meta Muse 系列
 
-> 最后更新: 2026-11-11
+> 最后更新: 2026-12-08
 > 所属厂商: Meta
 > 产品类别: MaaS
 > 状态: Published
@@ -18,9 +18,9 @@
 
 | 模型 | 定位 | 上下文 | 特点 | 推出时间 |
 |------|------|--------|------|----------|
-| **Muse Wonder Full** 🚩 | 旗舰（Muse Code 独占） | 1M | AA v5.0.1 = 50（#22/119）；v4.3 发布时 56；不按 token 计价、无公开 API；文本/图像/音频/视频输入 | 2026.10.12 |
-| **Muse Wonder** | API 主力 | 1M | AA v5.0.1 = 44（v4.3 发布时 52）；$4/$20、缓存 $0.20；$6.95/task（v5.0.1）；四模态输入 | 2026.10.12 |
-| **Muse Ember** | 性价比轻量 | 1M | AA v5.0.1 = 36（xhigh 34）；$0.10/$0.50、缓存 $0.004（96% 折扣）；$0.14/task 为 ≥36 分档最便宜；455 tok/s、3.1 min/task；文本+图像输入 | 2026.11.09 |
+| **Muse Wonder Full** 🚩 | 旗舰（Muse Code 独占） | 1M | AA v5.0.1 = 50（#22/119）；v4.3 发布时 56；不按 token 计价、无公开 API；文本/图像/音频/视频输入；TB 4.1 榜无独立条目（见 Wonder 行） | 2026.10.12 |
+| **Muse Wonder** | API 主力 | 1M | AA v5.0.1 = 44（v4.3 发布时 52）；TB 4.1 **46.97%**（Muse Code·xhigh）；$4/$20、缓存 $0.20；$6.95/task（v5.0.1）；四模态输入 | 2026.10.12 |
+| **Muse Ember** | 性价比轻量 | 1M | AA v5.0.1 = 36（xhigh 34）；TB 4.1 **30.61%**（Muse Code·xhigh）；$0.10/$0.50、缓存 $0.004（96% 折扣）；$0.14/task 为 ≥36 分档最便宜；455 tok/s、3.1 min/task；文本+图像输入 | 2026.11.09 |
 
 > 📌 **历史模型**：Muse Spark 1.3（max，AA v4.3 = 48，$1.25/$4.25、缓存 $0.15，$1.60/task）——仍可调用，但已被 Wonder 系列取代（发布间隔仅约 6 周），不建议新项目选用。
 > 📌 **观察项**：Muse Spark Open——AA Endpoint Accuracy Index v1.1（2026-11-09）新增覆盖该型号，疑似 Spark 开放权重变体，规格/许可证未直取 [⚠️ 待验证]。
@@ -34,7 +34,8 @@
 - 场景：Agent 知识工作、科学推理、Agentic 编码（Muse Code 内）
 - 特点：
   - AA v5.0.1 = 50（#22/119，2026-11-11 查询）；v4.3 发布时 = 56，十项评测全面超越 Spark 1.3（+8 分）
-  - v4.3 口径六项评测进前三：CritPt 33%（#1）、GDP.pdf 33%（#1）、GDPval-AA v2.1 1857 Elo（#2）、AA-Briefcase 1729 Elo（#3）、AutomationBench-AA 71%（#3）、SciCode 63%（#3）；Terminal-Bench 4.0 33%→57%（+24 分，最大涨幅）
+  - v4.3 口径六项评测进前三：CritPt 33%（#1）、GDP.pdf 33%（#1）、GDPval-AA v2.1 1857 Elo（#2）、AA-Briefcase 1729 Elo（#3）、AutomationBench-AA 71%（#3）、SciCode 63%（#3）；Terminal-Bench 4.0 33%→57%（+24 分，最大涨幅；发布时口径）
+  - **TB 4.1 官方榜**：Wonder 条目 **46.97%**（Muse Code·xhigh，榜内约 #27），Wonder Full 无独立条目；4.0 的 57% 为旧版难度，不得与 4.1 混比
   - 幻觉率 33%→23%，为 AA ≥45 分档第二低（仅次于 Gemini 4 Argon high 15%）
   - Muse Code 内 Coding Agents Index = 68（max），与 Claude Code + Sonnet 5.5（max，68）持平
 - 定价：**不按 token 计价**，仅 Muse Code 用户可用，无公开 API（AA 2026-11-11 查询仍显示 No publicly available API），无 Cost per Task 数据
@@ -48,7 +49,7 @@
 - 场景：Meta 第一方 API 的 Agent 主力档
 - 特点：
   - AA v5.0.1 = 44、$6.95/task（2026-11-09 文章口径）；v4.3 发布时 = 52、$4.52/task（10-12 文章口径）
-  - v4.3 口径：TB 4.0 33%→52%、AutomationBench-AA 58%→68%；AA-Omniscience 25、幻觉率 27%（≥45 分档第三低，v4.3 时期口径）
+  - v4.3 口径：TB 4.0 33%→52%、AutomationBench-AA 58%→68%（均为发布时口径）；**TB 4.1 官方榜 46.97%**（Muse Code·xhigh）；AA-Omniscience 25、幻觉率 27%（≥45 分档第三低，v4.3 时期口径）
   - 输出 token 效率改善：~54k output/task（较 Spark 1.3 的 60k 降 ~10%）；但输入用量高（7.69M/task，较 Spark +28%），输入成本占 task 成本 76%
   - Muse Code 内 Coding Agents Index = 63（max）
 - 定价：$4 输入 / $20 输出 / $0.20 缓存命中（每百万 tokens）；与 Claude Opus 5.5 同价，为 Sonnet 5.5 / Gemini 4 Argon / GPT-6.1 Sol（$2/$10）的 2 倍
@@ -63,7 +64,7 @@
 - 特点：
   - AA v5.0.1 = 36（max）/ 34（xhigh，$0.12/task）；**$0.14/task 为 ≥36 分档最便宜**：同分的 Claude Haiku 5.5（max）$0.41（约 3 倍）；较 DeepSeek V4.1 Flash 1017（33，$0.60）、GLM-5.3-Flash（28，$0.58）便宜约 4 倍
   - 与 Haiku 5.5 / GPT-6 Luna 输入输出同价，但缓存命中便宜 60%，输出 token 用量约为 Haiku 的 1/3
-  - AutomationBench-AA 68.1%（与 Wonder max、GPT-6 Astra 持平）；TB 4.0 40.9%（胜 Haiku 32.8%）、FrontierCode 2.0 27.2%（负 Haiku 34.9%）、GDP.pdf 22.8%（胜 Haiku 20.8%）、AA-Briefcase 1521 Elo（负 Haiku 1574）
+  - AutomationBench-AA 68.1%（与 Wonder max、GPT-6 Astra 持平）；**TB 4.1 官方榜 30.61%**（Muse Code·xhigh；发布时 TB 4.0 40.9% 为旧版难度，不可混比）、FrontierCode 2.0 27.2%（负 Haiku 34.9%）、GDP.pdf 22.8%（胜 Haiku 20.8%）、AA-Briefcase 1521 Elo（负 Haiku 1574）
   - Muse Code 内 Coding Agents Index = 46（max），领先 Claude Code + Haiku 5.5（37）与 Codex + GPT-6 Luna（31）
   - 性能：455 tok/s、TTFA 4.69s、3.1 min/task（同档中位 7.6 min）
   - 知识弱但极少幻觉：AA-Omniscience 准确率 21.1%（同档最低），主因拒答 64% 的问题；幻觉率 17.4%（Haiku 的一半）
@@ -152,4 +153,5 @@ Muse Code 是 Meta 官方编码 Agent 产品，Wonder Full 仅在其内可用；
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-11-11 | 创建：AA 两篇文章 + 两模型页提炼（Wonder Full / Wonder / Ember / Spark 1.3 + Muse Code 生态）；标注 v4.3→v5.0.1 重校准口径；官方博客未直取、无公开论文素材故省略论文章节 |
+| 2026-12-08 | 校验修复：主推表与 Wonder/Ember 专章补 TB 4.1（Wonder 46.97% / Ember 30.61% / Wonder Full 无独立条目）；v4.0 分数标为发布时口径 |
+| 2026-11-11 | 创建：AA 两篇文章 + 两模型页提炼（Wonder Full / Wonder / Ember / Spark 1.3 + Muse Code 生态）；标注 v4.3→v5.0.1 重校准口径；官方博客未直取、 无公开论文素材故省略论文章节 |

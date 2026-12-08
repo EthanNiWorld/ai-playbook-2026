@@ -1,6 +1,6 @@
 # AI Agent Benchmark 三维度评估框架
 
-> 最后更新: 2026-12-03
+> 最后更新: 2026-12-08
 > 领域: AI Engineering / AI Coding
 > 状态: Published
 
@@ -197,9 +197,28 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 
 > 注：HLE 分数受测试条件影响（是否带工具、harness 配置、Full / Verified / Diamond 子集）。AA Intelligence Index v5.0 已纳入 HLE-Diamond；上代 HLE 分数（Opus 4.8 57.9% 等）见下方存档，不与本表混排。
 >
-> **AA Intelligence Index 当前座次（全库统一引用口径）**：**Claude Fable 5.2 65（v5.0.1，#1/746，2026-11-09 收录 / 11-11 查询）** / Gemini 4 Carbon **60** / Claude Opus 5.5 **59** / GPT-6 Astra **57** / GPT-6.1 Sol **55** / Kimi K3.1 Pro **46**（以上为 2026-11-08 v5.0 首页 live 值）/ Qwen3.8 Max **34**（v5.0.1，2026-11-20 查询）。⚠️ Fable 5.2 收录后榜首易主，其余总分是否再校准待下轮全量复核；AA 指数随新模型发布重校准（发布时口径与 live 值常差 1–4 分），各模型文档引用时必须注明版本与查询日期。
+> **AA Intelligence Index 当前座次（全库统一引用口径，v5.0.1，2026-12-08 live 查询）**：
 >
-> **Gemini 4 世代补充（2026-11-19 快照，v5.0.1，经 valyu 转述、AA 官网未直取）**：Fable 5.2 65 / GPT-6.2 Astra 62 / Gemini 4 Neon 61（xhigh；high 60）/ Gemini 4 Carbon 60（high）/ Gemini 4 Hydrogen 54（xhigh；high 51）/ Gemini 4 Argon 50（high）。
+> | 模型 | AA 指数 | 模型 | AA 指数 |
+> |------|:---:|------|:---:|
+> | Claude Fable 5.2 Max | **65**（#1） | Meta Muse Wonder Full | 50 |
+> | GPT-6.2 Astra Max | **62** | MiniMax-M4 | 47 |
+> | Gemini 4 Neon Xhigh | **62**（并列第二） | Kimi K3.1 Pro | 47 |
+> | Gemini 4 Carbon High | 60 | Meta Muse Wonder | 44 |
+> | Claude Opus 5.5 | 59 | Qwen4 Max | 43 |
+> | GPT-6.2 Sol | 57 | GLM-5.4 Max | 42 |
+> | Claude Sonnet 5.5 | 55 | Step 5 | 40 |
+> | Gemini 4 Hydrogen Xhigh | 54 | Claude Haiku 5.5 | 37 |
+> | GPT-6.1 Terra | 51 | Meta Muse Ember | 36 |
+> | Gemini 4 Argon High | 51 | Tencent Hy4 | 35 |
+> | Ling 3.2 Flash | 33 | MiMo-V2.6-Flash | 27 |
+> | DeepSeek V4.1 Flash 1017 | 32 | Qwen4 35B A3B Xhigh | 25 |
+> | MiMo-V2.6-Pro | 30 | Hy4 Flash | 24 |
+> | Ling-3.2-air | 23 | DeepSeek V4 Pro 0813 | 23 |
+>
+> ⚠️ **版本警告**：AA 指数逐版本重校准（v4.3.2 → v5.0 → v5.0.1），跨版本分数不可比。旧口径（2026-11-08 v5.0 首页 live：Astra 57 / Sol 55 / K3.1 Pro 46 / MiMo 38）已全部过期，以本表为准。各模型文档只保留「本模型分 + 版本 + 查询日」，全榜座次仅在本文件维护（见瘦身约定）。
+>
+> 历史快照：2026-11-19 经 valyu 转述的 Gemini 4 世代值（Neon 61 / Argon 50）已被本次 live 值取代（Neon 62 / Argon 51），原文不再保留。
 
 **知识工作力**：
 
@@ -311,7 +330,8 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-03 | 合并：Gemini 4 世代复核素材（inbox 20261203）- 新增核心洞察 4（延迟指标区分首声 / 首义，Gemini 4 Live 实例）；TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式；AA 统一座次补 Gemini 4 世代快照（经 valyu 转述）；HLE 表补 Gemini 4 Neon
+| 2026-12-08 | 校验修复：AA 统一座次整段重刷为 2026-12-08 live 快照（28 个模型，含 Neon 62 / Astra 62 / Sonnet 55 / K3.1 Pro 47 / GLM-5.4 42 / Qwen4 35B A3B 25）；删除 2026-11-19 valyu 转述段（已被 live 值取代）；新增版本警告与「各模型文档只留本模型分」的瘦身约定 |
+| 2026-12-03 | 合并：Gemini 4 世代复核素材（inbox 20261203）- 新增核心洞察 4（延迟指标区分首声 / 首义，Gemini 4 Live 实例）；TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式；AA 统一座次补 Gemini 4 世代快照（经 valyu 转述）；HLE 表补 Gemini 4 Neon |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像；其中 10 条经官方 4.1 发布说明交叉核对）；操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值；移除 Gemini 4 Neon 例外条款 |
 | 2026-11-24 | 校验修复：Qwen3.8 Max 的 AA Intelligence Index 由旧 v5.0 的 45 统一为 v5.0.1 的 34，与 qwen.md 主文档对齐 |
 | 2026-11-20 | 口径修订：TB 4.0 之前上市的老模型一律改引 TB 4.0（官方 tbench 榜单已收录旧代际实测），新增「旧代际模型 TB 4.0 座次表」；仍无 4.0 数据的模型写「未公布」，禁用旧版分数顶替；存档表移除 TB 旧版列。数据源为官方榜单 + Vals AI 镜像（AA 页本机超时未直取） |

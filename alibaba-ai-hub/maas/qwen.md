@@ -1,20 +1,21 @@
 # 通义千问 (Qwen)
 
-> 最后更新: 2026-12-04
+> 最后更新: 2026-12-08
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 
 **定位**: 阿里云自研大语言模型系列，覆盖文本/代码/多模态，开源+商业双轨并行
-**当前主推**: Qwen4-Max 🚩（旗舰，文本+图像+视频，2026-11-16 GA）/ Qwen3.8-27B（开源 Dense 视觉语言，GUI/视觉场景）/ Qwen3.8-Flash（新架构轻量快速，2026-08-26）
+**当前主推**: Qwen4-Max 🚩（旗舰，文本+图像+视频，2026-11-16 GA）/ Qwen4-35B-A3B（开源 MoE 档，1M 上下文，2026-12-04 新加坡上架）/ Qwen3.8-27B（开源 Dense 视觉语言，GUI/视觉场景）/ Qwen3.8-Flash（新架构轻量快速，2026-08-26）
 **适用**: 企业级AI应用开发、智能对话、代码生成、多模态理解、长时间自主 Agent
 
 ## 当前主推模型
 
-> 数据来源：[百炼模型广场](https://help.aliyun.com/zh/model-studio/models)，2026-07-25 核实；Qwen3.8-Flash 行据 qwen.ai 官方博客 + 千问AI平台模型页（2026-08-26/09-02）；Qwen4-Max 行据 help.aliyun.com 官方模型文档 + 国际站定价页（2026-11-20 抓取）与 2026-11-16 API 实测
+> 数据来源：[百炼模型广场](https://help.aliyun.com/zh/model-studio/models)，2026-07-25 核实；Qwen3.8-Flash 行据 qwen.ai 官方博客 + 千问AI平台模型页（2026-08-26/09-02）；Qwen4-Max 行据 help.aliyun.com 官方模型文档 + 国际站定价页（2026-11-20 抓取）与 2026-11-16 API 实测；Qwen4-35B-A3B 行据 QwenCloud 模型目录 `ListModelSeries`（`modelRegion=ap-southeast-1`，2026-12-08 查询）
 
 | 模型 | 定位 | 上下文 | 特点 |
 |------|------|--------|------|
 | **Qwen4-Max** 🚩 | 旗舰（文本+图像+视频） | **1M tokens** | 2.4T MoE / 71B 激活 + 328B N-gram Embedding；Next 架构旗舰首发；取代 Qwen3.8-Max（2026-11-16 GA）；任务级成本较上代降约 60%，详见下方小节 |
+| **Qwen4-35B-A3B** | 开源 MoE 档（Qwen4-Open-Source 组） | **1M tokens**（输入 991,808 / 输出 131,072 / 思考预算 262,144） | 2026-12-04 上架新加坡；文本+图像+视频输入，支持缓存 / FC / 结构化输出 / 联网搜索；AA Intelligence Index 25（xhigh）；Qwen4 代首款小尺寸上架，详见下方小节 |
 | **Qwen3.8-27B** | 开源 Dense 视觉语言（GUI/视觉场景） | **262K tokens** | 27B Dense 原生视觉语言模型（2026-08-17 上线）；编程+办公端到端；百炼 CN 专属/国际站 BJ/SG 三端点可用，**混合思考可关闭**（实测）；销售指南 0930 起以本款替代 Qwen3.7-Plus |
 | **Qwen3.8-Flash** | 轻量快速（新架构） | **1M tokens** | 下一代（Next）架构首发载体：125B MoE / 6B 激活 + 51B N-gram Embedding，原生图/视频输入，OpenAI + Anthropic 双协议兼容，训练成本仅上代 Plus 的 1/9；取代 Qwen3.7-Flash [来源: qwen.ai 官方博客 + qianwenai.com，2026-08-26] |
 
@@ -31,7 +32,7 @@
 - **工具与协议**：FC（含并行）/ 联网搜索 / 前缀补全 / JSON Object+Schema / 思维链摘要与加密 / 显式（TTL 5m/1h）+隐式缓存；OpenAI Chat Completions + Responses / Anthropic Messages / DashScope 四协议
 - **联网搜索**（2026-11-18 实测）：兼容模式 `extra_body={"enable_search": True, "search_options": {"forced_search"/"enable_citation"/"enable_source": True}, "thinking_budget": 1024}`（budget 与 effort 互斥；限思考防长考超时）；原生 DashScope 走 **multimodal-generation** 路径（text-generation 报 url error），`search_info` 须 `enable_source=True` 才返回；workspace 专属域名仅支持 compatible-mode。脚本：`maas-solution-and-api-sample/test_qwen4_max_web_search.py`
 - **限流**：TPM 5M（3.8-Max 为 2M）[来源: qianwenai.com/models/qwen4-max]
-- **开源**：**本体闭源**（AA 确认权重未开放）；官方称 Qwen4 系列小尺寸模型将陆续开源（时间/型号未公布）——vs 3.8 代有 Max 级开源版 a95b，**私有化客户短期无 Qwen4 旗舰选项**，关键销售差异
+- **开源**：**本体闭源**（AA 确认权重未开放）；Qwen4 代的小尺寸开源由 **Qwen4-35B-A3B**（2026-12-04 新加坡上架，见下方小节）承接——vs 3.8 代有 Max 级开源版 a95b，**私有化旗舰短期无 Qwen4 选项**，关键销售差异
 - **入口**：百炼/QwenCloud API、Qwen Studio、QwenWork、Qoder
 - **定价**：见下方「定价（API）」章节
 - **场景**：办公生产力、创意创作、软件开发、科学研究；官方案例覆盖 Blender 3D 建模、Unity/Unreal 游戏开发、汽车产线规划与零件加工编程（单工件编程人工投入约 475 分钟→24 分钟）、金融投研、法律尽调、危重症临床辅助
@@ -54,7 +55,7 @@
 
 | 口径 | Qwen4-Max | Qwen3.8-Max | 说明 |
 |------|-----------|-------------|------|
-| Terminal-Bench 4.1（官方 4.1 榜） | **45.15**（mini-swe-agent·xhigh；官方博客自报 TB 4.0 48.5，Vals 48.48） | **26.97**（Claude Code·max） | 同榜：Fable 5.2 65.76 / Opus 5.5 65.76 / Gemini 4 Carbon 64.55 / GPT-6.2 Astra 62.12 / Kimi K3.1 Pro 59.70 / Hy4 37.88（各自 harness 不同，不与厂商自报值并列）；xhigh/high 档 token 消耗 -48%/-49%（每次尝试 289K→151K）；3.8-Max 的 Vals 独立 harness 34.34% 为旁证 |
+| Terminal-Bench 4.1（官方 4.1 榜） | **45.15**（mini-swe-agent·xhigh；官方博客自报 TB 4.0 48.5，Vals 48.48） | **26.97**（Claude Code·max） | 同榜对照见 [Benchmark 文档](../../knowledge/ai-general-notes/benchmark-coding-agentic.md)（2026-12-08 快照；各自 harness 不同，不与厂商自报值并列）；xhigh/high 档 token 消耗 -48%/-49%（每次尝试 289K→151K）；3.8-Max 的 Vals 独立 harness 34.34% 为旁证 |
 | FrontierCode 2.0（Cognition） | **26%** | — | 持平 Kimi K3.1 Pro，低于腾讯 Hy4 31% |
 | ProgramBench（黑盒软件复刻） | **31.5** | — | Opus 5.5 为 65.0，属于公开短板项 |
 | Agents' Last Exam v1.1 | **46.7** | — | 较上代 +18.8，官方对比组最佳 |
@@ -87,6 +88,19 @@
 - Batch 节点边界：2026-11-20 官方模型文档显示华北2（北京）支持批量推理，新加坡/美国/德国/日本/香港不支持；与定价页北京 Batch File 价格一致，早前文档矛盾已解除
 - 绝对智能非第一梯队（AA 43 vs Fable 5.2 65），最难科研/推理任务勿过度承诺；Work360 为自建基准
 
+### Qwen4-35B-A3B（开源档首款，2026-12-04 上架）
+
+- **模型**：Qwen4-35B-A3B（Model ID: `qwen4-35b-a3b`），百炼模型目录中归入 **Qwen4-Open-Source** 组，为 Qwen4 代首款小尺寸上架型号
+- **时间**：**2026-12-04** 上架新加坡节点（本文档 2026-12-08 查询确认）；中国内地节点是否同步上架 `[⚠️ 待补充]`（中国站模型大全折叠区未展开）
+- **上下文**：**1M tokens**（平台规格 MaxInput 991,808 / MaxOutput 131,072 / 思考预算 262,144）
+- **模态与能力**：输入文本 + 图像 + 视频，输出文本；支持前缀/显式缓存、FC、结构化输出、联网搜索
+- **定位**：系列内最低成本档（输入价 $0.06/1M），介于 Qwen3.8-Flash（$0.15）与轻量开源需求之间；AA Intelligence Index **25**（xhigh）——低于 3.8-Flash，适合成本优先的批量与 Agent 附属任务，不建议作为复杂推理主力
+- **权重与许可证**：分组名为 Qwen4-Open-Source，但权重发布渠道、许可证与商用门槛本轮未核实 `[⚠️ 待补充]`（阿里云模型目录仅反映 API 在售）
+- **定价**：输入 $0.06/1M（其他计费项见下方「定价（API）」章节）
+
+<details>
+<summary>存量代际详情（Qwen3.8-Max / A95B 开源版，已被 Qwen4 取代）</summary>
+
 ### Qwen3.8-Max（上代旗舰，存量，已被 Qwen4-Max 取代）
 
 > 📌 2026-11-16 被 Qwen4-Max 取代，API 仍可调用（含 `qwen3.8-max-0902` 快照，同价），仅建议存量项目使用；新项目旗舰场景选 Qwen4-Max。
@@ -115,14 +129,16 @@
 - **架构要点**：2.4T 总参 / 95B 激活，92 层；512 experts（每 token 10 routed + 1 shared，激活约 2.1%）；GDN : Gated Attention = 3:1 混合注意力 + MTP 多步训练——**Next 架构的直接前身**；原生 262K 上下文可扩展 ~1M（1M 为 API 托管版默认配置）；213 个 safetensors 分片须全量加载 VRAM，自部署门槛极高（vLLM / SGLang / TokenSpeed）[来源: mindstudio.ai 解析 + NVIDIA NeMo 模型页]
 - **与 API 版（3.8-Max）差异**：无视觉输入、无内置工具、上下文原生 262K
 - **思考模式（百炼实测 2026-08-27）**：百炼端点 `enable_thinking` 仅接受 True、`/no_think` 无效 → **托管版无法关闭思考**（与官方"混合思考"文档分类不符，以实测为准；自部署不受此限）；曲线方案 `thinking_budget` 设极小值（budget=1 思考仅约 3 字符）；`reasoning_effort` 实测有效但官方支持列表未列 a95b，与 budget **互斥**（同时设置报错）
-- **实测脚本与数据**：`maas-solution-and-api-sample/test_qwen38_a95b_thinking_switch.py` + 同名 `_results_20260827.md`（含闭源版 effort↔budget 互转映射规则与 10 用例完整数据）
+- **实测脚本与数据**：`maas-solution-and-api-sample/test_qwen38_a95b_thinking_switch.py` + [test_qwen38_a95b_thinking_switch_results_20260827.md](maas-solution-and-api-sample/test_qwen38_a95b_thinking_switch_results_20260827.md)（含闭源版 effort↔budget 互转映射规则与 10 用例完整数据）
 - **迭代意义**：Max 级开源被视为生态策略转向——开源建壁垒，API 版以视觉/内置工具/1M 上下文增值；至 Qwen4 代旗舰回归闭源，**私有化旗舰短期仅此一款可选**
+
+</details>
 
 ### Qwen3.8-27B 开源 Dense 版（当前主推，2026-08-17 上线）
 
 - **定位**：27B Dense 原生视觉语言模型，相较 3.6-27B 重点提升文本/视觉模态下的编程与办公端到端能力；百炼 CN 专属 / 国际站 BJ / SG 三端点实测可用（2026-08-27）
 - **思考模式（实测，10 用例三端点交叉验证）**：**真混合思考，可关闭**——`enable_thinking=False` 完全生效（思考 0 字符，三端点一致，与官方文档分类一致），`reasoning_effort=none` 等价关闭；默认开启思考；`thinking_budget` / `reasoning_effort` 均有效且互斥（同时设置报错）；`/no_think` 软开关不能完全关闭，有硬开关后无实用价值
-- **实测脚本与数据**：`maas-solution-and-api-sample/test_qwen38_27b_thinking_switch.py` + 同名 `_results_20260827.md`（含 Qwen3.8 系列思考模式横向对比表）
+- **实测脚本与数据**：`maas-solution-and-api-sample/test_qwen38_27b_thinking_switch.py` + [test_qwen38_27b_thinking_switch_results_20260827.md](maas-solution-and-api-sample/test_qwen38_27b_thinking_switch_results_20260827.md)（含 Qwen3.8 系列思考模式横向对比表）
 
 ### Qwen3.8-Flash / Qwen3.8-Flash-Next（2026-08-26 发布）
 
@@ -155,7 +171,7 @@
 | 架构 | 3.8-Max/a95b 首用 GDN 混合注意力 → 3.8-Flash-Next 补齐 QSA + Gated Residual + N-gram Embedding + Muon（Next 架构四件套）→ Qwen4-Max 旗舰尺度兑现 | "开源预览先行、旗舰随后"打法延续（Qwen3-Next → 3.5/3.8 → Flash-Next → Qwen4）；容量与计算解耦（N-gram 查表）是核心降本路线 |
 | 效率与成本 | 激活 95B→71B（总参维持 2.4T）、token 效率提升、Flash 训练成本仅 3.7-Plus 的 1/9 | 任务级降本有架构内禀基础非纯补贴；缓存地板价（Qwen4-Max 命中价=输入价 5%）定向补贴 agentic 高前缀复用流量、锁定百炼生态 |
 | 档位分工 | 3.7 代 Max/Plus/Flash 三档 → 3.8 代 Plus 退出主推、由开源 27B Dense 承接 GUI/视觉 → Qwen4 代 Max 补齐视频、通用多模态不再分流 | Plus 档被"开源 Dense + 轻量 MoE"夹击取代；旗舰向全模态 + 长程 Agent 收敛 |
-| 开源策略 | 3.8 代首次 Max 级开源（a95b）→ Qwen4 本体闭源、小尺寸将陆续开源（时间/型号未公布） | 开源建生态壁垒、API 以全模态/内置工具/1M 上下文增值；私有化旗舰短期仅 a95b，关键销售差异 |
+| 开源策略 | 3.8 代首次 Max 级开源（a95b）→ Qwen4 本体闭源、小尺寸由 Qwen4-35B-A3B 承接（2026-12-04） | 开源建生态壁垒、API 以全模态/内置工具/1M 上下文增值；私有化旗舰短期仅 a95b，关键销售差异 |
 | 能力范式 | 文本/代码 → 多模态理解 → 长程自主 Agent + Live Delivery 迭代交付 | 交付物从文本转向专业软件工件；qwen4 起 max_tokens 语义变更（限思考+回答总量）是旧项目迁移主要坑 |
 
 ## 核心能力与限制
@@ -170,13 +186,13 @@
 | **多模态智能体** | Qwen3.8-27B 承接 GUI/视觉场景，Qwen4-Max 承接通用多模态（文本+图像+视频）；Qwen3.8-Flash 支持文本、图像与视频输入 |
 | **数学与复杂推理** | 当前主推 Qwen4-Max；上代基准锚点见存量模型小节 |
 | **多语言** | 覆盖 55 种语言，支持多语言创作与翻译 |
-| **开源生态** | Qwen3.8-2.4T-A95B、Qwen3.8-27B 与 Qwen3.8-Flash-Next 覆盖旗舰、Dense 视觉与轻量架构预览；Qwen4-Max 本体闭源，小尺寸模型将陆续开源（时间/型号未公布） |
+| **开源生态** | Qwen3.8-2.4T-A95B、Qwen3.8-27B 与 Qwen3.8-Flash-Next 覆盖旗舰、Dense 视觉与轻量架构预览；Qwen4-35B-A3B 为 Qwen4 代开源档首款上架型号；Qwen4-Max 本体闭源 |
 
 ### 核心限制
 
 | 限制项 | 具体值 | 说明 |
 |--------|--------|------|
-| Qwen4-Max 开源 | 本体闭源 | 小尺寸模型将陆续开源（未公布）；私有化旗舰需求短期无 Qwen4 选项 |
+| Qwen4-Max 开源 | 本体闭源 | Qwen4 代开源由 35B-A3B 承接；私有化旗舰需求短期无 Qwen4 选项 |
 | Qwen4-Max Batch | 仅北京支持 | 2026-11-20 官方模型文档与定价页口径一致；新加坡不支持 Batch File |
 | Qwen4-Max max_tokens 语义 | 限制思考+回答总量 | 自 qwen4 代起变更，旧模型迁移须调整上限与思考回传逻辑 |
 | Qwen3.8-Max 视频输入 | 待确认（存量） | 文本与图像输入已实测，不应承诺视频能力；视频需求改选 Qwen4-Max |
@@ -194,6 +210,7 @@
 | GUI/视觉 Agent / 视觉编码 / 编程办公性价比 | **3.8-27B** | 27B Dense 原生视觉语言，可关思考（实测），$0.5/$3；销售指南 0930 起以此替代 3.7-Plus |
 | IPC / 审校 / 大批量打标等成本敏感场景 | **3.8-Flash** | 在线低延迟低成本，2026-08-26 新架构发布（取代 3.7-Flash） |
 | 高并发轻量调用 | **3.8-Flash** | 低延迟低成本，TPM 5M，缓存命中价仅输入价 12.5% |
+| 极低成本批量/附属任务 | **Qwen4-35B-A3B** | 输入 $0.06/1M 为系列地板价，1M 上下文；AA 25，不承担复杂推理主力 |
 
 ## 接入方式
 
@@ -209,6 +226,7 @@
 | 模型 | 输入（$/1M tokens） | 输出（$/1M tokens） | 缓存与其他说明 |
 |------|---------------------|---------------------|----------------|
 | **Qwen4-Max** | $1.5 | $4.5 | 缓存命中 $0.075（输入价 5%，较 3.8-Max -70%）；显式缓存写 5m $1.875 / 1h $3；北京 $1.413/$4.24；CN 参考 ¥10/¥30、缓存命中 ¥0.5；Batch File 北京 $0.707/$2.12（CN ¥5/¥15），新加坡不支持 [来源: alibabacloud.com 定价页 + qianwenai.com，2026-11-20] |
+| **Qwen4-35B-A3B**（开源档） | $0.06 | `[⚠️ 待补充]` | 输出价与缓存价本轮未取得（2026-12-08）；以百炼/国际站定价页为准 |
 | **Qwen3.8-Max**（含 `qwen3.8-max-0902` 快照，存量） | $2 | $6 | 缓存命中 $0.25；稳定版与 0902 快照同价 |
 | **qwen3.8-2.4t-a95b**（开源版） | $2 | $6 | 支持缓存折扣（单价未公开）；北京 $1.65/$4.951 |
 | **qwen3.8-27b**（开源 Dense 版） | $0.5 | $3 | 支持缓存折扣（单价未公开）；北京 $0.424/$1.696 |
@@ -247,6 +265,8 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-08 | 索引补录：3.8-2.4T-A95B 与 3.8-27B 思考模式的实测报告由「同名 _results」缩略写法改为显式链接（可发现性），内容无改动 |
+| 2026-12-08 | 校验修复：补 Qwen4-35B-A3B（12-04 新加坡上架，1M / 输入 $0.06）入主推表与专章，修正「小尺寸开源时间未公布」过期表述（开源策略/能力/限制三处）；输出与缓存价待补充；TB 表内同榜罗列收敛为指向 Benchmark 文档（信息收敛原则） |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明） |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：Benchmark 表 TB 行改为官方 4.1 榜（Qwen4-Max 自报值并列标注）；代际锚点表与口径警告同步 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：3.8-Max 基准行改用官方 tbench 4.0 榜单值，删除 TB 2.1 行；同步对齐 Benchmark 表与口径警告 |
@@ -256,15 +276,15 @@
 | 2026-11-17 | Qwen3.8-Max Benchmark 表对齐全库 TB 4.0 统一口径规则：新增 TB 4.0 行（五模型均早于 4.0 发布、无官方分数，不换算不补算，全"—"），TB 2.1 行标注发布时口径，表下补口径隔离警告（与 qwen-vs-hy 对比表同款处理） |
 | 2026-11-16 | 用户要求删除 qwen4-max-preview 预览版信息（预览期至 11-25 后下线，无长期保留价值）：时间行/迁移注意/边界标注/参考资料四处清理，保留 qwen4.0-max 无效名提示与 393K 口径矛盾警示 |
 | 2026-11-16 | 合并：inbox Qwen4-Max 发布调研 - 新增 Qwen4-Max 专章并切换主推/定价/竞品/场景；3.8-Max 转存量并修正 AA 过期口径（v5→v5.0.1 重校准，跨版本不可比）；Batch/393K 口径矛盾标注待核实 |
-| 2026-11-10 | 定价与历史内容精简：API 定价仅保留 Qwen3.8 代，竞品对照改用 Qwen3.8-Max；合并 Qwen3.7 系列为历史存量小节，删除重复的 Plus vs Max 选型详解，保留迁移路径与关键历史数据 |
-| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：解除 Qwen3.8-Max「AA 尚未复测」过期表述——AA 已收录 v5 = 45（低于 Carbon/Opus 5.5/Astra/GPT-6.1 Sol/K3.1 Pro），官方「仅次于 Fable 5」自评加座次对照与口径提醒 |
-| 2026-11-05 | 主推口径修正（用户明确）：**Qwen3.7-Plus 退出主推**（3.8 代无 Plus 继任者，官方销售指南 0930 起已以 Qwen3.8-27B 替代）；主推表/系列定位/核心能力/适用场景同步改写 |
 
 <details>
-<summary>历史早期记录（2026-04 ~ 2026-09）</summary>
+<summary>历史记录（2026-11-10 及更早）</summary>
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-11-10 | 定价与历史内容精简：API 定价仅保留 Qwen3.8 代，竞品对照改用 Qwen3.8-Max；合并 Qwen3.7 系列为历史存量小节，删除重复的 Plus vs Max 选型详解，保留迁移路径与关键历史数据 |
+| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：解除 Qwen3.8-Max「AA 尚未复测」过期表述——AA 已收录 v5 = 45（低于 Carbon/Opus 5.5/Astra/GPT-6.1 Sol/K3.1 Pro），官方「仅次于 Fable 5」自评加座次对照与口径提醒 |
+| 2026-11-05 | 主推口径修正（用户明确）：**Qwen3.7-Plus 退出主推**（3.8 代无 Plus 继任者，官方销售指南 0930 起已以 Qwen3.8-27B 替代）；主推表/系列定位/核心能力/适用场景同步改写 |
 | 2026-09-17 | 校验修复+合并：新增 3.8-Max-0902 快照小节；Qwen3.7-Flash 国际站 USD 阶梯定价公布解除"未公布"；a95b/27b 补北京价与缓存口径；删免费额度营销残留；修复 deepseek-v-series 断链 |
 | 2026-09-02 | 压缩 Qwen3.7-Max 历史内容与 Plus vs Max 选型详解；适用场景推荐切换 3.8-Max |
 | 2026-09-02 | 合并：inbox Qwen3.8-Flash 调研 - 新增 Flash/Flash-Next 专章（Next 架构首发），主推/定价/场景同步换代 |
