@@ -188,7 +188,7 @@ AI 网关（统一多模型审核策略）、WAF、百炼智能体、Dify 智能
 
 | 限制项 | 值 | 说明 |
 | --- | --- | --- |
-| 文本长度 | 单次 ≤2000 字符 | 超长需切片；文件审核同按 2000 字符切片计量 |
+| 文本长度 | 单次 ≤2000 字符，中英文均按 1 字符计 | 超长返回 Code=400 `content is too long(>2,000)`，HTTP 状态码仍为 200；超长需切片，文件审核同按 2000 字符切片计量（2026-12-08 国际站 4 个 service 实测） |
 | QPS | 单用户 50 次/秒；含文件模态 10 次/秒 | 超限返回 588；扩容需购 QPS 包（商务/工单） |
 | 图片 | 单张 ≤20MB，边长 ≤30000px，总像素 ≤2.5 亿 | 建议 >200×200px；URL 下载 3s 超时；GIF 取首帧 |
 | 文件 | 单个 ≤10MB | 单次请求单文件/单图 |
@@ -264,11 +264,14 @@ AI 网关（统一多模型审核策略）、WAF、百炼智能体、Dify 智能
 - [客户问答：准召数据与 Jev 类决策模型对比](qa-accuracy-and-decision-model-comparison.md) — Qwen3Guard 基座口径、技术报告 benchmark、PoC 实测方案
 - [自定义词库拦截实测报告](test_guardrail_custom_keyword_results_20261111.md) — 端到端拦截验证 + 开通/配置排障链
 - [护栏延迟与计费口径实测报告](bench_guardrail_latency_results_20261111.md) — TTFT/输出速度/费用四模式对照
+- [单次文本长度上限实测报告](probe_content_limit_results_20261208.md) — 国际站 4 个 service 在 2000/2001 字符处的返回
 - 云盾 AI DeepSign 端点会话式负载基准（kimi-k3，脚本与报告在跨目录 `maas/maas-solution-and-api-sample/`）：[正式轮 2026-09-11](../maas/maas-solution-and-api-sample/yundun_k3_session_bench_results_20260911.md)（600s 爬坡 + 300s 稳态，390 成功 / 0 限流，配额口径 13.76M）· [复测轮 0911b](../maas/maas-solution-and-api-sample/yundun_k3_session_bench_results_20260911b.md) · [冒烟 smoke](../maas/maas-solution-and-api-sample/yundun_k3_session_bench_results_smoke.md)
 - [聚合平台可插拔围栏架构图](aggregator-guardrail-architecture.png)（[HTML 源](aggregator-guardrail-architecture.html)）
-- 脚本：`test_guardrail_custom_keyword.py` / `bench_guardrail_latency.py`（凭证走环境变量，勿硬编码）
+- 脚本：`test_guardrail_custom_keyword.py` / `bench_guardrail_latency.py` / `probe_content_limit.py`（凭证走环境变量，勿硬编码）
 
 ## Changelog
+
+- 2026-12-08 限制表补充：文本超长时的实际返回（Code=400，HTTP 状态码 200），依据国际站账号实测。
 
 - 2026-12-08 索引补录：跨目录挂入云盾 AI DeepSign 端点会话式负载基准三份（正式轮 / 复测轮 / 冒烟），内容无改动。
 - 2026-11-11 新建：完成产品全景调研（定位/能力/配置/计费/限制），定价按国际站新加坡 USD 主口径 + 中国内地 CNY 参考；合并当日两轮实测结论与坑清单；官方"默认仅内容合规开启"与实测"提示词攻击默认已开"口径差异已标注待复核。
