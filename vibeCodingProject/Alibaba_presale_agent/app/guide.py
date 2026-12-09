@@ -1,7 +1,7 @@
 """
 售前指南定位 — 把知识库里的销售指南 HTML 直接挂到问答站
 
-指南文件名带交付版本日期（如 ModelStudio-api-sales-guide-20261130.html），
+指南文件名带交付版本日期（如 QwenCloud-api-sales-guide-20261230.html），
 每月更新会换日期、且新旧版本常会共存一段时间。因此这里不做硬编码路径，
 而是 glob 同类文件后取「版本日期最新」的一个：文件名里的 YYYYMMDD 优先，
 没有日期则退回文件 mtime。这样换名、加版本、留旧版都不会退化成旧稿。
@@ -19,8 +19,8 @@ log = logging.getLogger("guide")
 
 # 知识库内的指南目录（相对仓库根，随每日自动同步更新）
 GUIDE_DIR = Path("alibaba-ai-hub") / "maas" / "sales-tools"
-# 由严到宽：先认标准名，退化时才认任意含 sales-guide 的 HTML
-PATTERNS = ("ModelStudio-api-sales-guide-*.html", "*sales-guide*.html")
+# 由严到宽：先认现行标准名，再认改名前的 ModelStudio 标准名，退化时才认任意含 sales-guide 的 HTML
+PATTERNS = ("QwenCloud-api-sales-guide-*.html", "ModelStudio-api-sales-guide-*.html", "*sales-guide*.html")
 _VERSION_RE = re.compile(r"(\d{8})")
 
 

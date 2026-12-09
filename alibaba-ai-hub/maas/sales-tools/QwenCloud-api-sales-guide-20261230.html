@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Model Studio API 销售快速指南 · 2026-12-30</title>
+<title>QwenCloud API 销售快速指南 · 2026-12-30</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap');
 
@@ -323,6 +323,27 @@
     background: var(--primary);
     border-radius: 50%;
   }
+  /* Collapsible subsection: collapsed by default, click the title to expand */
+  details.fold { margin-bottom: 16px; }
+  details.fold[open] { margin-bottom: 0; }
+  details.fold > summary.model-subsection {
+    cursor: pointer;
+    margin-bottom: 0;
+    user-select: none;
+    list-style: none;
+    transition: color .2s;
+  }
+  details.fold > summary.model-subsection::-webkit-details-marker { display: none; }
+  details.fold > summary.model-subsection:hover { color: var(--primary); }
+  details.fold > summary.model-subsection::after {
+    content: '▸';
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: transform .2s;
+  }
+  details.fold[open] > summary.model-subsection { margin-bottom: 12px; }
+  details.fold[open] > summary.model-subsection::after { transform: rotate(90deg); }
   .table-wrap {
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -516,15 +537,15 @@
 
   <!-- Hero -->
   <div class="hero">
-    <div class="hero-badge">📋 Model Studio · API 销售快速指南 · 2026-12-30</div>
-    <h1><span class="highlight">百炼 API</span> 产品线速览</h1>
+    <div class="hero-badge">📋 QwenCloud · API 销售快速指南 · 2026-12-30</div>
+    <h1><span class="highlight">QwenCloud API</span> 产品线速览</h1>
     <p class="hero-sub">阿里云一站式大模型服务平台，聚合自研 Qwen 与主流第三方模型，一套 API Key 统一调用；支持模型微调（fine-tuning）、评测（evaluation）、部署（deployment）、可观测监控（observability）、知识库（RAG）与 Agent 编排（agent building）。</p>
   </div>
 
   <div class="content">
 
     <!-- 产品矩阵 -->
-    <div class="section-title">阿里百炼 MAAS 平台大模型产品矩阵 Model Portfolio</div>
+    <div class="section-title">阿里千问云 MAAS 平台大模型产品矩阵 Model Portfolio</div>
     <div class="mx-board">
       <div class="mx-cols">
         <!-- Agentic LLM -->
@@ -556,14 +577,14 @@
                 <span class="n"><span><b>K</b>imi-K3.1-Pro</span></span>
               </div>
             </div>
-            <div class="mx-bar">第三方模型 · 百炼直调</div>
+            <div class="mx-bar">第三方模型 · 千问云直调</div>
           </div>
         </div>
         <!-- AIGC -->
         <div class="mx-panel mx-p2">
           <div class="mx-group">
             <div class="mx-names">
-              <span><b>H</b>appyWan<em>主推 · 45s</em></span><span><b>W</b>an3.0<em>30s · 多模态参考</em></span>
+              <span><b>H</b>appyWan<em>主推 · 45s</em></span>
             </div>
             <div class="mx-bar">Video Generation</div>
           </div>
@@ -593,9 +614,9 @@
       <div class="mx-foot">更多能力：<code>qwen3.7-text-embedding</code> 向量嵌入 · <code>qwen3.7-text-rerank</code> 重排序 · PTU 专属算力 · TPM 预留吞吐 —— 一套 API Key 调多家模型，OpenAI 兼容协议，迁移零成本。</div>
     </div>
 
-    <!-- 百炼四大优势 -->
+    <!-- 千问云四大优势 -->
     <div class="model-section">
-      <div class="section-title">百炼平台四大优势 Why Model Studio</div>
+      <div class="section-title">千问云平台四大优势 Why QwenCloud</div>
       <div class="adv-grid" style="margin-bottom:12px;">
         <div class="principle-card">
           <div class="icon">🌐</div>
@@ -628,7 +649,7 @@
         <div class="scenario-card" style="background:linear-gradient(135deg,#064e3b,#059669);box-shadow:0 8px 32px rgba(5,150,105,0.3);">
           <div class="tag">策略一 · 平切</div>
           <h4>同样模型，直接平切</h4>
-          <p>客户正在使用的模型（DeepSeek 官网 / 智谱开放平台 / 月之暗面开放平台等），百炼均有同款在售，可无损平切，一套 API Key 统一纳管。</p>
+          <p>客户正在使用的模型（DeepSeek 官网 / 智谱开放平台 / 月之暗面开放平台等），千问云均有同款在售，可无损平切，一套 API Key 统一纳管。</p>
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:12px;line-height:1.7;">
             <div><strong>🎯 推理质量</strong> — 同款模型、同版本，推理能力一致</div>
             <div><strong>💰 性价比</strong> — 缓存命中计费、国际站 USD 定价、TPM/PTU 预留更优惠</div>
@@ -677,7 +698,7 @@
             <tr>
               <td><span class="model-name">Qwen4-35B-A3B</span><span class="badge badge-plus">开源版本</span></td>
               <td>开源私有化 / 版本可控<br>对话、客服、实时交互<br>VL 视觉分析 · 高性价比 Agent</td>
-              <td>35B MoE / 约 3B 激活 · 原生多模态（图/视频输入）<br>1M 上下文（最大输出 128K）· 思考可关闭<br><span style="font-size:11px;color:var(--text-muted);">开源版本 + 百炼 API 双形态 · 新加坡 $0.06/$0.48（缓存命中 $0.003）· TPM 5M · 2026-12-04 上线，官方基准尚未公布 · Qwen3.8-27B 仍在售，存量项目可沿用</span></td>
+              <td>35B MoE / 约 3B 激活 · 原生多模态（图/视频输入）<br>1M 上下文（最大输出 128K）· 思考可关闭<br><span style="font-size:11px;color:var(--text-muted);">开源版本 + QwenCloud API 双形态 · 新加坡 $0.06/$0.48（缓存命中 $0.003）· TPM 5M · 2026-12-04 上线，官方基准尚未公布 · Qwen3.8-27B 仍在售，存量项目可沿用</span></td>
             </tr>
             <tr>
               <td><span class="model-name">Qwen3.8-Flash</span><span class="badge badge-green">轻量极速</span></td>
@@ -697,7 +718,7 @@
         </ul>
       </div>
 
-      <div class="model-subsection">第三方模型（百炼同样支持）</div>
+      <div class="model-subsection">第三方模型（千问云同样支持）</div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>模型</th><th>模型定位</th><th>说明</th></tr></thead>
@@ -705,22 +726,22 @@
             <tr>
               <td class="model-name">GLM-5.4（智谱旗舰）</td>
               <td>Loop Transformer 新旗舰 · 泛 Coding<br><span style="font-size:11px;color:var(--text-muted);">典型场景：长程任务 · 视觉 Coding · 视频 / 游戏 / 3D 制作</span></td>
-              <td>百炼直接调用，无需对接智谱独立接口；新加坡 $1.40/$4.40（缓存命中 $0.28；1M 上下文 / 128K 输出）</td>
+              <td>千问云直接调用，无需对接智谱独立接口；新加坡 $1.40/$4.40（缓存命中 $0.28；1M 上下文 / 128K 输出）</td>
             </tr>
             <tr>
               <td class="model-name">DeepSeek-V4.1-Flash</td>
               <td>主打极致性价比<br><span style="font-size:11px;color:var(--text-muted);">典型场景：办公 Agent · 大批量推理</span></td>
-              <td>高性价比推理模型（原生多模态视觉；当前版本 2026-10-17 的 1017 快照，取代 0731 版），百炼直接调用</td>
+              <td>高性价比推理模型（原生多模态视觉；当前版本 2026-10-17 的 1017 快照，取代 0731 版），千问云直接调用</td>
             </tr>
             <tr>
               <td class="model-name">Kimi-K3.1-Pro（月之暗面）</td>
               <td>一次就要想明白的难问题<br><span style="font-size:11px;color:var(--text-muted);">典型场景：数学 · 问答 · 调试 · 检索</span></td>
-              <td>旗舰通用模型（K3 后训练版：沿用 2.8T MoE / 1M 上下文 / 始终思考，思考强度 low/high/max，长程编码与知识工作强化；官方定价低于 K3），百炼直接调用</td>
+              <td>旗舰通用模型（K3 后训练版：沿用 2.8T MoE / 1M 上下文 / 始终思考，思考强度 low/high/max，长程编码与知识工作强化；官方定价低于 K3），千问云直接调用</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;padding-left:4px;">百炼统一入口 = 一套 API Key 调多家模型，OpenAI 兼容协议，迁移零成本。</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;padding-left:4px;">千问云统一入口 = 一套 API Key 调多家模型，OpenAI 兼容协议，迁移零成本。</div>
     </div>
 
     <!-- API 计费模式 -->
@@ -784,25 +805,13 @@
       <div class="scenario-card" style="background:linear-gradient(135deg,#1e1b4b,#7c3aed);box-shadow:0 8px 32px rgba(124,58,237,0.3);margin-bottom:16px;">
         <div class="tag">🆕 新旗舰 · 主推</div>
         <h4>HappyWan</h4>
-        <p>一次生成 <strong>45 秒</strong> · 同时参考 <strong>70 个素材</strong> · 并能精准改局部<br>把视频生成从“拼片段”推向“出成片”<br><span style="font-size:12px;opacity:.8;">API 型号与定价以百炼官方公告 / 定价页为准</span></p>
-      </div>
-      <div class="scenario-card" style="background:linear-gradient(135deg,#0f172a,#334155);box-shadow:0 8px 32px rgba(15,23,42,0.3);margin-bottom:16px;">
-        <div class="tag">旗舰 · 30s 长视频</div>
-        <h4>Wan3.0</h4>
-        <p>30 秒长视频（2× 时长）· 文 / 图 / 音 / 视频 / 文档（PPT、PDF）多模态输入<br>All-in-One 统一入口：T2V / I2V / R2V / 视频编辑全链路覆盖（API：wan3.0-video，2026-08-06 上线）<br>API 定价 $0.05/秒起（国际站新加坡节点，折扣以官方定价页为准）</p>
+        <p>一次生成 <strong>45 秒</strong> · 同时参考 <strong>70 个素材</strong> · 并能精准改局部<br>把视频生成从“拼片段”推向“出成片”</p>
         <div style="margin-top:14px;">
-          <a href="https://weixin.qq.com/sph/ARBvEtYYzw" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;padding:8px 18px;border-radius:20px;transition:background .2s;">
+          <a href="https://weixin.qq.com/sph/ApLncnHsCF" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;padding:8px 18px;border-radius:20px;transition:background .2s;">
             ▶ 观看官方演示视频
           </a>
           <span style="font-size:10.5px;color:rgba(255,255,255,.65);margin-left:10px;">微信内打开播放</span>
         </div>
-      </div>
-      <div class="formula">
-        <h4>选型口诀</h4>
-        <ul>
-          <li><strong>一次出成片 / 45 秒长镜头 / 多素材参考（70 个）/ 局部精准修改</strong> → HappyWan（主推）</li>
-          <li><strong>通用视频创作 / 30s 长视频 / 文档转视频（PPT、PDF → 营销素材）</strong> → Wan3.0</li>
-        </ul>
       </div>
     </div>
 
@@ -826,7 +835,7 @@
             <tr>
               <td><span class="badge badge-plus">推理</span></td>
               <td class="model-name">qwen4-35b-a3b<span style="font-size:11px;color:var(--text-muted);">（开源版本）</span></td>
-              <td>开源多模态 MoE 模型（35B 总参 / 约 3B 激活），1M 上下文，文本+图像+视频输入，思考可关闭，百炼 API + 开源权重双形态，适合对话、客服、VL 视觉、轻量 Agent 及私有化部署（2026-12-04 上线，官方基准尚未公布）</td>
+              <td>开源多模态 MoE 模型（35B 总参 / 约 3B 激活），1M 上下文，文本+图像+视频输入，思考可关闭，QwenCloud API + 开源权重双形态，适合对话、客服、VL 视觉、轻量 Agent 及私有化部署（2026-12-04 上线，官方基准尚未公布）</td>
             </tr>
             <tr>
               <td><span class="badge badge-green">轻量推理</span></td>
@@ -841,7 +850,7 @@
             <tr>
               <td><span class="badge badge-max">旗舰</span></td>
               <td class="model-name">glm-5.4</td>
-              <td>智谱最新旗舰（2026-11-23 发布，2026-12-04 上线百炼国际站）：系列首个 Loop Transformer 架构，官方称智能水平达 2-3T 级模型；旗舰首次原生视觉输入（图像 / 视频 / 文件），主打泛 Coding（视频制作 / 游戏 / 3D）与长程任务，1M 上下文 / 128K 输出，新加坡 $1.40/$4.40</td>
+              <td>智谱最新旗舰（2026-11-23 发布，2026-12-04 上线千问云国际站）：系列首个 Loop Transformer 架构，官方称智能水平达 2-3T 级模型；旗舰首次原生视觉输入（图像 / 视频 / 文件），主打泛 Coding（视频制作 / 游戏 / 3D）与长程任务，1M 上下文 / 128K 输出，新加坡 $1.40/$4.40</td>
             </tr>
             <tr>
               <td><span class="badge badge-green">推理+编程</span></td>
@@ -883,36 +892,40 @@
         </table>
       </div>
 
-      <div class="model-subsection">ASR & TTS & 实时语音（识别 / 合成 / 双工对话）</div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>模型</th><th>用途</th></tr></thead>
-          <tbody>
-            <tr><td class="model-name">qwen-audio-3.1-tts-flash<span class="badge badge-green">推荐</span></td><td>语音合成（TTS）· 新主推 · 北京 + 新加坡 · 74 系统音色（含多语种 / 方言）；比 plus 快约 2 倍，成本约为 plus 的 1/10</td></tr>
-            <tr><td class="model-name">qwen-audio-3.1-tts-plus</td><td>语音合成（TTS）· 精品音色 / 内容制作 · 北京 + 新加坡 · 4 个 v3.1 旗舰音色 · 指令控制 / 声音复刻</td></tr>
-            <tr><td class="model-name">qwen-audio-3.1-tts-next</td><td>音频生成（AudioGen，非纯 TTS 但兼容 TTS 用法）· 北京 + 新加坡 · text_prompt + 最多 3 段参考音频，@voice1~3 分角色→多人 voice 播客 / 对谈 / 有声剧；人声 + 音效 + 环境音一次生成；非流式（≤120s，播客 ≤240s）</td></tr>
-            <tr><td class="model-name">qwen-audio-3.1-realtime-flash<span class="badge badge-green">推荐</span></td><td>实时双工语音对话（听 + 想 + 说一体）· 北京 + 新加坡 · 语义轮次 smart_turn_v2（“嗯”“啊”不打断）、说话人增强、声音复刻、FC + 联网搜索可同时开；输入 16kHz / 输出 24kHz，上下文 262K</td></tr>
-            <tr><td class="model-name">qwen-audio-3.1-realtime-plus</td><td>实时双工语音对话 · 高表现力档 · 北京 + 新加坡 · 音色与 flash 同库，但音频输出单价约为 flash 的 12.8 倍；联网搜索与 FC 不可同时开</td></tr>
-            <tr><td class="model-name">qwen3.8-omni-flash-realtime</td><td>全模态实时交互（文本 + 音频 + 视频帧）· 北京 + 新加坡 · 多通道音频 1/2/4 声道、远程 MCP、音频与文本分别计费；纯语音场景请选 qwen-audio-3.1-realtime-flash</td></tr>
-            <tr><td class="model-name">qwen-audio-3.1-asr-flash<span class="badge badge-green">推荐</span></td><td>语音识别（ASR）· 新主推 · 北京 + 新加坡 · ≤5 分钟同步 · 热词 + Prompt 上下文、说话人分离、词级时间戳、原生转写润色；多语种 + 中文七大方言 / 20+ 地区口音，新增古诗词与方言 AST 可控输出</td></tr>
-            <tr><td class="model-name">qwen-audio-3.1-asr-flash-filetrans</td><td>语音识别（ASR）· 长音频异步 · 北京 + 新加坡 · ≤12 小时 / 2GB（开说话人分离建议 ≤2h）· 会议 / 访谈 / 通话质检批量转写</td></tr>
-            <tr><td class="model-name">qwen-audio-3.1-asr-flash-streaming</td><td>语音识别（ASR）· 实时流式 WebSocket · 北京 + 新加坡 · 不限时长 · 实时字幕 / 课堂转写，中间结果准确率优先；短段语音输入用 qwen-audio-3.1-asr-flash-message</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <details class="fold">
+        <summary class="model-subsection">ASR & TTS & 实时语音（识别 / 合成 / 双工对话）</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模型</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td class="model-name">qwen-audio-3.1-tts-flash<span class="badge badge-green">推荐</span></td><td>语音合成（TTS）· 新主推 · 北京 + 新加坡 · 74 系统音色（含多语种 / 方言）；比 plus 快约 2 倍，成本约为 plus 的 1/10</td></tr>
+              <tr><td class="model-name">qwen-audio-3.1-tts-plus</td><td>语音合成（TTS）· 精品音色 / 内容制作 · 北京 + 新加坡 · 4 个 v3.1 旗舰音色 · 指令控制 / 声音复刻</td></tr>
+              <tr><td class="model-name">qwen-audio-3.1-tts-next</td><td>音频生成（AudioGen，非纯 TTS 但兼容 TTS 用法）· 北京 + 新加坡 · text_prompt + 最多 3 段参考音频，@voice1~3 分角色→多人 voice 播客 / 对谈 / 有声剧；人声 + 音效 + 环境音一次生成；非流式（≤120s，播客 ≤240s）</td></tr>
+              <tr><td class="model-name">qwen-audio-3.1-realtime-flash<span class="badge badge-green">推荐</span></td><td>实时双工语音对话（听 + 想 + 说一体）· 北京 + 新加坡 · 语义轮次 smart_turn_v2（“嗯”“啊”不打断）、说话人增强、声音复刻、FC + 联网搜索可同时开；输入 16kHz / 输出 24kHz，上下文 262K</td></tr>
+              <tr><td class="model-name">qwen-audio-3.1-realtime-plus</td><td>实时双工语音对话 · 高表现力档 · 北京 + 新加坡 · 音色与 flash 同库，但音频输出单价约为 flash 的 12.8 倍；联网搜索与 FC 不可同时开</td></tr>
+              <tr><td class="model-name">qwen3.8-omni-flash-realtime</td><td>全模态实时交互（文本 + 音频 + 视频帧）· 北京 + 新加坡 · 多通道音频 1/2/4 声道、远程 MCP、音频与文本分别计费；纯语音场景请选 qwen-audio-3.1-realtime-flash</td></tr>
+              <tr><td class="model-name">qwen-audio-3.1-asr-flash<span class="badge badge-green">推荐</span></td><td>语音识别（ASR）· 新主推 · 北京 + 新加坡 · ≤5 分钟同步 · 热词 + Prompt 上下文、说话人分离、词级时间戳、原生转写润色；多语种 + 中文七大方言 / 20+ 地区口音，新增古诗词与方言 AST 可控输出</td></tr>
+              <tr><td class="model-name">qwen-audio-3.1-asr-flash-filetrans</td><td>语音识别（ASR）· 长音频异步 · 北京 + 新加坡 · ≤12 小时 / 2GB（开说话人分离建议 ≤2h）· 会议 / 访谈 / 通话质检批量转写</td></tr>
+              <tr><td class="model-name">qwen-audio-3.1-asr-flash-streaming</td><td>语音识别（ASR）· 实时流式 WebSocket · 北京 + 新加坡 · 不限时长 · 实时字幕 / 课堂转写，中间结果准确率优先；短段语音输入用 qwen-audio-3.1-asr-flash-message</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
 
-      <div class="model-subsection">Embedding & Rerank（向量嵌入 & 重排序）</div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>模型</th><th>用途</th></tr></thead>
-          <tbody>
-            <tr><td class="model-name">qwen3.7-text-embedding<span class="badge badge-green">推荐</span></td><td>文本 → 语义向量：语义搜索 / RAG 的召回底座，性能最强（最高 2560 维，2026-07-15 上线）</td></tr>
-            <tr><td class="model-name">qwen3.7-text-embedding-flash</td><td>标准版轻量替身，成本仅 1/4：大规模建库、高频实时向量化首选</td></tr>
-            <tr><td class="model-name">qwen3.7-text-rerank</td><td>精排：按相关性对召回候选重排序，与 Embedding 组成 RAG 两阶段检索，精度再提升</td></tr>
-            <tr><td class="model-name">text-embedding-v4<span style="font-size:11px;color:var(--text-muted);">（上代）</span></td><td>上代向量模型，新项目请优先选用 qwen3.7 系列</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <details class="fold">
+        <summary class="model-subsection">Embedding & Rerank（向量嵌入 & 重排序）</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模型</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td class="model-name">qwen3.7-text-embedding<span class="badge badge-green">推荐</span></td><td>文本 → 语义向量：语义搜索 / RAG 的召回底座，性能最强（最高 2560 维，2026-07-15 上线）</td></tr>
+              <tr><td class="model-name">qwen3.7-text-embedding-flash</td><td>标准版轻量替身，成本仅 1/4：大规模建库、高频实时向量化首选</td></tr>
+              <tr><td class="model-name">qwen3.7-text-rerank</td><td>精排：按相关性对召回候选重排序，与 Embedding 组成 RAG 两阶段检索，精度再提升</td></tr>
+              <tr><td class="model-name">text-embedding-v4<span style="font-size:11px;color:var(--text-muted);">（上代）</span></td><td>上代向量模型，新项目请优先选用 qwen3.7 系列</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
 
       <div style="font-size:12px;color:var(--text-muted);margin-top:12px;padding-left:4px;">⚠️ 以上为截至当前在售的最新推荐模型。重点推荐agentic LLM和AIGC模型。</div>
     </div>
@@ -938,16 +951,16 @@
     <div class="cta">
       <p>如需更详细的技术选型或专属报价方案，请联系<strong>阿里云商务团队</strong>或<strong>AI架构师</strong></p>
       <div class="links" style="margin-top:14px;">
-        <a href="https://bailian.console.alibabacloud.com" target="_blank">Model Studio 控制台</a> &middot;
-        <a href="https://www.alibabacloud.com/help/en/model-studio/models" target="_blank">模型广场</a> &middot;
-        <a href="https://www.alibabacloud.com/help/en/model-studio/model-pricing" target="_blank">API 定价</a>
+        <a href="https://home.qwencloud.com/" target="_blank">QwenCloud 控制台</a> &middot;
+        <a href="https://www.qwencloud.com/models?region=ap-southeast-1" target="_blank">模型广场</a> &middot;
+        <a href="https://www.qwencloud.com/pricing/api" target="_blank">API 定价</a>
       </div>
     </div>
 
   </div>
 
   <div class="footer">
-    阿里云 Model Studio · API 销售快速指南 · 2026年12月
+    阿里 QwenCloud · API 销售快速指南 · 2026年12月
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;line-height:1.9;">
       📖 本指南背后的知识库（模型选型 · 竞品对比 · 行业方案 · 技术通识，持续更新）：<br>
       <a href="https://github.com/EthanNiWorld/ai-playbook-2026" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:none;">github.com/EthanNiWorld/ai-playbook-2026</a>

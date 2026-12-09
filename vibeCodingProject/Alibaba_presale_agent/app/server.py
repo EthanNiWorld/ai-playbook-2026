@@ -170,7 +170,7 @@ a{color:#ff6a00;font-size:14px}
 </style></head><body><div>
 <h1>售前指南暂不可用</h1>
 <p>知识库尚未克隆完成，或 <code>alibaba-ai-hub/maas/sales-tools/</code>
-下还没有 <code>ModelStudio-api-sales-guide-*.html</code>。等首次索引建好后刷新本页即可。</p>
+下还没有 <code>*-api-sales-guide-*.html</code>。等首次索引建好后刷新本页即可。</p>
 <a href="/">← 返回问答首页</a>
 </div></body></html>"""
 

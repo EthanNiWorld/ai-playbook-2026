@@ -1340,19 +1340,21 @@ def test_guide_lookup():
     check("售前指南: 能在知识库中找到指南 HTML", hit is not None, str(gd.guide_dir()))
     if hit:
         check(
-            "售前指南: 命中标准命名 ModelStudio-api-sales-guide-<YYYYMMDD>.html",
-            hit.name.startswith("ModelStudio-api-sales-guide-") and hit.suffix == ".html",
+            "售前指南: 命中标准命名 <品牌>-api-sales-guide-<YYYYMMDD>.html",
+            hit.name.startswith(("QwenCloud-api-sales-guide-", "ModelStudio-api-sales-guide-"))
+            and hit.suffix == ".html",
             hit.name,
         )
 
-    # 用临时目录模拟新旧版本共存 + 非 HTML 干扰项，验证取的是日期最新那个
+    # 用临时目录模拟新旧版本共存 + 改名前后两种标准名 + 非 HTML 干扰项，验证取的是日期最新那个
     tmp = Path(tempfile.mkdtemp())
     d = tmp / gd.GUIDE_DIR
     d.mkdir(parents=True)
     for n in (
-        "ModelStudio-api-sales-guide-20260101.html",
+        "QwenCloud-api-sales-guide-20260101.html",
+        "QwenCloud-api-sales-guide-20261230.html",
         "ModelStudio-api-sales-guide-20261230.html",
-        "ModelStudio-api-sales-guide-20261230.png",
+        "QwenCloud-api-sales-guide-20261230.png",
     ):
         (d / n).write_text("x", encoding="utf-8")
     orig = gd.knowledge.resolve_source_root
@@ -1362,6 +1364,12 @@ def test_guide_lookup():
         check(
             "售前指南: 多版本共存时取文件名日期最新的",
             pick is not None and pick.name.endswith("20261230.html"),
+            pick.name if pick else "None",
+        )
+        # 改名前的 ModelStudio 旧版与现行命名同日期共存时，不能退回旧版
+        check(
+            "售前指南: 新旧标准名共存时取现行 QwenCloud 命名",
+            pick is not None and pick.name == "QwenCloud-api-sales-guide-20261230.html",
             pick.name if pick else "None",
         )
         # 空目录 → 返回 None（路由层会退成友好提示页）
