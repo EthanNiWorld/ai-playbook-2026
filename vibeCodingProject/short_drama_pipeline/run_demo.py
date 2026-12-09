@@ -24,7 +24,7 @@ from task_manager import TaskManager
 def find_resumable_run():
     """找最新的未完成 run 目录（有 checkpoint 且未标记 finished）。"""
     best = None
-    runs = sorted(glob.glob(os.path.join(config.OUTPUT_DIR, "run_*")),
+    runs = sorted(glob.glob(os.path.join(config.RUNS_DIR, "run_*")),
                   key=os.path.getmtime)  # 按修改时间取最新，不依赖命名规则
     for d in runs:
         ckpt_path = os.path.join(d, "checkpoint.json")

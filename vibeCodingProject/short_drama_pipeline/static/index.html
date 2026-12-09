@@ -19,16 +19,17 @@
 
     <div class="sidebar-note">
       <span class="sidebar-note-title">一条流水线，一部短剧</span>
-      <p>剧本分镜 → 海报剧照 →<br/>质量验收 → 图生视频 →<br/>生成式编辑 → 字幕擦除。</p>
+      <p>剧本分镜 → 图像生成 →<br/>质量验收 → 整场一镜视频 →<br/>IMS 剪辑 → 字幕烧录。</p>
     </div>
 
     <ol id="stageList" class="stage-list">
       <li data-stage="1">剧本分镜 <em>qwen4-max</em></li>
-      <li data-stage="2">海报 / 剧照 <em>qwen-image-3.0-pro</em></li>
+      <li data-stage="2">图像生成 <em>qwen-image-3.0-pro</em></li>
       <li data-stage="3">质量验收 <em>qwen4-max 多模态</em></li>
-      <li data-stage="4">图生视频 <em>happywan-prime</em></li>
-      <li data-stage="5">生成式编辑 <em>happywan-prime</em></li>
-      <li data-stage="6">字幕擦除 / 剪辑 <em>IMS</em></li>
+      <li data-stage="4">视频生成 <em>happywan-prime · 整场一镜</em></li>
+      <li data-stage="5">IMS 任务提交 <em>字幕擦除 / 剪辑</em></li>
+      <li data-stage="6">批量任务轮询 <em>自适应限速</em></li>
+      <li data-stage="7">成片质检与拼接 <em>ASR 回验 · ffmpeg</em></li>
     </ol>
 
     <div class="foot">
@@ -154,6 +155,6 @@
     </div>
   </main>
 </div>
-<script src="/static/app.js?v=20261121b"></script>
+<script src="/static/app.js?v=20261209b"></script>
 </body>
 </html>

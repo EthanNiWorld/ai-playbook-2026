@@ -45,12 +45,14 @@ def fork(src_name):
         print(f"  ℹ️ {src_name}: storyboard.json 与 checkpoint 快照不一致，以 storyboard.json 为准")
     ckpt["storyboard"] = board
 
-    seq = 1 + len([d for d in __import__("glob").glob(os.path.join(config.OUTPUT_DIR, "run_*"))
+    os.makedirs(config.RUNS_DIR, exist_ok=True)
+    seq = 1 + len([d for d in __import__("glob").glob(os.path.join(config.RUNS_DIR, "run_*"))
                    if os.path.isdir(d)])
-    dst = os.path.join(config.OUTPUT_DIR, f"run_{seq:03d}_{datetime.now():%Y%m%d_%H%M%S}")
+    dst = os.path.join(config.RUNS_DIR, f"run_{seq:03d}_{datetime.now():%Y%m%d_%H%M%S}")
     os.makedirs(dst)
     copied = set()
-    for name in ["storyboard.json", "char_ref.png", "poster.png", "character_ref.png"]:
+    for name in ["storyboard.json", config.CHARREF_UPLOADED, "poster.png",
+                 config.CHARREF_GENERATED]:
         p = os.path.join(src, name)
         if os.path.isfile(p):
             shutil.copy2(p, os.path.join(dst, name))

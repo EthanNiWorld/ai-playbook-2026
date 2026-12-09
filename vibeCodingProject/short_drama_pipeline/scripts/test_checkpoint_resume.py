@@ -115,6 +115,12 @@ class FakeBailian:
             raise RuntimeError("wan2.7-videoedit 网络重试耗尽")
         return f"task-edit-{self.calls['video_edit']}", models[0]
 
+    def scene_oneshot(self, prompt, ref_image_urls, model_candidates, resolution="720P",
+                      duration=10, ratio="3:4", audio=True, return_last_frame=True,
+                      ref_audio_urls=None):
+        self.calls["scene_oneshot"] += 1
+        return f"task-oneshot-{self.calls['scene_oneshot']}", model_candidates[0]
+
 
 class FakeIMS:
     def __init__(self, real=False):
@@ -169,8 +175,9 @@ class Fakes:
             mock.patch.object(pl, "BailianAsyncClient", lambda *a, **k: self.gen),
             mock.patch.object(pl, "IMSClient", lambda *a, **k: self.ims),
             mock.patch.object(pl, "TaskManager", lambda *a, **k: FakeTaskManager(*a, **k)),
-            # 8.5 配音步含真实 TTS/BGM 调用，mock 环境置空避免扣费与外呼
-            mock.patch.object(pl.ShortDramaPipeline, "_dub_final_cut", lambda self: None),
+            # 8.5 配音步含真实 TTS 调用，mock 环境置空避免扣费与外呼
+            mock.patch.object(pl.ShortDramaPipeline, "_dub_final_cut",
+                              lambda self, native_audio=False: None),
             # 口型音轨前置含真实 TTS + OSS 上传，mock 直接返回假 oss:// URL
             mock.patch.object(pl.ShortDramaPipeline, "_prep_driving_audio",
                               lambda self, sc, shot: "oss://fake/voice.mp3"),
@@ -196,6 +203,8 @@ def load_ckpt(run_dir):
 def main():
     tmp = tempfile.mkdtemp(prefix="sdp_ckpt_test_")
     config.OUTPUT_DIR = tmp  # 隔离：不污染真实 output/
+    # 本单测场景 1-7 断言的是 legacy 逐镜头流程；one-shot 由场景 8 单独验证
+    config.ONESHOT_MODE = False
     fakes = Fakes()
     fakes.enter()
     failures = []
@@ -223,7 +232,7 @@ def main():
         check("角色锚定图已存 checkpoint", bool(ckpt["images"].get("char_ref_url")))
         check("验收结果未保存（失败在先）", "qa_results" not in ckpt)
         check("poster.png 已落盘", (run_dir / "poster.png").is_file())
-        check("character_ref.png 已落盘", (run_dir / "character_ref.png").is_file())
+        check("charref_generated.png 已落盘", (run_dir / "charref_generated.png").is_file())
         check("shot1 首帧已落盘", (run_dir / "scene_1_shot1_still.png").is_file())
         check("shot2 首帧已落盘", (run_dir / "scene_1_shot2_still.png").is_file())
         check("未标记 finished", not ckpt.get("finished"))
@@ -385,6 +394,38 @@ def main():
               len(vt_after) == 1 and vt_after[0]["task_id"] != vt_before[0]["task_id"])
         check("新任务带新台词指纹",
               vt_after[0].get("dialogue_hash") not in (None, vt_before[0].get("dialogue_hash")))
+
+        # ---- 场景 8：整场一镜（one-shot）冒烟 ----
+        print("\n[场景8] 整场一镜：每场 1 任务、多参考 + 原生音频，无 take 挑优/无编辑步")
+        import types
+        fake_qa = types.ModuleType("qa_dubbing")  # 拦住真实 ASR 请求，避免 mock 环境外呼
+        fake_qa.asr = lambda p: "台词"
+        fake_qa.similarity = lambda a, b: 1.0
+        sys.modules["qa_dubbing"] = fake_qa
+        config.ONESHOT_MODE = True
+        ti_before8 = fakes.gen.calls["text2image"]
+        pick_before8 = fakes.llm.calls["pick_take"]
+        try:
+            report8 = pl.ShortDramaPipeline(theme="测试短剧", num_scenes=1).run()
+        finally:
+            config.ONESHOT_MODE = False
+            sys.modules.pop("qa_dubbing", None)
+        run8 = sorted(Path(tmp).glob("run_*"))[-1]
+        ck10 = load_ckpt(run8)
+        check("one-shot 报告标记 mode=oneshot", report8.get("mode") == "oneshot")
+        check("图像只生成 2 张（海报 + 角色锚定）",
+              fakes.gen.calls["text2image"] == ti_before8 + 2,
+              f"实际新增 {fakes.gen.calls['text2image'] - ti_before8} 次")
+        check("每场景 1 个视频任务", len(ck10.get("video_tasks", [])) == 1,
+              f"实际 {len(ck10.get('video_tasks', []))}")
+        check("任务记录带 prompt_hash 与 oneshot 标记",
+              all(t.get("prompt_hash") and t.get("oneshot") for t in ck10["video_tasks"]))
+        check("单 take 不走挑优", fakes.llm.calls["pick_take"] == pick_before8)
+        check("无生成式编辑任务", not ck10.get("edit_tasks"))
+        check("one-shot 成片已产出", (run8 / "scene_1_edited.mp4").is_file())
+        check("one-shot 已标记 finished", ck10.get("finished") is True)
+        check("报告含各步耗时", isinstance(report8.get("timings"), dict)
+              and "video_poll" in report8["timings"])
     finally:
         fakes.exit()
         import shutil
@@ -394,7 +435,7 @@ def main():
     if failures:
         print(f"❌ 失败 {len(failures)} 项: {failures}")
         sys.exit(1)
-    print("✅ 全部断言通过（7 个场景）")
+    print("✅ 全部断言通过（8 个场景：1-7 legacy 逐镜头流程，8 整场一镜）")
 
 
 if __name__ == "__main__":

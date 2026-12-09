@@ -13,16 +13,24 @@ REPO_ENV_FILE = os.path.join(PROJECT_DIR, "..", "..", ".env")
 
 
 def load_repo_env():
-    """手动解析仓库根 .env（不依赖 python-dotenv），已设置的环境变量不覆盖。"""
-    if not os.path.exists(REPO_ENV_FILE):
+    """加载仓库根 .env（python-dotenv），已设置的环境变量不覆盖。
+
+    本模块只读 DASHSCOPE_API_KEY_CN_TEST / DASHSCOPE_API_KEY_CN_URL 两个键名
+    无空格的变量，仓库 .env 中键名含空格的行读不到也不影响本项目。"""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:  # 依赖缺失时退回手写解析，避免整条流水线起不来
+        if not os.path.exists(REPO_ENV_FILE):
+            return
+        with open(REPO_ENV_FILE) as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
         return
-    with open(REPO_ENV_FILE) as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    load_dotenv(REPO_ENV_FILE)
 
 
 load_repo_env()
@@ -60,6 +68,66 @@ LIPSYNC_MODEL = os.getenv("SDP_LIPSYNC_MODEL", "happywan-prime")
 LIPSYNC_MODEL_FALLBACKS = ["wan3.0-video-prime", "wan3.0-video", "wan2.7-i2v", "wan2.7-i2v-2026-06-12"]
 
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "output")
+
+# ---------- output 分区 ----------
+# output/ 按产物类型分区，避免正式产出、探测产物、日志平铺在一起：
+#   runs/    正式流水线产出，run_{序号:03d}_{时间戳}/
+#   probes/  探测脚本产出，{脚本用途}_{时间戳}/（每次运行独立目录，不再互相覆盖）
+#   logs/    全部日志（含服务、探测、重跑）
+#   uploads/ 用户上传（客户图 / 角色参考图 / 音色样本）
+# /files/ 挂载 OUTPUT_DIR，server.py 用 relpath(x, OUTPUT_DIR) 生成直链，
+# 所以分区后直链自动带前缀，前端拼接逻辑无需改动。
+RUNS_DIR = os.path.join(OUTPUT_DIR, "runs")
+PROBES_DIR = os.path.join(OUTPUT_DIR, "probes")
+LOGS_DIR = os.path.join(OUTPUT_DIR, "logs")
+UPLOADS_DIR = os.path.join(OUTPUT_DIR, "uploads")
+# run 目录内的中间产物子目录：配音分轨、字幕图、拼接清单、背景音乐。
+# checkpoint.json 只引用 custom_*（相对 run 根），不引用这些中间产物，
+# 故归到子目录不影响断点续跑。
+WORK_SUBDIR = "work"
+
+# ---------- run 内产物命名 ----------
+# 角色参考图有两张，语义相反但旧名几乎同名（char_ref.png / character_ref.png），
+# 极易误用：一张是用户上传的女主真人照片（流水线输入），一张是 AI 生成的角色
+# 锚定图（流水线产出）。拆成 uploaded / generated 两个自解释的名字。
+CHARREF_UPLOADED = "charref_uploaded.png"    # 用户上传的真人照片
+CHARREF_GENERATED = "charref_generated.png"  # AI 生成的角色锚定图
+# 读取侧候选：新名优先，旧名兜底（兼容存量 run 与漏改的脚本）；生成侧只写新名。
+CHARREF_CANDIDATES = (CHARREF_GENERATED, CHARREF_UPLOADED,
+                      "character_ref.png", "char_ref.png")
+
+# 镜头首帧静帧有两种来源，共用 scene_{场景}_shot{镜头} 前缀便于归拢排序，
+# 尾缀标来源：_still.png 为 AI 文生图，_still_lead.png 为客户图 + 参考图重制
+# （换女主角，旧名 lead_s{sid}_shot{shid}.png 与 _still.png 是两套命名）。
+STILL_SUFFIX = "_still.png"
+STILL_LEAD_SUFFIX = "_still_lead.png"
+
+# 多镜头复跑产生的 take：take_id 为 None 表示复跑（不是某个具体 take），
+# 旧名用单字母 r（拼出 _taker.mp4）看不出含义。接在 scene_{场景}_shot{镜头}_ 之后。
+RETAKE_NAME = "retake"
+
+# ---------- 整场一镜（one-shot per scene）模式 ----------
+# 2026-12-09 起默认开启：每个场景只调一次 happywan-prime，用多参考（角色锚定图
+# + 客户图）+ 场景级多镜头叙事 prompt 一次出整场成片（最长 45s），模型原生生成
+# 台词语音与口型；取消逐镜头首帧生图、双 take 挑优、生成式编辑三段串行环节。
+# SDP_ONESHOT=0 退回逐镜头 legacy 流程（镜头级精确控制 / 口型链路 / 克隆音色）。
+ONESHOT_MODE = os.getenv("SDP_ONESHOT", "1") == "1"
+# 分辨率档位：HappyWan 的 720P 是像素预算档位（3:4 → 834×1112），实际宽高随
+# ratio 变化；legacy 流程视频步硬编码 480P（560×752），像素量仅为其 1/2.2。
+ONESHOT_RESOLUTION = os.getenv("SDP_ONESHOT_RESOLUTION", "720P")
+# 竖屏短剧画幅；显式指定而非 adaptive，保证各场景同规格 → 全片拼接零转码
+ONESHOT_RATIO = os.getenv("SDP_ONESHOT_RATIO", "3:4")
+# 原生音频：台词写进 prompt 由模型生成语音并与口型同步，省掉后期 TTS 混音
+ONESHOT_AUDIO = os.getenv("SDP_ONESHOT_AUDIO", "1") == "1"
+# 返回尾帧 JPEG：用于跨场景首尾帧一致性核对与存档（尾帧与 reference_* 互斥，
+# 不能直接作下一场景的 first_frame，故不做自动接续）
+ONESHOT_RETURN_LAST_FRAME = os.getenv("SDP_ONESHOT_LAST_FRAME", "1") == "1"
+# 每场景 take 数：整场一镜靠多参考提升一次成功率，默认单 take（legacy 为双 take）
+ONESHOT_TAKES = int(os.getenv("SDP_ONESHOT_TAKES", "1"))
+# 单场景时长上限（HappyWan 单次 2-45s）
+ONESHOT_MAX_DURATION = 45
+# 轮询目标 QPS（百炼任务查询接口默认 RPS 20）
+POLL_QPS = float(os.getenv("SDP_POLL_QPS", "15"))
 
 
 def check_credentials() -> bool:

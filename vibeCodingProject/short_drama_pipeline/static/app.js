@@ -151,11 +151,13 @@
   function viewRunAssets(run) {
     // 回看历史产物：按后端返回的真实文件清单加载（final_cut 置顶，不再猜文件名）
     var runName = (typeof run === "string") ? run : run.name;
+    // 直链用后端给的 dir（run 已分区到 output/runs/）；name 仅用于展示与续跑
+    var runDir = (run && run.dir) ? run.dir : runName;
     var files = (run && run.files) ? run.files : null;
     resetUI();
     setStatus("回看历史产物：" + runName, false);
     appendLog("回看 " + runName + " 的历史产物");
-    fetch("/files/" + runName + "/report.json").then(function (r) {
+    fetch("/files/" + runDir + "/report.json").then(function (r) {
       if (!r.ok) return null;
       return r.json();
     }).then(function (d) {
@@ -171,24 +173,23 @@
     if (files && files.length) {
       // 后端已排序：final_cut > edited > raw > 图片，逐个直接加载
       files.forEach(function (fi) {
-        if (fi.kind === "image") addImage(fi.name, "/files/" + runName + "/" + fi.name);
-        else addVideo(fi.name, "/files/" + runName + "/" + fi.name);
+        if (fi.kind === "image") addImage(fi.name, "/files/" + runDir + "/" + fi.name);
+        else addVideo(fi.name, "/files/" + runDir + "/" + fi.name);
       });
     } else {
-      // 兼容旧接口：files 缺失时回退猜文件名
+      // 兼容旧接口：files 缺失时回退猜文件名（只猜最终产物，中间产物已归 work/）
       var imgs = ["poster.png"], vids = [];
       for (var i = 1; i <= 3; i++) {
-        imgs.push("scene_" + i + "_still.png");
-        vids.push("scene_" + i + "_raw.mp4");
+        imgs.push("scene_" + i + "_shot1_still.png");
         vids.push("scene_" + i + "_edited.mp4");
       }
-      imgs.forEach(function (f) { probeAsset(runName, f, "image"); });
-      vids.forEach(function (f) { probeAsset(runName, f, "video"); });
+      imgs.forEach(function (f) { probeAsset(runDir, f, "image"); });
+      vids.forEach(function (f) { probeAsset(runDir, f, "video"); });
     }
   }
 
-  function probeAsset(runName, file, kind) {
-    var url = "/files/" + runName + "/" + file;
+  function probeAsset(runDir, file, kind) {
+    var url = "/files/" + runDir + "/" + file;
     fetch(url, { method: "HEAD" }).then(function (r) {
       if (r.ok) {
         if (kind === "image") addImage(file, url);
@@ -200,10 +201,11 @@
   refreshRunsBtn.addEventListener("click", loadRuns);
   loadRuns();  // 页面加载即展示历史执行记录
 
-  // ── 阶段标记（按日志前缀识别）──
+  // ── 阶段标记（按日志前缀识别，与 index.html 的 7 个阶段一一对应）──
   var STAGE_RE = [
     [/^\[1\]/, "1"], [/^\[2\]/, "2"], [/^\[3\]/, "3"],
-    [/^\[4\]/, "4"], [/^\[5\]/, "5"], [/^\[6\]/, "6"], [/^\[7\]/, "6"]
+    [/^\[4\]/, "4"], [/^\[5\]/, "5"], [/^\[6\]/, "6"], [/^\[7\]/, "7"],
+    [/^\[8/, "7"]
   ];
   var currentStage = "";
 

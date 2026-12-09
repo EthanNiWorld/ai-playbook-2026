@@ -1,7 +1,7 @@
-"""短剧成片配音版合成：qwen-audio-3.1-tts-plus 配音 + 字幕烧录 + BGM 垫底。
+"""短剧成片配音版合成：qwen-audio-3.1-tts-plus 配音 + 字幕烧录。
 
 输入：run_008_20261120_180542 的三段 scene_*_edited.mp4（各 8s）+ storyboard.json 台词
-输出：final_dubbed.mp4 —— 每段台词配音（甜美女声，台词中途插入）+ 底部字幕 + 环境音 BGM
+→输出：final_dubbed.mp4 —— 每段台词配音（甜美女声，台词中途插入）+ 底部字幕
 
 字幕实现：本机 homebrew ffmpeg 8.1 bottle 不含 drawtext/subtitles 滤镜，
 改用 PIL 生成透明底字幕 PNG + overlay 烧录（基础滤镜，无编译依赖）；
@@ -25,7 +25,9 @@ import config
 if not config.check_credentials():
     sys.exit(1)
 
-RUN = os.path.join(config.OUTPUT_DIR, "run_008_20261120_180542")
+RUN = os.path.join(config.RUNS_DIR, "run_008_20261120_180542")
+# 中间产物（配音分轨 / 字幕图 / 拼接清单）统一进 run 目录的 work/ 子目录
+WORK = os.path.join(RUN, config.WORK_SUBDIR)
 TTS_MODEL = "qwen-audio-3.1-tts-plus"
 VOICE = "longanlingxin_v3.1"  # plus 旗舰女声
 # 情绪指令按场景序号循环（任意场景数通用）
@@ -34,8 +36,6 @@ MOOD_CYCLE = [
     "用温柔感慨的语气缓缓说，像在对朋友回忆，语速适中",
     "用地道俏皮的重庆妹儿语气点评，带着笑意，尾音拖长",
 ]
-BGM_PROMPT = ("纯器乐轻音乐，无人声无歌词，轻快治愈的吉他与钢琴，"
-               "夏日傍晚湖边的松弛氛围，节奏舒缓，适合作为短视频背景音乐")
 
 
 def tts_endpoint():
@@ -127,7 +127,25 @@ def trim_speech_tail(video_path, keep=0.5, noise_db=-30, min_tail=1.0):
 
 
 def wrap_text(t, per_line=14):
-    """中文台词按固定字数折行（字幕图生成用，返回行列表）。"""
+    """中文台词折行（字幕图生成用，返回行列表）。
+
+    不超过 per_line 字时单行；两行能放下时优先在最靠近中点的分句标点后断行，
+    使断句语义自然（固定 14 字切「今天下午7点，南京大厂恭候大家」15 字会得到
+    「…恭候大/家」孤字行）；无合适标点或更长台词退回固定字数切分。"""
+    if len(t) <= per_line:
+        return [t]
+    marks = "，,、；;！!？?：:"
+    best, best_score = None, None
+    for i, ch in enumerate(t[:-1]):
+        if ch in marks:
+            head, tail = t[:i + 1], t[i + 1:]
+            if len(head) > per_line or len(tail) > per_line:
+                continue
+            score = abs(len(head) - len(tail))
+            if best is None or score < best_score:
+                best, best_score = i + 1, score
+    if best is not None:
+        return [t[:best], t[best:]]
     return [t[i:i + per_line] for i in range(0, len(t), per_line)]
 
 
@@ -181,14 +199,16 @@ def make_subtitle_png(dialogue, out_png, video_w, video_h):
     return w, h
 
 
-def compose_scene(scene_id, dialogue, voiced, lipsync=False):
+def compose_scene(scene_id, dialogue, voiced, lipsync=False, native=False):
     """单场景合成：配音垫入 + 字幕 overlay → scene_N_dub.mp4。
 
     lipsync=True：台词已由 driving_audio 烧进视频音轨（wan2.7-i2v 口型镜头），
-    跳过二次 TTS 混入避免双声重叠，只烧字幕、保留原音轨。"""
+    native=True：台词由视频模型原生生成（整场一镜），两者均跳过二次 TTS 混入
+    避免双声重叠，只烧字幕、保留原音轨。"""
     src = os.path.join(RUN, f"scene_{scene_id}_edited.mp4")
     out = os.path.join(RUN, f"scene_{scene_id}_dub.mp4")
-    if lipsync:
+    keep_audio = lipsync or native
+    if keep_audio:
         afilter = "[0:a]anull[aout]"
     else:
         d_total = dur(src)
@@ -205,15 +225,15 @@ def compose_scene(scene_id, dialogue, voiced, lipsync=False):
                            "-show_entries", "stream=width,height", "-of", "csv=p=0", src],
                           capture_output=True, text=True)
     vw, vh = map(int, probe.stdout.strip().split(","))
-    sub_png = os.path.join(RUN, f"sub_{scene_id}.png")
+    sub_png = os.path.join(WORK, f"sub_{scene_id}.png")
     sw, sh = make_subtitle_png(dialogue, sub_png, vw, vh)
     ov = (f"[2:v]scale={min(sw, vw - 20)}:-1[s];"
           f"[0:v][s]overlay=(W-w)/2:H-h-24")
-    # lipsync 场景不输入 voice 文件，字幕 PNG 索引相应前移
-    sub_idx = 1 if lipsync else 2
+    # lipsync/native 场景不输入 voice 文件，字幕 PNG 索引相应前移
+    sub_idx = 1 if keep_audio else 2
     ov = ov.replace("[2:v]", f"[{sub_idx}:v]")
     inputs = ["-i", src]
-    if not lipsync:
+    if not keep_audio:
         inputs += ["-i", voiced]
     inputs += ["-i", sub_png]
     subprocess.run([
@@ -227,38 +247,6 @@ def compose_scene(scene_id, dialogue, voiced, lipsync=False):
     return out
 
 
-def gen_bgm(out_path):
-    """fun-music-v1 生成纯器乐 BGM（幂等：已存在则跳过）。"""
-    if os.path.isfile(out_path):
-        return
-    payload = {
-        "model": "fun-music-v1",
-        "input": {"prompt": BGM_PROMPT},
-        "parameters": {"format": "mp3"},
-    }
-    last = None
-    for attempt in range(3):
-        try:
-            r = requests.post(
-                config.NATIVE_BASE_URL.rstrip("/") + "/services/audio/music/generation",
-                headers={"Authorization": f"Bearer {config.API_KEY}"},
-                json=payload, timeout=300)
-            body = r.json()
-            if r.status_code != 200:
-                last = f"HTTP {r.status_code}: {body.get('message', '')[:150]}"
-                time.sleep(2 ** attempt)
-                continue
-            audio = requests.get(body["output"]["audio"]["url"], timeout=120)
-            audio.raise_for_status()
-            with open(out_path, "wb") as f:
-                f.write(audio.content)
-            return
-        except Exception as e:
-            last = f"{type(e).__name__}: {e}"
-            time.sleep(2 ** attempt)
-    print(f"  ⚠️ BGM 生成失败（{last}），跳过背景乐继续合成", flush=True)
-
-
 def _pick_voice(voice, speaker=""):
     """voice 为 dict（多角色映射）时按 speaker 取对应克隆音色；
     无匹配/无 speaker 回退默认旗舰音色（返回 None）；str 直接透传。"""
@@ -267,16 +255,21 @@ def _pick_voice(voice, speaker=""):
     return voice
 
 
-def dub_final(run_dir, voice=None):
+def dub_final(run_dir, voice=None, native_audio=False):
     """对指定 run 目录生成配音字幕版全片 final_dubbed.mp4（可被 pipeline 导入）。
 
     voice：str=单音色 ID；dict=多角色映射（角色名→voice_id，按分镜 scenes[].speaker
     路由，无匹配场景回退默认音色）；None=默认旗舰女声。
+    native_audio=True（整场一镜）：台词语音已由视频模型原生生成并与口型同步，
+    不做二次 TTS（避免双声重叠）；无台词场景直接沿用原片（画布统一在 xfade 段
+    完成），只烧字幕。
 
-    幂等：voice_*.mp3 / bgm.mp3 / scene_*_dub.mp4 已存在则跳过对应合成，
-    可反复重跑（例如仅替换 bgm.mp3 后重混）。依赖 PIL + ffmpeg（无 drawtext 也能跑）。"""
-    global RUN
+    幂等：voice_*.mp3 / scene_*_dub.mp4 已存在则跳过对应合成，可反复重跑。
+    依赖 PIL + ffmpeg（无 drawtext 也能跑）。"""
+    global RUN, WORK
     RUN = run_dir
+    WORK = os.path.join(RUN, config.WORK_SUBDIR)
+    os.makedirs(WORK, exist_ok=True)
     board = json.load(open(os.path.join(RUN, "storyboard.json")))
     scenes = sorted(board["scenes"], key=lambda s: s["id"])
     # 口型场景识别：checkpoint 里 lipsync 标记的镜头所在场景，
@@ -292,15 +285,24 @@ def dub_final(run_dir, voice=None):
     dubbed = []
     for i, sc in enumerate(scenes):
         sid, line = sc["id"], sc.get("dialogue", "")
+        src = os.path.join(RUN, f"scene_{sid}_edited.mp4")
+        if not os.path.isfile(src):
+            # 缺段容错（如视频任务失败未下载）：跳过该场，不阻断其余段合成
+            print(f"⚠️ 场景{sid} 成片缺失，跳过（后续补齐后重跑 dub_final 可幂等补回）", flush=True)
+            continue
+        if native_audio:
+            if not line:
+                dubbed.append(src)
+                print(f"场景{sid} 无台词，沿用原片（原生音轨）", flush=True)
+                continue
+            out = compose_scene(sid, line, None, native=True)
+            dubbed.append(out)
+            print(f"✅ 场景{sid} 字幕烧录完成（台词为模型原生语音，{dur(out):.1f}s）", flush=True)
+            continue
         if not line:
             continue
         is_lipsync = sid in lipsync_sids
-        voiced = os.path.join(RUN, f"voice_{sid}.mp3")
-        src = os.path.join(RUN, f"scene_{sid}_edited.mp4")
-        if not os.path.isfile(src):
-            # 缺段容错（如 videoedit 超时未下载）：跳过该场，不阻断其余段合成
-            print(f"⚠️ 场景{sid} 成片缺失，跳过（后续补齐后重跑 dub_final 可幂等补回）", flush=True)
-            continue
+        voiced = os.path.join(WORK, f"voice_{sid}.mp3")
         if not is_lipsync:
             if not os.path.isfile(voiced):
                 # 情绪优先用分镜的 voice_mood（LLM 按人设/剧情生成）；
@@ -317,9 +319,10 @@ def dub_final(run_dir, voice=None):
         dubbed.append(out)
         print(f"✅ 场景{sid} 配音字幕版完成 ({dur(out):.1f}s)", flush=True)
 
-    lst = os.path.join(RUN, "concat_dub.txt")
+    lst = os.path.join(WORK, "concat_dub.txt")
     with open(lst, "w") as f:
-        f.writelines(f"file '{os.path.basename(d)}'\n" for d in dubbed)
+        # 相对路径按清单文件所在目录（work/）解析
+        f.writelines(f"file '{os.path.relpath(d, WORK)}'\n" for d in dubbed)
     # 转场拼接：硬切在剧情跳跃时（清晨公寓→傍晚湖边）很突兀，改为
     # 每段首尾 0.4s 淡入淡出 + 场景间 0.8s 交叉溶解（视频 xfade + 音频 acrossfade 同步），
     # 总时长 ≈ 片段和 - 2×转场重叠。xfade 要求同分辨率/帧率，dub 片段已统一。不用 concat demuxer。
@@ -328,7 +331,8 @@ def dub_final(run_dir, voice=None):
     # xfade 要求同分辨率——每段内接缩放到 3:4 画布并居中 pad，不裁切不变形
     CANVAS = "scale=1080:1440:force_original_aspect_ratio=decrease,"
     CANVAS += "pad=1080:1440:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30"
-    merged = os.path.join(RUN, "final_dubbed_nobgm.mp4")
+    # 2026-12-09 起不再垫 BGM（移除 fun-music-v1）：转场拼接结果即最终成片
+    merged = final = os.path.join(RUN, "final_dubbed.mp4")
     if len(dubbed) >= 2:
         fc_parts = []
         for idx, p in enumerate(dubbed):
@@ -359,29 +363,13 @@ def dub_final(run_dir, voice=None):
         subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0",
                         "-i", lst, "-c", "copy", merged], capture_output=True, check=True)
     print(f"  转场拼接完成（{len(dubbed)} 段，交叉溶解 {FADE}s）", flush=True)
-    # BGM：自动生成（幂等）→ 循环垫底音量 0.18 + 淡入；无 BGM 时不阻断出片
-    final = os.path.join(RUN, "final_dubbed.mp4")
-    bgm = os.path.join(RUN, "bgm.mp3")
-    gen_bgm(bgm)
-    if os.path.isfile(bgm):
-        subprocess.run([
-            "ffmpeg", "-y", "-i", merged, "-stream_loop", "-1", "-i", bgm,
-            "-filter_complex",
-            "[1:a]volume=0.18,afade=t=in:d=1.5[b];[0:a][b]amix=inputs=2:duration=first:dropout_transition=0[a]",
-            "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
-            "-shortest", final,
-        ], capture_output=True, check=True)
-        print("已混入 fun-music 生成的 BGM", flush=True)
-    else:
-        os.replace(merged, final)
-        print("（BGM 缺失，出无背景乐版本）", flush=True)
     print(f"✅ 配音字幕版全片: final_dubbed.mp4（{dur(final):.1f}s）", flush=True)
     return final
 
 
 def main():
     run_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        config.OUTPUT_DIR, "run_008_20261120_180542")
+        config.RUNS_DIR, "run_008_20261120_180542")
     dub_final(run_dir)
 
 

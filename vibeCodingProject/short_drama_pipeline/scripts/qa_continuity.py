@@ -15,10 +15,16 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import config  # noqa: E402
+
 RUN = sys.argv[1] if len(sys.argv) > 1 else None
 if not RUN:
     print("用法: qa_continuity.py <run目录>")
     sys.exit(2)
+# 配音分轨已归到 run 内 work/ 子目录（见 config.WORK_SUBDIR）；查错位置会静默走
+# 「口型场景无本地音轨」分支，跳过时长预期比对。
+WORK = os.path.join(RUN, config.WORK_SUBDIR)
 
 
 def probe(path, args):
@@ -59,7 +65,7 @@ for f in edited:
     sc = next((s for s in board["scenes"] if s["id"] == sid), None)
     if not sc:
         continue
-    voice_mp3 = os.path.join(RUN, f"voice_{sid}.mp3")
+    voice_mp3 = os.path.join(WORK, f"voice_{sid}.mp3")
     if sid in lipsync_sids:
         if os.path.isfile(voice_mp3):
             want = dur(voice_mp3) + 1.0

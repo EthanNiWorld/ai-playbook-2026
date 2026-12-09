@@ -86,7 +86,7 @@ def save(gen, label, url, out_dir):
 def main():
     if not config.check_credentials():
         sys.exit(1)
-    out_dir = os.path.join(config.OUTPUT_DIR, f"probe_happywan_{datetime.now():%Y%m%d_%H%M%S}")
+    out_dir = os.path.join(config.PROBES_DIR, f"happywan_{datetime.now():%Y%m%d_%H%M%S}")
     os.makedirs(out_dir, exist_ok=True)
     gen = BailianAsyncClient()
 

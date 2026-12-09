@@ -35,9 +35,13 @@ VOICE_ID = sys.argv[4]
 ACTION = sys.argv[5]
 SPEAKER = sys.argv[6] if len(sys.argv) > 6 else "主角"
 FIXED_LINE = sys.argv[7] if len(sys.argv) > 7 else None
+# 配音分轨归 run 内 work/ 子目录（见 config.WORK_SUBDIR）：写到 run 根的话，
+# pipeline / make_dubbed_final 读 work/ 时找不到这条音轨。
+WORK = os.path.join(RUN, config.WORK_SUBDIR)
 
 
 def main():
+    os.makedirs(WORK, exist_ok=True)
     board_path = os.path.join(RUN, "storyboard.json")
     board = json.load(open(board_path))
     sc = next(s for s in board["scenes"] if s["id"] == SID)
@@ -66,7 +70,7 @@ def main():
         print(f"   运镜: {vprompt}")
 
     # ② TTS 合成（指定克隆音色 + instruction 情绪通道）
-    voiced_local = os.path.join(RUN, f"voice_{SID}.mp3")
+    voiced_local = os.path.join(WORK, f"voice_{SID}.mp3")
     audio_url = synth(line, mood, voiced_local, voice=VOICE_ID)
     text_back = asr_text(voiced_local)
     sim = similarity(text_back, line)

@@ -19,7 +19,7 @@ from bailian_client import BailianAsyncClient  # noqa: E402
 
 
 def main():
-    img = os.path.join(config.OUTPUT_DIR, "run_009_20261120_210920", "scene_1_shot1_still.png")
+    img = os.path.join(config.RUNS_DIR, "run_009_20261120_210920", "scene_1_shot1_still.png")
     # 降采样到 1024px JPEG（与 qwen4-max 验收同规格：控制请求体大小）
     from PIL import Image
     im = Image.open(img)

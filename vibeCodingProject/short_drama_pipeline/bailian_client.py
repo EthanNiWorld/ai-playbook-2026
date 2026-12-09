@@ -350,6 +350,61 @@ class BailianAsyncClient:
             resolution=resolution, duration=duration,
         )
 
+    def scene_oneshot(self, prompt, ref_image_urls, model_candidates, resolution="720P",
+                      duration=10, ratio="3:4", audio=True, return_last_frame=True,
+                      ref_audio_urls=None):
+        """整场一镜：一次调用生成整场多镜头成片（含模型原生台词语音）。返回 (task_id, model)。
+
+        官方口径（HappyWan API 参考，2026-12-09 核对）：
+        - reference_task_type=reference；media 只放 reference_*（与 first_frame/last_frame
+          互斥），reference_image 最多 50 张、reference_audio 最多 10 段
+        - reference 任务对 ratio/duration 无特殊限制，故显式传 ratio（默认 3:4 竖屏）
+          保证各场景同规格 → 全片拼接零转码；duration 取值 [2, 45]
+        - audio=true（默认）由模型原生生成语音与环境音，台词须写进 prompt
+        - return_last_frame=true 额外返回尾帧 JPEG（output.last_frame_url）
+        - 无任何参考素材时退化为纯文生视频，reference_task_type 须为 auto
+
+        降级：resolution 逐级放宽（720P→480P），duration 超界时截断/改智能时长；
+        reference_task_type / audio / return_last_frame 仅对 happywan 前缀传
+        （wan3.0 系无这些入参，传了会被拒）。"""
+        media = [{"type": "reference_image", "url": u} for u in (ref_image_urls or [])]
+        media += [{"type": "reference_audio", "url": u} for u in (ref_audio_urls or [])]
+        dur = duration if isinstance(duration, int) and 2 <= duration <= 45 else -1
+        reso_chain = [r for r in dict.fromkeys([resolution, "720P", "480P"])
+                      if r in ("480P", "720P", "1080P")]
+        errors = []
+        for model in model_candidates:
+            for reso in reso_chain:
+                for d in dict.fromkeys([dur, -1]):
+                    # wan3.0 系单次上限 30s（HappyWan 为 45s），降级候选需截断
+                    dd = min(d, 30) if d > 0 and not model.startswith("happywan") else d
+                    params = {"resolution": reso, "duration": dd}
+                    if is_all_in_one(model):
+                        params["ratio"] = ratio
+                        if model.startswith("happywan"):
+                            params["reference_task_type"] = "reference" if media else "auto"
+                            params["audio"] = bool(audio)
+                            params["return_last_frame"] = bool(return_last_frame)
+                    body = {
+                        "_kind": "video",
+                        "model": model,
+                        "input": {"prompt": prompt, **({"media": media} if media else {})},
+                        "parameters": params,
+                    }
+                    try:
+                        task_id, _ = self._post_task(body)
+                        return task_id, model
+                    except ModelNotAvailableError:
+                        errors.append(f"{model}: 不可用")
+                        break  # 模型级错误，换模型
+                    except RuntimeError as e:
+                        msg = str(e)
+                        errors.append(f"{model}@{reso}/{d}s: {msg[:120]}")
+                        if "InvalidParameter" in msg or "size is not match" in msg:
+                            continue  # 参数级错误，换参数组合
+                        raise
+        raise ModelNotAvailableError("整场一镜提交失败: " + "; ".join(errors[-3:]))
+
     def video_edit(self, prompt, video_url, model_candidates, resolution="720P"):
         """生成式视频编辑（元素替换/运镜/特效复刻，多候选降级）。
 
@@ -484,3 +539,8 @@ class BailianAsyncClient:
     @staticmethod
     def extract_video_url(task_info):
         return task_info.get("output", {}).get("video_url")
+
+    @staticmethod
+    def extract_last_frame_url(task_info):
+        """尾帧图 URL（仅 return_last_frame=true 且成功时返回，JPEG）。"""
+        return task_info.get("output", {}).get("last_frame_url")

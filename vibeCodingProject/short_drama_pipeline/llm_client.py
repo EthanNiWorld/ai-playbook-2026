@@ -134,7 +134,9 @@ class Qwen4MaxClient:
         }},
         {{"shot_id": 2, "framing": "...", "image_prompt": "...", "video_prompt": "...", "duration": 4}}
       ],
-      "edit_instruction": "对场景成片做生成式编辑的指令（如：把背景替换为雨夜街头）；严禁要求对画面内文字做故障/重绘类特效，必须注明『保持画面内所有文字与原片逐字一致』（重绘小字必乱码）"
+      "edit_instruction": "对场景成片做生成式编辑的指令（如：把背景替换为雨夜街头）；严禁要求对画面内文字做故障/重绘类特效，必须注明『保持画面内所有文字与原片逐字一致』（重绘小字必乱码）",
+      "scene_prompt": "整场一镜叙事提示词（中文，一次生成整场全部镜头，见下方硬性要求）",
+      "scene_duration": 整场总时长秒数（8-45 的整数，等于本场各镜头 duration 之和）
     }}
   ]
 }}
@@ -142,9 +144,20 @@ class Qwen4MaxClient:
 同一主角在各镜头的发型服饰面容必须一致（与 character_ref_prompt 呼应）；
 voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从容的语气，不用"俏皮妹儿"），仅描述语气不写入台词本身；
 全片 needs_lipsync 的镜头不超过 1-2 个（选台词最关键、最适合特写的那句），其余台词走画外音。
+【整场一镜硬性要求】本流水线的视频步每场只调一次视频模型整场出片（单次最长 45s，
+模型原生生成语音与口型），因此：
+1) scene_prompt 必须把本场全部镜头串成一段连贯叙事，用「镜头1：…；镜头2：…」分段，
+   每段写明景别、运镜与人物动作，不得只写单个镜头；
+2) 台词必须原样写进 scene_prompt 并用中文引号“”包住（如：她笑着说：“……”），再用
+   括号注明说话语气（与 voice_mood 一致），否则模型不会开口；
+3) scene_prompt 中用「图1」指代角色锚定图，人物面容发型服饰一律以图1为准；
+4) scene_duration 取本场各镜头 duration 之和，范围 8-45 的整数（平台 <8s 档位会
+   输出 2s 短片，故不得小于 8）；
+5) 输出的 JSON 字符串值内禁止出现未转义的英文双引号（"）——引用台词一律用中文
+   引号“”，否则 JSON 无法解析。
 {scenes_hint}"""
-        raw = self.chat([{"role": "user", "content": prompt}], temperature=0.8, max_tokens=2500)
-        return self._extract_json(raw)
+        raw = self.chat([{"role": "user", "content": prompt}], temperature=0.8, max_tokens=4000)
+        return self._parse_json_with_retry(raw)
 
     def generate_storyboard_with_images(self, theme, image_paths, num_scenes=None):
         """客户图库模式：qwen4-max 多模态「看图写分镜」。
@@ -182,12 +195,20 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
             + "          \"needs_lipsync\": false（仅【正面近景/特写且开口说台词】才 true，全片 ≤1-2 个）" + chr(10)
             + "        }" + chr(10)
             + "      ]," + chr(10)
-            + "      \"edit_instruction\": \"对场景成片做生成式编辑的指令；严禁对画面文字做故障/重绘特效，须注明保持画面内文字与原片逐字一致\"" + chr(10)
+            + "      \"edit_instruction\": \"对场景成片做生成式编辑的指令；严禁对画面文字做故障/重绘特效，须注明保持画面内文字与原片逐字一致\"," + chr(10)
+            + "      \"scene_prompt\": \"整场一镜叙事提示词：把本场全部镜头串成一段连贯叙事，用「镜头1：…；镜头2：…」分段，写明景别/运镜/人物动作；台词原样写入并用中文引号“”包住、括号注明语气；用「图1」「图2」…指代对应客户图\"," + chr(10)
+            + "      \"scene_duration\": 整场总时长秒数（8-45 的整数，等于本场各镜头 duration 之和）" + chr(10)
             + "    }" + chr(10)
             + "  ]" + chr(10)
             + "}" + chr(10)
             + "硬性约束：镜头总数必须等于图片数量，每个镜头的 seq 与图一一对应（可用不同图，但不得虚构没有对应图的新镜头，也不得遇漏任何一张图）；"
-              "不得使用 scene_id/scene_name/shot_size/camera_movement/action/sound 等自创字段名。" + chr(10)
+              + "不得使用 scene_id/scene_name/shot_size/camera_movement/action/sound 等自创字段名。" + chr(10)
+              + "【整场一镜硬性要求】视频步每场只调一次视频模型整场出片（单次最长 45s，模型原生生成"
+                "语音与口型）：scene_prompt 必须把本场全部镜头串成一段连贯叙事并用「镜头1：…；镜头2：…」"
+                "分段，台词原样写入并用中文引号“”包住、括号注明语气，素材用「图1」「图2」…指代对应客户图"
+                "（人物面容发型服饰以对应图为准）；scene_duration 取本场各镜头 duration 之和，"
+                "范围 8-45 的整数且不得小于 8；输出的 JSON 字符串值内禁止出现未转义的英文双引号，"
+                "引用台词一律用中文引号“”。" + chr(10)
             + f"{scenes_hint} 共 {len(image_paths)} 张图。"
         )
         # 多图多模态消息：文本指令在前，图片依序附后（与 chat_with_image 同降采样规格）
@@ -196,8 +217,8 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
             b64, mime = self._encode_image(p)
             content.append({"type": "image_url",
                             "image_url": {"url": f"data:{mime};base64,{b64}"}})
-        raw = self.chat([{"role": "user", "content": content}], temperature=0.8, max_tokens=2500)
-        return self._extract_json(raw)
+        raw = self.chat([{"role": "user", "content": content}], temperature=0.8, max_tokens=4000)
+        return self._parse_json_with_retry(raw)
 
     def review_image(self, image_path, scene_desc, dialogue):
         """质量验收：用多模态输入校验镜头首帧是否符合分镜要求，返回结构化评价。
@@ -251,6 +272,29 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
         result = self._extract_json(raw)
         chosen = 1 if result.get("better") == 1 else 0
         return chosen, result.get("reason", "")
+
+    def _parse_json_with_retry(self, raw, max_retry=2):
+        """解析分镜 JSON；失败时把原文与报错回传让模型自修复后重试。
+
+        qwen4-max 偶发在字符串值内输出未转义的英文双引号（尤其 scene_prompt 里引用
+        台词时），json.loads 报 "Expecting ',' delimiter"——2026-12-09 整场一镜首跑
+        即命中（同一 prompt 重跑可成功，属偶发）。prompt 已要求改用中文引号，这里再
+        兜一层自修复，避免整条流水线因一次格式抖动而中断。"""
+        last = None
+        for attempt in range(max_retry + 1):
+            try:
+                return self._extract_json(raw)
+            except (json.JSONDecodeError, ValueError) as e:
+                last = e
+                if attempt == max_retry:
+                    break
+                print(f"    ⚠️ 分镜 JSON 解析失败（{e}），回传模型自修复后重试", flush=True)
+                raw = self.chat([{"role": "user", "content": (
+                    f"下面这段内容本应是合法 JSON，但解析报错：{e}\n\n{raw}\n\n"
+                    "请原样输出修正后的合法 JSON：只输出 JSON 本身，不要解释、不要 markdown 代码块；"
+                    "字符串值内的英文双引号必须正确转义，引用台词一律改用中文引号“”。"
+                )}], temperature=0.1, max_tokens=4000)
+        raise RuntimeError(f"分镜 JSON 解析失败（已自修复重试 {max_retry} 次）: {last}")
 
     @staticmethod
     def _extract_json(raw):

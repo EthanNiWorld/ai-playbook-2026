@@ -102,7 +102,7 @@ def _is_resumable(d):
 def _find_resumable_run():
     """找最新的可续跑 run 目录（按修改时间，不依赖命名规则）。"""
     best = None
-    for d in sorted(glob.glob(os.path.join(config.OUTPUT_DIR, "run_*")),
+    for d in sorted(glob.glob(os.path.join(config.RUNS_DIR, "run_*")),
                    key=os.path.getmtime):
         if os.path.isdir(d) and _is_resumable(d):
             best = d
@@ -113,13 +113,16 @@ def _find_resumable_run():
 async def list_runs():
     """历史执行记录：列出全部 run 目录，按时间倒序（最新的在前）。"""
     runs = []
-    for d in sorted(glob.glob(os.path.join(config.OUTPUT_DIR, "run_*")),
+    for d in sorted(glob.glob(os.path.join(config.RUNS_DIR, "run_*")),
                     key=os.path.getmtime, reverse=True):
         if not os.path.isdir(d):
             continue
         name = os.path.basename(d)
         entry = {
             "name": name,
+            # dir：相对 output/ 的目录路径，前端拼 /files/ 直链用（run 已分区到 runs/）。
+            # name 保持 basename：续跑接口只接受 basename 防路径注入。
+            "dir": os.path.relpath(d, config.OUTPUT_DIR).replace(os.sep, "/"),
             "mtime": os.path.getmtime(d),
             "theme": None, "title": None, "finished": None,
             "resumable": False,  # 有 checkpoint 且未完成：前端展示「续跑」按钮
@@ -316,7 +319,7 @@ async def run_pipeline(req: RunRequest):
                     if req.resume_run:
                         # 历史记录指定续跑：仅接受 basename，目标必须真实可续跑
                         name = os.path.basename(req.resume_run)
-                        target = os.path.join(config.OUTPUT_DIR, name)
+                        target = os.path.join(config.RUNS_DIR, name)
                         if not _is_resumable(target):
                             emit({"type": "error", "message": f"{name} 不可续跑（无 checkpoint 或已完成）"})
                             return
@@ -330,7 +333,7 @@ async def run_pipeline(req: RunRequest):
                 # 按剧情复杂度自行决定；显式 1-3 则为人工指定。
                 # 客户图库模式：/api/upload 返回的文件名（仅 basename，防路径注入）
                 n = int(req.scenes or 0)
-                uploads_dir = os.path.join(config.OUTPUT_DIR, "uploads")
+                uploads_dir = config.UPLOADS_DIR
                 custom_imgs = None
                 if req.custom_images:
                     custom_imgs = []
@@ -416,7 +419,7 @@ async def upload_images(files: list[UploadFile] = File(...)):
     import time as _time
     import uuid as _uuid
     allowed = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-    uploads_dir = os.path.join(config.OUTPUT_DIR, "uploads")
+    uploads_dir = config.UPLOADS_DIR
     os.makedirs(uploads_dir, exist_ok=True)
     saved = []
     for f in files[:12]:  # 与 RunRequest.custom_images 同上限
