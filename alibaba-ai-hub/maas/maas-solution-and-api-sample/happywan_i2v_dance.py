@@ -1,7 +1,7 @@
 """HappyWan All-in-One 图生视频（首帧驱动）最小可用示例。
 
 用法：
-    python happywan_i2v_dance.py <本地首帧图片路径> [提示词]
+    python happywan_i2v_dance.py <本地首帧图片路径> [提示词] [成片保存路径]
 
 要点（2026-12-08 实测）：
 1. All-in-One 系（happywan / wan3.0-video）首帧必须走 input.media + type=first_frame，
@@ -88,8 +88,8 @@ def main() -> None:
             "prompt_extend": True,
             "watermark": False,
             "seed": 12345,
-            "headers": DISABLE_INSPECTION_HEADERS  # 关键：添加关闭绿网的header（2026-12-08 停用，走默认审核）
-
+            # 2026-12-08 停用：不传 X-DashScope-DataInspection，走平台默认内容安全检测
+            # "headers": DISABLE_INSPECTION_HEADERS,
         },
     }
     rsp = request_json(f"{BASE_URL}/services/aigc/video-generation/video-synthesis", body, async_task=True)
@@ -106,8 +106,14 @@ def main() -> None:
         status = out.get("task_status")
         print(f"[{int(time.time() - started):>4d}s] {status}")
         if status == "SUCCEEDED":
-            print(f"视频地址: {out.get('video_url')}")
+            video_url = out.get('video_url')
+            print(f"视频地址: {video_url}")
             print(f"总耗时: {int(time.time() - started)}s")
+            if len(sys.argv) > 3:
+                save_path = Path(sys.argv[3])
+                save_path.parent.mkdir(parents=True, exist_ok=True)
+                urllib.request.urlretrieve(video_url, save_path)
+                print(f"已保存: {save_path} ({save_path.stat().st_size / 1e6:.1f}MB)")
             return
         if status in ("FAILED", "CANCELED", "UNKNOWN"):
             print(f"任务失败: code={out.get('code')} message={out.get('message')}")
