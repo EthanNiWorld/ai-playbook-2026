@@ -46,8 +46,7 @@ def fork(src_name):
     ckpt["storyboard"] = board
 
     os.makedirs(config.RUNS_DIR, exist_ok=True)
-    seq = 1 + len([d for d in __import__("glob").glob(os.path.join(config.RUNS_DIR, "run_*"))
-                   if os.path.isdir(d)])
+    seq = config.next_run_seq()
     dst = os.path.join(config.RUNS_DIR, f"run_{seq:03d}_{datetime.now():%Y%m%d_%H%M%S}")
     os.makedirs(dst)
     copied = set()

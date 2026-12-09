@@ -74,10 +74,9 @@ class ShortDramaPipeline:
             self.run_dir = resume_dir
         else:
             # 命名带递增序号：run_001_20261120_164500，按名字排序即时间顺序，
-            # 序号一眼可辨是第几次生产（旧 run 删除后序号重新从 001 计）
+            # 序号一眼可辨是第几次生产（取现有最大序号 +1，删旧 run 不回退复用）
             os.makedirs(config.RUNS_DIR, exist_ok=True)
-            seq = 1 + len([d for d in glob.glob(os.path.join(config.RUNS_DIR, "run_*"))
-                           if os.path.isdir(d)])
+            seq = config.next_run_seq()
             ts = datetime.now().strftime("%Y%m%d_%H%M%S")
             self.run_dir = os.path.join(config.RUNS_DIR, f"run_{seq:03d}_{ts}")
             # 极端同秒同序号碰撞兜底（会误加载旧 checkpoint 当续跑），换下一个序号

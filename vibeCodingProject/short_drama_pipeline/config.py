@@ -6,7 +6,9 @@
 
 Key 与端点必须成对使用（sk-ws- 前缀 Key 打到非配套端点会 401/403）。
 """
+import glob
 import os
+import re
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ENV_FILE = os.path.join(PROJECT_DIR, "..", "..", ".env")
@@ -105,6 +107,25 @@ STILL_LEAD_SUFFIX = "_still_lead.png"
 # 多镜头复跑产生的 take：take_id 为 None 表示复跑（不是某个具体 take），
 # 旧名用单字母 r（拼出 _taker.mp4）看不出含义。接在 scene_{场景}_shot{镜头}_ 之后。
 RETAKE_NAME = "retake"
+
+
+def next_run_seq() -> int:
+    """下一个 run 序号：现有最大序号 + 1。
+
+    不能用「现有 run 数 + 1」——删除旧 run 后会回退并复用已被占用的序号：
+    实测删掉 run_004 后新 run 拿到 seq=5，与已有 run_005 同序号；pipeline 的
+    while 碰撞兜底只防同秒同序号（跨时间戳不触发），于是出现两个 run_005_*，
+    「NNN = 第几次生产」失信。目录名形如 run_{序号:03d}_{时间戳}，只取序号
+    部分；不匹配该形态的目录（如手工建的 run_test）忽略。
+    """
+    seqs = []
+    for d in glob.glob(os.path.join(RUNS_DIR, "run_*")):
+        if not os.path.isdir(d):
+            continue
+        m = re.match(r"^run_(\d+)_", os.path.basename(d))
+        if m:
+            seqs.append(int(m.group(1)))
+    return max(seqs) + 1 if seqs else 1
 
 # ---------- 整场一镜（one-shot per scene）模式 ----------
 # 2026-12-09 起默认开启：每个场景只调一次 happywan-prime，用多参考（角色锚定图

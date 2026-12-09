@@ -212,7 +212,7 @@ SDP_ONESHOT=0 .venv/bin/python run_demo.py
 
 ## 运行产物
 
-每次运行生成 `output/runs/run_NNN_YYYYMMDD_HHMMSS/`（NNN 为递增序号，按名字排序即时间顺序，一眼可辨是第几次生产；删除旧 run 后序号重新从 001 计）。**run 根目录只放最终产物与元数据，中间产物一律进 `work/` 子目录**（常量见 `config.py`：分区目录 + `WORK_SUBDIR` + 命名常量）：
+每次运行生成 `output/runs/run_NNN_YYYYMMDD_HHMMSS/`（NNN 为递增序号，按名字排序即时间顺序，一眼可辨是第几次生产；NNN 取现有最大序号 +1（`config.next_run_seq()`），删除旧 run 不会让序号回退或复用已占用的序号）。**run 根目录只放最终产物与元数据，中间产物一律进 `work/` 子目录**（常量见 `config.py`：分区目录 + `WORK_SUBDIR` + 命名常量）：
 
 | 类别 | 文件名 | 说明 |
 |---|---|---|
