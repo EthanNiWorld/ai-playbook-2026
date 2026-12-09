@@ -155,6 +155,14 @@ def test_price_verifier_units():
           pv.extract_model_names("qwen3.8-max价格") == ["qwen3.8-max"])
     check("官方 ID 剥标记: Cache price 链接尾注不进模型名",
           pv._official_id("qwen4-max Cache price (per million tokens)") == "qwen4-max")
+    # 2026-12-09：官方页徽标改为 "Context cache enjoys discounts"，逐字枚举旧文案漏配，
+    # 徽标被拼进证据标题与「官方模型 ID」。三种在册写法都必须剥干净。
+    check("官方 ID 剥标记: 新徽标 Context cache enjoys discounts（2026-12-09）",
+          pv._official_id("deepseek-v4.1-flash Context cache enjoys discounts") == "deepseek-v4.1-flash")
+    check("官方 ID 剥标记: 旧徽标 Context cache enjoys a discount",
+          pv._official_id("qwen4-max Context cache enjoys a discount") == "qwen4-max")
+    check("官方 ID 剥标记: kimi 行徽标 Context cache is offered at a discount",
+          pv._official_id("kimi-k3 Context cache is offered at a discount") == "kimi-k3")
     # 实时在售目录候选召回（离线合成行，不联网）：知识库/Prompt 滞后时
     # 给 LLM 重核线索，而不是任其断言"尚未上架"
     cat_rows = [
@@ -950,6 +958,23 @@ def test_cache_catalog_and_attribution():
           and json.loads(form_bj.get("params", "{}")).get("modelRegion") == "cn-beijing",
           str(form_bj)[:200])
 
+    # ── 2026-12-09 官方页徽标改文案：Context cache enjoys discounts ──
+    # 放在本函数末尾：解析会重置模块级的 _CACHE_RULE_POS，插在前面的文档页
+    # 断言之间会让「目录为空等价于无目录」拿到另一份规则节选（当日实测误报 1 条）。
+    page2 = (assets / "pricing_page_20261209_badge_trimmed.html").read_text(encoding="utf-8")
+    rows2 = pv._parse_pricing_rows(page2)
+    check("真实页快照(12-09): 新徽标文案不进 model_id",
+          bool(rows2) and all(not pv._CACHE_BADGE_RE.search(r["model_id"]) for r in rows2),
+          str([r["model_id"] for r in rows2]))
+    check("真实页快照(12-09): 新徽标仍识别为缓存折扣行（依据原始单元格）",
+          bool(rows2) and all(pv._CACHE_BADGE_RE.search(r["cells"][0]) for r in rows2))
+    exact2 = pv._model_evidence(rows2, "qwen3.8-max")[0]
+    check("真实页快照(12-09): 精确型号标题不带徽标、不多余附加 ID 备注",
+          exact2.startswith("**qwen3.8-max · 官方定价页") and "官方模型 ID" not in exact2,
+          exact2[:160])
+    check("真实页快照(12-09): 缺缓存单价时附官方规则节选",
+          "官方规则节选" in exact2, exact2[-200:])
+
 
 def test_catalog_primary_source():
     """官方模型广场目录为价格主信源（用户 2026-12-04 指定），文档页降为第二信源。
@@ -1260,7 +1285,8 @@ def test_knowledge_retrieval():
 
     check("qwen3.8-max 查询命中 maas/qwen.md", "maas/qwen.md" in top_hit("qwen3.8-max 的价格是多少"),
           top_hit("qwen3.8-max 的价格是多少"))
-    check("wan3.0 查询命中 maas/wan.md", "maas/wan.md" in top_hit("Wan3.0-Video 支持哪些分辨率"),
+    # 2026-12-09：Wan 线文档已归并到 happywan.md（12-08 提交），maas/wan.md 不再存在。
+    check("wan3.0 查询命中 maas/happywan.md", "maas/happywan.md" in top_hit("Wan3.0-Video 支持哪些分辨率"),
           top_hit("Wan3.0-Video 支持哪些分辨率"))
     # 2026-12-03：原样本 cosyvoice 已退役（改名 cosyvoice-retired.md），换为在售 TTS 主推型号。
     check("qwen-audio-3.1-tts-flash 查询命中 maas/qwen-audio-tts.md",

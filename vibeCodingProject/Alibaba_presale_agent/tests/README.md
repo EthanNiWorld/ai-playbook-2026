@@ -10,7 +10,7 @@
 
 覆盖价格问题识别、模型名提取、BM25 分词与检索、prompt 硬约束、SQLite 落库与反馈回写等纯逻辑，不调 LLM、不打外部搜索。改了 `price_verifier.py` / `knowledge.py` / `store.py` 后先跑它。
 
-价格结构类断言用**真实页面 / 真实接口响应的逐字节选**做夹具（`tests/e2e/assets/pricing_page_20261203_trimmed.html`、`qwencloud_catalog_20261203_sample*.json`、`qwencloud_catalog_20261204_sample*.json`），不用手工构造的结构——手工夹具会把已被官方下线的页面结构冻结在测试里，造成线上缓存价丢失、离线却全绿（2026-12-03 事故：当时 432 通过 / 0 失败）。
+价格结构类断言用**真实页面 / 真实接口响应的逐字节选**做夹具（`tests/e2e/assets/pricing_page_20261203_trimmed.html`、`pricing_page_20261209_badge_trimmed.html`、`qwencloud_catalog_20261203_sample*.json`、`qwencloud_catalog_20261204_sample*.json`），不用手工构造的结构——手工夹具会把已被官方下线的页面结构冻结在测试里，造成线上缓存价丢失、离线却全绿（2026-12-03 事故：当时 432 通过 / 0 失败）。
 
 抓取函数要有一条**只替换网络层**（`httpx.MockTransport`）的用例，不要整段桩掉抓取函数：整段桩替换会连请求体编码一起跳过，2026-12-03 实测 httpx 0.28 下 `AsyncClient` 的 `data=[(k, v), ...]` 会抛 "Attempted to send an sync request"，离线 472 全绿而线上目录恒不可用，直到服务冒烟才暴露。表单一律传 `dict`。
 

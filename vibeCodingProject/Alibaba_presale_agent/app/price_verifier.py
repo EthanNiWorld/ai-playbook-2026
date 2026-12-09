@@ -217,6 +217,16 @@ def _pricing_url_for_region(region: str) -> str:
 # 首格像模型 ID 的行才入库（排除表头/说明行）
 _ROW_MODEL_RE = re.compile(r"^[a-z][a-z0-9._-]{2,40}", re.IGNORECASE)
 _ROW_SKIP_KW = ("model", "note", "region", "deployment", "scope", "quota", "item")
+# Model ID 单元格里的缓存折扣徽标（营销标记，不是型号名的一部分）。官方页同一时期并存
+# 三种写法："Context cache enjoys discounts"（2026-12-09，137 行）、"Context cache
+# enjoys a discount"（2026-11-18 版）、"Context cache is offered at a discount"（kimi 行）。
+# 此前逐字枚举，新文案漏配后徽标被拼进证据标题与「官方模型 ID」，且 has_cc 判 false、
+# 缺缓存单价时不再附官方规则（2026-12-09 自测实测 3 条失败）。解析剥离与行内识别
+# 统一走这一条，容忍动词变体、a/an 与单复数。
+_CACHE_BADGE_RE = re.compile(
+    r"context cach(?:ing|e)\s+(?:(?:enjoys|offers|is offered at)\s+)?(?:an?\s+)?discounts?",
+    re.IGNORECASE,
+)
 
 
 def is_price_question(question: str, history: list | None = None) -> bool:
@@ -1487,9 +1497,8 @@ def _official_id(raw: str) -> str:
     """
     return re.split(
         r"\s+(?:\d+%\s*batch|batch inference discount|batch calls at half price"
-        r"|context caching discount"
-        r"|context cache (?:enjoys|offers) a discount"
-        r"|cache (?:unit )?price \(per million tokens\))",
+        r"|cache (?:unit )?price \(per million tokens\)"
+        r"|" + _CACHE_BADGE_RE.pattern + ")",
         (raw or "").strip(),
         flags=re.IGNORECASE,
     )[0].strip()
@@ -1812,12 +1821,13 @@ def _parse_pricing_rows(html: str) -> list[dict]:
             if (
                 not _ROW_MODEL_RE.match(first)
                 or any(k in lowered for k in _ROW_SKIP_KW)
-                or not first.replace("context caching discount", "").strip()
+                or not _CACHE_BADGE_RE.sub("", first).strip()
             ):
                 continue  # 表头/说明行
             row = {
                 "region": region,
-                "model_id": first,
+                # 解析时剥掉缓存折扣徽标，行内只留纯官方型号名（has_cc 仍读原始单元格）
+                "model_id": _CACHE_BADGE_RE.sub("", first).strip(),
                 "cells": cells,
                 "header": header,
                 "header_cells": first_cells,  # 表头单元格序列（代码渲染表格的列映射依据）
@@ -1911,15 +1921,7 @@ def _model_evidence(
         # 口径：Batch 折扣/批次价一律忽略——带折扣标记的行整行剔除（避免把折扣后价格当常规价）
         if re.search(r"\d+%\s*batch|batch inference discount", first):
             continue
-        cc = any(
-            marker in first
-            for marker in (
-                "context caching discount",
-                "context cache enjoys a discount",
-                "context cache offers a discount",
-            )
-        )
-        has_cc = has_cc or cc
+        has_cc = has_cc or bool(_CACHE_BADGE_RE.search(first))
         roles = _col_roles(r.get("header_cells") or [])
 
         def _cell(role: str) -> str:
