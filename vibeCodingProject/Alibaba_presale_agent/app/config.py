@@ -102,5 +102,23 @@ def get_oss_config() -> dict:
 
 
 def get_admin_token() -> str:
-    """后台保护令牌（空表示不启用鉴权，仅建议内网/测试环境留空）"""
+    """后台保护令牌（空表示未启用口令，此时后台接口只对本机回环请求放行）"""
     return os.getenv("ADMIN_TOKEN", "")
+
+
+# ── 应用层限流 ──
+# nginx limit_req 是第一道闸（按连接对端 IP）；这里按提问者 IP 再做一道，
+# 阈值高于正常人工使用：只拦脚本刷量，不拦排队追问与语音分段识别。
+# 每项为「每 IP 每分钟请求数」，0 表示关闭该项。
+def get_rate_limits() -> dict:
+    return {
+        "chat": int(os.getenv("RATE_CHAT_PER_MIN") or 30),
+        # 录音每 4 秒送识别一段，60 秒录音 ≈ 15 次请求，上限需高于此
+        "asr": int(os.getenv("RATE_ASR_PER_MIN") or 90),
+        "report": int(os.getenv("RATE_REPORT_PER_MIN") or 6),
+    }
+
+
+def get_chat_max_concurrency() -> int:
+    """同时在答的提问流上限（超过的排队等待，等不到再拒绝），0 表示不限制"""
+    return int(os.getenv("CHAT_MAX_CONCURRENCY") or 16)

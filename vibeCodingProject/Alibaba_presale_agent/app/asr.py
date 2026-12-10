@@ -120,7 +120,8 @@ async def transcribe(audio_b64: str, context: str = "") -> dict:
         body = r.text[:200]
         last_err = f"HTTP {r.status_code}: {body}"
         log.warning("ASR %s 失败: %s", model, last_err)
-    return {"error": f"语音识别失败（{last_err}），请重试或改用键盘输入"}
+    # 上游响应体只进日志，不回给客户端（可能带出端点与请求细节）
+    return {"error": "语音识别失败，请重试或改用键盘输入"}
 
 
 async def _post(endpoint: str, headers: dict, payload: dict):

@@ -621,9 +621,10 @@ async def stream_answer(
             except Exception:
                 log.exception("中断记录落库失败")
         raise
-    except Exception as e:
+    except Exception:
+        # 异常原文不回给客户端：模型 SDK 的报错可能带出内部端点与密钥片段，详情看日志
         log.exception("LLM 流式生成失败")
-        yield {"type": "error", "message": f"生成失败：{e}"}
+        yield {"type": "error", "message": "生成失败，请稍后重试"}
         return
 
     # ── 3.5 空回答兜底 ──

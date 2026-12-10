@@ -155,20 +155,32 @@ def insert_answer(
         conn.close()
 
 
-def add_feedback(answer_id: int, rating: str, reason: str = "") -> bool:
-    """记录 👍/👎；允许修改（误触可更正）。返回是否命中记录"""
+def add_feedback(
+    answer_id: int, rating: str, reason: str = "", session_id: str | None = None
+) -> bool:
+    """记录 👍/👎；允许修改（误触可更正）。返回是否命中记录
+
+    session_id：传入时必须是该记录自己的会话（空串直接判不命中）——否则任何人都能
+    按递增 id 改写全部记录的赞踩与原因。None 表示不做会话校验（内部调用）。
+    """
     if rating not in ("up", "down"):
         return False
+    if session_id is not None and not session_id:
+        return False
     now = datetime.now().astimezone().isoformat(timespec="seconds")
+    sql = (
+        """UPDATE answers
+           SET feedback=?, feedback_reason=?, feedback_at=?
+           WHERE id=?"""
+    )
+    params: list = [rating, reason[:1000], now, answer_id]
+    if session_id is not None:
+        sql += " AND session_id=?"
+        params.append(session_id)
     conn = _connect()
     try:
         with conn:
-            cur = conn.execute(
-                """UPDATE answers
-                   SET feedback=?, feedback_reason=?, feedback_at=?
-                   WHERE id=?""",
-                (rating, reason[:1000], now, answer_id),
-            )
+            cur = conn.execute(sql, params)
             return cur.rowcount > 0
     finally:
         conn.close()
@@ -249,6 +261,26 @@ def list_answers(
     return items
 
 
+def _csv_safe(v) -> str:
+    """CSV 公式注入防护：单元格以 = + @ 开头，或以「-数字 / -字母 / -(」开头时，
+    Excel 会把它当公式执行。提问、回答、点踩原因、User-Agent 都来自匿名访客，
+    导出后在管理员的本机 Excel 里触发。前置单引号使其按文本处理；
+    Markdown 列表项（"- 文字"）不会被改写。"""
+    s = "" if v is None else str(v)
+    if not s:
+        return s
+    head, nxt = s[0], s[1:2]
+    formula_like = (
+        head in ("=", "+", "@", "\t", "\r")
+        or (
+            head == "-"
+            and bool(nxt)
+            and (nxt.isdigit() or nxt == "(" or "a" <= nxt <= "z" or "A" <= nxt <= "Z")
+        )
+    )
+    return "'" + s if formula_like else s
+
+
 def export_csv() -> str:
     """全量导出 CSV（后台离线分析用）"""
     conn = _connect()
@@ -273,5 +305,5 @@ def export_csv() -> str:
          "finish_reason"]
     )
     for r in rows:
-        writer.writerow(list(r))
+        writer.writerow([_csv_safe(v) for v in r])
     return buf.getvalue()
