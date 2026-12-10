@@ -65,7 +65,7 @@
 
 #### 部署平台：平头哥真武 M890
 
-M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M890（144GB HBM，性能为上代 810E 的 3 倍）与下一代 V900（2027Q1 上市）。芯片/超节点完整公开规格、商用进展与昇腾对照见 [国产 AI 芯片](../../alibaba-ai-hub/ai-infra/domestic-gpu.md)（权威源）。
+M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M890（144GB HBM，性能为上代 810E 的 3 倍）与下一代 V900（2027Q1 上市）。真武芯片与灵骏超节点实例规格见 [平头哥真武系列](../../alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md)，与昇腾 950 的横向对比见 [真武 vs 昇腾 950 竞争分析](../../alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md)。
 
 > 与 M4 的关联：M4 的 MSA2 + MFlashKV 降低单 token KV 与 HBM 依赖，与 M890 这类 HBM 容量受限芯片的约束匹配——这是官方宣称"充分利用国产芯片"的架构前提（见上节因果链）。
 
@@ -233,7 +233,7 @@ M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M
 ## 参考资料
 
 - [MiniMax M4 官方博客](https://www.minimaxi.com/blog/m4)（架构/MSA2/MFlashKV/RL/RSI/安全/定价/开源计划，2026-12-04 核实）
-- [国产 AI 芯片（真武 M890/V900 + 昇腾 950）](../../alibaba-ai-hub/ai-infra/domestic-gpu.md)（M890 部署平台规格权威源）
+- [平头哥真武系列（真武 M890 / V900）](../../alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md)（M890 部署平台规格权威源） · [真武 vs 昇腾 950 竞争分析](../../alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md)
 - [MiniMax M4 技术报告仓库](https://github.com/MiniMax-AI/MiniMax-M4)（权重待发布）
 - [Atomic Chat：M4 规格/Benchmark/定价逐项核对](https://atomic.chat/blog/guides/minimax-m4)（2026-12-03 署名，技术报告 Table 2 转述）
 - [MiniMax-M3.1-Flash 百炼模型页](https://help.aliyun.com/zh/model-studio/minimax-m3-1-flash)（定位/模态/定价/限流/使用限制，2026-11-03 核实）
@@ -252,7 +252,7 @@ M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-04 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261204.md - 新增 M4 专章并升 🚩 主推（12-03 API、权重待开放）；M3/M2.7 移入历史模型；路线图 M3 Pro 项改写为"已以 M4 名义发布"（命名对应为推断待确认）；最大输出限制改型号级口径；素材中「对阿里云售前的含义」节按内容归属红线未入库；同日补研新增 M890 部署平台小节，后按用户要求拆出独立建档 [国产 AI 芯片](../../alibaba-ai-hub/ai-infra/domestic-gpu.md)，本文收敛为引用；按用户要求移除 M4 百炼上架评估标注（后续竞品模型不再评估百炼上架状态）；删除各型号小节冗余「公司」字段（厂商专档头部已标明）；市场表现节瘦身：公司级重复 bullet 删除（公司档已有）、M3 发布日股价迁移至公司档时间线、OpenRouter 旧快照折叠，保留用户反馈与生态洞察 |
+| 2026-12-04 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261204.md - 新增 M4 专章并升 🚩 主推（12-03 API、权重待开放）；M3/M2.7 移入历史模型；路线图 M3 Pro 项改写为"已以 M4 名义发布"（命名对应为推断待确认）；最大输出限制改型号级口径；素材中「对阿里云售前的含义」节按内容归属红线未入库；同日补研新增 M890 部署平台小节，后按用户要求拆出独立建档 [国产 AI 芯片](../../alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md)，本文收敛为引用；按用户要求移除 M4 百炼上架评估标注（后续竞品模型不再评估百炼上架状态）；删除各型号小节冗余「公司」字段（厂商专档头部已标明）；市场表现节瘦身：公司级重复 bullet 删除（公司档已有）、M3 发布日股价迁移至公司档时间线、OpenRouter 旧快照折叠，保留用户反馈与生态洞察 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：M3 三处 TB 2.1 发布时分数改引官方 4.1 榜值（上次修订漏改） |
 | 2026-11-20 | 校验修复：清理限时促销/免费额度等营销性信息，定价保留官方标准列表价口径 |
 | 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：M3.1-Flash 官方平台价经 minimax.io 博客摘要多源确证，解除“官方 403 待核实”并补缓存价；补“新加坡节点未上架”标注；M3 限时 7 天 5 折活动改历史口径；OpenRouter 临时5折当前状态标观察项；Changelog 折叠最早 1 条 |
