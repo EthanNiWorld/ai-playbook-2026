@@ -1,29 +1,29 @@
-# 百炼平台
+# QwenCloud
 
-> 最后更新: 2026-12-08
+> 最后更新: 2026-12-10
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 > 状态: Published
 
 <!-- SUMMARY_START -->
-**定位**: 阿里云模型服务平台，统一管理和调用大模型 API（Qwen / DeepSeek / Wan / 第三方模型）
+**定位**: 阿里云模型服务平台，统一管理和调用大模型 API（Qwen / DeepSeek / HappyWan / 第三方模型）
 **适用**: 需要快速接入多模型、按量计费、免赔额外 GPU 资源的场景
-**不适用**: 超高吞吐（单 UID 额度上限存在）、严格数据主权隔离场景
+**不适用**: 严格数据主权隔离场景。超高吞吐已不再是硬约束：平台已上线 AutoTPM 模式，支持亿级 TPM
 **竞品**: AWS Bedrock / GCP Vertex AI / Azure AI Foundry
-**常搭配**: Higress AI 网关（多模型路由与 Fallback）、PAI（后续调优与部署）
+**常搭配**: Higress AI 网关（多模型路由与 Fallback）、AI 内容安全围栏（[AI 安全护栏](../ai-guardrails/ai-guardrails.md)，输入输出一站式防护）、PAI（后续调优与部署）
 <!-- SUMMARY_END -->
 
 ## 产品原理解析
 
 ### 一句话定位
 
-百炼是阿里云的 MaaS（Model-as-a-Service）平台，提供多地域统一的模型调用接入能力，兑现为 OpenAI 兼容 API。
+QwenCloud（原百炼）是阿里云的 MaaS（Model-as-a-Service）平台，提供多地域统一的模型调用接入能力，兑现为 OpenAI 兼容 API。
 
 ### 地域与接入点
 
 | 地域 | 接入点 | 适用范围 |
 |------|--------|--------|
-| 中国大陆（默认）| `dashscope.aliyuncs.com` | 大陆站 UID，Qwen / DeepSeek-V4.1-Flash / DeepSeek-V4-Pro / Wan 系列 |
+| 中国大陆（默认）| `dashscope.aliyuncs.com` | 大陆站 UID，Qwen / DeepSeek-V4.1-Flash / DeepSeek-V4-Pro / HappyWan 系列（原 Wan 系列） |
 | 新加坡国际 | `dashscope-intl.aliyuncs.com` | 国际站 UID，Qwen / DeepSeek-V4.1-Flash / DeepSeek-V4-Pro |
 | 美国 | `dashscope-us.aliyuncs.com` | 国际站 UID，主要面向 DeepSeek-V4.1-Flash / DeepSeek-V4-Pro 与 qwen-plus-us / qwen-flash-us |
 
@@ -50,9 +50,13 @@
 
 **恢复特性**：触发限流后通常 1 分钟内自动恢复，不需人工干预。
 
+### AutoTPM 模式（亿级 TPM）
+
+平台已上线 AutoTPM 模式，支持亿级 TPM。单个 UID 的常规额度不够时，优先评估 AutoTPM 模式，其次再考虑下文的多账号扩 TPM 方案。开通条件、计费方式与各模型的支持范围以官方说明为准。[来源: 用户口述 2026-12-10，官方文档链接待补充]
+
 ### 文档限流与实测限流的差异⚠️
 
-百炼官方文档发布的 RPM/TPM 是「理论上限」，实测会明显打折扣，以 deepseek-v4-flash（0731 快照）思考模式为例（该型号官方侧已下线，但限流机制结论对其他思考模型同样成立）：
+QwenCloud 官方文档发布的 RPM/TPM 是「理论上限」，实测会明显打折扣，以 deepseek-v4-flash（0731 快照）思考模式为例（该型号官方侧已下线，但限流机制结论对其他思考模型同样成立）：
 
 | 项 | 文档值 | 实测值 | 差异 |
 |----|--------|--------|------|
@@ -99,7 +103,7 @@
    └─ 降级策略（备用模型 / Batch API）
    │
    ▼
-百炼多个 UID
+QwenCloud 多个 UID
 ```
 
 **关键点**：
@@ -114,6 +118,7 @@
 |------|---------|------|
 | 偶尔超额 | 控制台 "限流提额" | 运维成本最低 |
 | 稳定高并发 | 多账号池化 | 提额存在上限，多账号可线性扩展 |
+| 亿级 TPM 吞吐 | AutoTPM 模式 | 平台侧支持亿级 TPM，优先于多账号池化评估 |
 | 离线批处理 | Batch API | 不受实时限流，成本更低 |
 | 超高吞吐+低延迟 | 自托管 GPU（火山/灵骏）| 多账号运维成本超过自建 |
 
@@ -132,7 +137,7 @@
 
 | 场景 | 说明 | 典型客户/案例 |
 |------|------|--------------|
-| 多模型联调 | Qwen + DeepSeek + Wan 统一接入 | 企业智能助手 |
+| 多模型联调 | Qwen + DeepSeek + HappyWan 统一接入 | 企业智能助手 |
 | 快速 POC | 免部署、按 token 计费 | 创业公司 MVP |
 | 多地域调用 | 大陆/新加坡/美国三点均提供 OpenAI 兼容 API | 出海业务 |
 
@@ -140,7 +145,7 @@
 
 | 场景 | 不适用原因 | 替代方案 |
 |------|-----------|----------|
-| 超高 RPM 实时场景 | 单 UID 限流上限明显 | 多账号池化 + 火山/灵骏 GPU 自托管 |
+| 超高 RPM 实时场景 | 单 UID 的 RPM 限流上限明显（TPM 维度可先评估 AutoTPM 模式） | AutoTPM 模式 / 多账号池化 + 火山/灵骏 GPU 自托管 |
 | 严格数据主权隔离 | 数据可能进入指定地域之外的混合调度 | Global 部署模式 / VPC 内网部署集群 |
 | 超低延迟（<200ms）| MaaS 平均延迟 > 1s | 业务侧缓存 + 小模型本地部署 |
 
@@ -162,7 +167,7 @@
    - "Allocated quota exceeded" → TPM 超限，压缩输入输出长度
    - "Request rate increased too quickly" → 秒级保护，平滑调用曲线
 2. **调用侧退避**：指数退避 + 抖动、请求队列缓冲
-3. **备用模型**：qwen-plus 被限 → 自动切 qwen-flash 或其他备用模型（快照版本以百炼模型广场为准）
+3. **备用模型**：qwen-plus 被限 → 自动切 qwen-flash 或其他备用模型（快照版本以 QwenCloud 模型广场为准）
 4. **多账号池化**（本页上述方案）
 
 ### 选型建议
@@ -184,7 +189,7 @@
 
 ## 竞品快速对照
 
-| 维度 | 百炼 | AWS Bedrock | GCP Vertex AI |
+| 维度 | QwenCloud | AWS Bedrock | GCP Vertex AI |
 |------|------|-------------|---------------|
 | 限流颗粒度 | 账号（UID） | 账号+区域+模型 | 项目（Project）+区域+模型 |
 | 限流提额 | 控制台 "限流提额" 页 | Quota 表单 + AWS Support | Quota Increase Request |
@@ -193,7 +198,7 @@
 
 ## 参考资料
 
-- [百炼限流官方文档](https://www.alibabacloud.com/help/en/model-studio/rate-limit)
+- [QwenCloud 限流官方文档](https://www.alibabacloud.com/help/en/model-studio/rate-limit)
 - [DeepSeek API 接入说明](https://www.alibabacloud.com/help/en/model-studio/deepseek-api)
 - [Harness 调用层治理模式](../../knowledge/ai-general-notes/harness.md#调用层-harness容量与限流治理)
 - 2026-05-22 双 UID deepseek-v4-flash 压测实践（1.84M TPM 验证）
@@ -212,3 +217,5 @@
 | 2026-12-04 | 校验修复：图像生成选型更新为 qwen-image-2.1 系列并回填地域（百炼 上新页）；备用模型去掉过期快照名；修正 4 处错字 |
 | 2026-12-08 | 校验修复：qwen-image-3.0-pro 地域由「仅北京」改为北京+新加坡（QwenCloud SG 目录已列入 3.0-pro / 3.0） |
 | 2026-12-08 | 索引补录：参考资料新增 kimi-k3.1-pro 双协议面接入实测报告链接（之前全库无引用）；内容无改动 |
+| 2026-12-10 | 平台名称改为 QwenCloud（原百炼，历史记录保留原名）；「常搭配」补 AI 内容安全围栏；吞吐口径修订：平台已上线 AutoTPM 模式，原先「超高吞吐不适用」的限制取消，「不适用」、限流机制与选型决策表同步调整（AutoTPM 口径为用户口述，官方文档链接待补充） |
+| 2026-12-10 | 型号口径修正：定位、地域接入点表与适用场景中的视频线由 Wan 改为 HappyWan（Wan 系列已进入退役流程，由 HappyWan 替代） |
