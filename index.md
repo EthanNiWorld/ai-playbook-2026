@@ -48,11 +48,11 @@
 | FunASR / 语音识别 / ASR / 说话人分离 | [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md)（FunASR 已退役归档） |
 | Qwen-Audio / Qwen-Audio-3.1-ASR / LLM 语音识别 / 即时热词 / 说话人分离 | [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) |
 | 实时语音对话 / 实时双工 / Realtime / 语音助手 / smart_turn / 说话人增强 / vs Omni Realtime | [Qwen-Audio Realtime](alibaba-ai-hub/maas/qwen-audio-realtime.md) |
-| 决策模型 / decision-model / System One / 工单分流 / 内容审核判断 | [百炼决策模型](alibaba-ai-hub/maas/decision-model.md) |
-| 百炼平台 / 多账号 / TPM 扩量 / 限流 | [百炼平台](alibaba-ai-hub/maas/overview.md) |
-| 百炼安全 / SOC 2 / CMaaS / 数据主权 / 隔离 | [百炼安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) |
+| 决策模型 / decision-model / System One / 工单分流 / 内容审核判断 | [QwenCloud 决策模型](alibaba-ai-hub/maas/decision-model.md) |
+| QwenCloud / 原百炼 / 多账号 / TPM 扩量 / 限流 / AutoTPM | [QwenCloud](alibaba-ai-hub/maas/overview.md) |
+| QwenCloud 安全 / SOC 2 / CMaaS / 数据主权 / 隔离 | [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) |
 | AI 安全护栏 / 内容合规 / 提示词攻击 / 敏感数据 / 自定义词库 / 流式审核 / 准召 benchmark / Qwen3Guard vs Jev | [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [准召与决策模型对比](alibaba-ai-hub/ai-guardrails/qa-accuracy-and-decision-model-comparison.md) |
-| 百炼权限 / RAM / 工作空间 / API Key 配置 | [百炼权限指南](alibaba-ai-hub/maas/model_studio_config/model-studio-workspace-permission-guide.md) |
+| QwenCloud 权限 / RAM / 工作空间 / API Key 配置 | [QwenCloud 权限指南](alibaba-ai-hub/maas/model_studio_config/model-studio-workspace-permission-guide.md) |
 | Salebook / ROI 计算器 / 售前工具 | [sales-tools/](alibaba-ai-hub/maas/sales-tools/) |
 | Qoder / AI 编程 / IDE 插件 | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) |
 | Qoder 架构 / Harness 逆向 / 执行日志分析 | [Qoder IDE 架构逆向分析](alibaba-ai-hub/ai-coding/qoder_survey_20260622.md) |
@@ -156,8 +156,8 @@
 > **从底层算力到上层应用，覆盖 MaaS / AI Coding / AI App / AI Infra / 竞品对比全链路。**
 
 **MaaS（模型即服务）**
-- [百炼平台](alibaba-ai-hub/maas/overview.md) — UID 级限流、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测
-- [百炼安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) — 算力隔离、SOC 2、ISO 42001、CMaaS、Geo-fencing、SLA
+- [QwenCloud](alibaba-ai-hub/maas/overview.md) — UID 级限流、AutoTPM 模式（亿级 TPM）、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测
+- [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) — 算力隔离、SOC 2、ISO 42001、CMaaS、Geo-fencing、SLA
 - [Qwen](alibaba-ai-hub/maas/qwen.md) — **Qwen4-Max 🚩（2026-11-16 GA 取代 3.8-Max：2.4T/71B 激活 + 328B N-gram，1M ctx，文本+图像+视频，Work360 52.69 / AA v5.0.1 43，任务成本降约 60%，SG $1.5/$4.5/缓存 $0.075，本体闭源）** / 35B-A3B（Qwen4-Open-Source 首款，2026-12-04 SG 上架，1M ctx，输入 $0.06/1M，AA 25）/ 3.8-27B（开源 Dense 视觉语言，GUI/视觉场景，可关思考）/ 3.8-Flash（Next 架构轻量，125B/6B 激活 + 51B N-gram，1M ctx，¥0.8/¥2.7）；3.8-Max 转存量（AA v5.0.1 重校准后 34，旧 v5=45 口径已修正）
 - [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) — qwen3.7-text-embedding（向量旗舰，256~2560 维）/ flash（1/4 价轻量）/ text-rerank（500 条候选精排），RAG 两阶段检索，含北京/新加坡定价与限流
 - [HappyWan](alibaba-ai-hub/maas/happywan.md) — Wan + HappyHorse 团队合并后的新一代视频线（**替代 Wan3.0**）：单次最长 45 秒、默认 24fps、70 路参考输入（50 图 + 10 视频 + 10 音频）
@@ -167,9 +167,9 @@
 - FunASR（前主推，已退役归档） — ASR 产品线（2026-11-11 起售前主推为 qwen-audio-3.1-asr-flash），六大能力一站式语音识别，仍在售
 - [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) — Qwen-Audio-3.1-ASR 四变体（flash / filetrans / streaming / message），上下文理解 + 说话人分离 + 原生润色，按 Token 计费；另有 3.1-captioner（2026-11-23 北京上架，待补研）；含 3.0 代际中英混说实测幻觉案例
 - [Qwen-Audio Realtime](alibaba-ai-hub/maas/qwen-audio-realtime.md) — 端到端实时双工语音对话：3.1 flash（低延迟主力）/ plus（高表现力）北京 + 新加坡，语义轮次 smart_turn_v2、说话人增强、声音复刻；另有 3.1-live（2026-11-23 双节点上架，待补研）；含与 Qwen3.8-Omni-Flash-Realtime 的官方场景切分与逐项对比
-- [百炼决策模型](alibaba-ai-hub/maas/decision-model.md) — decision-model（正式版，11-25 上架；System One 协议结构化决策：choice/noul/score 一次前向并行，文本+图像输入，实测 P50 144ms；含端点约束、概率校准实测与预览版 12-14 下线提示）
-- [百炼网络接入方案](alibaba-ai-hub/maas/maas-solution-and-api-sample/bailian-network-access-solutions.md) — 跨云/跨境调用百炼 API 的网络层选型（公网直连 / PrivateLink / GA 全球加速）
-- [百炼权限配置指南](alibaba-ai-hub/maas/model_studio_config/model-studio-workspace-permission-guide.md) — RAM 子账号、工作空间、API Key 全流程截图
+- [QwenCloud 决策模型](alibaba-ai-hub/maas/decision-model.md) — decision-model（正式版，11-25 上架；System One 协议结构化决策：choice/noul/score 一次前向并行，文本+图像输入，实测 P50 144ms；含端点约束、概率校准实测与预览版 12-14 下线提示）
+- [QwenCloud 网络接入方案](alibaba-ai-hub/maas/maas-solution-and-api-sample/bailian-network-access-solutions.md) — 跨云/跨境调用 QwenCloud API 的网络层选型（公网直连 / PrivateLink / GA 全球加速）
+- [QwenCloud 权限配置指南](alibaba-ai-hub/maas/model_studio_config/model-studio-workspace-permission-guide.md) — RAM 子账号、工作空间、API Key 全流程截图
 
 **售前工具（Sales Tools）**
 - [QwenCloud API 销售指南 1230 版](alibaba-ai-hub/maas/sales-tools/QwenCloud-api-sales-guide-20261230.html)（HTML） — 售前话术、模型选型、客户问答
@@ -247,8 +247,8 @@
 
 ### MiniMax
 
-- 公司分析: [MiniMax 公司分析](knowledge/minimax/general_intro.md) — 2026.01 港股 IPO（00100.HK）、海螺 AI / Talkie 全球化、M1/M2/M2.7 开源混合注意力，**M2.7 自我进化（模型自驱动训练）**；2026 H1 营收 1.17 亿美元（+283.1%）、**M4 已发布（12-03 API，权重待开放）**、M3.1-Flash 已上百炼、H3.1 仍路线图、H3 视频模型与 Music 3.0 开源
-- 模型系列: [M 系列](knowledge/minimax/minimax-series.md) — **M4（🚩 12-03 旗舰，2.74T/66B 激活、1M、MSA2+MFlashKV，$0.80/$3.10/缓存 $0.05）** / M3.1-Flash（1M、五档思考，百炼 ¥1/¥4）；M3/M2.7 转历史；原 M3 Pro 路线图项已以 M4 名义发布（命名对应待确认）
+- 公司分析: [MiniMax 公司分析](knowledge/minimax/general_intro.md) — 2026.01 港股 IPO（00100.HK）、海螺 AI / Talkie 全球化、M1/M2/M2.7 开源混合注意力，**M2.7 自我进化（模型自驱动训练）**；2026 H1 营收 1.17 亿美元（+283.1%）、**M4 已发布（12-03 API，权重待开放）**、M3.1-Flash 已上 QwenCloud、H3.1 仍路线图、H3 视频模型与 Music 3.0 开源
+- 模型系列: [M 系列](knowledge/minimax/minimax-series.md) — **M4（🚩 12-03 旗舰，2.74T/66B 激活、1M、MSA2+MFlashKV，$0.80/$3.10/缓存 $0.05）** / M3.1-Flash（1M、五档思考，QwenCloud ¥1/¥4）；M3/M2.7 转历史；原 M3 Pro 路线图项已以 M4 名义发布（命名对应待确认）
 - H 系列: [H 系列](knowledge/minimax/h3-series.md) — **H3-Image（11-10 开源图像旗舰，33.1B DiT、10s 内 4K、AA 双榜开放权重第一，$2.30/$1.50/$3.80）** / H3（视频）/ Music 3.0；H3.1 仍路线图
 - 技术论文: [MSA 稀疏注意力](knowledge/minimax/msa-sparse-attention.md) — 块级稀疏注意力架构（arXiv:2606.13392）、Kernel 设计、选择粒度 × 硬件对齐
 - Agent: [Agent Team](knowledge/minimax/agent-team.md) — Leader–Worker–Verifier 对抗制衡多 Agent 协作系统
@@ -256,7 +256,7 @@
 ### 智谱 AI（Zhipu）
 
 - 公司分析: [智谱 AI 公司分析](knowledge/zhipu/general_intro.md) — 2026.01 港股 IPO（02513.HK，全球大模型第一股）、GLM-5 编程开源 SOTA、MaaS ARR 17 亿元
-- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.1 41.21%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，¥0.8/¥2.8，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s，¥2/¥7），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；百炼新加坡 12/04 上架，Z.AI 已可按量调用 $1.4/$0.26/$4.4，TB 4.1 44.24%、AA 42；权重未开放）**
+- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.1 41.21%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，¥0.8/¥2.8，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s，¥2/¥7），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；QwenCloud 新加坡 12/04 上架，Z.AI 已可按量调用 $1.4/$0.26/$4.4，TB 4.1 44.24%、AA 42；权重未开放）**
 
 ### 月之暗面（Moonshot AI）
 
@@ -283,7 +283,7 @@
 
 ### 蚂蚁百灵（Ant Group）
 
-- 模型系列: [Ling 系列](knowledge/ant/ling-series.md) — 🚩 Ling-3.1-flash（2026.09.30，~560B/25B MoE，1M ctx / 256K 输出，纯文本，百炼北京 ¥2/¥6 · 缓存 ¥0.4，推理服务：蚂蚁数科）；系列另有 Ling-3.0-flash-VL / Ring-2.6-1T 等（待补研）
+- 模型系列: [Ling 系列](knowledge/ant/ling-series.md) — 🚩 Ling-3.1-flash（2026.09.30，~560B/25B MoE，1M ctx / 256K 输出，纯文本，QwenCloud 北京 ¥2/¥6 · 缓存 ¥0.4，推理服务：蚂蚁数科）；系列另有 Ling-3.0-flash-VL / Ring-2.6-1T 等（待补研）
 
 ### 华为昇腾（Huawei Ascend）
 
@@ -307,7 +307,7 @@
 - [IPC 智能安防](alibaba-ai-hub/ai-industry-solutions/vertical-ipc/overview.md) — 视频监控、AI 质检
 - [短剧出海](alibaba-ai-hub/ai-industry-solutions/vertical-short-drama/overview.md) — Qwen3.8-27B 原生 VL 视频理解 + 16 语言内容生成 + OpenSearch SEO，30 天 156 万条
 - [商业地产](alibaba-ai-hub/ai-industry-solutions/commercial-real-estate/overview.md) — AI 质检、合同审查、知识库、智能客服、Qoder 提效
-- [企业自建 AI 推理平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) ⭐ — Higress AI 网关 + 灵骏 GPU + 百炼 Fallback；含 AWS 迁移案例
+- [企业自建 AI 推理平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) ⭐ — Higress AI 网关 + 灵骏 GPU + QwenCloud Fallback；含 AWS 迁移案例
 
 ---
 

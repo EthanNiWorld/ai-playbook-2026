@@ -32,7 +32,7 @@
 **☁️ 阿里云 AI 全栈**
 > 53 篇 · MaaS / Coding / App / Infra / 安全 / 行业方案 全链路
 
-[千问AI平台](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [决策模型](alibaba-ai-hub/maas/decision-model.md) · [Qoder](alibaba-ai-hub/ai-coding/qoder.md) · [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AI 护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [全部 53 篇 → index.md](index.md)
+[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [决策模型](alibaba-ai-hub/maas/decision-model.md) · [Qoder](alibaba-ai-hub/ai-coding/qoder.md) · [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AI 护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [全部 53 篇 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -76,7 +76,7 @@
 **📚 AI 通识**
 > Agent · Harness · Prompt · Benchmark
 
-[Agent](knowledge/ai-general-notes/agent-def.md) · [Harness](knowledge/ai-general-notes/harness.md) · [Prompt](knowledge/ai-general-notes/prompt-engineering.md) · [Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) · [记忆系统](knowledge/ai-general-notes/agent-memory.md) · [ReAct](knowledge/ai-general-notes/Memory-ReAct.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) · [推理服务栈](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [Prefill/Decode 瓶颈](knowledge/ai-general-notes/inference-serving-stack/prefill-decode-bottlenecks.md) · [存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) · [算子经济学](knowledge/ai-general-notes/operator-kernel-economics.md) · [Loop Transformer](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) · [全部 34 篇 → index.md](index.md)
+[Agent](knowledge/ai-general-notes/agent-def.md) · [Harness](knowledge/ai-general-notes/harness.md) · [Prompt](knowledge/ai-general-notes/prompt-engineering.md) · [Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) · [记忆系统](knowledge/ai-general-notes/agent-memory.md) · [ReAct](knowledge/ai-general-notes/Memory-ReAct.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) · [推理服务栈](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [Prefill/Decode 瓶颈](knowledge/ai-general-notes/inference-serving-stack/prefill-decode-bottlenecks.md) · [存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) · [算子经济学](knowledge/ai-general-notes/operator-kernel-economics.md) · [Loop Transformer](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) · [全部 41 篇 → index.md](index.md)
 
 </td>
 </tr>
@@ -92,14 +92,14 @@
 
 | 文档 | 一句话价值 |
 |------|-----------|
-| [千问AI平台](alibaba-ai-hub/maas/overview.md) | UID 级限流、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测 |
-| [千问AI平台安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) | SOC 2 / ISO 42001 / CMaaS / Geo-fencing，企业级安全应答 |
+| [QwenCloud](alibaba-ai-hub/maas/overview.md) | UID 级限流、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测 |
+| [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) | SOC 2 / ISO 42001 / CMaaS / Geo-fencing，企业级安全应答 |
 | [Qwen 系列](alibaba-ai-hub/maas/qwen.md) | Qwen4-Max 🚩（2.4T/71B 激活旗舰，1M ctx，文本+图像+视频，任务成本较上代降约 60%）/ 35B-A3B（Qwen4-Open-Source 首款，1M ctx，最低成本档）/ 3.8-27B（开源 Dense 视觉语言）/ 3.8-Flash（Next 架构轻量） |
 | [HappyWan](alibaba-ai-hub/maas/happywan.md) | Wan + HappyHorse 团队合并后的新一代视频线（替代 Wan3.0）：45 秒单次生成 + 70 路参考输入；需 30 fps 原生输出时过渡期对照 [万相 Wan3.0](alibaba-ai-hub/maas/wan-tobe-retired.md)（30 秒 / 30 fps，已入退役流程） |
 | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) | 企业级 AI Coding IDE，vs Claude Code / Trae 定位差异 |
 | [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) | 阿里云 GPU 全线产品对比 + 场景选型决策树 |
 | [平头哥真武 vs 华为昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) | 国产算力两条路线：大容量 HBM + 主流框架兼容 vs 自研片上内存 PR / DT 分档；含规格口径、超节点、软件生态、市场份额与 SA 打法 |
-| [企业自建 AI 平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) | Higress AI 网关 + 灵骏 GPU + 千问AI平台 Fallback 完整方案 |
+| [企业自建 AI 平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) | Higress AI 网关 + 灵骏 GPU + QwenCloud Fallback 完整方案 |
 | [Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) | 企业级 vs 个人开发者 AI Coding 定位差异 |
 
 ### 🟦 通识基石
@@ -128,7 +128,7 @@
 | [MiniMax Agent Team](knowledge/minimax/agent-team.md) | Leader–Worker–Verifier 对抗制衡、多 Agent runtime 设计哲学 |
 | [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价 |
 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) | 自研推理框架 DeepInfer + 六项昇腾组件，昇腾 950 上 FlashMLA 98.5% / 86.1% 峰值利用率，每卡收入约为英伟达 SM100 的 37% |
-| [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，Coding Plan 阶段、千问AI平台北京节点 12-02 上架，权重/定价待开放）/ GLM-5.3 / 5.3-Flash 开源 SOTA，Terminal-Bench 4.1 41.21%，1M 上下文 |
+| [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，Coding Plan 阶段、QwenCloud 北京节点 12-02 上架，权重/定价待开放）/ GLM-5.3 / 5.3-Flash 开源 SOTA，Terminal-Bench 4.1 41.21%，1M 上下文 |
 | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，$2/$10，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
 | [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 $4/$20 / Sonnet 5.5 / Haiku 5.5 分层定价 $0.10/$0.50），护栏从领域级下沉到任务阶段级 |
 | [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.2 Astra（11-17 接任旗舰，$8/$40，AA v5.0.1=62 总榜第二，token 效率主引擎）/ GPT-6.2 Sol（$2/$10）/ 6.1 Terra（性价比档）/ Luna（272K 分段 $0.10/$0.50），1M+ 上下文 |
@@ -141,14 +141,14 @@
 
 | 层级 | 核心产品 | 快速入口 |
 |------|---------|---------|
-| 🧠 **MaaS 模型即服务** | 千问AI平台 · Qwen4-Max · 向量与重排序 · HappyWan | [千问AI平台](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [售前工具](alibaba-ai-hub/maas/sales-tools/) |
+| 🧠 **MaaS 模型即服务** | QwenCloud · Qwen4-Max · 向量与重排序 · HappyWan | [QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [售前工具](alibaba-ai-hub/maas/sales-tools/) |
 | ⌨️ **AI Coding** | Qoder（企业级 AI Coding） | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) · [Qoder 架构分析](alibaba-ai-hub/ai-coding/qoder_survey_20260622.md) · [vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) |
 | 🤖 **AI 应用平台** | QwenWork · Claw | [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) · [Claw](alibaba-ai-hub/ai-application/claw-family.md) |
 | ⚡ **AI Infra（存储 / 算力）** | GPU 选型 · 国产 GPU · AgenticFS · KVCacheStore | [GPU 选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [平头哥真武](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [AgenticFS](alibaba-ai-hub/ai-infra/agenticfs.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) |
 | 🛡️ **AI 安全** | AI 安全护栏（LLM 输入输出防护） | [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) |
 | 🥊 **竞品对比** | vs Trae · vs Hy4 · vs Doubao · 真武 vs 昇腾 | [Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) · [Qwen vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) · [Qwen vs Doubao](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) · [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) |
 
-> 💡 **重点推荐**：[企业自建 AI 平台方案](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) — Higress AI 网关 + 灵骏 GPU + 千问AI平台 Fallback 全栈方案
+> 💡 **重点推荐**：[企业自建 AI 平台方案](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) — Higress AI 网关 + 灵骏 GPU + QwenCloud Fallback 全栈方案
 
 ---
 
@@ -167,7 +167,7 @@ mindmap
       算子经济学 / Agent Native 存储
     点:厂商与产品
       阿里云 ☁️ 53 篇
-        MaaS: Qwen4-Max / Wan3.0
+        MaaS: Qwen4-Max / HappyWan
         AI Coding: Qoder
         AI App: QwenWork / Claw
         AI Infra: GPU 选型 / 真武系列 / AgenticFS / KVCacheStore
@@ -247,7 +247,7 @@ flowchart LR
 ```
 .
 ├── alibaba-ai-hub/     ← 🟧 阿里云 AI 全栈（核心阵地·主推，53 篇）
-│   ├── maas/                  ← MaaS 模型服务（千问AI平台 / Qwen / Qwen Embedding & Rerank / Wan / HappyWan / CosyVoice / FunASR / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
+│   ├── maas/                  ← MaaS 模型服务（QwenCloud / Qwen / Qwen Embedding & Rerank / Wan / HappyWan / CosyVoice / FunASR / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
 │   ├── ai-coding/             ← Qoder（企业级 AI Coding IDE）
 │   ├── ai-application/        ← QwenWork / Claw / 万镜一刻
 │   ├── ai-infra/              ← GPU 选型 / 平头哥真武系列（M890 / V900）/ AgenticFS（Agent 原生文件存储）/ KVCacheStore（推理 KVCache 存储）
