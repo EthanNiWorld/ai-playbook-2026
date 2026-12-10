@@ -151,6 +151,24 @@ function renderAttachBar() {
 
 /* ── 工具函数 ── */
 
+// 非 2xx 时尽量取服务端给的中文说明（如限流提示），取不到退回状态码
+async function httpDetail(resp) {
+  try {
+    const j = await resp.json();
+    if (j && j.detail) return String(j.detail);
+  } catch (e) {}
+  return "HTTP " + resp.status;
+}
+
+// 错误文案一律按纯文本写入（不拼进 innerHTML）
+function setErrorText(el, text) {
+  el.textContent = "";
+  const span = document.createElement("span");
+  span.className = "error-text";
+  span.textContent = text;
+  el.appendChild(span);
+}
+
 function sessionId() {
   let sid = localStorage.getItem("apa_session");
   if (!sid) {
@@ -160,14 +178,70 @@ function sessionId() {
   return sid;
 }
 
+// 渲染后的白名单净化。marked 默认原样放行 HTML，而回答正文会混入不可信内容
+// （上传的报告、截图、联网搜索摘要）。此前用正则去 <script>/on*=/javascript:，
+// 变体（<iframe srcdoc>、实体编码的 javascript: 等）可以绕过。这里改用浏览器自带的
+// HTML 解析器：先解析成不执行的文档树，再按白名单重建——名单外的标签去掉标签保留
+// 文字，危险标签连内容移除；属性只留展示用的几项，地址按解析后的协议校验。
+const SAFE_TAGS = new Set([
+  "a", "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6",
+  "ul", "ol", "li", "blockquote", "pre", "code", "em", "strong", "b", "i",
+  "u", "s", "del", "ins", "table", "thead", "tbody", "tfoot", "tr", "th", "td",
+  "sup", "sub", "span", "div", "details", "summary", "kbd", "mark", "small", "img",
+]);
+// 连内容一起移除：可执行、可嵌页，或会让「解析结果」与「再解析结果」不一致的标签
+const DROP_TAGS = new Set([
+  "script", "style", "iframe", "frame", "frameset", "object", "embed", "applet",
+  "template", "math", "svg", "link", "meta", "base", "noscript", "noembed",
+  "noframes", "audio", "video", "source", "track",
+]);
+const SAFE_ATTRS = new Set(["alt", "title", "colspan", "rowspan", "start", "align", "lang", "dir"]);
+
+function safeUrl(kind, value) {
+  // 交给自己上传的截图（data URL）
+  if (kind === "src" && /^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(value.trim())) {
+    return true;
+  }
+  // 用 URL 解析器判定协议：它按浏览器规则归一（去掉协议里的换行等），
+  // 正则做字面匹配时「java&#x73;cript:」这类变体会漏判
+  try {
+    const u = new URL(value.trim(), window.location.href);
+    return u.protocol === "http:" || u.protocol === "https:" ||
+      (kind === "href" && u.protocol === "mailto:");
+  } catch (e) {
+    return false;
+  }
+}
+
+function sanitizeHtml(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  for (const el of doc.body.querySelectorAll("*")) {
+    const tag = el.tagName.toLowerCase();
+    if (DROP_TAGS.has(tag)) {
+      el.remove();
+      continue;
+    }
+    if (!SAFE_TAGS.has(tag)) {
+      el.replaceWith(...el.childNodes);
+      continue;
+    }
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      const kept =
+        (name === "href" && tag === "a") ||
+        (name === "src" && tag === "img") ||
+        SAFE_ATTRS.has(name);
+      if (!kept || ((name === "href" || name === "src") && !safeUrl(name, attr.value))) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  }
+  return doc.body.innerHTML;
+}
+
 function renderMd(text) {
   if (window.marked) {
-    const html = marked.parse(text, { breaks: true });
-    // 轻量防护：移除脚本/事件属性/javascript: 协议链接
-    return html
-      .replace(/<script[\s\S]*?<\/script>/gi, "")
-      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/(href|src)\s*=\s*("|')\s*javascript:[^"]*\2/gi, '$1="#"');
+    return sanitizeHtml(marked.parse(text, { breaks: true }));
   }
   // marked 加载失败时的兑底：纯文本
   const div = document.createElement("div");
@@ -388,7 +462,8 @@ function addBotMsg() {
 
 function showStatus(msg) {
   statusBar.hidden = false;
-  statusBar.innerHTML = '<span class="dot"></span>' + msg;
+  statusBar.innerHTML = '<span class="dot"></span>';
+  statusBar.appendChild(document.createTextNode(String(msg || "")));
 }
 
 function hideStatus() {
@@ -413,7 +488,7 @@ function renderSources(el, sources, priceStatus, priceAudit) {
     el.appendChild(badge);
   }
   for (const s of sources || []) {
-    if (!s.url) continue;
+    if (!s.url || !safeUrl("href", s.url)) continue;
     const a = document.createElement("a");
     a.className = "source-chip " + (s.kind || "knowledge");
     a.href = s.url;
@@ -441,7 +516,8 @@ function setupFeedback(feedbackEl, panelEl, answerId) {
   const downBtn = feedbackEl.querySelector(".fb-down");
 
   upBtn.addEventListener("click", () => {
-    sendFeedback(answerId, "up", "").then(() => {
+    sendFeedback(answerId, "up", "").then((ok) => {
+      if (!ok) { feedbackEl.querySelector(".fb-note").textContent = "反馈提交失败，请稍后重试"; return; }
       upBtn.classList.add("active-up");
       downBtn.classList.remove("active-down");
       panelEl.hidden = true;
@@ -483,7 +559,8 @@ function renderDownPanel(panelEl, answerId, feedbackEl, downBtn) {
   panelEl.querySelector(".fb-submit").addEventListener("click", () => {
     const note = panelEl.querySelector("textarea").value.trim();
     const reason = selected ? (note ? selected + "｜" + note : selected) : note;
-    sendFeedback(answerId, "down", reason).then(() => {
+    sendFeedback(answerId, "down", reason).then((ok) => {
+      if (!ok) { feedbackEl.querySelector(".fb-note").textContent = "反馈提交失败，请稍后重试"; return; }
       panelEl.hidden = true;
       feedbackEl.querySelector(".fb-note").textContent = "✓ 已记录，我们会据此改进";
       downBtn.classList.add("active-down");
@@ -492,15 +569,22 @@ function renderDownPanel(panelEl, answerId, feedbackEl, downBtn) {
   });
 }
 
+// 反馈只能改写本会话自己的回答（服务端按 session_id 校验），带上当前会话 ID
 async function sendFeedback(answerId, rating, reason) {
   try {
-    await fetch("/api/feedback", {
+    const r = await fetch("/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ answer_id: answerId, rating: rating, reason: reason }),
+      body: JSON.stringify({
+        answer_id: answerId, rating: rating, reason: reason, session_id: sessionId(),
+      }),
     });
+    if (!r.ok) return false;
+    const d = await r.json().catch(() => null);
+    return !d || d.ok !== false;
   } catch (e) {
     console.error("feedback failed", e);
+    return false;
   }
 }
 
@@ -592,7 +676,7 @@ async function ask(question, images) {
       }),
     });
     if (!resp.ok || !resp.body) {
-      throw new Error("HTTP " + resp.status);
+      throw new Error(await httpDetail(resp));
     }
 
     const reader = resp.body.getReader();
@@ -693,8 +777,7 @@ async function ask(question, images) {
         (answerText ? "，以上为已生成部分" : "") +
         "</div>";
     } else {
-      ui.bubble.innerHTML =
-        '<span class="error-text">❌ 连接失败：' + e.message + "</span>";
+      setErrorText(ui.bubble, "❌ 连接失败：" + e.message);
     }
   } finally {
     hideStatus();
@@ -761,9 +844,7 @@ async function analyzeReport(file, focus) {
       body: JSON.stringify({ html: htmlText, filename: file.name, focus: focus }),
     });
     if (!resp.ok || !resp.body) {
-      let detail = "HTTP " + resp.status;
-      try { const j = await resp.json(); if (j.detail) detail = j.detail; } catch (e) {}
-      throw new Error(detail);
+      throw new Error(await httpDetail(resp));
     }
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
@@ -819,7 +900,7 @@ async function analyzeReport(file, focus) {
       ui.bubble.innerHTML = (answerText ? renderMd(answerText) : "") +
         '<div class="stop-note">⏹ 已停止生成' + (answerText ? "，以上为已生成部分" : "") + "</div>";
     } else {
-      ui.bubble.innerHTML = '<span class="error-text">❌ ' + e.message + "</span>";
+      setErrorText(ui.bubble, "❌ " + e.message);
     }
   } finally {
     hideStatus();
