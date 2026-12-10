@@ -1,6 +1,6 @@
 # Harness（AI Agent 缰绳）
 
-> 最后更新: 2026-12-03
+> 最后更新: 2026-12-10
 > 领域: AI Engineering
 > 状态: Published
 
@@ -65,11 +65,11 @@
 | 人工介入 | 无/最小 | 关键节点强制审批 | 是否有不可逆操作 |
 | 凭证管理 | 环境变量 | Vault/密钥管理服务 | 生产环境必须隔离 |
 | 审计要求 | 无 | 不可变日志+全链路追踪 | 监管/合规要求 |
-| 典型产品 | QwenPaw、百炼龙虾 | JVS Crew、Claude Managed Agents | 参见产品文档 |
+| 典型产品 | QwenPaw、百炼龙虾 | JVS Crew（已退役）、Claude Managed Agents | 参见产品文档 |
 
 ## 各厂商实现对照
 
-| Harness 能力 | 阿里云 JVS Crew | Anthropic Claude Managed Agents | 开源方案 |
+| Harness 能力 | 阿里云 JVS Crew（已退役） | Anthropic Claude Managed Agents | 开源方案 |
 |-------------|---------------|---------------------------------|---------|
 | 工具权限控制 | RBAC + Skill 审核 | 工具白名单 | LangGraph 条件边 |
 | 凭证隔离 | RBAC + 无影沙箱 | Vault 机制（更彻底） | 需自建 |
@@ -247,3 +247,4 @@ Google 2026-11-18 发布 Gemini 4 Neon 时，在官方博客同时给出同一�
 | 2026-06-09 | 新增：公式演进（Anthropic→Hashimoto→OpenAI→LangChain→DeepSeek 传播史）、Model-Harness 协同演进厂商对比（含 DeepSeek Harness 团队战略视角）。来源：inbox/ai-knowledge-by-qoder-ai-native-agent-20260609.md（36氪、Verdent AI、Anthropic、Hashimoto、OpenAI、LangChain 原文交叉验证） |
 | 2026-10-19 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261019.md - 新增「2026-10 实证：分数成为模型 × Harness 的联合属性」（DeepSeek 1017 的 Harness 版本门槛与 mini-swe-v2 77.0 vs [CC] 69.8；GLM-Legal 把 harness 迭代写入垂类训练流程）；三条判断：分数可比性下降、开源后锁定位移到 Harness 层、采购需指定 harness 实测分 |
 | 2026-12-03 | 合并：Gemini 4 世代复核素材（inbox 20261203）- 新增「2026-11 实证」小节：同一 Gemini 4 Neon 在 mini-SWE 与 Antigravity 两种 harness 下 SWE-sweep 相差约 3 倍（厂商自报），与 10 月 DeepSeek 实证互为印证 |
+| 2026-12-10 | 校验修复：对照表中 JVS Crew 标注已退役 |

@@ -1,6 +1,6 @@
 # Agent
 
-> 最后更新: 2026-04-23
+> 最后更新: 2026-12-10
 > 领域: AI Engineering
 > 状态: Published
 
@@ -82,7 +82,7 @@ Agent = Model（大脑）+ Harness（缰绳+鞍具）
 | 托管 Agent 平台 | [JVS Crew（已退役）](../../alibaba-ai-hub/ai-application/jvs-crew-retired.md)、百炼龙虾 | [Claude Managed Agents](../anthropic/claude-managed-agents.md) | Codex Agent 平台 | OpenClaw、LangGraph |
 | 多 Agent 框架 | [HiClaw](../../alibaba-ai-hub/ai-application/claw-family.md)（Manager-Worker） | 无内置框架 | 规划中 | CrewAI、AutoGen |
 | Agent 执行环境 | 无影 AgentBay（沙箱） | gVisor disposable 运行时 | 统一 Agent 基础设施 | Docker 自托管 |
-| 企业 SSO/RBAC | JVS Crew（含 AAD） | 暂不支持（2026-04公测版） | 支持 | 需自建 |
+| 企业 SSO/RBAC | JVS Crew（含 AAD；产品已退役） | 暂不支持（2026-04公测版） | 支持 | 需自建 |
 | 编程 Agent | Qoder | Claude Code | Codex | Continue、Aider |
 | 垂直行业扩展 | 进行中 | 进行中 | 法律/金融/写作等 | - |
 
@@ -123,5 +123,6 @@ Agent = Model（大脑）+ Harness（缰绳+鞍具）
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-10 | 校验修复：企业 SSO/RBAC 一行标注 JVS Crew 已退役 |
 | 2026-04-24 | 新增：Agent平台战略拐点、OpenAI三大优先级、各厂商Agent平台对照扩展（来源：OpenAI创始人访谈） |
 | 2026-04-23 | 初始填充，基于龙虾家族对话中的第一性原理洞察：Agent for循环本质、Agent=Model+Harness、老代码三步法 |

@@ -1,6 +1,6 @@
 # Claude Managed Agents
 
-> 最后更新: 2026-04-23
+> 最后更新: 2026-12-10
 > 所属厂商: Anthropic
 > 产品类别: AI App
 > 状态: Published
@@ -9,7 +9,7 @@
 **定位**: 云端全托管 AI Agent 平台（2026-04-08 公测），推理与执行解耦架构，仅支持 Claude API，不支持 AWS Bedrock/GCP Vertex AI/私有化
 **适用**: 需要顶级模型能力、gVisor 级沙箱安全、不可变审计日志、纯公网 SaaS 的 AI Agent 场景
 **不适用**: 需要内网部署、企业 SSO/RBAC、IM 集成（钉钉/企微/飞书）、私有化部署的中国企业场景
-**竞品**: JVS Crew（阿里云）、Copilot Studio（Microsoft）
+**竞品**: JVS Crew（阿里云，已退役）、Copilot Studio（Microsoft）
 **常搭配**: Claude API（claude-opus-4.8 / sonnet-4.6 / haiku-4）
 <!-- SUMMARY_END -->
 
@@ -69,7 +69,7 @@ Anthropic 推出的云端全托管 AI Agent 平台，核心架构为推理与执
 
 ## 竞品快速对照
 
-与 JVS Crew（阿里云）客观对比：
+与 JVS Crew（阿里云，已退役；下表为 2026-04 对比时的能力快照）客观对比：
 
 | 对比项 | 优势方 | 说明 |
 |------|:---:|------|
@@ -94,3 +94,4 @@ Anthropic 推出的云端全托管 AI Agent 平台，核心架构为推理与执
 | 日期 | 变更内容 |
 |------|----------|
 | 2026-04-23 | 初始创建，基于 Claude Managed Agents vs JVS Crew 对比分析（2026-04-23） |
+| 2026-12-10 | 校验修复：竞品与对比表标注 JVS Crew 已退役，对比内容保留为 2026-04 能力快照 |
