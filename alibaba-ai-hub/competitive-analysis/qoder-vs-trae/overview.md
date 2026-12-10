@@ -1,6 +1,6 @@
 # Qoder vs Trae 竞争分析
 
-> 最后更新：2026-04-24
+> 最后更新：2026-12-10
 > 作者：AI Native Expert
 > 状态：Published
 
@@ -16,7 +16,7 @@
 | 产品定位 | 企业级 Agentic Coding 平台 | 个人开发者 AI IDE |
 | 目标用户 | 中大型研发团队 | 个人开发者/小团队 |
 | 核心优势 | 团队协作、知识沉淀、Experts Mode | SOLO 免费、MTC/Code 双模式 |
-| 产品形态 | AI IDE + JetBrains 插件 + CLI + QoderWork | AI IDE + JetBrains 插件 + SOLO |
+| 产品形态 | AI IDE + JetBrains 插件 + CLI（QoderWork 已下架，能力并入千问办公） | AI IDE + JetBrains 插件 + SOLO |
 | 定价策略 | 企业付费（按团队规模） | 中国版免费，国际版年付优惠 |
 
 ## 核心产品矩阵对比
@@ -211,3 +211,4 @@
 | 日期 | 变更内容 |
 |------|----------|
 | 2026-04-24 | 初始创建：Qoder vs Trae 竞争分析（企业级 vs 个人开发者定位差异） |
+| 2026-12-10 | 校验修复：产品形态去掉已下架的 QoderWork（2026-09 下架，能力整合进千问办公）；其余内容仍为 2026-04 口径，未复核 |
