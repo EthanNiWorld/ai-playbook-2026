@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-08
+> 最后更新：2026-12-10
 
 ## 目录
 
@@ -12,7 +12,7 @@
     - [技术概念类（关键选型维度）](#技术概念类关键选型维度)
     - [概念洞察类（关键认知框架）](#概念洞察类关键认知框架)
   - [点：单产品知识](#点单产品知识)
-    - [🟧 阿里云（核心阵地，52 篇深度文档）](#-阿里云核心阵地52-篇深度文档)
+    - [🟧 阿里云（核心阵地，53 篇深度文档）](#-阿里云核心阵地53-篇深度文档)
     - [Google](#google)
     - [Anthropic](#anthropic)
     - [OpenAI](#openai)
@@ -27,6 +27,7 @@
     - [小米 MiMo（Xiaomi MiMo）](#小米-mimoxiaomi-mimo)
     - [阶跃星辰（StepFun）](#阶跃星辰stepfun)
     - [蚂蚁百灵（Ant Group）](#蚂蚁百灵ant-group)
+    - [华为昇腾（Huawei Ascend）](#华为昇腾huawei-ascend)
   - [线：对比分析（阿里云视角）](#线对比分析阿里云视角)
   - [体：行业解决方案](#体行业解决方案)
   - [模板参考](#模板参考)
@@ -58,9 +59,10 @@
 | QwenWork / 千问办公 / Agent 办公平台 | [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) |
 | 万镜一刻 / WonderClip / AI视频创作 / 短剧 | [万镜一刻](alibaba-ai-hub/ai-application/wonderclip万镜一刻.md) |
 | GPU 选型 / A100 / H100 / H20 | [GPU 选型决策树](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ |
-| 国产 GPU / 真武 M890 / V900 / 昇腾 950 / 自研 HBM / 超节点 | [国产 AI 芯片](alibaba-ai-hub/ai-infra/domestic-gpu.md) |
+| 平头哥 / 真武 / 真武 M890 / V900 / PPU / SAIL 软件栈 / 灵骏真武超节点实例 / GP9A | [平头哥真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) |
+| 昇腾 / Ascend / 950PR / 950DT / HiBL / HiZQ / 昇腾白皮书 / 国产 NPU / Atlas 350 | [昇腾系列](knowledge/huawei/ascend-series.md) · [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) |
 | KVCacheStore / KV Cache 存储 / 前缀缓存命中率 / 以存代算 / G3.5 / EBOF / KV 分层 | [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) |
-| 灵骏 / 智算集群 / EFLOPS | 待补充 |
+| 灵骏 / 智算集群 / 灵骏真武超节点实例 / efg3.GP9A | [平头哥真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md)（实例规格节） |
 | Agent 定义 / Harness / 治理层 | [Agent](knowledge/ai-general-notes/agent-def.md) ⭐ · [Harness](knowledge/ai-general-notes/harness.md) ⭐ |
 | ReAct / 推理+行动 / Thought-Action-Observation | [ReAct 范式](knowledge/ai-general-notes/Memory-ReAct.md) ⭐ |
 | Agent 框架 / LangChain / LangGraph / Deep Agents / LlamaIndex / AutoGen / CrewAI / 框架选型 | [Agent 框架](knowledge/ai-general-notes/agent-frameworks.md) · [主流 Agent 框架调研](alibaba-ai-hub/AIAgentFrameworks/agent-frameworks-overview.md) |
@@ -90,6 +92,7 @@
 | StepFun / 阶跃星辰 / Step 5 / Step 3.7 Flash / AI+终端 | [StepFun](knowledge/stepfun/general_intro.md) · [Step 系列](knowledge/stepfun/step-series.md) |
 | Qwen vs Hy4 / 混元竞争分析 | [Qwen4-Max / 3.8-27B vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) |
 | Qwen vs Doubao / 豆包竞争分析 | [Qwen4-Max vs Doubao-Seed-2.1 Pro](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) |
+| 真武 vs 昇腾 / 阿里 GPU vs 华为 GPU / 平头哥 vs 昇腾 / 国产 GPU 竞争分析 | [真武 vs 昇腾 950 竞争分析](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) |
 | MiniMax / M4 / M3 / M3.1-Flash / MSA2 / 海螺 AI | [M 系列](knowledge/minimax/minimax-series.md) |
 | H3-Image / 图像生成 / 4K / 开源图像 / MiniMax H 系列 | [H 系列](knowledge/minimax/h3-series.md) |
 | Kimi / 月之暗面 / Moonshot / K3 / K3.1 Pro | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) |
@@ -148,7 +151,7 @@
 
 > 分组顺序：**云厂商**（阿里云 / Google）→ **海外模型厂商** → **中国模型厂商**。
 
-### 🟧 阿里云（核心阵地，52 篇深度文档）
+### 🟧 阿里云（核心阵地，53 篇深度文档）
 
 > **从底层算力到上层应用，覆盖 MaaS / AI Coding / AI App / AI Infra / 竞品对比全链路。**
 
@@ -182,11 +185,10 @@
 - [万镜一刻](alibaba-ai-hub/ai-application/wonderclip万镜一刻.md) — 全链路AI视频创作平台，短漫剧+营销，HappyHorse+Wan，$18–$12,000/月
 - [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) — 千问办公，一站式 Agent 办公平台（整合 QoderWork / 悟空 / MuleRun）
 - [龙虾家族](alibaba-ai-hub/ai-application/claw-family.md)
-- [JVS Crew](alibaba-ai-hub/ai-application/jvs-crew.md)
 
 **AI Infra（GPU 算力 / AI 存储）**
 - [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ — A100/H100/H20 选型决策树
-- [国产 AI 芯片](alibaba-ai-hub/ai-infra/domestic-gpu.md) — 真武 810E/M890（144GB HBM、800GB/s、128 卡超节点）/ V900（216GB、2027Q1）+ 昇腾 950PR/950DT（自研 HiBL/HiZQ 内存）；灵骏 M890 超节点已服务 Kimi K3 / Qwen3.8 Max
+- [平头哥真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) — 真武 810E / M890（144GB HBM、片间 800GB/s、64 卡 Scale-up 域；灵骏超节点实例 2026-08 上线，已服务 Kimi K3 / Qwen3.8 Max 等 2 万亿参数级模型）/ V900（216GB、片间 1200GB/s、原生 FP8 / FP4，2027Q1 量产）/ J900 路标；T-Head SAIL 软件栈兼容 PyTorch / vLLM / SGLang 等主流框架
 - [AgenticFS](alibaba-ai-hub/ai-infra/agenticfs.md) — Agent 原生 Serverless 文件存储：per-AgenticSpace 独立 inode + QoS + 配额，单系统 50 万 Space，当前邀测
 - [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) — 推理 KVCache 存储（G3.5 层，EBOF 闪存池 + RDMA）：起步 300 TiB / 最大 100 PiB，以共享池放大容量·共享范围·存活时间提升前缀命中率，LRU 淘汰不可关闭，当前邀测
 
@@ -201,6 +203,7 @@
 - [Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) — 企业级 vs 个人开发者定位差异
 - [Qwen4-Max / 3.8-27B vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) — 旗舰+开源双档 vs 1M视觉+Computer Use
 - [Qwen vs Doubao](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) — Qwen4-Max 当前代公开数据与任务成本 vs Doubao Agent/GUI 历史数据；双方当前版均 1M，新版能力需同任务实测
+- [平头哥真武 vs 华为昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) — 国产算力两条路线：大容量 HBM + 主流框架兼容 vs 自研片上内存 PR / DT 分档；含规格口径、超节点、软件生态、市场份额、场景推荐与 SA 打法
 
 ### Google
 
@@ -282,6 +285,12 @@
 
 - 模型系列: [Ling 系列](knowledge/ant/ling-series.md) — 🚩 Ling-3.1-flash（2026.09.30，~560B/25B MoE，1M ctx / 256K 输出，纯文本，百炼北京 ¥2/¥6 · 缓存 ¥0.4，推理服务：蚂蚁数科）；系列另有 Ling-3.0-flash-VL / Ring-2.6-1T 等（待补研）
 
+### 华为昇腾（Huawei Ascend）
+
+> 本分区聚焦国产 AI 芯片（NPU），华为公司级介绍与昇腾软件栈未建档。
+
+- AI Infra: [昇腾系列](knowledge/huawei/ascend-series.md) — 950PR（HiBL 1.0 × 8 模块，128GB / 112GB，1.6TB/s / 1.4TB/s，Prefill + 推荐）/ 950DT（HiZQ 2.0 × 4 模块，144GB / 96GB，4TB/s，Decode + 训练），同一计算 Die 配两种自研内存；含 SKU 核数算力区间、在售整卡对应档位（Atlas 350 为 28 核 + 112GB 档）与 960 / 970 路标；跨厂商对比与销售打法见 [真武 vs 昇腾 950 竞争分析](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md)
+
 ---
 
 ## 线：对比分析（阿里云视角）
@@ -289,6 +298,7 @@
 - [Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) ⭐ — 企业级 vs 个人开发者定位差异
 - [Qwen4-Max / 3.8-27B vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) — 旗舰+开源双档 vs 1M视觉+Computer Use，SA 打法建议
 - [Qwen vs Doubao](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) — Qwen4-Max 当前代公开数据与任务成本 vs Doubao Agent/GUI 历史数据；双方当前版均 1M，新版能力需同任务实测
+- [平头哥真武 vs 华为昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) — 训推一体 + 大容量 HBM + SAIL 主流框架兼容 vs 自研片上内存 PR / DT 分档 + CANN 生态；含带宽与显存口径警示、市场份额与 SA 打法
 
 ---
 
