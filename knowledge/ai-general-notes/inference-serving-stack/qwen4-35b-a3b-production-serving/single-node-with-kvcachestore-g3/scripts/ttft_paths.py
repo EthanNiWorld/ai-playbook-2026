@@ -7,7 +7,7 @@ of a cold request of the same length on the same arm.
 
   ARM=kvcs python3 ttft_paths.py --lengths 8192 32768 --repeat 2 --tag kvcs \
       --restart "bash ../deployment/deploy_vllm_arm.sh --restart"
-  ARM=baseline python3 ttft_paths.py --lengths 8192 32768 --repeat 2 --tag baseline
+  ARM=host python3 ttft_paths.py --lengths 8192 32768 --repeat 2 --tag host
   python3 ttft_paths.py --summarize
 
 A cold request uses a prompt never sent before. The GPU hit resends a prompt that is

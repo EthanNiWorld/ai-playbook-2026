@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Start one A/B arm of the Qwen4-35B-A3B-FP8 TP1 service on port 8000.
-#   baseline  GPU prefix cache only; same flags as single-node, plus the flags
-#             that all three arms share here (see README, experiment design)
 #   host      GPU + host DRAM tier
 #   kvcs      GPU + host DRAM tier + KVCacheStore G3
+# Both arms start from the flags of single-node/scripts/deploy_qwen4_tp1.sh and
+# add the same flags (see README, experiment design). The GPU-only setup is not
+# an arm here; it is the single-node baseline.
 # Usage: ARM=kvcs CACHE_EPOCH=<tag> bash deploy_vllm_arm.sh            new container
 #        ARM=kvcs bash deploy_vllm_arm.sh --restart                     same container
 set -euo pipefail
@@ -11,8 +12,8 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib.sh
 source "$SCRIPT_DIR/lib.sh"
 
-ARM=${ARM:?set ARM=baseline|host|kvcs}
-case "$ARM" in baseline|host|kvcs) ;; *) echo "unknown arm $ARM" >&2; exit 1 ;; esac
+ARM=${ARM:?set ARM=host|kvcs}
+case "$ARM" in host|kvcs) ;; *) echo "unknown arm $ARM" >&2; exit 1 ;; esac
 NAME=$(container_name "$ARM")
 
 # Restart the engine of a running arm and keep its cache keys: stop the
@@ -45,16 +46,17 @@ ARGS=(
   --enable-auto-tool-choice
   --tool-call-parser qwen4
   --reasoning-parser qwen4
-  # Added in every arm so the three arms differ only in the cache tiers.
+  # Added in both arms so that they differ only in the cache tiers.
   --block-size "$BLOCK_SIZE"
   --enable-prompt-tokens-details
 )
 [ "$DROP_SPEC" = "1" ] || ARGS+=(--speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}')
 
-if [ "$ARM" != "baseline" ]; then
-  KEY_PREFIX="qwen4-35b-a3b-fp8-w1-nvfp4kv-tp1-pp1-bs${BLOCK_SIZE}-mtp${DROP_SPEC}"
-  [ -n "$CACHE_EPOCH" ] || echo "WARNING: CACHE_EPOCH is empty, so keys of earlier runs are reused" >&2
-  python3 - "$HOST_TIER_GIB" "$KVCS_SOCKET" "$KEY_PREFIX${CACHE_EPOCH:+-$CACHE_EPOCH}" "$ARM" > "$OUT/kv-transfer-config.json" <<'PY'
+# Every arm connects the offloading connector with the host DRAM tier; only the
+# kvcs arm adds KVCacheStore as the second tier.
+KEY_PREFIX="qwen4-35b-a3b-fp8-w1-nvfp4kv-tp1-pp1-bs${BLOCK_SIZE}-mtp${DROP_SPEC}"
+[ -n "$CACHE_EPOCH" ] || echo "WARNING: CACHE_EPOCH is empty, so keys of earlier runs are reused" >&2
+python3 - "$HOST_TIER_GIB" "$KVCS_SOCKET" "$KEY_PREFIX${CACHE_EPOCH:+-$CACHE_EPOCH}" "$ARM" > "$OUT/kv-transfer-config.json" <<'PY'
 import json, sys
 gib, socket, key_prefix, arm = sys.argv[1:5]
 tiers = [] if arm == "host" else [{
@@ -75,14 +77,13 @@ print(json.dumps({
     },
 }))
 PY
-  # host tier: CPU-only. An empty tier list is expected to be accepted; if the
-  # server rejects it, fall back to vLLM's native CPU offloading for this arm
-  # and record that in the results.
-  ARGS+=(--kv-transfer-config "$(cat "$OUT/kv-transfer-config.json")")
-fi
+# host arm: CPU-only. An empty tier list is expected to be accepted; if the
+# server rejects it, fall back to vLLM's native CPU offloading for this arm
+# and record that in the results.
+ARGS+=(--kv-transfer-config "$(cat "$OUT/kv-transfer-config.json")")
 
 # ipc=host shares /dev/shm with the host; the socket is mounted for the kvcs arm.
-# The two mounts are harmless for the other arms and keep the runs identical.
+# The two mounts are harmless for the host arm and keep the runs identical.
 docker run -d --name "$NAME" --gpus all --ipc=host -p "$PORT:$PORT" \
   -v /data:/data -v /var/run/kvcs:/var/run/kvcs -v /dev/shm:/dev/shm \
   -e VLLM_USE_RUST_FRONTEND=1 -e PYTHONHASHSEED=0 \

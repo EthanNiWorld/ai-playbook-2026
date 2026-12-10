@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B 单机接入 KVCacheStore G3：TTFT、缓存命中率与吞吐的对照方案
 
-> 最后更新: 2026-12-10
+> 最后更新: 2026-12-11
 > 状态: 2026-12-10 在 1 台单卡节点上完成 G3 安装与验收、正确性闸门和 W3 的 c16 对照；W1、W2 和 W3 的其他并发未执行。引擎镜像含一处 SDK 兼容补丁，所有结果只代表「SDK 加该补丁」，不是官方支持的组合
 > 验证对象: KVCacheStore G3 分布式缓存池（自行部署的 Trial 软件）+ vLLM `OffloadingConnector` / `KvcsTieringSpec`
 > 不包含: 阿里云托管 KVCacheStore 实例、灵骏 EBOF 硬件、多节点共享与 RDMA
@@ -9,7 +9,7 @@
 
 ## 主要结论
 
-1. **主机内存层为默认大小（44 GiB）时，收益几乎全部来自主机内存层。** c16 的真实 traces 下，加上主机内存层后输出提高到 3.4 倍、TTFT 中位数从 17.0 秒降到 0.33 秒；再加 KVCacheStore，输出只再高 0.5%（见 5.5）。
+1. **主机内存层为默认大小（44 GiB）时，KVCacheStore 的增量很小。** c16 的真实 traces 下，接上 KVCacheStore 后输出只再高 0.5%，TTFT 中位数在 0.4 秒左右；这个负载的工作集装得下显存加主机内存两层，存储层很少被读到（见 5.5）。
 2. **显存加 16 GiB 主机内存装不下工作集时，KVCacheStore 起作用。** 数据盘为 ESSD AutoPL 时，不接 KVCacheStore 的那组过载（TTFT 中位数 16.0 秒）；接上后中位数降到 0.61 秒，输出提高到 1.8 倍（见 5.10）。
 3. **以上结果每组只跑了一次**，两组的差值与单次运行的波动分不开。
 
@@ -38,23 +38,22 @@
 
 ## 3. 实验设计
 
-### 三个对照组
+### 两个对照组
 
-vLLM 侧的缓存分三层：显存 → 主机内存 → KVCacheStore。只比较「开」和「关」会把主机内存层的收益算到产品头上，所以设三个对照组，三者使用同一个镜像，只有缓存层不同。
+vLLM 侧的缓存分三层：显存 → 主机内存 → KVCacheStore。两组都接了主机内存层，只有是否接 KVCacheStore 不同，这样两组的差值才是 KVCacheStore 带来的。
 
 | 对照组 | 显存 | 主机内存 | KVCacheStore | 回答的问题 |
 |---|---|---|---|---|
-| `baseline` | 有 | 无 | 无 | 现有基线 |
-| `host` | 有 | 有 | 无 | 只增加主机内存层能拿到多少 |
-| `kvcs` | 有 | 有 | 有 | 在主机内存层之上，产品再增加多少 |
+| `host` | 有 | 有 | 无 | 不接 KVCacheStore 时的结果 |
+| `kvcs` | 有 | 有 | 有 | 接上 KVCacheStore 后的结果，增量是 `kvcs − host` |
 
-产品的增量是 `kvcs − host`，而不是 `kvcs − baseline`。官方文档的参考数据也说明了这一点：在其测试条件下，命中率从 6.2% 提升到 34.3% 来自主机内存层，提升到 99.6% 才用到 KVCacheStore（官方口径，硬件为单张 RTX 2080 Ti、模型为 Qwen2.5-0.5B，不代表本机结果）。
+只用显存、不接主机内存层的运行不作为本文的对照：它是 vLLM 的默认部署，基线见 [single-node](../single-node/README.md)。官方文档的参考数据也说明了两层各占多少：在其测试条件下，命中率从 6.2% 提升到 34.3% 来自主机内存层，提升到 99.6% 才用到 KVCacheStore（官方口径，测试条件为单张 RTX 2080 Ti、Qwen2.5-0.5B、4096 token 前缀加 32 token 输出、并发 16、工作集 205 万 token；本文测试的是 Qwen4-35B-A3B-FP8，不代表本机结果）。
 
 ### 容量与工作集（估算，以启动日志为准）
 
 | 项目 | 取值 | 说明 |
 |---|---:|---|
-| 显存 KV 池 | 3,036,627 tokens | 本次节点三组的启动日志值（单机基线记录为 2,773,978） |
+| 显存 KV 池 | 3,036,627 tokens | 本次节点两组的启动日志值（[single-node](../single-node/README.md) 记录为 2,773,978） |
 | 主机内存层 | 44 GiB；引擎指标给出 6,974,749 tokens | `kv_offload_config_info` 的 `cpu_kv_cache_size_tokens` |
 | 两层合计 | 约 1,000 万 tokens | 超过这个规模的工作集才会用到 KVCacheStore。引擎不报告主机内存层里已经缓存了多少数据；`kv_offload_cpu_cache_usage_perc` 是正在传输的数据占该层的比例，不是占用量（见 5.6 读数第 3 条） |
 
@@ -62,15 +61,15 @@ vLLM 侧的缓存分三层：显存 → 主机内存 → KVCacheStore。只比�
 
 | 负载 | 内容 | 看什么 |
 |---|---|---|
-| W1 随机冷请求 | 与 [单机稳态表](../single-node/README.md) 相同的输入长度、并发和随机种子 | 命中率为 0% 是预期；`kvcs` 相对 `baseline` 的 TTFT 和吞吐差值就是未命中请求的写入开销 |
+| W1 随机冷请求 | 与 [单机稳态表](../single-node/README.md) 相同的输入长度、并发和随机种子 | 命中率为 0% 是预期；`kvcs` 相对 `host` 的 TTFT 和吞吐差值就是未命中请求写入 KVCacheStore 的开销 |
 | W2 重复长前缀 | 第一遍写入缓存，第二遍重放同一批请求 | 第二遍的命中率和 TTFT；两遍分别报告，不做平均 |
-| W3 真实 Agent traces | AgentX，c8 / c16 / c32，900 秒，设置与单机表一致 | 真实负载下命中率从 47%～50%（c16、c32 历史值）能回升多少，TTFT 长尾和吞吐如何变化 |
+| W3 真实 Agent traces | AgentX，c8 / c16 / c32，900 秒，设置与单机表一致 | 真实负载下两组的命中率、TTFT 长尾和吞吐相差多少 |
 | W4 引擎重启 | 发送同一长请求，重启 vLLM 后再发送 | `kvcs` 组重启后仍能命中；`host` 组的主机内存层随进程消失 |
 
 ### 顺序
 
 1. G3 部署并通过验收。
-2. 正确性闸门：三个对照组各走一遍「显存命中」「主机内存命中」「存储命中」三条路径，回答有确定答案的查找任务，正确率与 `baseline` 组的冷请求比较。
+2. 正确性闸门：接 KVCacheStore 的一组走一遍「显存命中」「主机内存命中」「存储命中」三条路径，回答有确定答案的查找任务，与不接 KVCacheStore 时的结果比较。
 3. W4，确认存储层确实参与读取。
 4. W1、W2。
 5. W3。
@@ -102,13 +101,11 @@ bash single-node-with-kvcachestore-g3/deployment/build_vllm_image.sh
 ```bash
 P=single-node-with-kvcachestore-g3/deployment
 D=single-node-with-kvcachestore-g3/scripts
-# 显存命中：baseline 组，同一进程内重复发送
-CACHE_EPOCH=parity-$(date +%s) ARM=baseline bash $P/deploy_vllm_arm.sh
-ARM=baseline python3 $D/check_parity.py --tag baseline-cold --repeat 10
 # 主机内存命中：每次请求前先预填充 340 万 token 的其他前缀，把显存 KV 池换一遍
 CACHE_EPOCH=parity-$(date +%s) ARM=host bash $P/deploy_vllm_arm.sh
 ARM=host python3 $D/check_parity.py --tag host-dram --repeat 2 --evict-tokens 3400000
 CACHE_EPOCH=parity-$(date +%s) ARM=kvcs bash $P/deploy_vllm_arm.sh
+# 显存命中：同一进程内重复发送
 ARM=kvcs python3 $D/check_parity.py --tag kvcs-cold --repeat 10
 ARM=kvcs python3 $D/check_parity.py --tag kvcs-dram --repeat 2 --evict-tokens 3400000
 # 存储命中：每次请求前重启引擎，显存和主机内存都清空
@@ -129,7 +126,7 @@ ARM=kvcs bash $D/restart_hit_check.sh
 **性能对照（每组执行一次）**
 
 ```bash
-for arm in baseline host kvcs; do
+for arm in host kvcs; do
   CACHE_EPOCH=w-$arm-$(date +%s) ARM=$arm bash $P/deploy_vllm_arm.sh
   ARM=$arm bash $D/run_kvcs_bench.sh all
 done
@@ -139,7 +136,7 @@ python3 $D/summarize_arms.py /data/kvcs-bench
 **真实 traces**
 
 ```bash
-ARMS="baseline host kvcs" CONCS="8 16 32" \
+ARMS="host kvcs" CONCS="8 16 32" \
   bash single-node-with-kvcachestore-g3/scripts/run_agentx_matrix.sh
 ```
 
@@ -160,7 +157,7 @@ ARMS="baseline host kvcs" CONCS="8 16 32" \
 | 节点 | ecs.gn9gc.8xlarge，Ubuntu 22.04（内核 5.15，不在官方已验证列表），32 vCPU、185 GB 内存，`/data` 可用 398 GB，`/dev/shm` 93 GB |
 | G3 | 组件 0.8.0-1，三个服务 active，节点注册成功，本机读写与池化读写正确 |
 | vLLM | 基础镜像内版本 `0.1.dev26393+gf247de72b`；派生镜像加装 kvcs SDK 0.8.0 与兼容补丁 |
-| 三组启动 | `baseline`、`host`、`kvcs` 均能启动并通过健康检查；`kvcs` 组显存 KV 池 3,036,627 tokens（可用 KV 缓存显存 26.88 GiB） |
+| 两组启动 | `host`、`kvcs` 均能启动并通过健康检查；`kvcs` 组显存 KV 池 3,036,627 tokens（可用 KV 缓存显存 26.88 GiB） |
 | 显存命中 | 冷请求 `cached_tokens` 为 0；同一进程内再次发送约 7500 token 的提示，命中 6528 |
 | 主机内存命中 | 预填充 401.8 万 token 的其他前缀把显存 KV 池换过一遍后，`host` 与 `kvcs` 组仍能命中，日志没有存储读回记录 |
 | 存储命中 | 引擎重启后 `kvcs` 组仍命中 6528，日志出现 `loaded 9/9 EFC blocks` |
@@ -185,11 +182,10 @@ G3 在普通 ECS 上可以安装并运行，文档没有声明支持这种环境
 
 ### 5.2 正确性闸门
 
-2026-12-10 实测，数字取自 `check_parity.py --summarize`。76 个请求全部答对。
+2026-12-10 实测，数字取自 `check_parity.py --summarize`。46 个请求全部答对。
 
 | 路径 | 对照组 | 请求数 | 正确率 | 平均 `cached_tokens` | 存储读回次数 |
 |---|---|---|---:|---:|---:|
-| 显存命中 | baseline | 30 | 100% | 2103 | — |
 | 显存命中 | kvcs | 30 | 100% | 2103 | 0 |
 | 主机内存命中 | host | 5 | 100% | 2176 | — |
 | 主机内存命中 | kvcs | 5 | 100% | 2176 | 0 |
@@ -207,35 +203,34 @@ G3 在普通 ECS 上可以安装并运行，文档没有声明支持这种环境
 
 ### 5.5 W3 真实 Agent traces
 
-**c16，正式采样 900 秒，三组**（2026-12-10，同一节点、同一镜像、同一天，每组各跑一次；原始汇总见 [results/](results/)）
+**c16，正式采样 900 秒，两组**（2026-12-10，同一节点、同一镜像、同一天，每组各跑一次；原始汇总见 [results/](results/)）
 
-| 指标 | baseline | host | kvcs |
-|---|---:|---:|---:|
-| 完成的请求数 | 88 | 364 | 367 |
-| 失败请求 | 0 | 0 | 0 |
-| TTFT P50 (ms) | 17,011 | 333 | 410 |
-| TTFT P90 (ms) | 151,082 | 17,665 | 4,007 |
-| TTFT P99 (ms) | 203,800 | 45,740 | 45,361 |
-| TPOT P50 (ms) | 37.2 | 15.7 | 15.9 |
-| 输入 (tok/s) | 13,132 | 53,071 | 54,845 |
-| 输出 (tok/s) | 106.4 | 360.8 | 362.4 |
-| 缓存命中率 | 33.43% | 54.18% | 58.74% |
-| KV 使用率，均值 / 峰值 | 55.7% / 99.7% | 47.0% / 99.7% | 46.5% / 99.9% |
-| 抢占次数，峰值 | 1 | 1 | 3 |
+| 指标 | host | kvcs |
+|---|---:|---:|
+| 完成的请求数 | 364 | 367 |
+| 失败请求 | 0 | 0 |
+| TTFT P50 (ms) | 333 | 410 |
+| TTFT P90 (ms) | 17,665 | 4,007 |
+| TTFT P99 (ms) | 45,740 | 45,361 |
+| TPOT P50 (ms) | 15.7 | 15.9 |
+| 输入 (tok/s) | 53,071 | 54,845 |
+| 输出 (tok/s) | 360.8 | 362.4 |
+| 缓存命中率 | 54.18% | 58.74% |
+| KV 使用率，均值 / 峰值 | 47.0% / 99.7% | 46.5% / 99.9% |
+| 抢占次数，峰值 | 1 | 3 |
 
 **结论**
 
-- 加上主机内存层（`host − baseline`）：输出由 106.4 提高到 360.8 tok/s（3.4 倍），TTFT P50 由 17.0 秒降到 0.33 秒，P90 由 151 秒降到 17.7 秒，命中率由 33.43% 升到 54.18%。不走 G3 时显存 KV 池被占满，请求大量排队；加上主机内存层后排队基本消失。
-- 再加上 KVCacheStore（`kvcs − host`）：输出只再提高 0.5%（360.8 到 362.4 tok/s），命中率再升 4.6 个百分点（54.18% 到 58.74%），TTFT P90 由 17.7 秒降到 4.0 秒，P50 由 333 ms 升到 410 ms，P99 两者都在 45 秒左右。
-- 在这台单机、c16 的真实 traces 下，收益几乎全部来自主机内存层；KVCacheStore 存储层的增量很小。`kvcs` 组从存储读回的记录只有 8 条、共 83 个 EFC 块（约 1.2 GB），约为同一运行全部命中所需 KV（约 263 GB）的 0.5%：c16 的活跃上下文远小于显存加主机内存两层的容量。
+- 接上 KVCacheStore（`kvcs − host`）：输出只提高 0.5%（360.8 到 362.4 tok/s），命中率升 4.6 个百分点（54.18% 到 58.74%），TTFT P90 由 17.7 秒降到 4.0 秒，P50 由 333 ms 升到 410 ms，P99 两者都在 45 秒左右。
+- 在这台单机、c16 的真实 traces 下，KVCacheStore 的增量很小。`kvcs` 组从存储读回的记录只有 8 条、共 83 个 EFC 块（约 1.2 GB），约为同一运行全部命中所需 KV（约 263 GB）的 0.5%：c16 的活跃上下文远小于显存加主机内存两层的容量。
 
 读这组数字时要注意三点：
 
-1. **三组处理的不是同一批请求。** 回放按固定并发进行，服务越快，900 秒内推进的会话轮次越多。因此三组的命中率只说明各自运行期间的情况；TTFT 和吞吐的差距可以直接比较。
+1. **两组处理的不是同一批请求。** 回放按固定并发进行，服务越快，900 秒内推进的会话轮次越多。因此两组的命中率只说明各自运行期间的情况；TTFT 和吞吐的差距可以直接比较。
 2. **每组只跑了一次**，`kvcs − host` 的差值大小与单次运行的波动分不开。`kvcs` 组的 vLLM 日志里有 13 条 SDK 超时，请求没有失败。
-3. **基线与历史数字不同。** 本次 `baseline` 在 c16 的命中率为 33.43%，[单机历史结果](../single-node/README.md)为 47.25%；本次三组都加了 `--block-size 16`、`--enable-prompt-tokens-details` 和 `PYTHONHASHSEED=0`，历史数字只作参照。
+3. **不能直接和单机历史数字比较。** 本次两组都加了 `--block-size 16`、`--enable-prompt-tokens-details` 和 `PYTHONHASHSEED=0`。
 
-W3 的其他并发未执行。参考值（[单机历史结果](../single-node/README.md)，当时未启用 `--enable-prompt-tokens-details`）：c8 命中 93.05%、输出 384.4 tok/s；c32 命中 50.02%。
+W3 的其他并发未执行。
 
 ### 5.6 让存储层更多参与的两次尝试
 
@@ -285,11 +280,11 @@ W3 的其他并发未执行。参考值（[单机历史结果](../single-node/RE
 | 同一进程内再次发送，`cached_tokens` | 6528 |
 | 重启后发送，`cached_tokens` | 6528（`loaded 9/9 EFC blocks`） |
 
-以上为 `restart_hit_check.sh` 的实测值，提示约 7500 token。`baseline` 和 `host` 组没有跨进程保存 KV 的层，重启后不命中是设计预期，本次没有测。
+以上为 `restart_hit_check.sh` 的实测值，提示约 7500 token。`host` 组没有跨进程保存 KV 的层，重启后不命中是设计预期，本次没有测。
 
 ### 5.8 单条长提示在各条路径上的 TTFT（部分）
 
-`kvcs` 组，单并发；存储命中路径和另外两组没有测。
+`kvcs` 组，单并发；存储命中路径和 `host` 组没有测。
 
 | 提示长度（实际 token 数） | 冷请求（重新计算） | 显存命中 | 主机内存命中 |
 |---|---:|---:|---:|
@@ -377,7 +372,7 @@ W3 的其他并发未执行。参考值（[单机历史结果](../single-node/RE
 |---|---|---|
 | vLLM 镜像版本低于 0.23.0，没有分层缓存模块 | `build_vllm_image.sh` 构建后的导入检查 | 更换基础镜像 |
 | 换 SDK 或 vLLM 版本后，镜像里的 SDK 兼容补丁是否还需要 | 第一个请求能否返回 | 重新确认补丁；仍不兼容则停止 |
-| 官方文档只以 Qwen2.5-0.5B 为例；Qwen4-35B-A3B 的混合架构、NVFP4 KV 和 MTP 能否与卸载连接器一起工作没有文档说明 | 三组能否启动；`check_parity.py` | 用 `DROP_SPEC=1` 去掉投机解码后对三组重测；仍不一致则停止 |
+| 官方文档只以 Qwen2.5-0.5B 为例；Qwen4-35B-A3B 的混合架构、NVFP4 KV 和 MTP 能否与卸载连接器一起工作没有文档说明 | 两组能否启动；`check_parity.py` | 用 `DROP_SPEC=1` 去掉投机解码后对两组重测；仍不一致则停止 |
 | 节点操作系统（官方已验证的是 Alibaba Cloud Linux 3、Ubuntu 24.04）和普通 ECS 都不在文档列明的范围内 | 组件能否安装并启动 | 联系商务或提交工单确认兼容性 |
 | 压测客户端的前缀重复数据集参数名随 vLLM 版本变化 | `build_vllm_image.sh` 末尾打印的参数名 | 修改 `run_kvcs_bench.sh` 中的 `PREFIX_DATASET` 及 W2 参数 |
 | 工作集写满数据盘，连带影响模型、日志和结果文件 | `run_agentx_matrix.sh` 运行前的剩余空间检查 | 用 `reset_g3_data.sh` 清空 G3 数据目录 |
@@ -407,8 +402,9 @@ W3 的其他并发未执行。参考值（[单机历史结果](../single-node/RE
 | [run_small_tier_suite.sh](scripts/run_small_tier_suite.sh) | 主机内存层调小后的两组对照（先 `kvcs` 后 `host`），见第 11 节 |
 | [disk_sampler.py](scripts/disk_sampler.py) | 每秒记录数据盘的读写量、忙碌时间和存储服务的读写计数 |
 | [parse_kvcs_log.py](scripts/parse_kvcs_log.py) | 汇总存储层的写入和读回 block 数 |
-| [summarize_arms.py](scripts/summarize_arms.py) | 合并三组结果为 `comparison.csv` |
+| [summarize_arms.py](scripts/summarize_arms.py) | 合并各组结果为 `comparison.csv` |
 | [selftest_local.py](scripts/selftest_local.py) | 不依赖节点的离线自测 |
+| [scripts/README.md](scripts/README.md) | 测试要点：调小主机内存层让 KVCacheStore 生效、数据盘改用 AutoPL 减少 SDK 超时，以及每轮测试前后的检查清单；内容取自本文第 5、10、11、13 节 |
 
 节点上生成的 Redis 密码保存在 `/data/kvcs-g3/redis.pass`，不进入仓库。`deployment/` 下的脚本由原来的编号脚本合并而来，合并后没有在节点上重跑；节点上的 G3 是用合并前的脚本安装的，节点上的脚本目录也还是合并前的结构。
 
@@ -554,6 +550,7 @@ HOST_TIER_GIB=16 TAG=c16-16gib CONC=16 \
 | 只回放长会话 | 两组都过载 | 一开始上下文就很长 | 用完整的公开数据集 |
 | 只靠拉长回放时间 | 存储层用不上 | 不让 TTFT 超过 1 秒时，并发最多 16 左右，工作集装得下两层 | 调小主机内存层（16 GiB） |
 | 主机内存层 2 GiB 加 ESSD PL1 | 两组都过载，中位数 16～23 秒 | 盘的带宽不够，读回和重新计算一样慢 | 数据盘改为 AutoPL（5.10） |
+| 另设只用显存的一组作基线 | 多跑一组，结论与 [single-node](../single-node/README.md) 重复 | 本文要量化的是 KVCacheStore 的增量，对照组接上主机内存层即可 | 只保留 `host` 与 `kvcs` 两组，脚本同步去掉该组 |
 
 ### 尚未解决
 
@@ -621,3 +618,5 @@ HOST_TIER_GIB=16 TAG=c16-16gib CONC=16 \
 | 2026-12-10 | 节点实测：G3 在普通 ECS 上安装并通过验收，正确性闸门通过，完成 W3 的 c16 三组对照；按实测修正部署脚本并加入 SDK 兼容补丁；数据盘在线变更为 ESSD AutoPL（本地域的预配置性能单价和实际费用未核对） |
 | 2026-12-10 | 补充让存储层参与的两轮对照（5.9、5.10）及其复现脚本；新增技术架构与数据流、可用配置、问题汇总、报错速查（第 10～13 节），其中淘汰顺序和 SDK 等待时限读镜像内源码确认；复现脚本入库后未原样重跑 |
 | 2026-12-10 | 部署类脚本合并到 `deployment/` 目录（环境检查、安装、验收合成一个脚本，重启并入启动脚本），测试脚本留在 `scripts/`；合并后未在节点上重跑 |
+| 2026-12-10 | 对照组精简为 `host` 与 `kvcs` 两组：只用显存的运行不再作为对照，文档中相关的表格、命令和历史参考值已删除，脚本同步去掉该组，该组的汇总文件已移出仓库 |
+| 2026-12-11 | 新增 `scripts/README.md`（测试要点）：调小主机内存层让 KVCacheStore 生效的做法与判断依据、数据盘从 ESSD PL1 改为 AutoPL 前后的带宽与 SDK 超时对比、检查清单；内容整理自本文各节，没有新的实测 |

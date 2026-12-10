@@ -8,7 +8,7 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=../deployment/lib.sh
 source "$SCRIPT_DIR/../deployment/lib.sh"
 
-ARM=${ARM:?set ARM=baseline|host|kvcs}
+ARM=${ARM:?set ARM=host|kvcs}
 NAME=$(container_name "$ARM")
 [ "$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = "true" ] \
   || { echo "container $NAME is not running; run deployment/deploy_vllm_arm.sh" >&2; exit 1; }

@@ -2,7 +2,7 @@
 # Real Agent traces (AgentX, 900 s profiling, same settings as the single-node
 # table) for each arm and concurrency. Every run starts a new container and a
 # new CACHE_EPOCH, so an earlier run cannot serve hits to a later one.
-# Usage: ARMS="baseline kvcs" CONCS="8 16 32" bash run_agentx_matrix.sh
+# Usage: ARMS="host kvcs" CONCS="8 16 32" bash run_agentx_matrix.sh
 set -euo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 D=$(cd -- "$SCRIPT_DIR/../deployment" && pwd)   # arm deployment
@@ -10,7 +10,7 @@ D=$(cd -- "$SCRIPT_DIR/../deployment" && pwd)   # arm deployment
 source "$D/lib.sh"
 AGENTX_DIR=$(cd -- "$SCRIPT_DIR/../../agentx" && pwd)
 
-ARMS=${ARMS:?set ARMS, for example "baseline host kvcs"}
+ARMS=${ARMS:?set ARMS, for example "host kvcs"}
 CONCS=${CONCS:?set CONCS, for example "8 16 32"}
 MIN_FREE_GB=${MIN_FREE_GB:-150}
 # run_agentx.sh defaults to the single-node environment; a node restored from

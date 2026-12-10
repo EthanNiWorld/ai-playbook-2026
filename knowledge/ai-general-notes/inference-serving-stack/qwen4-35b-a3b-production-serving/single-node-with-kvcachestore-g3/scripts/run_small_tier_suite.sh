@@ -12,7 +12,7 @@ set -uo pipefail
 S=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 D=$(cd -- "$S/../deployment" && pwd)      # install, image build and arm deployment
 A=$(cd -- "$S/../../agentx" && pwd)
-# Set before lib.sh: the library defines ARMS with all three arms.
+# Set before lib.sh: the library defines ARMS with both arms.
 TAG=${TAG:-small-tier}
 CONC=${CONC:-16}
 HOST_TIER_GIB=${HOST_TIER_GIB:-16}
@@ -32,7 +32,7 @@ echo $$ > "$ROOT/suite.pid"
 
 clean_before() {
   local a i used
-  for a in host kvcs baseline; do docker rm -f "$(container_name "$a")" >/dev/null 2>&1; done
+  for a in host kvcs; do docker rm -f "$(container_name "$a")" >/dev/null 2>&1; done
   used=unknown
   for i in $(seq 1 30); do
     used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)

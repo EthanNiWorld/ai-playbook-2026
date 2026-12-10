@@ -1,5 +1,5 @@
 # Derived image: the official Qwen4 vLLM image plus the kvcs Python SDK.
-# All three arms run this same image so that only the startup flags differ.
+# Both arms run this same image so that only the startup flags differ.
 ARG BASE=vllm/vllm-openai:qwen4
 FROM ${BASE}
 # Same version as the G3 server packages (KVCS_VERSION in install_g3.sh).

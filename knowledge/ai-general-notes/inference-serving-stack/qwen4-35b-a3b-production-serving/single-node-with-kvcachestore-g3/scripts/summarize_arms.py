@@ -80,7 +80,7 @@ def agentx_rows(folder, arm):
 def main(root):
     root = pathlib.Path(root)
     rows = []
-    for arm in ("baseline", "host", "kvcs"):
+    for arm in ("host", "kvcs"):
         folder = root / arm
         if folder.is_dir():
             rows += list(bench_rows(folder, arm)) + list(agentx_rows(folder, arm))

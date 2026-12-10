@@ -6,13 +6,13 @@ kept per request. Whether an offloading connector restores that state
 correctly has not been tested in this project.
 
 Greedy decoding of this model is not reproducible on this vLLM build: three cold
-runs of the baseline arm with the same prompt gave different texts. Answers
+runs without any cache tier with the same prompt gave different texts. Answers
 therefore cannot be compared word by word. This script scores a lookup task
 instead: the document holds 200 records with a four-digit access code each, and
 every question asks for one of them. Each path is repeated several times and
 the arms are compared by the share of correct codes.
 
-  python3 check_parity.py --tag baseline-cold --repeat 10
+  python3 check_parity.py --tag kvcs-cold --repeat 10
   python3 check_parity.py --tag host-dram --evict-tokens 4000000 --repeat 2
   python3 check_parity.py --tag kvcs-storage --restart "bash ../deployment/deploy_vllm_arm.sh --restart" --repeat 3
   python3 check_parity.py --summarize

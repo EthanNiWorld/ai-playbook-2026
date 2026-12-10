@@ -10,7 +10,7 @@
 | 内容 | 入口 |
 |---|---|
 | 单机 TP1 部署、随机负载与真实 traces 基线 | [single-node/README.md](single-node/README.md) |
-| 单机接入 KVCacheStore G3 的三组对照（TTFT、缓存命中率、吞吐；含实测结果、技术架构与数据流、报错速查） | [single-node-with-kvcachestore-g3/README.md](single-node-with-kvcachestore-g3/README.md) |
+| 单机接入 KVCacheStore G3 的两组对照（接与不接；TTFT、缓存命中率、吞吐；含实测结果、技术架构与数据流、报错速查） | [single-node-with-kvcachestore-g3/README.md](single-node-with-kvcachestore-g3/README.md) |
 | SGLang/vLLM PD 部署、RDMA、性能与排障 | [pd/README.md](pd/README.md) |
 | 单机/PD 共用 AgentX、同步可观测采集与瓶颈诊断 | [agentx/README.md](agentx/README.md) |
 | P50 TTFT ≤ 3s 约束下的优化思路、参数调整与 P:D 比例判据（含待实测项） | [agentx/optimization-playbook.md](agentx/optimization-playbook.md) |

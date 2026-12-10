@@ -16,7 +16,7 @@ KVCS_SOCKET=${KVCS_SOCKET:-/var/run/kvcs/efc-grpc.sock}
 KVCS_CLUSTER=${KVCS_CLUSTER:-g3-pool}
 BLOCK_SIZE=${BLOCK_SIZE:-16}
 PORT=${PORT:-8000}
-ARMS="baseline host kvcs"
+ARMS="host kvcs"
 
 container_name() { echo "qwen4-tp1-$1"; }
 

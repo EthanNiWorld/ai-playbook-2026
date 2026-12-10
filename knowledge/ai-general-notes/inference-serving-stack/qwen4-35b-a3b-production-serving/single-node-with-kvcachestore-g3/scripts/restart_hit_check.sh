@@ -5,14 +5,13 @@
 # 3. Restart the engine and send it a third time: the GPU cache is empty.
 #      kvcs arm  -> blocks are loaded from KVCacheStore, cached_tokens > 0
 #      host arm  -> cached_tokens is 0; the DRAM tier died with the process
-#      baseline  -> cached_tokens is 0
 # Usage: ARM=kvcs bash restart_hit_check.sh
 set -uo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=../deployment/lib.sh
 source "$SCRIPT_DIR/../deployment/lib.sh"
 
-ARM=${ARM:?set ARM=baseline|host|kvcs}
+ARM=${ARM:?set ARM=host|kvcs}
 NAME=$(container_name "$ARM")
 OUT="$BENCH_ROOT/$ARM"
 PROMPT_TOKENS=${PROMPT_TOKENS:-8192}
