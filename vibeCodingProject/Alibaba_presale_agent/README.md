@@ -100,7 +100,7 @@ python run.py                     # http://127.0.0.1:8000
 | `DASHSCOPE_API_KEY` | ✅ | — | 百炼 OpenAI 兼容协议 Key（兼容 `DASHSCOPE_API_KEY_INTL`） |
 | `DASHSCOPE_BASE_URL` | 否 | 北京端点 | workspace 专属 Key 必须配专属端点，否则提问 403 |
 | `QA_MODEL` | 否 | `qwen3.8-max` | 底层问答模型 |
-| `ADMIN_TOKEN` | 否 | 空 | 设置后 `/api/admin/*` 需带 `X-Admin-Token` 请求头 |
+| `ADMIN_TOKEN` | 否 | 空 | 设置后 `/api/admin/*` 需带 `X-Admin-Token` 请求头；留空时后台接口只允许服务器本机访问 |
 | `TAVILY_API_KEY` | 否 | 空 | 高质量搜索；不配自动降级 DuckDuckGo |
 | `KNOWLEDGE_REPO_URL` | 否 | `EthanNiWorld/ai-playbook-2026` | 知识库仓库（须含 `alibaba-ai-hub/`） |
 | `KB_SYNC_INTERVAL_HOURS` | 否 | `24` | 自动同步间隔：定时检查远端提交，有更新才拉取并重建索引 |
@@ -108,6 +108,8 @@ python run.py                     # http://127.0.0.1:8000
 | `PRICE_PAGE_TTL_HOURS` | 否 | `6` | 官方目录与文档页缓存有效期 |
 | `PRICE_STALE_MAX_HOURS` | 否 | `72` | 抓取失败时过期缓存最长沿用时长；超限不再拿旧快照当官方价 |
 | `LOCAL_KNOWLEDGE_PATH` | 否 | 自动探测 | 直读本地知识库根目录（容器内不要设置） |
+| `RATE_CHAT_PER_MIN` / `RATE_ASR_PER_MIN` / `RATE_REPORT_PER_MIN` | 否 | `30` / `90` / `6` | 应用层限流：每 IP 每分钟请求数上限（`0` 关闭） |
+| `CHAT_MAX_CONCURRENCY` | 否 | `16` | 同时在答的提问流上限，超出排队等待；`0` 不限制 |
 
 定价口径：阿里云国际站（新加坡节点）USD 列表价。信源顺序：**QwenCloud 官方模型广场**（`qwencloud.com/models?region=ap-southeast-1`，实时在售目录 + 单价）为主，`alibabacloud.com/help/en/model-studio/model-pricing` 定价页与模型详情页为第二信源（新型号上架当天可能缺行，且后续可能下线，取不到即降级）。
 
@@ -168,7 +170,7 @@ Alibaba_presale_agent/
 
 ## 已知限制与安全提示
 
-- **`/api/chat` 无鉴权、无限流**。公网暴露后任何人可调用，直接消耗你的百炼额度。生产部署必须：① 用 nginx `limit_req` 限流（[deploy/deploy-ecs.sh](deploy/deploy-ecs.sh) 已内置 100r/m）；② 安全组不要直接开放 8000；③ 设置 `ADMIN_TOKEN`。
+- **`/api/chat` 无鉴权**。任何人可调用并消耗你的百炼额度。现有三层防护：① 应用层按提问者 IP 限流（提问 30 次/分）并限制全局并发（见环境变量表）；② nginx `limit_req` 限流（[deploy/deploy-ecs.sh](deploy/deploy-ecs.sh) 已内置 100r/m）；③ 容器端口只绑本机回环，对外一律经 nginx。公网部署请另外设置 `ADMIN_TOKEN`。
 - `/admin` 页面 HTML 本身不鉴权，仅数据接口受 `X-Admin-Token` 保护，页面骨架公网可见。
 - 知识库默认从 GitHub 拉取，**依赖外网**。知识库更新有 24h 延迟（或用后台「同步知识库」立即更新）。
 - SQLite 单机存储，**不支持多副本水平扩展**；横向扩容前需换成 PostgreSQL。

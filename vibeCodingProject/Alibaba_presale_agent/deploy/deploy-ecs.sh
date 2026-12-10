@@ -100,7 +100,8 @@ DASHSCOPE_BASE_URL="${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com/compati
 
 if [ -z "$ADMIN_TOKEN" ]; then
   ADMIN_TOKEN="$(openssl rand -hex 16)"
-  echo "  已自动生成后台口令 ADMIN_TOKEN=$ADMIN_TOKEN（请记下）"
+  # 口令不回显到终端：会留在终端回滚、录屏或 CI 日志里；需要时到服务器 .env 查看
+  echo "  已自动生成后台口令 ADMIN_TOKEN（已写入 .env，不在此回显）"
 fi
 : "${QA_MODEL:=qwen4-max}"
 : "${KNOWLEDGE_REPO_URL:=$REPO_URL}"
@@ -264,7 +265,7 @@ log "启动容器 $SERVICE"
 set -euo pipefail
 docker rm -f $SERVICE >/dev/null 2>&1 || true
 docker run -d --name $SERVICE --restart unless-stopped \\
-  -p $PORT:$PORT \\
+  -p 127.0.0.1:$PORT:$PORT \\
   --env-file $INSTALL_DIR/.env \\
   -v $VOLUME:/app/data \\
 EOF
@@ -433,8 +434,8 @@ cat <<EOF
 ════════════════════════════════════════════════════════════════
   首页      http://$PUB_IP/
   后台      http://$PUB_IP/admin
-  后台口令  $ADMIN_TOKEN
-  健康检查  curl http://$PUB_IP/api/health
+  后台口令  保存在 $INSTALL_DIR/.env（查看：grep '^ADMIN_TOKEN=' $INSTALL_DIR/.env）
+  健康检查  curl http://127.0.0.1:$PORT/api/health
 
   日志      docker logs -f $SERVICE
   重启      docker restart $SERVICE
@@ -442,7 +443,7 @@ cat <<EOF
   备份数据  docker cp $SERVICE:/app/data/qa.db ~/qa-\$(date +%F).db（建议先 docker stop $SERVICE）
   数据卷    $VOLUME（docker volume inspect $VOLUME 看宿主路径）
 
-  安全提醒：确认安全组只放行 22（限自己 IP）与 80，不要开放 $PORT。
+  安全提醒：容器端口已只绑本机回环（$PORT 仅经 nginx 转发）；确认安全组只放行 22（限自己 IP）与 80/443，不要开放 $PORT。
   临时目录  $WORK（脚本未自动清理，可手动删除）
 ════════════════════════════════════════════════════════════════
 EOF

@@ -282,7 +282,7 @@ docker build \
 |---|---|---|
 | `DASHSCOPE_API_KEY` | ✅ | 百炼 API Key（workspace 专属的 `sk-ws-` 类型） |
 | `DASHSCOPE_BASE_URL` | ⚠️ 强相关 | **必须与该 Key 属于同一个 workspace 的专属端点**，见 §4.3 |
-| `ADMIN_TOKEN` | 建议 | `/api/admin/*` 的访问口令，留空则后台无鉴权 |
+| `ADMIN_TOKEN` | 建议 | `/api/admin/*` 的访问口令；留空时后台接口只允许服务器本机访问，其它请求一律拒绝 |
 | `QA_MODEL` | 否 | 默认 `qwen3.8-max`，搜索与回答共用这一个模型 |
 | `TAVILY_API_KEY` | 否 | 不配则自动降级 DuckDuckGo |
 | `KNOWLEDGE_REPO_URL` | 否 | 知识库仓库，默认本仓库 |
@@ -345,7 +345,7 @@ asyncio.run(main())"
 docker volume create alibaba-presale-agent-data
 
 docker run -d --name alibaba-presale-agent --restart unless-stopped \
-  -p 8000:8000 \
+  -p 127.0.0.1:8000:8000 \
   --env-file /opt/alibaba-presale-agent/.env \
   -v alibaba-presale-agent-data:/app/data \
   alibaba-presale-agent:latest
@@ -532,6 +532,7 @@ certbot 会改写 `sites-available/alibaba-presale-agent` 加 443 段，`proxy_b
 | 容器起来了但写数据报 **`unable to open database file`** | 用宿主目录做 bind mount，属主不是 `10001` | 改用 named volume（`docker volume create`），不要 bind mount |
 | 页面能开，但回答**一次性蹦出来而非流式** | nginx 缓冲了 SSE | 确认 `proxy_buffering off;` + `proxy_cache off;` |
 | 后台 `/admin` 打不开数据，提示 401 | 服务端设了 `ADMIN_TOKEN`，页面没填 | 在后台页顶部输入框填入同一个口令 |
+| 后台提示「服务端未配置 ADMIN_TOKEN，后台接口已关闭」 | `.env` 里没有 `ADMIN_TOKEN`：未配置时后台接口只允许服务器本机访问 | 在 `.env` 设置 `ADMIN_TOKEN` 后执行 `bash run-container.sh` 重建容器，再到后台页填入该口令 |
 | 后台「导出 CSV / 同步知识库」按钮报错 | 同上，缺 `X-Admin-Token` | 同上 |
 | 日志刷 **`'utf-8' codec can't decode`** | macOS 打包带入 `._xxx` AppleDouble 文件 | 重新打包时 `--exclude='._*'` |
 | `scp` 卡住/被杀 | 网络或安全策略拦截 | 改用 `cat file \| ssh ... "cat > file"` 管道 |

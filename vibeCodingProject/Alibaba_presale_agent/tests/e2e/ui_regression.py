@@ -51,9 +51,9 @@ MOCK_API = r"""
     }
     const table = '## 测试价格表（仅用于 UI 回归）\n\n' +
       '| Region | 输入价格<br>(Input) | 缓存输入价格<br>(Cache Input) | 输出价格<br>(Output) | 显式缓存创建 5m<br>(Cache Write) | 显式缓存创建 1h<br>(Cache Write) | 备注 |\n' +
-      '| --- | --- | --- | --- | --- | --- |\n' +
-      '| Singapore | $1.00 | $0.10 | $2.00 | — | 测试 |\n' +
-      '| Beijing | $1.00 | $0.10 | $2.00 | — | 测试 |\n';
+      '| --- | --- | --- | --- | --- | --- | --- |\n' +
+      '| Singapore | $1.00 | $0.10 | $2.00 | — | — | 测试 |\n' +
+      '| Beijing | $1.00 | $0.10 | $2.00 | — | — | 测试 |\n';
     const events = [
       {type: 'status', message: '正在核实测试来源…'},
       {type: 'sources', sources: [{kind: 'official', title: '测试定价来源', url: 'https://example.com/pricing'}]},
@@ -416,14 +416,21 @@ def main():
             tableDisplay: tbStyle ? tbStyle.display : null,
             tdNowrap: q('.bubble td') ? getComputedStyle(q('.bubble td')).whiteSpace : null,
             thNowrap: q('.bubble th') ? getComputedStyle(q('.bubble th')).whiteSpace : null,
-            thRows: [...document.querySelectorAll('.bubble th')].map(t => {
-              const cs = getComputedStyle(t);
-              const lh = parseFloat(cs.lineHeight) || 19;
-              // 减去上下 padding，否则 1 行也会算成 2 行
-              const h = t.getBoundingClientRect().height
-                - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-              return Math.max(1, Math.round(h / lh));
+            // 按文本自身的行框数算：同一行表格单元格等高，拿单元格高度除行高的话，
+            // 没换行的「Region」也会因为旁边带 <br> 的表头被算成 2 行
+            thLines: [...document.querySelectorAll('.bubble th')].map(t => {
+              let n = 0;
+              for (const node of t.childNodes) {
+                if (node.nodeType === 3 && node.textContent.trim()) {
+                  const range = document.createRange();
+                  range.selectNodeContents(node);
+                  n += [...range.getClientRects()].filter(x => x.width > 1).length;
+                }
+              }
+              return Math.max(1, n);
             }),
+            // 表头里的 <br> 是刻意的（括号里的英文另起一行），所以行数上限按「换行数 + 1」算
+            thBr: [...document.querySelectorAll('.bubble th')].map(t => t.querySelectorAll('br').length),
             thTexts: [...document.querySelectorAll('.bubble th')].map(t => t.textContent),
             sendSize: q('#send').getBoundingClientRect().width,
             placeholder: q('#input').placeholder,
@@ -434,9 +441,10 @@ def main():
         check("窄屏价格表改为内部横滑", m["tableDisplay"] == "block" and m["tableScroll"] is True,
               str((m["tableDisplay"], m["tableScroll"])))
         check("单元格不折字（white-space nowrap）", m["tdNowrap"] == "nowrap", m["tdNowrap"])
-        check("窄屏表头单行不逐字折行",
-              m["thNowrap"] == "nowrap" and max(m["thRows"]) <= 1,
-              str((m["thNowrap"], m["thRows"], m["thTexts"])))
+        check("窄屏表头不逐字折行（行数不超过 <br> 换行数 + 1）",
+              m["thNowrap"] == "nowrap" and bool(m["thLines"]) and
+              all(r <= b + 1 for r, b in zip(m["thLines"], m["thBr"])),
+              str((m["thNowrap"], m["thLines"], m["thBr"], m["thTexts"])))
         check("移动端 placeholder 不被裁切", len(m["placeholder"]) <= 10, m["placeholder"])
         check("移动端发送按钮触控尺寸 44px", m["sendSize"] == 44.0, m["sendSize"])
         check("移动端新会话入口可见且可用", cdp.ev("getComputedStyle(document.querySelector('#newSessionTop')).display !== 'none' && !document.querySelector('#newSessionTop').disabled"))

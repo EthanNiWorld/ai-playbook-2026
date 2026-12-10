@@ -10,7 +10,9 @@ services:
     container_name: alibaba-presale-agent
     restart: unless-stopped
     ports:
-      - "8000:8000"          # nginx 反代到本端口；无 nginx 时可直连
+      # 只绑回环：对外一律经 nginx（限流 + 真实提问者 IP），容器端口不直接暴露在公网。
+      # 本机调试仍可直连 http://127.0.0.1:8000；确需局域网直连时自行改成 "8000:8000"。
+      - "127.0.0.1:8000:8000"
     environment:
       # 缺失时立即报错退出，避免启动成功但每次提问才 401
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:?请在 .env 中填写 DASHSCOPE_API_KEY}
