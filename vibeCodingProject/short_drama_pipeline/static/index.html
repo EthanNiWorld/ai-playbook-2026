@@ -69,6 +69,7 @@
           <label class="field manual-field" title="分镜/图像/验收/视频四步后暂停，人工确认再继续；勾掉则全自动一次跑到底">
             <span class="field-label">打磨模式（每步确认）</span>
             <label class="checkbox"><input type="checkbox" id="manual" checked/><span>分镜 → 剧照 → 验收 → 视频每步等我确认</span></label>
+            <label class="checkbox" title="默认只输出无字幕的 final_cut.mp4；勾选后额外生成带字幕的 final_dubbed.mp4（需重新编码画面）"><input type="checkbox" id="dubbed"/><span>额外输出带字幕版（final_dubbed.mp4）</span></label>
           </label>
           <button id="runBtn" class="btn primary">🚀 开始生产</button>
           <button id="resumeBtn" class="btn" hidden title="从上次中断的 checkpoint 继续：已完成步骤跳过，已提交的异步任务凭 task_id 续轮询">♻️ 续跑上次任务</button>

@@ -352,7 +352,7 @@ class BailianAsyncClient:
 
     def scene_oneshot(self, prompt, ref_image_urls, model_candidates, resolution="720P",
                       duration=10, ratio="3:4", audio=True, return_last_frame=True,
-                      ref_audio_urls=None):
+                      ref_audio_urls=None, first_frame_url=None):
         """整场一镜：一次调用生成整场多镜头成片（含模型原生台词语音）。返回 (task_id, model)。
 
         官方口径（HappyWan API 参考，2026-12-09 核对）：
@@ -363,12 +363,19 @@ class BailianAsyncClient:
         - audio=true（默认）由模型原生生成语音与环境音，台词须写进 prompt
         - return_last_frame=true 额外返回尾帧 JPEG（output.last_frame_url）
         - 无任何参考素材时退化为纯文生视频，reference_task_type 须为 auto
+        - first_frame_url：首帧接续——传入后 media 只放 first_frame（与 reference_*
+          互斥，ref_image_urls / ref_audio_urls 被忽略），角色一致性由首帧画面承载；
+          首帧模式官方要求 reference_task_type=auto、ratio=adaptive（输出宽高比跟随首帧）
 
         降级：resolution 逐级放宽（720P→480P），duration 超界时截断/改智能时长；
         reference_task_type / audio / return_last_frame 仅对 happywan 前缀传
         （wan3.0 系无这些入参，传了会被拒）。"""
-        media = [{"type": "reference_image", "url": u} for u in (ref_image_urls or [])]
-        media += [{"type": "reference_audio", "url": u} for u in (ref_audio_urls or [])]
+        if first_frame_url:
+            media = [{"type": "first_frame", "url": first_frame_url}]
+            ratio = "adaptive"
+        else:
+            media = [{"type": "reference_image", "url": u} for u in (ref_image_urls or [])]
+            media += [{"type": "reference_audio", "url": u} for u in (ref_audio_urls or [])]
         dur = duration if isinstance(duration, int) and 2 <= duration <= 45 else -1
         reso_chain = [r for r in dict.fromkeys([resolution, "720P", "480P"])
                       if r in ("480P", "720P", "1080P")]
@@ -382,7 +389,8 @@ class BailianAsyncClient:
                     if is_all_in_one(model):
                         params["ratio"] = ratio
                         if model.startswith("happywan"):
-                            params["reference_task_type"] = "reference" if media else "auto"
+                            params["reference_task_type"] = (
+                                "auto" if (not media or first_frame_url) else "reference")
                             params["audio"] = bool(audio)
                             params["return_last_frame"] = bool(return_last_frame)
                     body = {

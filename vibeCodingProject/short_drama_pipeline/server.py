@@ -185,6 +185,8 @@ class RunRequest(BaseModel):
     # 缺省时自动选最新可续跑 run。仅允许 basename，防止路径注入。
     resume_run: str | None = None
     manual: bool = True  # 打磨模式：四步人工确认（勾掉则全自动一次跑到底）
+    # 是否额外输出带字幕版 final_dubbed.mp4（默认不输出）
+    dubbed: bool = False
     # 客户图库模式：/api/upload 返回的文件名列表（output/uploads/ 内），
     # 看图写分镜 + 客户图直接作首帧，跳过 AI 生图
     custom_images: list[str] | None = None
@@ -352,6 +354,8 @@ async def run_pipeline(req: RunRequest):
                     if not os.path.isfile(char_ref_img):
                         emit({"type": "error", "message": "女主角参考图未找到（请先上传）"})
                         return
+                # 字幕版按本次请求的勾选决定（同一时刻只有一个 run，持有 _RUN_LOCK）
+                config.DUBBED_FINAL = bool(req.dubbed)
                 p = ShortDramaPipeline(
                     theme=(req.theme or "都市逆袭短剧").strip(),
                     num_scenes=(None if n <= 0 else min(3, n)),

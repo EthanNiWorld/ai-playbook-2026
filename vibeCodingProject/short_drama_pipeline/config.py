@@ -140,11 +140,20 @@ ONESHOT_RESOLUTION = os.getenv("SDP_ONESHOT_RESOLUTION", "720P")
 ONESHOT_RATIO = os.getenv("SDP_ONESHOT_RATIO", "3:4")
 # 原生音频：台词写进 prompt 由模型生成语音并与口型同步，省掉后期 TTS 混音
 ONESHOT_AUDIO = os.getenv("SDP_ONESHOT_AUDIO", "1") == "1"
-# 返回尾帧 JPEG：用于跨场景首尾帧一致性核对与存档（尾帧与 reference_* 互斥，
-# 不能直接作下一场景的 first_frame，故不做自动接续）
+# 返回尾帧 JPEG：用于跨场景首尾一致性核对与存档。尾帧可直接作下一场的 first_frame，
+# 但 first_frame 与 reference_* 互斥（不能与人物参考图混用），见下方 ONESHOT_CHAIN
 ONESHOT_RETURN_LAST_FRAME = os.getenv("SDP_ONESHOT_LAST_FRAME", "1") == "1"
+# 场间接续：上一场尾帧作下一场首帧（first_frame），场次改为逐场串行（不再并行）。
+# 首帧与人物参考图互斥，接续的场景只传首帧、不传参考图，人物以首帧画面为准；
+# 这类场景须在分镜里另写 chain_prompt（不引用图号），下一场的首镜紧接上一场的结尾画面
+ONESHOT_CHAIN = os.getenv("SDP_ONESHOT_CHAIN", "0") == "1"
 # 每场景 take 数：整场一镜靠多参考提升一次成功率，默认单 take（legacy 为双 take）
 ONESHOT_TAKES = int(os.getenv("SDP_ONESHOT_TAKES", "1"))
+# 配音字幕版（final_dubbed.mp4）：默认不输出，显式要求时才生成（CLI --dubbed /
+# 环境变量 SDP_DUBBED=1 / Web 端勾选）。整场一镜的台词已在原生音轨里，无字幕的
+# final_cut.mp4 就是完整成片；烧字幕必须重新编码画面，默认不为了字幕多压一遍。
+# 逐镜头 legacy 流程不受此开关影响：它的台词靠后期 TTS 配音，配音字幕版必出
+DUBBED_FINAL = os.getenv("SDP_DUBBED", "0") == "1"
 # 单场景时长上限（HappyWan 单次 2-45s）
 ONESHOT_MAX_DURATION = 45
 # 轮询目标 QPS（百炼任务查询接口默认 RPS 20）

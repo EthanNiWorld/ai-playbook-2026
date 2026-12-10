@@ -7,6 +7,8 @@
   python run_demo.py --pressure 30          # 附加 30 秒任务状态查询压测（观测限流）
   python run_demo.py --ims-real             # IMS 走真实 SDK（需开通+凭证）
   python run_demo.py --resume               # 断点续跑：从最新未完成 run 的 checkpoint 继续
+  python run_demo.py --storyboard 分镜.json --custom-images a.jpg b.jpg c.jpg
+                                              # 预置分镜：跳过 qwen4-max 分镜，分镜里的「图N」对应图片顺序
 """
 import argparse
 import json
@@ -93,13 +95,21 @@ def main():
     parser.add_argument("--ims-real", action="store_true", help="IMS 走真实 SDK 调用")
     parser.add_argument("--resume", action="store_true",
                         help="断点续跑：从最新未完成 run 的 checkpoint 继续（忽略 --theme/--scenes）")
+    parser.add_argument("--storyboard", default=None, metavar="JSON",
+                        help="预置分镜 JSON 文件：跳过 qwen4-max 分镜直接按该分镜生产；"
+                             "分镜里的「图N」对应 --custom-images 的传入顺序（非图库模式只有图1=角色锚定图）")
     parser.add_argument("--manual", action="store_true",
                         help="打磨模式：分镜/图像/验收/视频四个步骤后暂停，人工确认后再继续（可重做/终止）")
+    parser.add_argument("--dubbed", action="store_true",
+                        help="额外输出带字幕版 final_dubbed.mp4（默认不输出；也可用 SDP_DUBBED=1）")
     parser.add_argument("--pressure", type=int, default=0, metavar="SECONDS",
                         help="流水线完成后附加 N 秒状态查询压测（验证 500 QPS 需求）")
     parser.add_argument("--qps", type=float, default=10,
                         help="轮询目标 QPS（压测模式下也作为爬坡上限）")
     args = parser.parse_args()
+
+    # 整场一镜默认不输出字幕版；--dubbed 显式打开（环境变量 SDP_DUBBED=1 等效）
+    config.DUBBED_FINAL = config.DUBBED_FINAL or args.dubbed
 
     if not config.check_credentials():
         sys.exit(1)
@@ -111,6 +121,20 @@ def main():
             print("❌ 没有可续跑的任务（未找到未完成的 checkpoint）")
             sys.exit(1)
         print(f"♻️ 断点续跑: {resume_dir}")
+
+    if args.storyboard and args.resume:
+        print("ℹ️ 续跑以 checkpoint 内的分镜为准，--storyboard 不生效")
+
+    preset_board = None
+    if args.storyboard:
+        try:
+            with open(args.storyboard) as f:
+                preset_board = json.load(f)
+            ShortDramaPipeline.validate_storyboard(preset_board)
+        except (OSError, ValueError) as e:  # ValueError 含 JSON 解析失败
+            print(f"❌ --storyboard 加载失败: {e}")
+            sys.exit(1)
+        print(f"预置分镜：「{preset_board.get('title', '')}」{len(preset_board['scenes'])} 场，跳过 qwen4-max 分镜")
 
     custom_imgs = None
     if args.custom_images:
@@ -135,16 +159,21 @@ def main():
         print(f"❌ --char-ref 指定的图片不存在: {char_ref}")
         sys.exit(1)
 
-    p = ShortDramaPipeline(
-        theme=args.theme,
-        num_scenes=(None if args.scenes <= 0 else args.scenes),
-        ims_real=args.ims_real, target_qps=args.qps,
-        resume_dir=resume_dir,
-        confirm_cb=make_cli_confirm() if args.manual else None,
-        custom_images=custom_imgs,
-        custom_voice=custom_voice,
-        char_ref_image=char_ref,
-    )
+    try:
+        p = ShortDramaPipeline(
+            theme=args.theme,
+            num_scenes=(None if args.scenes <= 0 else args.scenes),
+            ims_real=args.ims_real, target_qps=args.qps,
+            resume_dir=resume_dir,
+            confirm_cb=make_cli_confirm() if args.manual else None,
+            custom_images=custom_imgs,
+            custom_voice=custom_voice,
+            char_ref_image=char_ref,
+            storyboard=args.storyboard,  # 流水线按路径读取，上面只做加载预检
+        )
+    except ValueError as e:  # 分镜引用了不存在的图号等，调用模型前拦截
+        print(f"❌ {e}")
+        sys.exit(1)
     p.run()
 
     if args.pressure > 0:

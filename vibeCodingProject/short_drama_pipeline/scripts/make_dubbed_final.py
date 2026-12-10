@@ -129,9 +129,9 @@ def trim_speech_tail(video_path, keep=0.5, noise_db=-30, min_tail=1.0):
 def wrap_text(t, per_line=14):
     """中文台词折行（字幕图生成用，返回行列表）。
 
-    不超过 per_line 字时单行；两行能放下时优先在最靠近中点的分句标点后断行，
-    使断句语义自然（固定 14 字切「今天下午7点，南京大厂恭候大家」15 字会得到
-    「…恭候大/家」孤字行）；无合适标点或更长台词退回固定字数切分。"""
+    不超过 per_line 字时单行；两行能放下（每行最多 per_line+2 字）时优先在最
+    靠近中点的分句标点后断行，使断句语义自然；更长台词按分句贪心装箱，超长
+    分句再按字数切分。标点始终跟随前文，任何一行都不以标点开头。"""
     if len(t) <= per_line:
         return [t]
     marks = "，,、；;！!？?：:"
@@ -139,14 +139,42 @@ def wrap_text(t, per_line=14):
     for i, ch in enumerate(t[:-1]):
         if ch in marks:
             head, tail = t[:i + 1], t[i + 1:]
-            if len(head) > per_line or len(tail) > per_line:
+            if len(head) > per_line + 2 or len(tail) > per_line + 2:
                 continue
             score = abs(len(head) - len(tail))
             if best is None or score < best_score:
                 best, best_score = i + 1, score
     if best is not None:
         return [t[:best], t[best:]]
-    return [t[i:i + per_line] for i in range(0, len(t), per_line)]
+    # 按分句切分（标点留在句尾），超长分句按字数切、切点上的标点并入上一行
+    pieces = []
+    for c in re.findall(r"[^，,、；;！!？?：:]*[，,、；;！!？?：:]?", t):
+        while len(c) > per_line:
+            cut = per_line
+            while cut < len(c) and c[cut] in marks:
+                cut += 1
+            pieces.append(c[:cut])
+            c = c[cut:]
+        if c:
+            pieces.append(c)
+    lines, cur = [], ""
+    for p in pieces:
+        if cur and len(cur) + len(p) > per_line + 2:
+            lines.append(cur)
+            cur = ""
+        cur += p
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def probe_video(video_path):
+    """返回 (宽, 高, 帧率字符串)，帧率形如 '24/1'，可直接传给 ffmpeg 的 fps 滤镜。"""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                        "-show_entries", "stream=width,height,r_frame_rate",
+                        "-of", "csv=p=0", video_path], capture_output=True, text=True)
+    w, h, fps = r.stdout.strip().split(",")[:3]
+    return int(w), int(h), fps
 
 
 def make_subtitle_png(dialogue, out_png, video_w, video_h):
@@ -154,12 +182,17 @@ def make_subtitle_png(dialogue, out_png, video_w, video_h):
 
     参考抖音/剪映字幕风格：无底色块，画面通透——靠「柔和虚化阴影 + 描边」
     保证任意背景下的可读性：阴影用多层低透明度偏移叠加再高斯模糊，
-    呈现从字周向外渐散的虚化效果（区别于硬边黑条）。"""
-    font = ImageFont.truetype("/System/Library/Fonts/Hiragino Sans GB.ttc", 34)
+    呈现从字周向外渐散的虚化效果（区别于硬边黑条）。
+
+    字号按画面宽度等比缩放（以 1080 宽为基准），成片保持原始分辨率后字幕在
+    画面中的占比不变。"""
+    k = video_w / 1080.0
+    font_size = max(12, round(34 * k))
+    font = ImageFont.truetype("/System/Library/Fonts/Hiragino Sans GB.ttc", font_size)
     lines = wrap_text(dialogue)
-    line_h = 52
+    line_h = round(52 * k)
     # 画布留出血：四周预留描边+阴影扩散空间
-    bleed = 24
+    bleed = round(24 * k)
     widths = [font.getbbox(l)[2] for l in lines]
     text_w = max(widths)
     w = text_w + bleed * 2
@@ -173,7 +206,7 @@ def make_subtitle_png(dialogue, out_png, video_w, video_h):
         x = (w - bbox[2]) // 2
         sdraw.text((x, y), l, font=font, fill=(0, 0, 0, 255))
         y += line_h
-    shadow = shadow.filter(ImageFilter.GaussianBlur(4))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(max(1.0, 4 * k)))
     # 阴影透明度压到约 55%：足够 readable，又不会形成“黑色块”观感
     shadow.putalpha(shadow.getchannel("A").point(lambda a: int(a * 0.55)))
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -209,7 +242,8 @@ def compose_scene(scene_id, dialogue, voiced, lipsync=False, native=False):
     out = os.path.join(RUN, f"scene_{scene_id}_dub.mp4")
     keep_audio = lipsync or native
     if keep_audio:
-        afilter = "[0:a]anull[aout]"
+        # 音轨原样保留（不重新编码，避免二次有损压缩）
+        afilter = ""
     else:
         d_total = dur(src)
         d_voice = dur(voiced)
@@ -221,14 +255,11 @@ def compose_scene(scene_id, dialogue, voiced, lipsync=False, native=False):
             f"[bg][vo]amix=inputs=2:duration=first:dropout_transition=0[aout]"
         )
     # 字幕：PIL 生成透明 PNG，overlay 底部居中（enable 全程显示）
-    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
-                           "-show_entries", "stream=width,height", "-of", "csv=p=0", src],
-                          capture_output=True, text=True)
-    vw, vh = map(int, probe.stdout.strip().split(","))
+    vw, vh, _ = probe_video(src)
     sub_png = os.path.join(WORK, f"sub_{scene_id}.png")
     sw, sh = make_subtitle_png(dialogue, sub_png, vw, vh)
     ov = (f"[2:v]scale={min(sw, vw - 20)}:-1[s];"
-          f"[0:v][s]overlay=(W-w)/2:H-h-24")
+          f"[0:v][s]overlay=(W-w)/2:H-h-{max(12, round(24 * vh / 1440))}")
     # lipsync/native 场景不输入 voice 文件，字幕 PNG 索引相应前移
     sub_idx = 1 if keep_audio else 2
     ov = ov.replace("[2:v]", f"[{sub_idx}:v]")
@@ -236,14 +267,22 @@ def compose_scene(scene_id, dialogue, voiced, lipsync=False, native=False):
     if not keep_audio:
         inputs += ["-i", voiced]
     inputs += ["-i", sub_png]
-    subprocess.run([
+    cmd = [
         "ffmpeg", "-y", *inputs,
-        "-filter_complex", f"{afilter};{ov}[vout]",
-        "-map", "[vout]", "-map", "[aout]",
-        "-c:v", "libx264", "-preset", "fast", "-crf", "23",
-        "-c:a", "aac", "-b:a", "128k",
+        "-filter_complex", f"{afilter};{ov}[vout]" if afilter else f"{ov}[vout]",
+        "-map", "[vout]",
+    ]
+    if keep_audio:
+        cmd += ["-map", "0:a:0", "-c:a", "copy"]
+    else:
+        cmd += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
+    # 烧字幕必须重新编码一次画面：接近无损（crf 16）、保持原始分辨率与帧率，
+    # yuv420p 保证手机与常见播放器可解码（默认可能输出 yuv444p，部分设备黑屏）
+    cmd += [
+        "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
         "-shortest", out,
-    ], capture_output=True, check=True)
+    ]
+    subprocess.run(cmd, capture_output=True, check=True)
     return out
 
 
@@ -327,10 +366,12 @@ def dub_final(run_dir, voice=None, native_audio=False):
     # 每段首尾 0.4s 淡入淡出 + 场景间 0.8s 交叉溶解（视频 xfade + 音频 acrossfade 同步），
     # 总时长 ≈ 片段和 - 2×转场重叠。xfade 要求同分辨率/帧率，dub 片段已统一。不用 concat demuxer。
     FADE = 0.8  # 交叉溶解时长
-    # 统一画布：客户图库模式下各段视频比例随原图各异（4:3/16:9/竖版），
-    # xfade 要求同分辨率——每段内接缩放到 3:4 画布并居中 pad，不裁切不变形
-    CANVAS = "scale=1080:1440:force_original_aspect_ratio=decrease,"
-    CANVAS += "pad=1080:1440:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30"
+    # 统一画布取第一段的分辨率与帧率：保持原片规格（不放大、不改帧率），
+    # xfade 要求同分辨率——客户图库模式下各段视频比例随原图各异（4:3/16:9/
+    # 竖版），每段等比缩放到画布内并居中 pad，不裁切不变形
+    cw, ch, cfps = probe_video(dubbed[0])
+    CANVAS = f"scale={cw}:{ch}:force_original_aspect_ratio=decrease,"
+    CANVAS += f"pad={cw}:{ch}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={cfps}"
     # 2026-12-09 起不再垫 BGM（移除 fun-music-v1）：转场拼接结果即最终成片
     merged = final = os.path.join(RUN, "final_dubbed.mp4")
     if len(dubbed) >= 2:
@@ -356,8 +397,8 @@ def dub_final(run_dir, voice=None, native_audio=False):
             ["ffmpeg", "-y", *inputs,
              "-filter_complex", ";".join(fc_parts),
              "-map", "[xv]", "-map", "[xa]",
-             "-c:v", "libx264", "-preset", "fast", "-crf", "23",
-             "-c:a", "aac", "-b:a", "160k", merged],
+             "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
+             "-c:a", "aac", "-b:a", "192k", merged],
             capture_output=True, check=True)
     else:
         subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0",

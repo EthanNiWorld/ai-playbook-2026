@@ -51,6 +51,27 @@ for s in BOARD_CUSTOM["scenes"][0]["shots"]:
 BOARD_MULTI = json.loads(json.dumps(BOARD_LIPSYNC))
 BOARD_MULTI["scenes"][0]["speaker"] = "马老师"
 
+# 预置分镜（--storyboard）：两场多角色分镜，scene_prompt 指名图1/图2 的小孩与图3 的男子
+PRESET_BOARD = {
+    "title": "预置短剧",
+    "logline": "预置分镜测试",
+    "poster_prompt": "竖版海报",
+    "character_ref_prompt": "主角标准像提示词",
+    "scenes": [
+        {"id": sid, "desc": f"场景{sid}", "speaker": "", "dialogue": "", "voice_mood": "",
+         "shots": [{"shot_id": 1, "seq": seq, "framing": "全景", "image_prompt": "镜头首帧",
+                    "video_prompt": "镜头运镜", "duration": 8, "needs_lipsync": False}],
+         "edit_instruction": "统一调色",
+         "scene_prompt": ("图1与图2中的小女孩、小男孩和图3中的黑衣男子在湖边切磋"
+                          if sid == 1 else "图2中的小男孩和图3中的黑衣男子在湖面上推手"),
+         "scene_duration": 8}
+        for sid, seq in ((1, 1), (2, 3))
+    ],
+}
+# 场2 只传第 1、2 张参考图（ref_seqs）：提示词里的图号按本场传入顺序编号，不得再提图3
+PRESET_BOARD["scenes"][1]["ref_seqs"] = [1, 2]
+PRESET_BOARD["scenes"][1]["scene_prompt"] = "图1中的小女孩和图2中的小男孩在湖面上推手"
+
 
 class FakeLLM:
     model = "qwen4-max"
@@ -88,6 +109,7 @@ class FakeBailian:
     def __init__(self, *a, **k):
         self.calls = Counter()
         self.fail_at = None  # "video_edit" / None
+        self.oneshots = []  # scene_oneshot 每次提交的 prompt 与参考图数
 
     def text2image(self, prompt, models, size=None):
         self.calls["text2image"] += 1
@@ -117,9 +139,12 @@ class FakeBailian:
 
     def scene_oneshot(self, prompt, ref_image_urls, model_candidates, resolution="720P",
                       duration=10, ratio="3:4", audio=True, return_last_frame=True,
-                      ref_audio_urls=None):
+                      ref_audio_urls=None, first_frame_url=None):
         self.calls["scene_oneshot"] += 1
-        return f"task-oneshot-{self.calls['scene_oneshot']}", model_candidates[0]
+        tid = f"task-oneshot-{self.calls['scene_oneshot']}"
+        self.oneshots.append({"prompt": prompt, "refs": len(ref_image_urls or []),
+                             "first_frame": first_frame_url, "task": tid})
+        return tid, model_candidates[0]
 
 
 class FakeIMS:
@@ -157,7 +182,8 @@ class FakeTaskManager:
         for t in self.tasks:
             t.status = "SUCCEEDED"
             t.info = {"output": {"task_status": "SUCCEEDED",
-                                 "video_url": f"https://example/{t.task_id}.mp4"}}
+                                 "video_url": f"https://example/{t.task_id}.mp4",
+                                 "last_frame_url": f"https://example/{t.task_id}.jpg"}}
         return {t.label: (t.status, t.info) for t in self.tasks}
 
 
@@ -203,6 +229,9 @@ def load_ckpt(run_dir):
 def main():
     tmp = tempfile.mkdtemp(prefix="sdp_ckpt_test_")
     config.OUTPUT_DIR = tmp  # 隔离：不污染真实 output/
+    # RUNS_DIR 在 config 导入时已按原 OUTPUT_DIR 拼好，只改 OUTPUT_DIR 隔离不了
+    # run 目录（mock 假数据会落进真实 output/runs），须一并指向临时目录
+    config.RUNS_DIR = os.path.join(tmp, "runs")
     # 本单测场景 1-7 断言的是 legacy 逐镜头流程；one-shot 由场景 8 单独验证
     config.ONESHOT_MODE = False
     fakes = Fakes()
@@ -225,7 +254,7 @@ def main():
         except RuntimeError as e:
             check("首跑抛出 RuntimeError", "网络重试耗尽" in str(e), str(e))
 
-        run_dir = sorted(Path(tmp).glob("run_*"))[-1]
+        run_dir = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
         ckpt = load_ckpt(run_dir)
         check("分镜已存入 checkpoint", ckpt.get("storyboard", {}).get("title") == "测试短剧")
         check("图片产物已存入 checkpoint（镜头粒度）", "images" in ckpt and len(ckpt["images"]["stills"]) == 2)
@@ -269,7 +298,7 @@ def main():
             check("场景3首跑应抛出异常", False)
         except RuntimeError as e:
             check("场景3首跑抛出 RuntimeError", "videoedit" in str(e), str(e))
-        run3 = sorted(Path(tmp).glob("run_*"))[-1]
+        run3 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
         ckpt3 = load_ckpt(run3)
         check("video task 已存 checkpoint（2镜头×2take=4）", len(ckpt3.get("video_tasks", [])) == 4)
         check("edit task 未存（失败在先）", not ckpt3.get("edit_tasks"))
@@ -298,7 +327,7 @@ def main():
             pl.ShortDramaPipeline(theme="测试短剧", num_scenes=1).run()
         finally:
             FakeLLM.generate_storyboard = orig_board
-        run4 = sorted(Path(tmp).glob("run_*"))[-1]
+        run4 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
         ckpt5 = load_ckpt(run4)
         vt = ckpt5.get("video_tasks", [])
         check("口型镜头走 lipsync2video（1 次）", fakes.gen.calls["lipsync2video"] >= 1)
@@ -323,7 +352,7 @@ def main():
         ti_before = fakes.gen.calls["text2image"]
         pl.ShortDramaPipeline(theme="测试短剧", num_scenes=None,
                               custom_images=fake_imgs).run()
-        run5 = sorted(Path(tmp).glob("run_*"))[-1]
+        run5 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
         ckpt6 = load_ckpt(run5)
         check("看图写分镜已调用", fakes.llm.calls["storyboard_with_images"] >= 1)
         check("AI 生图被跳过", fakes.gen.calls["text2image"] == ti_before)
@@ -350,7 +379,7 @@ def main():
             ).run()
         finally:
             FakeLLM.generate_storyboard = orig_board2
-        run6 = sorted(Path(tmp).glob("run_*"))[-1]
+        run6 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
         ckpt7 = load_ckpt(run6)
         check("多角色 voice_map 已落 checkpoint",
               isinstance(ckpt7.get("custom_voice"), dict)
@@ -369,7 +398,7 @@ def main():
             pl.ShortDramaPipeline(theme="测试短剧", num_scenes=1).run()
         finally:
             FakeLLM.generate_storyboard = orig_board3
-        run7 = sorted(Path(tmp).glob("run_*"))[-1]
+        run7 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
         ck8 = load_ckpt(run7)
         ls_calls_before = fakes.gen.calls["lipsync2video"]
         vt_before = [t for t in ck8.get("video_tasks", []) if t.get("lipsync")]
@@ -410,7 +439,7 @@ def main():
         finally:
             config.ONESHOT_MODE = False
             sys.modules.pop("qa_dubbing", None)
-        run8 = sorted(Path(tmp).glob("run_*"))[-1]
+        run8 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
         ck10 = load_ckpt(run8)
         check("one-shot 报告标记 mode=oneshot", report8.get("mode") == "oneshot")
         check("图像只生成 2 张（海报 + 角色锚定）",
@@ -426,6 +455,121 @@ def main():
         check("one-shot 已标记 finished", ck10.get("finished") is True)
         check("报告含各步耗时", isinstance(report8.get("timings"), dict)
               and "video_poll" in report8["timings"])
+        single_ref_prompt = fakes.gen.oneshots[-1]["prompt"]
+
+        # ---- 场景 9：预置分镜（--storyboard）+ 多参考图的人物一致约束 ----
+        print("\n[场景9] 预置分镜：跳过 qwen4-max 分镜，多参考图时不再写死「与图1一致」")
+        preset_path = os.path.join(tmp, "preset_board.json")
+        with open(preset_path, "w") as f:
+            json.dump(PRESET_BOARD, f, ensure_ascii=False)
+        fake_imgs3 = []
+        for i in range(3):
+            p = os.path.join(tmp, "client3_{0}.png".format(i + 1))
+            with open(p, "wb") as f:
+                f.write(b"fake-img")
+            fake_imgs3.append(p)
+        config.ONESHOT_MODE = True
+        sb_before9 = (fakes.llm.calls["storyboard"], fakes.llm.calls["storyboard_with_images"])
+        n_runs_before9 = len(list(Path(config.RUNS_DIR).glob("run_*")))
+        # 图号拦截：分镜引用图3 却只传 2 张图，调用模型前报错且不新建 run 目录
+        try:
+            pl.ShortDramaPipeline(custom_images=fake_imgs3[:2], storyboard=preset_path)
+            check("图号超出参考图数应报错", False)
+        except ValueError as e:
+            check("图号超出参考图数时在调用模型前拦截", "图3" in str(e), str(e))
+        check("拦截后未新建 run 目录",
+              len(list(Path(config.RUNS_DIR).glob("run_*"))) == n_runs_before9)
+        # ref_seqs 越界同样在调用模型前拦截
+        bad_board = json.loads(json.dumps(PRESET_BOARD))
+        bad_board["scenes"][0]["ref_seqs"] = [1, 9]
+        with open(os.path.join(tmp, "bad_board.json"), "w") as f:
+            json.dump(bad_board, f, ensure_ascii=False)
+        try:
+            pl.ShortDramaPipeline(custom_images=fake_imgs3,
+                                  storyboard=os.path.join(tmp, "bad_board.json"))
+            check("ref_seqs 越界应报错", False)
+        except ValueError as e:
+            check("ref_seqs 越界时在调用模型前拦截", "图9" in str(e), str(e))
+        check("ref_seqs 越界拦截后未新建 run 目录",
+              len(list(Path(config.RUNS_DIR).glob("run_*"))) == n_runs_before9)
+        try:
+            report9 = pl.ShortDramaPipeline(custom_images=fake_imgs3,
+                                            storyboard=preset_path).run()
+        finally:
+            config.ONESHOT_MODE = False
+        run9 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
+        ck11 = load_ckpt(run9)
+        check("未调用 qwen4-max 分镜（自动/看图两条路径均未走）",
+              (fakes.llm.calls["storyboard"], fakes.llm.calls["storyboard_with_images"]) == sb_before9)
+        check("报告 models_used 不含 qwen4-max", "qwen4-max" not in report9.get("models_used", []),
+              str(report9.get("models_used")))
+        with open(os.path.join(run9, "storyboard.json")) as f:
+            sb9 = json.load(f)
+        check("分镜取自预置文件", sb9["title"] == "预置短剧" and len(sb9["scenes"]) == 2)
+        check("checkpoint 记录预置分镜与场数",
+              ck11.get("storyboard", {}).get("title") == "预置短剧" and ck11.get("num_scenes") == 2)
+        check("3 张客户图按传入顺序归档",
+              all((run9 / f"custom_0{i}.png").is_file() for i in range(1, 4)))
+        check("每场 1 个视频任务（共 2 个）", len(ck11.get("video_tasks", [])) == 2,
+              f"实际 {len(ck11.get('video_tasks', []))}")
+        shots9 = fakes.gen.oneshots[-2:]
+        check("未指定 ref_seqs 的场景提交全部 3 张参考图", shots9[0]["refs"] == 3,
+              str(shots9[0]["refs"]))
+        check("指定 ref_seqs 的场景只提交 2 张参考图", shots9[1]["refs"] == 2,
+              str(shots9[1]["refs"]))
+        check("多参考图时人物约束按本场参考图数编号",
+              "图1至图3" in shots9[0]["prompt"] and "图1至图2" in shots9[1]["prompt"]
+              and "与图1保持一致" not in shots9[0]["prompt"])
+        check("单参考图（场景8）仍约束与图1一致", "与图1保持一致" in single_ref_prompt)
+        check("预置的 scene_prompt 原样喂给视频模型",
+              all(PRESET_BOARD["scenes"][i]["scene_prompt"] in shots9[i]["prompt"] for i in range(2)))
+        check("场景9 已标记 finished", ck11.get("finished") is True)
+
+        # ---- 场景 10：场间接续（上一场尾帧作下一场首帧，逐场串行） ----
+        print("\n[场景10] 场间接续：尾帧作下一场首帧，接续的场景不再传参考图")
+        config.ONESHOT_MODE, config.ONESHOT_CHAIN = True, True
+        try:
+            board10 = json.loads(json.dumps(PRESET_BOARD))
+            chain_text = "首帧中的小女孩和小男孩继续在江面上推手过招"
+            for sc in board10["scenes"][1:]:
+                sc["chain_prompt"] = chain_text
+            path10 = os.path.join(tmp, "chain_board.json")
+            with open(path10, "w") as f:
+                json.dump(board10, f, ensure_ascii=False)
+            report10 = pl.ShortDramaPipeline(custom_images=fake_imgs3, storyboard=path10).run()
+            run10 = sorted(Path(config.RUNS_DIR).glob("run_*"))[-1]
+            ck10 = load_ckpt(run10)
+            shots10 = fakes.gen.oneshots[-2:]
+            check("首场仍传全部参考图、无首帧",
+                  shots10[0]["refs"] == 3 and shots10[0]["first_frame"] is None)
+            check("下一场以首场尾帧为首帧且不传参考图",
+                  shots10[1]["first_frame"] == f"https://example/{shots10[0]['task']}.jpg"
+                  and shots10[1]["refs"] == 0, str(shots10[1]))
+            check("接续场景用 chain_prompt 且人物以首帧为准",
+                  chain_text in shots10[1]["prompt"] and "和视频首帧保持一致" in shots10[1]["prompt"]
+                  and "图1至图3" not in shots10[1]["prompt"])
+            tasks10 = sorted(ck10["video_tasks"], key=lambda t: t["scene_id"])
+            check("checkpoint 记录接续标记与尾帧 URL（供续跑）",
+                  tasks10[0]["chained"] is False and tasks10[1]["chained"] is True
+                  and tasks10[0]["last_frame_url"].endswith(".jpg"), str(tasks10))
+            check("场景10 已标记 finished", ck10.get("finished") is True)
+            # 缺 chain_prompt / chain_prompt 引用图号：调用模型前拦截
+            for bad_chain, want in (("", "缺少 chain_prompt"),
+                                    ("图1中的小女孩继续推手", "不能引用图号")):
+                bad_board = json.loads(json.dumps(board10))
+                bad_board["scenes"][1]["chain_prompt"] = bad_chain
+                with open(path10, "w") as f:
+                    json.dump(bad_board, f, ensure_ascii=False)
+                n_before = len(list(Path(config.RUNS_DIR).glob("run_*")))
+                try:
+                    pl.ShortDramaPipeline(custom_images=fake_imgs3, storyboard=path10)
+                    check(f"chain_prompt={bad_chain!r} 应报错", False)
+                except ValueError as e:
+                    check(f"chain_prompt={bad_chain!r} 在调用模型前拦截", want in str(e), str(e))
+                check("拦截后未新建 run 目录",
+                      len(list(Path(config.RUNS_DIR).glob("run_*"))) == n_before)
+        finally:
+            config.ONESHOT_MODE, config.ONESHOT_CHAIN = False, False
     finally:
         fakes.exit()
         import shutil
@@ -435,7 +579,7 @@ def main():
     if failures:
         print(f"❌ 失败 {len(failures)} 项: {failures}")
         sys.exit(1)
-    print("✅ 全部断言通过（8 个场景：1-7 legacy 逐镜头流程，8 整场一镜）")
+    print("✅ 全部断言通过（10 个场景：1-7 legacy 逐镜头流程，8 整场一镜，9 预置分镜与多参考图约束，10 场间接续）")
 
 
 if __name__ == "__main__":

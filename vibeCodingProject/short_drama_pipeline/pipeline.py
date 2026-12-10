@@ -20,6 +20,10 @@
 改完 storyboard.json 后带编辑结果继续（后续图片/视频按新分镜走）。confirm_cb=None
 时为全自动模式（默认，行为与原流水线完全一致）。终止时不写 finished，已完成
 步骤均在 checkpoint 中，可 --resume 断点续跑。
+
+预置分镜（--storyboard）：传入现成分镜文件时跳过 qwen4-max 分镜，其余步骤
+（人工确认 / 图像 / 验收 / 视频）与自动分镜完全一致；续跑时以 checkpoint 内的
+分镜为准。
 """
 import os
 import sys
@@ -52,7 +56,10 @@ class ShortDramaPipeline:
 
     def __init__(self, theme="都市逆袭短剧", num_scenes=None, ims_real=False, target_qps=10,
                  resume_dir=None, confirm_cb=None, custom_images=None, custom_voice=None,
-                 char_ref_image=None):
+                 char_ref_image=None, storyboard=None):
+        # 预置分镜：先校验再建 run 目录，文件有问题时不留空目录
+        preset = self._read_storyboard_file(storyboard)
+        self.preset_storyboard = self.validate_storyboard(preset) if preset is not None else None
         self.llm = Qwen4MaxClient()
         self.gen = BailianAsyncClient()
         self.ims = IMSClient(real=ims_real)
@@ -61,6 +68,8 @@ class ShortDramaPipeline:
         # 客户图库模式：图先决（看图写分镜，跳过 AI 生图）；绝对路径列表，续跑时以
         # checkpoint 内的 custom_images（相对 run 目录的路径）为准
         self.custom_images = custom_images or []
+        if self.preset_storyboard is not None:
+            self._check_board_image_refs(self.preset_storyboard)
         # 克隆音色：str=全局单音色；dict=多角色映射（角色名→voice_id，
         # 按分镜 scenes[].speaker 路由）。配音与口型驱动按场景选对应角色声音；
         # 续跑时从 checkpoint 恢复
@@ -116,6 +125,64 @@ class ShortDramaPipeline:
             "models_used": set(self.ckpt.get("models_used", [])),
             "steps": [], "cost_notes": [],
         }
+
+    # ---------- 预置分镜 ----------
+
+    @staticmethod
+    def _read_storyboard_file(path):
+        """读取预置分镜文件；path 为空返回 None（走 qwen4-max 自动分镜）。"""
+        if not path:
+            return None
+        with open(path) as f:
+            return json.load(f)
+
+    @staticmethod
+    def validate_storyboard(board):
+        """分镜结构校验：含非空 scenes 列表的对象（与分镜确认点的编辑校验同口径）。"""
+        if not isinstance(board, dict) or not isinstance(board.get("scenes"), list) \
+                or not board["scenes"]:
+            raise ValueError("分镜须为含非空 scenes 列表的 JSON 对象")
+        return board
+
+    def _check_board_image_refs(self, board):
+        """分镜里引用的「图N」必须有对应的参考图，否则在调用任何模型前拦截。
+
+        参考图编号与视频步提交顺序一致：客户图库模式按 --custom-images 顺序逐张
+        编号；非图库模式只有 1 张角色锚定图。分镜写了「图3中的男子」却只传 2 张图时
+        视频步不会报错，模型会按文字自行编造该人物，成片人物错位而视频费用已产生。
+        取 scene_prompt 是因为整场一镜实际喂给模型的是它（缺失时由 shots 兜底拼接，
+        同样一并检查）。场景带 ref_seqs（只传部分参考图）时，提示词里的图号按本场
+        实际传入的顺序编号。"""
+        n_all = len(self.custom_images) or 1
+        problems = []
+        for sc in board["scenes"]:
+            seqs = sc.get("ref_seqs") or []
+            bad = [s for s in seqs if not (isinstance(s, int) and 1 <= s <= n_all)]
+            if bad:
+                problems.append(
+                    f"场景{sc.get('id')} 的 ref_seqs 引用了图{'、图'.join(str(s) for s in bad)}，"
+                    f"但参考图只有 {n_all} 张")
+                continue
+            # 接续模式：非首场以首帧开演、没有参考图，须另写不引用图号的提示词
+            if config.ONESHOT_MODE and config.ONESHOT_CHAIN and sc is not board["scenes"][0]:
+                chain_prompt = (sc.get("chain_prompt") or "").strip()
+                if not chain_prompt:
+                    problems.append(f"场景{sc.get('id')} 缺少 chain_prompt（接续模式下本场提示词不能引用图号）")
+                elif re.search(r"图\d", chain_prompt):
+                    problems.append(f"场景{sc.get('id')} 的 chain_prompt 不能引用图号（接续模式不传参考图）")
+            texts = [sc.get("scene_prompt") or ""] + [
+                str(sh.get("video_prompt") or sh.get("image_prompt") or "")
+                for sh in (sc.get("shots") or [])]
+            n_refs = len(seqs) or n_all
+            missing = sorted({int(m) for text in texts
+                              for m in re.findall(r"图(\d+)", text) if int(m) > n_refs})
+            if missing:
+                problems.append(
+                    f"场景{sc.get('id')} 引用了图{'、图'.join(str(m) for m in missing)}，"
+                    f"但本场只传入 {n_refs} 张参考图"
+                    f"（图号按本场实际传入的顺序从 1 开始）")
+        if problems:
+            raise ValueError("；".join(problems))
 
     # ---------- 断点续传 checkpoint ----------
 
@@ -178,6 +245,10 @@ class ShortDramaPipeline:
                             shutil.copyfile(src, dst)
                     self.custom_images = sorted(
                         glob.glob(os.path.join(self.run_dir, "custom_*.*")))
+                if self.preset_storyboard is not None:
+                    board = json.loads(json.dumps(self.preset_storyboard))
+                    self._log(f"📄 使用预置分镜，跳过 qwen4-max 分镜")
+                elif self.custom_images:
                     board = self.llm.generate_storyboard_with_images(
                         self.theme, self.custom_images, self.num_scenes)
                     print(f"  图库模式：{len(self.custom_images)} 张客户图 → 看图写分镜")
@@ -185,7 +256,7 @@ class ShortDramaPipeline:
                     board = self.llm.generate_storyboard(self.theme, self.num_scenes)
                 # num_scenes=None（AI 自动）时以 LLM 实际决策为准，回写后落入
                 # checkpoint，续跑与后续日志/报告口径一致
-                auto = self.num_scenes is None
+                auto = self.num_scenes is None and self.preset_storyboard is None
                 self.num_scenes = len(board["scenes"])
                 self._log(f"共 {self.num_scenes} 场" + ("（AI 自动决策）" if auto else ""))
                 with open(os.path.join(self.run_dir, "storyboard.json"), "w") as f:
@@ -195,7 +266,8 @@ class ShortDramaPipeline:
                                  custom_voice=self.custom_voice)
             self._log(f"剧名「{board['title']}」— {board.get('logline', '')[:60]}")
             self._step("storyboard", f"{board['title']} / {len(board['scenes'])} 场")
-            self.report["models_used"].add(self.llm.model)
+            if self.preset_storyboard is None:  # 预置分镜未调用 qwen4-max
+                self.report["models_used"].add(self.llm.model)
             act, edited = self._gate("storyboard", {
                 "path": os.path.join(self.run_dir, "storyboard.json"), "board": board})
             if act == "abort":
@@ -745,12 +817,46 @@ class ShortDramaPipeline:
 
     # ================= 整场一镜（one-shot per scene） =================
 
-    def _scene_oneshot_prompt(self, sc):
+    def _scene_refs(self, sc, ref_uris):
+        """本场景传入的参考图列表：分镜场景的 ref_seqs 指定子集，缺省传全部。
+
+        某张参考图会带偏画面时（如浅滩照片把江面画成浅水），该场景可以只传需要的
+        图。模型按传入顺序理解「图1」「图2」，所以指定了 ref_seqs 的场景，其提示词
+        里的图号要按本场实际传入的顺序重新编号。"""
+        seqs = sc.get("ref_seqs")
+        if seqs:
+            picked = [ref_uris[s - 1] for s in seqs
+                      if isinstance(s, int) and 1 <= s <= len(ref_uris)]
+            if picked:
+                return picked
+        return ref_uris
+
+    def _chain_last_frame(self, sc, rec, task_id):
+        """接续模式：取回本场尾帧 URL 作下一场首帧，并回写 checkpoint 供续跑复用。
+
+        本场没取到尾帧时返回 None，下一场退回参考图模式。"""
+        url = (rec.info or {}).get("output", {}).get("last_frame_url") \
+            if rec.status in ("SUCCEEDED", "SUCCESS") else None
+        tasks = self.ckpt.get("video_tasks", [])
+        for t in tasks:
+            if t.get("task_id") == task_id:
+                t["last_frame_url"] = url
+        self._save_ckpt(video_tasks=tasks)
+        if not url:
+            self._log(f"⚠️ 场景{sc['id']} 未取到尾帧（{rec.status}），下一场退回参考图模式")
+            return None
+        self._log(f"场景{sc['id']} 尾帧已取回，下一场以它为首帧接续")
+        return url
+
+    def _scene_oneshot_prompt(self, sc, chained=False):
         """整场一镜 prompt：优先用分镜的 scene_prompt，缺失时由 shots 兜底拼接。
 
-        尾部统一追加三项约束：人物与图1一致（多参考锚定）、台词由模型原生生成
-        并逐字对口型、台词必须写进 prompt（不写则模型不开口）。"""
-        base = (sc.get("scene_prompt") or "").strip()
+        chained=True（本场以首帧接续上一场）时改用分镜的 chain_prompt：此时没有
+        参考图，人物以首帧画面为准。
+
+        尾部统一追加约束：人物与参考图一致、台词由模型原生生成并逐字对口型、
+        台词必须写进 prompt（不写则模型不开口）。"""
+        base = ((sc.get("chain_prompt") if chained else sc.get("scene_prompt")) or "").strip()
         if not base:
             parts = []
             for sh in sc.get("shots") or []:
@@ -764,7 +870,17 @@ class ShortDramaPipeline:
         if line and line not in base:
             who = speaker or "画中人物"
             tail.append(f"{who}开口说出台词：“{line}”" + (f"（语气：{mood}）" if mood else ""))
-        tail.append("人物面容、发型与服饰全程与图1保持一致，全片同一人物不得变脸")
+        if chained:
+            # 首帧接续没有参考图：人物以首帧画面为准
+            tail.append("人物的面容、发型、服饰与体态和视频首帧保持一致，全片同一人物不得变脸")
+        elif len(self._scene_refs(sc, self.custom_images)) > 1:
+            # 多张参考图时不存在唯一的「图1」：仍写「与图1一致」会把其余角色也
+            # 拉向图1的长相，改为各自对应分镜里指名的参考图（图号按本场传入顺序）
+            tail.append(f"每个人物的面容、发型与服饰全程与其对应的参考图"
+                        f"（图1至图{len(self._scene_refs(sc, self.custom_images))}）保持一致，"
+                        "不同人物之间不得混淆，全片同一人物不得变脸")
+        else:
+            tail.append("人物面容、发型与服饰全程与图1保持一致，全片同一人物不得变脸")
         tail.append("台词语音由视频模型原生生成，口型与语音逐字同步")
         return base + "。" + "；".join(tail)
 
@@ -871,12 +987,16 @@ class ShortDramaPipeline:
                         if not os.path.isfile(dst):
                             shutil.copyfile(src, dst)
                     self.custom_images = sorted(glob.glob(os.path.join(self.run_dir, "custom_*.*")))
+                if self.preset_storyboard is not None:
+                    board = json.loads(json.dumps(self.preset_storyboard))
+                    self._log(f"📄 使用预置分镜，跳过 qwen4-max 分镜")
+                elif self.custom_images:
                     board = self.llm.generate_storyboard_with_images(
                         self.theme, self.custom_images, self.num_scenes)
                     print(f"  图库模式：{len(self.custom_images)} 张客户图 → 看图写分镜")
                 else:
                     board = self.llm.generate_storyboard(self.theme, self.num_scenes)
-                auto = self.num_scenes is None
+                auto = self.num_scenes is None and self.preset_storyboard is None
                 self.num_scenes = len(board["scenes"])
                 self._log(f"共 {self.num_scenes} 场" + ("（AI 自动决策）" if auto else ""))
                 with open(os.path.join(self.run_dir, "storyboard.json"), "w") as f:
@@ -886,7 +1006,8 @@ class ShortDramaPipeline:
                                 custom_voice=self.custom_voice)
             self._log(f"剧名「{board['title']}」— {board.get('logline', '')[:60]}")
             self._step("storyboard", f"{board['title']} / {len(board['scenes'])} 场")
-            self.report["models_used"].add(self.llm.model)
+            if self.preset_storyboard is None:  # 预置分镜未调用 qwen4-max
+                self.report["models_used"].add(self.llm.model)
             act, edited = self._gate("storyboard", {
                 "path": os.path.join(self.run_dir, "storyboard.json"), "board": board})
             if act == "abort":
@@ -1054,12 +1175,19 @@ class ShortDramaPipeline:
         ref_uris = self._scene_ref_uris(char_ref_url, char_ref_local)
         submitted = {t["scene_id"]: t for t in ckpt.get("video_tasks", [])}
         video_records = []
+        chain_frame = None  # 上一场成片的尾帧：接续模式下作本场首帧
+        submit_secs = 0.0
         for sc in board["scenes"]:
-            prompt = self._scene_oneshot_prompt(sc)
+            chained = bool(config.ONESHOT_CHAIN and chain_frame)
+            prompt = self._scene_oneshot_prompt(sc, chained=chained)
             dur = self._scene_oneshot_duration(sc)
+            refs = self._scene_refs(sc, ref_uris)
             # 任务指纹：改词/改时长/换参考图后旧视频不可静默复用（否则字幕与原生
-            # 音轨台词不一致，legacy 口型链路已踩过同类坑）
-            ph = hashlib.md5(("|".join([prompt, str(dur), str(len(ref_uris)),
+            # 音轨台词不一致，legacy 口型链路已踩过同类坑）；接续模式下本场走参考图
+            # 还是首帧取决于上一场是否取到尾帧，两种提示词都计入
+            key = prompt + ("|" + self._scene_oneshot_prompt(sc, chained=True)
+                            if config.ONESHOT_CHAIN and not chained else "")
+            ph = hashlib.md5(("|".join([key, str(dur), str(len(refs)),
                                         config.ONESHOT_RESOLUTION, config.ONESHOT_RATIO])
                               ).encode("utf-8")).hexdigest()
             saved = submitted.get(sc["id"])
@@ -1074,24 +1202,37 @@ class ShortDramaPipeline:
                     saved["task_id"], "bailian_video", f"场景{sc['id']}-整场一镜({saved['model']})")
                 video_records.append((sc, rec, saved["model"], saved.get("take_id", 0)))
                 self.report["models_used"].add(saved["model"])
+                chain_frame = saved.get("last_frame_url") if config.ONESHOT_CHAIN else None
                 continue
             for take_id in range(config.ONESHOT_TAKES):
                 task_id, model = self.gen.scene_oneshot(
-                    prompt, ref_uris, [config.VIDEO_MODEL] + config.VIDEO_MODEL_FALLBACKS,
+                    prompt, ([] if chained else refs), [config.VIDEO_MODEL] + config.VIDEO_MODEL_FALLBACKS,
                     resolution=config.ONESHOT_RESOLUTION, duration=dur,
                     ratio=config.ONESHOT_RATIO, audio=config.ONESHOT_AUDIO,
-                    return_last_frame=config.ONESHOT_RETURN_LAST_FRAME)
+                    return_last_frame=config.ONESHOT_RETURN_LAST_FRAME,
+                    first_frame_url=chain_frame if chained else None)
                 self._ckpt_append("video_tasks", {
                     "scene_id": sc["id"], "take_id": take_id, "task_id": task_id,
                     "model": model, "oneshot": True, "prompt_hash": ph, "duration": dur,
-                    "resolution": config.ONESHOT_RESOLUTION})
+                    "resolution": config.ONESHOT_RESOLUTION, "chained": chained})
                 self._log(f"场景{sc['id']} take{take_id + 1} 已提交（{model}，{dur}s，"
-                          f"参考图 {len(ref_uris)} 张）")
+                          + ("首帧接续上一场尾帧" if chained else
+                             f"参考图 {len(refs)} 张"
+                             + ("，按分镜 ref_seqs 只传指定的参考图"
+                                if len(refs) != len(ref_uris) else ""))
+                          + "）")
                 rec = self.tm.add_bailian_task(
                     task_id, "bailian_video", f"场景{sc['id']}-整场一镜-t{take_id}({model})")
                 video_records.append((sc, rec, model, take_id))
                 self.report["models_used"].add(model)
-        timings["video_submit"] = round(time.time() - t0, 1)
+            if config.ONESHOT_CHAIN:
+                # 接续模式：下一场的首帧取自本场尾帧，只能等本场出片后再提交下一场
+                # （场次不再并行）；出片等待不计入提交耗时
+                submit_secs += time.time() - t0
+                self.tm.poll_until_done(workers=8, max_wait=1800)
+                chain_frame = self._chain_last_frame(sc, rec, task_id)
+                t0 = time.time()
+        timings["video_submit"] = round(submit_secs + time.time() - t0, 1)
 
         # ---------- 5. IMS 任务提交（Mock 演示并行纳管） ----------
         print(f"\n[5] IMS 任务提交（字幕擦除 + 剧集剪辑合成，{('真实' if self.ims.real else 'MOCK')}模式）")
@@ -1150,7 +1291,7 @@ class ShortDramaPipeline:
             self.gen.download(url, local)
             lf = out.get("last_frame_url")
             if lf:
-                # 尾帧仅归档备查（不做自动接续），属中间产物
+                # 尾帧归档备查；接续模式（SDP_ONESHOT_CHAIN=1）下已作下一场首帧
                 self.gen.download(lf, os.path.join(self.work_dir,
                                                    f"scene_{sc['id']}_lastframe.jpg"))
             takes_by_scene.setdefault(sc["id"], {"scene": sc, "takes": []})["takes"].append((take_id, local))
@@ -1386,6 +1527,13 @@ class ShortDramaPipeline:
         （避免双声重叠），只烧字幕；单段成片也允许合成。
         成片段数不足或依赖缺失时跳过；失败不阻断主流水线（final_cut 已产出），
         幂等可重跑（scripts/make_dubbed_final.py 亦可独立对任意历史 run 执行）。"""
+        if not config.DUBBED_FINAL and native_audio:
+            # 整场一镜：台词已在原生音轨，final_cut.mp4 就是完整成片，字幕版只在
+            # 显式要求时输出。legacy 流程（native_audio=False）的台词靠这里的
+            # TTS 配音，不受开关控制
+            self._log("未要求输出字幕版，跳过 final_dubbed.mp4"
+                      "（需要时加 --dubbed，或对历史 run 单独执行字幕合成）")
+            return
         clips = glob.glob(os.path.join(self.run_dir, "scene_*_edited.mp4"))
         if len(clips) < (1 if native_audio else 2):
             self._log(f"成片仅 {len(clips)} 段，跳过配音版合成")
@@ -1393,7 +1541,8 @@ class ShortDramaPipeline:
         try:
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
             from make_dubbed_final import dub_final
-            print(f"\n[8.5] 配音字幕版：TTS 台词 + 字幕 → final_dubbed.mp4"
+            print(f"\n[8.5] {'字幕烧录：原生音轨 + 字幕' if native_audio else '配音字幕版：TTS 台词 + 字幕'}"
+                  " → final_dubbed.mp4"
                   + ("（多角色克隆音色）" if isinstance(self.custom_voice, dict)
                      else "（克隆音色）" if self.custom_voice else ""))
             out = dub_final(self.run_dir, voice=self.custom_voice, native_audio=native_audio)

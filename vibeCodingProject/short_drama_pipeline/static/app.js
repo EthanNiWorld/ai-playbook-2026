@@ -540,6 +540,7 @@
           resume: !!resume,
           resume_run: resumeRun || null,
           manual: $("manual").checked,
+          dubbed: $("dubbed").checked,
           custom_images: customImages
         })
       });
