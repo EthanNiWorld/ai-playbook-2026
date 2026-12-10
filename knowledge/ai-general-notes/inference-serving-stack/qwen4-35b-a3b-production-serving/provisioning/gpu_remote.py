@@ -46,7 +46,7 @@ def cli(region, *args, profile=None):
             err = (p.stdout + p.stderr)[:600]
             transient = any(k in err.lower() for k in ("connection reset", "timeout", "failed:", "eof"))
             # Never replay a create call: a timed-out request may already have made the resource.
-            replayable = not any(a in ("RunInstances", "CreateNetworkInterface") for a in args)
+            replayable = not any(a in ("RunInstances", "CreateNetworkInterface", "CreateDisk") for a in args)
             if transient and replayable and attempt < 3:
                 time.sleep(5 * (attempt + 1))
                 continue

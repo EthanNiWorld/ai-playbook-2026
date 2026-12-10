@@ -63,6 +63,11 @@ IMAGE_NAME = os.environ.get(
     "ubuntu_22_04_x64_100G_with_open_source_gpu_driver_and_cuda_alibase_20260909.vhd")
 SSH_PUB = pathlib.Path(os.environ.get("GPU_SSH_PUB", "/tmp/qwen4-ecs-key.pub"))
 NODE_INIT = pathlib.Path(__file__).with_name("node_init.sh")
+# Optional: start from a saved custom image and restore the data disk from a
+# snapshot instead of creating an empty one. A restored disk is never formatted.
+IMAGE_ID = os.environ.get("GPU_IMAGE_ID", "")
+DATA_SNAPSHOT_ID = os.environ.get("GPU_DATA_SNAPSHOT_ID", "")
+MOUNT_SCRIPT = pathlib.Path(__file__).with_name("mount_snapshot_disk.sh")
 
 
 def call(*args):
@@ -107,8 +112,11 @@ def allow_vpc_east_west(sg, vpc):
 
 
 def run_instances(vswitch, sg):
-    image = call("ecs", "DescribeImages", "--RegionId", REGION, "--ImageOwnerAlias", "system",
-                 "--ImageName", IMAGE_NAME)["Images"]["Image"][0]["ImageId"]
+    if IMAGE_ID:
+        image = IMAGE_ID
+    else:
+        image = call("ecs", "DescribeImages", "--RegionId", REGION, "--ImageOwnerAlias", "system",
+                     "--ImageName", IMAGE_NAME)["Images"]["Image"][0]["ImageId"]
     args = ["ecs", "RunInstances", "--RegionId", REGION, "--ZoneId", ZONE,
             "--InstanceType", ITYPE, "--ImageId", image, "--InstanceName", NAME,
             "--VSwitchId", vswitch, "--SecurityGroupId", sg,
@@ -118,9 +126,10 @@ def run_instances(vswitch, sg):
             # a. 200GB system disk.
             "--SystemDisk.Category", "cloud_essd", "--SystemDisk.Size", SYSTEM_DISK_GB,
             "--SystemDisk.PerformanceLevel", SYSTEM_DISK_PL,
-            "--DataDisk.1.Category", "cloud_essd", "--DataDisk.1.Size", DATA_DISK_GB,
-            "--DataDisk.1.PerformanceLevel", "PL0", "--DataDisk.1.DeleteWithInstance", "true",
             "--Amount", str(AMOUNT)]
+    if not DATA_SNAPSHOT_ID:
+        args += ["--DataDisk.1.Category", "cloud_essd", "--DataDisk.1.Size", DATA_DISK_GB,
+                 "--DataDisk.1.PerformanceLevel", "PL0", "--DataDisk.1.DeleteWithInstance", "true"]
     # Optional SSH key; Cloud Assistant is the primary channel so this may be absent.
     if SSH_PUB.exists():
         pub = SSH_PUB.read_text().strip()
@@ -196,6 +205,52 @@ def attach_eri(node, vswitch, sg):
     raise SystemExit(f"ERI {eni} for {node['instance_id']} did not reach InUse")
 
 
+def attach_snapshot_disk(node):
+    """Create the data disk from the snapshot and attach it; never formats anything."""
+    name = f"{NAME}-data-{node['index']}"
+
+    def find():
+        disks = call("ecs", "DescribeDisks", "--RegionId", REGION, "--ZoneId", ZONE, "--PageSize", "100")
+        return [d for d in disks.get("Disks", {}).get("Disk", []) if d.get("DiskName") == name]
+
+    found = find()
+    disk = found[0]["DiskId"] if found else call(
+        "ecs", "CreateDisk", "--RegionId", REGION, "--ZoneId", ZONE, "--SnapshotId", DATA_SNAPSHOT_ID,
+        "--DiskName", name, "--DiskCategory", "cloud_essd")["DiskId"]
+    for _ in range(60):
+        d = call("ecs", "DescribeDisks", "--RegionId", REGION, "--DiskIds", json.dumps([disk]))
+        d = d["Disks"]["Disk"][0]
+        # The API reports "In_use" for an attached disk.
+        if d["Status"].lower() in ("available", "in_use"):
+            break
+        time.sleep(5)
+    if d["Status"].lower() == "available":
+        call("ecs", "AttachDisk", "--RegionId", REGION, "--InstanceId", node["instance_id"], "--DiskId", disk)
+    for _ in range(60):
+        time.sleep(5)
+        d = call("ecs", "DescribeDisks", "--RegionId", REGION, "--DiskIds", json.dumps([disk]))
+        d = d["Disks"]["Disk"][0]
+        if d["Status"].lower() == "in_use":
+            # DeleteWithInstance is not a CreateDisk parameter; set it once attached.
+            call("ecs", "ModifyDiskAttribute", "--RegionId", REGION, "--DiskId", disk,
+                 "--DeleteWithInstance", "true")
+            node["data_disk_id"] = disk
+            return
+    raise SystemExit(f"data disk {disk} did not attach to {node['instance_id']}")
+
+
+def mount_snapshot_disk(state, node):
+    """Mount the restored data disk by UUID before node_init.sh, which formats an unmounted disk."""
+    push_script(state["region"], node["instance_id"], "/root/mount_snapshot_disk.sh", MOUNT_SCRIPT.read_text())
+    status, out = run_on(state["region"], node["instance_id"],
+                         f"SIZE_G={DATA_DISK_GB} MNT=/data bash /root/mount_snapshot_disk.sh", timeout=300)
+    print(f"--- node {node['index']} data disk mount: {status}")
+    print("\n".join(out.strip().splitlines()[-15:]))
+    if status != "Success":
+        raise SystemExit("data disk not mounted; stopping before node_init.sh")
+    node["data_mounted"] = True
+
+
 def init_nodes(state):
     script = NODE_INIT.read_text()
     for n in state["nodes"]:
@@ -204,6 +259,8 @@ def init_nodes(state):
         push_script(state["region"], n["instance_id"], "/root/node_init.sh", script)
         env = (f"ERI_IP={n.get('eri_ip', '')} ERI_PREFIX={ERI_PREFIX} DATA_DISK_GB={DATA_DISK_GB} "
                f"SYSTEM_DISK_GB={SYSTEM_DISK_GB} DOCKER_REGISTRY_MIRRORS={DOCKER_MIRRORS}")
+        if DATA_SNAPSHOT_ID:
+            env += " DATA_DISK_KEEP=1"
         status, out = run_on(state["region"], n["instance_id"],
                              f"{env} bash /root/node_init.sh", timeout=900)
         n["inited"] = status == "Success"
@@ -257,6 +314,15 @@ def finish(state):
             if not n.get("eri_ip"):
                 attach_eri(n, state["vswitch_id"], state["sg_id"])
                 STATE.write_text(json.dumps(state, indent=2))
+    if DATA_SNAPSHOT_ID:
+        for n in state["nodes"]:
+            if not n.get("data_mounted"):
+                attach_snapshot_disk(n)
+                STATE.write_text(json.dumps(state, indent=2))
+                mount_snapshot_disk(state, n)
+                STATE.write_text(json.dumps(state, indent=2))
+        if not all(n.get("data_mounted") for n in state["nodes"]):
+            raise SystemExit("data disk not mounted; node_init.sh must not run: it formats an unmounted data disk")
     if not SKIP_INIT:
         init_nodes(state)
     print(json.dumps(state, indent=2))

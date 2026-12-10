@@ -46,6 +46,10 @@ fi
 # Data disk holds models, containers and logs so the system disk never fills during pulls.
 mkdir -p "$MOUNT_POINT"/{logs,models}
 if ! mountpoint -q "$MOUNT_POINT"; then
+  if [ "${DATA_DISK_KEEP:-0}" = "1" ]; then
+    # A disk restored from a snapshot carries the model; formatting it would destroy it.
+    fail "DATA_DISK_KEEP=1 and $MOUNT_POINT is not mounted; refusing to format any disk"
+  else
   DEV=$(lsblk -ndo NAME,SIZE,TYPE,MOUNTPOINT | awk -v gb="$DATA_DISK_GB" \
     '$3=="disk" && $4=="" && $2 ~ ("^" gb "G") {print "/dev/"$1; exit}')
   if [ -n "${DEV:-}" ]; then
@@ -58,6 +62,7 @@ if ! mountpoint -q "$MOUNT_POINT"; then
     fi
   else
     log "no unmounted ${DATA_DISK_GB}G data disk found; using the system disk for $MOUNT_POINT"
+  fi
   fi
 else
   pass "$MOUNT_POINT already mounted ($(df -Ph "$MOUNT_POINT" | awk 'NR==2{print $2}'))"

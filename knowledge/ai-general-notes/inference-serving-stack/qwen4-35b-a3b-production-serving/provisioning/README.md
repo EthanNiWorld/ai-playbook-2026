@@ -1,7 +1,7 @@
 # GPU 测试节点开通：系统盘、eRDMA、公网带宽、模型下载与 DCGM
 
-> 最后更新: 2026-12-07
-> 状态: 2026-12-07 在 cn-beijing-i 实开 1 台 ecs.gn9gc.8xlarge，五项验收全部通过；同日在 us-east-1a 实开 2 台并完成初始化，node 0 的 `fetch` 结束且无 FAILED，但两节点的 `serve`/`merge` 与 Mooncake 1P1D 在节点释放前未能验证，`merge` 目前只有本地回环自测通过
+> 最后更新: 2026-12-10
+> 状态: 2026-12-07 在 cn-beijing-i 实开 1 台 ecs.gn9gc.8xlarge，五项验收全部通过；同日在 us-east-1a 实开 2 台并完成初始化，node 0 的 `fetch` 结束且无 FAILED，但两节点的 `serve`/`merge` 与 Mooncake 1P1D 在节点释放前未能验证，`merge` 目前只有本地回环自测通过。2026-12-10 在 us-east-1a 用自定义镜像加数据盘快照开通 1 台，从开通到可用约 15 分钟，已验收
 > 适用: 本目录的单机 / PD / AgentX 实验节点；默认规格 ecs.gn9gc.8xlarge（1 × RTX PRO 5000 72GB）
 > 边界: 凭证只存在本机 `aliyun` CLI profile；实例 ID、私网/公网 IP 只写入 `/tmp/qwen4_gpu_state.json`，不进入仓库
 
@@ -83,6 +83,11 @@ cd knowledge/ai-general-notes/inference-serving-stack/qwen4-35b-a3b-production-s
 # 1. 本机开通（创建实例 -> 挂 ERI -> 下发并执行 node_init.sh）。单卡：
 GPU_PROFILE=<aliyun CLI profile> GPU_REGION=cn-beijing GPU_ZONE=cn-beijing-i GPU_AMOUNT=1 python3 provision_gpu_nodes.py
 
+# 1b. 用已保存的自定义镜像和数据盘快照开通（不拉模型、不拉镜像）
+GPU_PROFILE=<profile> GPU_REGION=us-east-1 GPU_ZONE=us-east-1a GPU_AMOUNT=1 GPU_ERDMA=0 \
+  GPU_NAME=qwen4-kvcs GPU_STATE=/tmp/qwen4_kvcs_state.json \
+  GPU_IMAGE_ID=<自定义镜像ID> GPU_DATA_SNAPSHOT_ID=<数据盘快照ID> python3 provision_gpu_nodes.py
+
 # 2. 查看状态
 python3 provision_gpu_nodes.py status
 
@@ -113,6 +118,8 @@ python3 gpu_remote.py 0 'rdma link show; curl -s http://$(hostname -I | cut -d" 
 | `GPU_AMOUNT` / `GPU_ROLES` | `2` / `prefill,decode` | 节点数与角色名；1 台时角色为 `single` |
 | `GPU_ITYPE` | `ecs.gn9gc.8xlarge` | 实例规格 |
 | `GPU_SYSTEM_DISK_GB` / `GPU_DATA_DISK_GB` | `200` / `500` | 系统盘与数据盘 |
+| `GPU_IMAGE_ID` | 空 | 自定义镜像 ID；设置后不再查找公共驱动镜像 |
+| `GPU_DATA_SNAPSHOT_ID` | 空 | 数据盘快照 ID；设置后不新建空数据盘，改为从快照建盘、挂载并按 UUID 写入 `/etc/fstab`（`nofail`），全程不格式化 |
 | `GPU_BANDWIDTH_MBPS` | `99` | 按流量计费的出网带宽峰值；本账号必须小于 100 |
 | `GPU_ERDMA` | `1` | 是否创建并挂载 HighPerformance 辅助 ERI |
 | `GPU_RELEASE_HOURS` | `0` | 0 表示不自动释放；长压测曾因固定窗口被中途释放 |
@@ -163,6 +170,11 @@ python3 gpu_remote.py 0 'rdma link show; curl -s http://$(hostname -I | cut -d" 
 | us-east 节点 `docker pull` 两次失败，分别以 `failed to copy: invalid input: magic number mismatch` 和 `connection reset by peer` 结束 | 从 Docker Hub 拉大层时连接中断或内容损坏，原因未定位 | 拉取后用 `docker image inspect` 确认；重试会复用已完成的层。同 VPC 其余节点用 `copy_image.sh` 内网复制 |
 | 想把 us-east 的镜像经公网传到北京节点 | 安全组只放行 VPC 内网；临时放行北京公网 IP 后连接仍超时 | 跨地域不复制镜像，各地域各自拉取或走镜像源（临时规则已撤销） |
 | node 0 下载完成后立即 `merge`，报 `URLError` | node 1 仍在下载，文件服务还没启动 | `finish_model.sh` 先等每个对等节点的文件服务可访问再合并（该等待逻辑尚未在云上复测） |
+| `CreateDisk` 传 `DeleteWithInstance` 报参数不合法 | 该参数不属于 `CreateDisk` | 建盘并挂载后用 `ModifyDiskAttribute` 设置，避免释放实例后快照盘残留计费 |
+| 快照盘状态判断一直等到超时 | 接口返回的状态值是 `In_use`，脚本按 `InUse` 比较 | 状态比较改为不区分大小写 |
+| 快照盘已挂载，`node_init.sh` 仍准备格式化 | `/data` 还没挂载时，脚本按新盘处理 | 先运行 `mount_snapshot_disk.sh`，再以 `DATA_DISK_KEEP=1` 运行 `node_init.sh`；`/data` 未挂载时脚本直接报错退出 |
+
+`mount_snapshot_disk.sh` 只接受「容量匹配、不是系统盘、已有文件系统」的唯一一块盘，按 UUID 挂载并写入 `/etc/fstab`（`nofail`）；找不到文件系统或候选盘不唯一时直接报错，不格式化。
 
 ## 参考资料
 
@@ -179,3 +191,4 @@ python3 gpu_remote.py 0 'rdma link show; curl -s http://$(hostname -I | cut -d" 
 | 2026-12-07 | 新建 GPU 测试节点开通工具：200GB 系统盘、辅助 ERI 开通 eRDMA、按流量带宽、多节点模型下载（测速/分片/合并）与含 PROF 字段的 DCGM exporter；`download_model.py` 附本地回环自测 |
 | 2026-12-07 | 在 cn-beijing-i 实开 1 台单卡节点并逐项验收；按实测修正带宽上限（99 Mbit/s）、网卡 API、ERI 复用、安全组规则、DCGM counters 格式与 peermem 判断，新增 `resume` 续跑 |
 | 2026-12-07 | 新增 `add` 追加节点、`GPU_DOCKER_MIRRORS`、`GPU_FORCE_INIT`、`copy_image.sh`（VPC 内复制镜像）与 `finish_model.sh`（下载后互相合并）；`fetch`/`merge` 仅对 ≥1MiB 文件强制 sha256。us-east 两节点的合并、镜像复制与 Mooncake 未验证；北京 1 台与 us-east 4 台单卡实验节点已按用户要求释放 |
+| 2026-12-10 | 新增从自定义镜像开通（`GPU_IMAGE_ID`）与从快照恢复数据盘（`GPU_DATA_SNAPSHOT_ID`、`mount_snapshot_disk.sh`、`DATA_DISK_KEEP`）；在 us-east-1a 实开 1 台并验收 |
