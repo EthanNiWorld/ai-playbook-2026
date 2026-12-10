@@ -266,7 +266,7 @@
 
 ### 腾讯混元（Tencent Hunyuan）
 
-- 模型: [混元系列](knowledge/tencent/hunyuan.md) — 🚩 **Hy4（2026-11-04 正式版，首次视觉理解 + Computer Use，权重未放出）** / **Hy4 flash（2026-11-16，224B/12B，多模态 + 1M，系列最低 API 价档）** / Hy4 preview（历史，Apache 2.0 可自部署）
+- 模型: [混元系列](knowledge/tencent/hunyuan.md) — 🚩 **Hy4（2026-11-04 正式版，首次视觉理解 + Computer Use，权重未放出）** / **Hy4 flash（2026-11-16，224B/12B，多模态 + 1M，系列最低 API 价档）**
 
 ### 小米 MiMo（Xiaomi MiMo）
 
@@ -275,7 +275,7 @@
 ### 阶跃星辰（StepFun）
 
 - 公司分析: [StepFun 公司分析](knowledge/stepfun/general_intro.md) — 2026.01 B+轮超 50 亿人民币（印奇任董事长），"AI+终端"战略：手机装机 4200 万台 + 吉利 AgentOS 座舱，终端 Agent 大脑供应商定位
-- 模型系列: [Step 系列](knowledge/stepfun/step-series.md) — **Step 5（当前旗舰，12-01，延续 Preview 稀疏 MoE 600B/27B、1M/64K，权重开放待验证）** / 3.7 Flash（效率型，198B/11B、256K、Advisor Mode）/ Step 5 Preview（前代）/ Step 3 / 3.5 Flash
+- 模型系列: [Step 系列](knowledge/stepfun/step-series.md) — **Step 5（当前旗舰，12-01，延续 Preview 稀疏 MoE 600B/27B、1M/64K，权重开放待验证）** / 3.7 Flash（效率型，198B/11B、256K、Advisor Mode）/ Step 3 / 3.5 Flash
 
 ### 蚂蚁百灵（Ant Group）
 
