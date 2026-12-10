@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B 生产部署：单机与 PD 分离
 
-> 最后更新: 2026-12-07
+> 最后更新: 2026-12-10
 > 领域: AI Infra / LLM Inference
 > 状态: Published（单机、SGLang/vLLM PD 功能与性能对照完成；vLLM 输出 parity、完整 traces 缓存命中率、PD 下 MTP 与业务质量回归待做）
 > 成本说明: 基线使用 1 台按量 ecs.gn9gc.8xlarge；PD 使用 us-east-1 两台同规格实例。实验费用远低于 1000 美元阈值；后续扩容或长时压测如可能超过阈值，先确认。
@@ -10,6 +10,7 @@
 | 内容 | 入口 |
 |---|---|
 | 单机 TP1 部署、随机负载与真实 traces 基线 | [single-node/README.md](single-node/README.md) |
+| 单机接入 KVCacheStore G3 的三组对照（TTFT、缓存命中率、吞吐；含实测结果、技术架构与数据流、报错速查） | [single-node-with-kvcachestore-g3/README.md](single-node-with-kvcachestore-g3/README.md) |
 | SGLang/vLLM PD 部署、RDMA、性能与排障 | [pd/README.md](pd/README.md) |
 | 单机/PD 共用 AgentX、同步可观测采集与瓶颈诊断 | [agentx/README.md](agentx/README.md) |
 | P50 TTFT ≤ 3s 约束下的优化思路、参数调整与 P:D 比例判据（含待实测项） | [agentx/optimization-playbook.md](agentx/optimization-playbook.md) |
@@ -57,6 +58,7 @@
 - 随机 8K/32K 冷请求通过既有自建 SLA 口径，但随机短负载不能外推真实 Coding traces。
 - 真实 Agent traces 的 c8 为当前单机基线：412 请求、0 失败，TTFT P50/P90/P99 为 238.7/914.9/16,454.9ms，输出 384.4 tok/s，缓存命中 93.05%。
 - c16/c32 已过载，不能作为生产运行点；完整数据与启动命令见 [单机文档](single-node/README.md)。
+- 接入 KVCacheStore G3 时，收益主要来自主机内存层；工作集超出显存加主机内存两层后，存储层才起作用。结论见 [KVCacheStore 对照](single-node-with-kvcachestore-g3/README.md)，每组只跑一次，尚不能当作确定收益。
 
 ## PD 结论
 
@@ -130,3 +132,4 @@ vLLM 的 `MooncakeConnector` 已通过真实请求、RDMA 和完整 c16 验证�
 | 2026-12-07 | 目录重组为 single-node / pd / agentx；统一 AgentX 与无负载污染的伴随观测采集，按 profiling 窗口汇总阶段证据；历史过程入口已清理，单机与 PD 云助手工具分别迁入对应 scripts |
 | 2026-12-07 | 新增 provisioning：GPU 测试节点开通脚本与说明（200GB 系统盘、辅助 ERI、按流量带宽、模型测速/分片下载/合并、含 PROF 字段的 DCGM exporter） |
 | 2026-12-07 | 新增 AgentX 实测基础上的优化思路：准入并发、KV 池、Prefill 预算、MTP 步数、KV 卸载、同卡数对照与 P:D 比例判据，待实测项单独列出 |
+| 2026-12-10 | 新增 single-node-with-kvcachestore-g3：在单机基线上对照「显存 / 加主机内存 / 加 KVCacheStore G3」三组的 TTFT、命中率与吞吐，G3 在普通 GPU 节点上手动部署并通过验收，正确性闸门通过，完成真实 traces 的三组对照；每组只跑一次，镜像含 SDK 兼容补丁，预配置性能的单价未核对 |

@@ -1,0 +1,15 @@
+# Derived image: the official Qwen4 vLLM image plus the kvcs Python SDK.
+# All three arms run this same image so that only the startup flags differ.
+ARG BASE=vllm/vllm-openai:qwen4
+FROM ${BASE}
+# Same version as the G3 server packages (KVCS_VERSION in install_g3.sh).
+# --no-deps follows the official guide: the wheel must not reshuffle vLLM deps.
+ARG KVCS_SDK_VERSION=0.8.0
+RUN python3 -m pip install --no-cache-dir --no-deps \
+      "https://kvcachestore.oss-cn-hangzhou.aliyuncs.com/sdk/python/kvcs-${KVCS_SDK_VERSION}-py3-none-manylinux_2_17_x86_64.whl" \
+ && python3 -c "from kvcs.integrations.vllm.tiering import KvcsTieringSpec; print('KvcsTieringSpec OK')"
+# Lab workaround: the SDK's storage tier does not match this vLLM build (see
+# patch_kvcs_sdk.py). The patch fails the build when the SDK code has changed.
+COPY patch_kvcs_sdk.py /tmp/patch_kvcs_sdk.py
+RUN python3 /tmp/patch_kvcs_sdk.py \
+ && python3 -c "import kvcs.integrations.vllm.tiering as t; print('patched import OK')"
