@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Replay SemiAnalysis real Claude Code traces with AgentX against a local OpenAI-compatible server.
 # Usage: bash run_agentx.sh RUN_NAME CONCURRENCY [DURATION_S] [CAP0]
-#   DURATION_S < 900 or CAP0=1 marks the run unsafe/submission_invalid; use it only for probes.
+#   DURATION_S < 900, CAP0=1 or DATASET_FILE marks the run unsafe/submission_invalid;
+#   use those only for probes and internal comparisons.
+#   DATASET_FILE=<file> replays a filtered trace file instead of the public dataset
+#   (see filter_long_traces.py).
 set -euo pipefail
 
 NAME=${1:?run name}
@@ -41,11 +44,18 @@ cleanup() {
 trap cleanup EXIT
 
 EXTRA=""
+if [ -n "${DATASET_FILE:-}" ]; then
+  DATASET_ARGS=(--custom-dataset-type weka-trace --input-file "$DATASET_FILE")
+else
+  DATASET_ARGS=(--public-dataset semianalysis_cc_traces_weka_062126)
+fi
 # Filter unsupported traces before replay. Auto-truncation would silently
 # change the workload and must not be counted as a successful full request.
 # Set MAX_CONTEXT to the measured server capacity minus output headroom.
 if [ "${MAX_CONTEXT:-0}" -gt 0 ]; then EXTRA="$EXTRA --max-context-length $MAX_CONTEXT"; fi
-if [ "$DUR" -lt 900 ] || [ "$CAP0" = "1" ]; then EXTRA="--unsafe-override $EXTRA"; fi
+# A filtered trace file is not the pinned public corpus, so the agentx scenario
+# refuses it without --unsafe-override (which stamps submission_valid=false).
+if [ "$DUR" -lt 900 ] || [ "$CAP0" = "1" ] || [ -n "${DATASET_FILE:-}" ]; then EXTRA="--unsafe-override $EXTRA"; fi
 if [ "$CAP0" = "1" ]; then EXTRA="$EXTRA --inter-turn-delay-cap-seconds 0"; fi
 
 export HF_HOME=/data/traces/hf
@@ -59,7 +69,7 @@ cd "$OUT"
   --url "$URL" \
   --model "$MODEL" \
   --tokenizer "$MODEL" --tokenizer-trust-remote-code --use-server-token-count \
-  --public-dataset semianalysis_cc_traces_weka_062126 \
+  "${DATASET_ARGS[@]}" \
   --session-header x-smg-routing-key \
   --concurrency "$CONC" \
   --warmup-requests-per-lane "${WARMUP_PER_LANE:-1}" \

@@ -17,6 +17,18 @@ python3 agentx/summarize_agentx.py \
 
 `run_agentx.sh` 默认启用采集；设置 `OBSERVE=0` 可关闭。`OBS_ROLE` 默认是 `single`。
 
+**只回放长会话。** AgentX 只有「最大上下文」筛选，没有下限；要测长上下文，先用 `filter_long_traces.py` 从数据集中选出峰值上下文足够长的会话（每个会话一个文件），再用 `DATASET_FILE` 指向这个目录。这种运行不是固定的公开数据集，AgentX 会把它标记为 `submission_valid=false`，不能用于官方提交，内部对比不受影响。
+
+```bash
+SRC=$(find /data/traces/hf/hub -name traces.jsonl | head -1)
+/data/qwen4-agentx-env/bin/python agentx/filter_long_traces.py \
+  --src "$SRC" --min-peak 524288 --out /data/traces/long-512k
+OBS_ROLE=single DATASET_FILE=/data/traces/long-512k \
+  bash agentx/run_agentx.sh long-c16 16
+```
+
+数据集共 393 个会话（2026-12-10 核对）。峰值不低于 512K tokens 的有 70 个，平均约 74.8 万 tokens。
+
 ## 2. PD 分离
 
 先在 Decode 节点启动采集，再在 Prefill/代理节点启动 AgentX。两边的输出目录名必须分别是 `observability-decode` 和 `observability-prefill`。
