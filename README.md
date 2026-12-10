@@ -95,7 +95,7 @@
 | [QwenCloud](alibaba-ai-hub/maas/overview.md) | UID 级限流、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测 |
 | [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) | SOC 2 / ISO 42001 / CMaaS / Geo-fencing，企业级安全应答 |
 | [Qwen 系列](alibaba-ai-hub/maas/qwen.md) | Qwen4-Max 🚩（2.4T/71B 激活旗舰，1M ctx，文本+图像+视频，任务成本较上代降约 60%）/ 35B-A3B（Qwen4-Open-Source 首款，1M ctx，最低成本档）/ 3.8-27B（开源 Dense 视觉语言）/ 3.8-Flash（Next 架构轻量） |
-| [HappyWan](alibaba-ai-hub/maas/happywan.md) | Wan + HappyHorse 团队合并后的新一代视频线（替代 Wan3.0）：45 秒单次生成 + 70 路参考输入；需 30 fps 原生输出时过渡期对照 [万相 Wan3.0](alibaba-ai-hub/maas/wan-tobe-retired.md)（30 秒 / 30 fps，已入退役流程） |
+| [HappyWan](alibaba-ai-hub/maas/happywan.md) | Wan + HappyHorse 团队合并后的新一代视频线（替代 Wan3.0）：45 秒单次生成 + 70 路参考输入 |
 | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) | 企业级 AI Coding IDE，vs Claude Code / Trae 定位差异 |
 | [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) | 阿里云 GPU 全线产品对比 + 场景选型决策树 |
 | [平头哥真武 vs 华为昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) | 国产算力两条路线：大容量 HBM + 主流框架兼容 vs 自研片上内存 PR / DT 分档；含规格口径、超节点、软件生态、市场份额与 SA 打法 |
@@ -129,9 +129,9 @@
 | [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价 |
 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) | 自研推理框架 DeepInfer + 六项昇腾组件，昇腾 950 上 FlashMLA 98.5% / 86.1% 峰值利用率，每卡收入约为英伟达 SM100 的 37% |
 | [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，Coding Plan 阶段、QwenCloud 北京节点 12-02 上架，权重/定价待开放）/ GLM-5.3 / 5.3-Flash 开源 SOTA，Terminal-Bench 4.1 41.21%，1M 上下文 |
-| [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，$2/$10，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
-| [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 $4/$20 / Sonnet 5.5 / Haiku 5.5 分层定价 $0.10/$0.50），护栏从领域级下沉到任务阶段级 |
-| [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.2 Astra（11-17 接任旗舰，$8/$40，AA v5.0.1=62 总榜第二，token 效率主引擎）/ GPT-6.2 Sol（$2/$10）/ 6.1 Terra（性价比档）/ Luna（272K 分段 $0.10/$0.50），1M+ 上下文 |
+| [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
+| [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 / Sonnet 5.5 / Haiku 5.5 分层定价），护栏从领域级下沉到任务阶段级 |
+| [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.2 Astra（11-17 接任旗舰，AA v5.0.1=62 总榜第二，token 效率主引擎）/ GPT-6.2 Sol / 6.1 Terra（性价比档）/ Luna（272K 分段），1M+ 上下文 |
 
 ---
 
@@ -193,7 +193,7 @@ mindmap
       字节跳动
         Doubao-Seed-2.1 Pro 260915 / Evolving / Lite 260915 · Seedance 2.5
       腾讯混元
-        Hy4 正式版 / Hy4 flash / Hy3
+        Hy4 正式版 / Hy4 flash
       小米 MiMo
         V2.6 Flash / Pro
       阶跃星辰
@@ -247,7 +247,7 @@ flowchart LR
 ```
 .
 ├── alibaba-ai-hub/     ← 🟧 阿里云 AI 全栈（核心阵地·主推，53 篇）
-│   ├── maas/                  ← MaaS 模型服务（QwenCloud / Qwen / Qwen Embedding & Rerank / Wan / HappyWan / CosyVoice / FunASR / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
+│   ├── maas/                  ← MaaS 模型服务（QwenCloud / Qwen / Qwen Embedding & Rerank / HappyWan / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
 │   ├── ai-coding/             ← Qoder（企业级 AI Coding IDE）
 │   ├── ai-application/        ← QwenWork / Claw / 万镜一刻
 │   ├── ai-infra/              ← GPU 选型 / 平头哥真武系列（M890 / V900）/ AgenticFS（Agent 原生文件存储）/ KVCacheStore（推理 KVCache 存储）
@@ -270,7 +270,7 @@ flowchart LR
 │   ├── bytedance/          ← 🟣 字节跳动（2 篇：Doubao-Seed-2.1 / Seedance 系列）
 │   ├── zhipu/              ← 🟣 智谱 AI（2 篇：公司分析 / GLM系列）
 │   ├── stepfun/            ← 🟣 阶跃星辰（2 篇：公司分析 / Step 系列）
-│   ├── tencent/            ← 🟣 腾讯混元（1 篇：混元系列 Hy4 / Hy4 flash / Hy3）
+│   ├── tencent/            ← 🟣 腾讯混元（1 篇：混元系列 Hy4 / Hy4 flash）
 │   ├── xiaomi/             ← 🟣 小米 MiMo（1 篇：MiMo 系列）
 │   ├── ant/                ← 🟣 蚂蚁百灵（1 篇：Ling 系列）
 │   └── huawei/             ← 🟣 华为昇腾（1 篇：昇腾系列 950PR / 950DT）
