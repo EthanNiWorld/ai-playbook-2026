@@ -1,0 +1,228 @@
+{
+  "requests": 298,
+  "warmup_requests_excluded": 33,
+  "failures": 0,
+  "duration_s": 928.497579008,
+  "ttft_ms": {
+    "p50": 492.47,
+    "p90": 32058.865,
+    "p95": 86322.793,
+    "p99": 133797.91
+  },
+  "tpot_ms": {
+    "p50": 17.055,
+    "p90": 27.749,
+    "p95": 40.622,
+    "p99": 165.892
+  },
+  "input_tokens_p50": 109117,
+  "output_tokens_p50": 314,
+  "input_tokens": 40899274,
+  "output_tokens": 252042,
+  "input_tok_s": 44048.88,
+  "output_tok_s": 271.45,
+  "cache_hit_tokens": 22412800.0,
+  "cache_query_tokens": 42338980.0,
+  "cache_hit_rate_pct": 52.94,
+  "diagnosis": {
+    "single": {
+      "primary": "QUEUEING",
+      "confidence": "low",
+      "evidence": {
+        "ttft_p90_s": 32.059,
+        "queue_p90_upper_s": null,
+        "prefill_p90_upper_s": null,
+        "mooncake_transfer_p90_upper_s": null,
+        "mooncake_transfer_mean_s": null,
+        "mooncake_transfer_count": null,
+        "mooncake_transfer_mean_bytes": null,
+        "mooncake_descriptors_mean": null,
+        "kv_usage_max_pct": 0.996,
+        "host_cpu_busy_p95_pct": 3.9058,
+        "tensor_active_p95": null,
+        "dram_active_p95": null,
+        "power_limit_ratio_mean": 0.956
+      },
+      "recommendations": [
+        "先定位排队发生在 P、传输还是 D 准入；降低准入并发可保护 TTFT，但不会提高总吞吐。"
+      ],
+      "limits": "直方图分位返回桶上界；缺少 DCGM 或逐请求传输耗时时不得排除相应瓶颈。"
+    }
+  },
+  "observability": {
+    "single": {
+      "role": "single",
+      "samples": 884,
+      "duration_s": 927.373,
+      "errors": 0,
+      "gpu": {
+        "0": {
+          "utilization.gpu": {
+            "mean": 97.0509,
+            "p95": 100.0,
+            "max": 100.0
+          },
+          "power.draw": {
+            "mean": 334.5318,
+            "p95": 351.1,
+            "max": 355.45
+          },
+          "power.limit": {
+            "mean": 350.0,
+            "p95": 350.0,
+            "max": 350.0
+          },
+          "clocks.sm": {
+            "mean": 2474.5362,
+            "p95": 2602.0,
+            "max": 2625.0
+          },
+          "memory.used": {
+            "mean": 67356.1561,
+            "p95": 67357.0,
+            "max": 67357.0
+          },
+          "temperature.gpu": {
+            "mean": 73.3054,
+            "p95": 76.0,
+            "max": 77.0
+          }
+        }
+      },
+      "host": {
+        "cpu_busy_pct": {
+          "mean": 3.4042,
+          "p95": 3.9058,
+          "max": 5.8115
+        },
+        "loadavg": {
+          "mean": 3.3802,
+          "p95": 6.74,
+          "max": 8.29
+        },
+        "mem_available_kb_min": 93088420
+      },
+      "metrics": {
+        "local": {
+          "scalars": {
+            "vllm:kv_cache_usage_perc{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\"}": {
+              "mean": 0.4603,
+              "p95": 0.9547,
+              "max": 0.996
+            },
+            "vllm:num_preemptions_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\"}": {
+              "mean": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "vllm:num_requests_kv_fetch_by_stage{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",stage=\"completed_waiting\"}": {
+              "mean": 0.2127,
+              "p95": 1.0,
+              "max": 2.0
+            },
+            "vllm:num_requests_kv_fetch_by_stage{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",stage=\"in_progress\"}": {
+              "mean": 0.0136,
+              "p95": 0.0,
+              "max": 3.0
+            },
+            "vllm:num_requests_kv_fetch_by_stage{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",stage=\"waiting_to_start\"}": {
+              "mean": 0.1674,
+              "p95": 1.0,
+              "max": 2.0
+            },
+            "vllm:num_requests_running{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\"}": {
+              "mean": 5.6425,
+              "p95": 11.0,
+              "max": 13.0
+            },
+            "vllm:num_requests_waiting{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\"}": {
+              "mean": 2.9502,
+              "p95": 14.0,
+              "max": 16.0
+            },
+            "vllm:prefix_cache_hits_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\"}": {
+              "mean": 9056775.3846,
+              "p95": 22702208.0,
+              "max": 23498624.0
+            },
+            "vllm:prefix_cache_queries_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\"}": {
+              "mean": 22347433.1007,
+              "p95": 47891952.0,
+              "max": 49715509.0
+            },
+            "vllm:request_success_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",finished_reason=\"abort\"}": {
+              "mean": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "vllm:request_success_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",finished_reason=\"error\"}": {
+              "mean": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "vllm:request_success_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",finished_reason=\"length\"}": {
+              "mean": 133.8258,
+              "p95": 325.0,
+              "max": 330.0
+            },
+            "vllm:request_success_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",finished_reason=\"repetition\"}": {
+              "mean": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            },
+            "vllm:request_success_total{model_name=\"/data/models/Qwen4-35B-A3B-FP8\",engine=\"0\",finished_reason=\"stop\"}": {
+              "mean": 0.0,
+              "p95": 0.0,
+              "max": 0.0
+            }
+          },
+          "histograms": {
+            "vllm:request_decode_time_seconds": {
+              "count": 297,
+              "mean_s": 15.20414,
+              "p50_upper_s": 2.5,
+              "p90_upper_s": 5.0,
+              "p99_upper_s": 5.0
+            },
+            "vllm:request_inference_time_seconds": {
+              "count": 297,
+              "mean_s": 16.311814,
+              "p50_upper_s": 2.5,
+              "p90_upper_s": 5.0,
+              "p99_upper_s": 10.0
+            },
+            "vllm:request_prefill_time_seconds": {
+              "count": 297,
+              "mean_s": 1.107674,
+              "p50_upper_s": 0.3,
+              "p90_upper_s": 0.5,
+              "p99_upper_s": 0.5
+            },
+            "vllm:request_queue_time_seconds": {
+              "count": 297,
+              "mean_s": 8.478319,
+              "p50_upper_s": 0.3,
+              "p90_upper_s": 0.5,
+              "p99_upper_s": 0.5
+            },
+            "vllm:request_time_per_output_token_seconds": {
+              "count": 297,
+              "mean_s": 0.020937,
+              "p50_upper_s": 0.025,
+              "p90_upper_s": 0.025,
+              "p99_upper_s": 0.05
+            },
+            "vllm:time_to_first_token_seconds": {
+              "count": 307,
+              "mean_s": 10.143552,
+              "p50_upper_s": 0.5,
+              "p90_upper_s": 0.75,
+              "p99_upper_s": 0.75
+            }
+          }
+        }
+      },
+      "dcgm": {}
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B 生产部署：单机与 PD 分离
 
-> 最后更新: 2026-12-10
+> 最后更新: 2026-12-11
 > 领域: AI Infra / LLM Inference
 > 状态: Published（单机、SGLang/vLLM PD 功能与性能对照完成；vLLM 输出 parity、完整 traces 缓存命中率、PD 下 MTP 与业务质量回归待做）
 > 成本说明: 基线使用 1 台按量 ecs.gn9gc.8xlarge；PD 使用 us-east-1 两台同规格实例。实验费用远低于 1000 美元阈值；后续扩容或长时压测如可能超过阈值，先确认。
@@ -58,7 +58,7 @@
 - 随机 8K/32K 冷请求通过既有自建 SLA 口径，但随机短负载不能外推真实 Coding traces。
 - 真实 Agent traces 的 c8 为当前单机基线：412 请求、0 失败，TTFT P50/P90/P99 为 238.7/914.9/16,454.9ms，输出 384.4 tok/s，缓存命中 93.05%。
 - c16/c32 已过载，不能作为生产运行点；完整数据与启动命令见 [单机文档](single-node/README.md)。
-- 接入 KVCacheStore G3 时，收益主要来自主机内存层；工作集超出显存加主机内存两层后，存储层才起作用。结论见 [KVCacheStore 对照](single-node-with-kvcachestore-g3/README.md)，每组只跑一次，尚不能当作确定收益。
+- 接入 KVCacheStore G3 时，收益主要来自主机内存层；工作集超出显存加主机内存两层后，存储层才起作用。结论见 [KVCacheStore 对照](single-node-with-kvcachestore-g3/README.md)。重复运行后，中位数和吞吐的差距保持，但接 KVCacheStore 的那组有两次在预热阶段出现请求停滞（原因未定位），结果还不能当作可以重复出现的收益。
 
 ## PD 结论
 
@@ -133,3 +133,4 @@ vLLM 的 `MooncakeConnector` 已通过真实请求、RDMA 和完整 c16 验证�
 | 2026-12-07 | 新增 provisioning：GPU 测试节点开通脚本与说明（200GB 系统盘、辅助 ERI、按流量带宽、模型测速/分片下载/合并、含 PROF 字段的 DCGM exporter） |
 | 2026-12-07 | 新增 AgentX 实测基础上的优化思路：准入并发、KV 池、Prefill 预算、MTP 步数、KV 卸载、同卡数对照与 P:D 比例判据，待实测项单独列出 |
 | 2026-12-10 | 新增 single-node-with-kvcachestore-g3：在单机基线上对照「显存 / 加主机内存 / 加 KVCacheStore G3」三组的 TTFT、命中率与吞吐，G3 在普通 GPU 节点上手动部署并通过验收，正确性闸门通过，完成真实 traces 的三组对照；每组只跑一次，镜像含 SDK 兼容补丁，预配置性能的单价未核对 |
+| 2026-12-11 | KVCacheStore 对照补测：长上下文正确性、存储命中路径的 TTFT，并重复运行 16 GiB 配置；重复运行中发现接 KVCacheStore 的那组会在预热阶段请求停滞，原因未定位 |

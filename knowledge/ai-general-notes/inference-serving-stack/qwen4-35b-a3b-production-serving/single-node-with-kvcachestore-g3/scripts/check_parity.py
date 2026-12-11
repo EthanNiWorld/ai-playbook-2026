@@ -20,6 +20,12 @@ the arms are compared by the share of correct codes.
 Which tier answered: --evict-tokens prefills more tokens than the GPU pool holds,
 so the document is gone from the GPU and a hit comes from host memory.
 --restart empties the GPU and host memory, so a hit comes from KVCacheStore.
+
+Long context: --pad-tokens puts filler text of about that many tokens before the
+document, so that the lookup runs on a long prompt. The filler wording differs
+from the eviction prompts, so the two never share a prefix.
+
+  python3 check_parity.py --tag kvcs-dram-long --evict-tokens 3400000 --repeat 2 --pad-tokens 131072
 """
 import argparse
 import datetime
@@ -37,6 +43,12 @@ import urllib.request
 RECORDS = 200
 ASKED = (137, 42, 200)          # one record per turn, away from the start and the end
 MAX_TOKENS = 24
+TOKENS_PER_PADDING_LINE = 12    # estimate; the request's prompt_tokens is the measured length
+PAD = ""                           # set from --pad-tokens
+
+
+def padding(tokens):
+    return "\n".join(f"padding entry {i:09d} carries no access code" for i in range(max(4, tokens // TOKENS_PER_PADDING_LINE)))
 
 
 def document():
@@ -124,7 +136,7 @@ def run(args, tag):
                     sys.exit(f"server did not return after the restart command: {args.restart}")
                 action = (action + "; " if action else "") + "engine restarted"
             since = utc_now()
-            prompt = DOC + f"\n\nQuestion: What is the access code of record {record:04d}?\nAnswer: The access code of record {record:04d} is "
+            prompt = (PAD + "\n" if PAD else "") + DOC + f"\n\nQuestion: What is the access code of record {record:04d}?\nAnswer: The access code of record {record:04d} is "
             resp = completions(args.url, prompt, MAX_TOKENS)
             text = resp["choices"][0]["text"]
             found = re.search(r"\d{4}", text)
@@ -133,6 +145,7 @@ def run(args, tag):
                 "turn": turn, "attempt": attempt, "record": record, "expected": CODES[record],
                 "answered": found.group(0) if found else None,
                 "correct": bool(found and found.group(0) == CODES[record]),
+                "prompt_tokens": usage.get("prompt_tokens"),
                 "cached_tokens": (usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
                 "efc_load_records": efc_loaded_since(args.container, since),
                 "before_request": action,
@@ -169,10 +182,13 @@ if __name__ == "__main__":
     ap.add_argument("--evict-tokens", type=int, default=0,
                     help="prefill this many tokens of other prompts before each later turn (GPU pool: about 3.0M)")
     ap.add_argument("--restart", help="shell command run before each later turn, e.g. 'bash ../deployment/deploy_vllm_arm.sh --restart'")
+    ap.add_argument("--pad-tokens", type=int, default=0,
+                    help="put filler text of about this many tokens before the document (long-context check)")
     ap.add_argument("--summarize", action="store_true")
     a = ap.parse_args()
     a.container = a.container or (f"qwen4-tp1-{os.environ['ARM']}" if os.environ.get("ARM") else None)
     MODEL = a.model
+    PAD = padding(a.pad_tokens) if a.pad_tokens else ""
     if a.summarize:
         summarize(a.out)
         sys.exit(0)
