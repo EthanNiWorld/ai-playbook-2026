@@ -159,6 +159,40 @@ def is_model_price_only(question: str, history: list | None = None) -> bool:
     )
 
 
+# 寒暄 / 自我介绍快路径：整句（剥掉标点、空白与语气词后）只由问候词构成才命中。
+# 命中即由代码直出 prompts.GREETING_TEXT_*，不经 LLM——这类题不检索资料、不调工具，
+# 模型只能凭记忆举型号（2026-12-11 实测举了已换代的 qwen3-max）。
+_GREETING_TOKENS = (
+    r"hi|hello|hey|yo|sup|whatsup|there|goodmorning|goodafternoon|goodevening|howareyou|"
+    r"whoareyou|whoareu|whatcanyoudo|whatdoyoudo|introduceyourself|"
+    r"你好|您好|嗨|哈喽|嘿|在吗|在不在|有人吗|你是谁|你叫什么|你叫什么名字|"
+    r"你能做什么|你会做什么|你能帮我做什么|介绍一下你自己|自我介绍|"
+    r"你是干嘛的|你是做什么的|你有什么功能"
+)
+# 归一化时剥掉的字符：空白、中英文标点与常见语气词（“你好呀”“在吗？”→“你好”“在吗”）
+_GREETING_STRIP_RE = re.compile(
+    r"[\s.,!?;:'\"`~()\[\]{}\-，。！？、；：“”‘’（）《》～…—·呀啊哦呢吧嘛喔噢]+"
+)
+_GREETING_RE = re.compile(rf"^(?:{_GREETING_TOKENS})+$", re.IGNORECASE)
+_GREETING_MAX_LEN = 30  # 超长句不是打招呼（“你好，帮我看下这段报错”）
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def is_greeting_question(question: str, history: list | None = None) -> bool:
+    """是否为纯寒暄 / 自我介绍（命中即代码直出文案，不经 LLM）。
+
+    判定必须窄：误命中会把真问题劫持成打招呼。is_domain_question 已覆盖本句与历史里的
+    型号名、价格/汇率意图、领域词与业务上下文，任一命中即不是寒暄
+    （“你好，qwen4-max 多少钱”、会话中途的“你好”都排除）；带截图由调用方排除。
+    """
+    q = (question or "").strip()
+    if not q or len(q) > _GREETING_MAX_LEN:
+        return False
+    if is_domain_question(q, history):
+        return False
+    return bool(_GREETING_RE.fullmatch(_GREETING_STRIP_RE.sub("", q.lower())))
+
+
 MAX_CHUNKS = 6          # 注入知识库片段数
 CHUNK_CHARS = 1500       # 每个片段截断长度
 MAX_HISTORY = 8          # 注入对话历史轮数（user+assistant 条数）
@@ -360,7 +394,17 @@ async def stream_answer(
     # 文本正则看不到，反问或直答都会答非所问；交工具循环让模型看图自主决策
     # （模型发现真缺型号时会自己反问）。
     direct_text = ""
-    if not images and not _history_has_images(history):
+    direct_stage = ""
+    no_images = not images and not _history_has_images(history)
+    if no_images and is_greeting_question(question, history):
+        # 2a. 寒暄 / 自我介绍：代码直出文案（不经 LLM，秒回且不可能举错型号）。
+        direct_text = (
+            prompts.GREETING_TEXT_ZH
+            if _CJK_RE.search(question)
+            else prompts.GREETING_TEXT_EN
+        )
+        direct_stage = "👋 你好，我是阿里小可爱"
+    elif no_images:
         # 汇率意图先判：换算类问题含“美元/美元价格词”时会误命中价格意图，
         # 若不先排除会把它劫持进缺型号反问（“1.65 美元是多少人民币”实测踩坑）。
         fx_q = fx.is_fx_question(question)
@@ -438,7 +482,9 @@ async def stream_answer(
         )
 
     if direct_text:
-        stage_msg = "🤔 先确认是哪个模型..." if price_status == "clarify" else "💱 实时汇率已就绪..."
+        stage_msg = direct_stage or (
+            "🤔 先确认是哪个模型..." if price_status == "clarify" else "💱 实时汇率已就绪..."
+        )
         yield {"type": "status", "stage": "direct", "message": stage_msg}
         parts.append(direct_text)
         yield {"type": "delta", "text": direct_text}

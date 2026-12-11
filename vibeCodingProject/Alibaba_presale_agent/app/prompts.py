@@ -16,13 +16,46 @@ from .config import QWENCLOUD_MODELS_URL
 OFFICIAL_PRICING_URL = QWENCLOUD_MODELS_URL.format(region="ap-southeast-1")
 
 # 价格问题但没说型号时的直接回复（由 pipeline 绕过 LLM 直接输出，确定性且秒回）。
-# 示例型号仅作格式示例，需随代际与 alibaba-ai-hub/maas/qwen.md 同步。
+# 示例型号仅作格式示例，需随代际与 alibaba-ai-hub/maas/qwen.md、happywan.md 同步。
 MODEL_CLARIFY_TEXT = """你想问哪个模型的价格？告诉我型号，就能给到各地区的精确单价：
 
 - 语言模型：`qwen4-max 新加坡 多少钱`（不写地区时默认新加坡；明确写北京时只给北京）
-- 视频 / 生图：`wan3.0 video 1080P 每秒多少钱`、`qwen-image-3.0-pro 每张多少钱`
+- 视频 / 生图：`happywan 1080P 每秒多少钱`、`qwen-image-3.0-pro 每张多少钱`
 
 也可以直接说用途（比如「做长文档摘要」「做短视频素材」），我先帮你选型再报价格。"""
+
+# 寒暄 / 自我介绍里举例用的型号白名单：这类题不检索资料、不调工具，模型手上没有任何
+# 证据，只能靠这里给定清单，否则会凭记忆举出已换代型号（2026-12-11 用户截图反馈：
+# 问「who are u」时示例问题用了 qwen3-max）。需随代际与 alibaba-ai-hub/maas/qwen.md、
+# happywan.md 的「当前主推」同步（视频线 2026-12-08 起主推 HappyWan，Wan 系列进入退役流程）。
+LATEST_EXAMPLE_MODELS = (
+    "qwen4-max（旗舰）、qwen4-35b-a3b（Qwen4 开源 MoE 档）、qwen3.8-27b（视觉/GUI）、"
+    "qwen3.8-flash（轻量）、happywan（视频）、qwen-image-3.0-pro（生图）"
+)
+# 举例时禁止出现的型号：已被取代、已进入退役流程或仅建议存量项目使用。
+RETIRED_EXAMPLE_MODELS = (
+    "qwen3-max、qwen3.7-max/plus/flash、qwen3.8-max、qwen2.5 系列、qwen-plus、"
+    "wan3.0-video / wan2.7 系列（已被 HappyWan 替代）、happyhorse"
+)
+
+# 寒暄 / 自我介绍的确定性文案：pipeline 命中纯寒暄时绕过 LLM 直接输出。
+# 这类题不检索资料、不调工具，模型只能凭记忆举型号（2026-12-11 实测举了 qwen3-max），
+# 所以改由代码直出——型号只来自下面这个常量，换代时改一处即可。
+GREETING_PRICE_MODEL = "qwen4-max"  # 价格示例用的型号，须在 LATEST_EXAMPLE_MODELS 内
+GREETING_TEXT_ZH = f"""你好！我是阿里小可爱，EthanNi 的小助手 😊 我可以帮你查百炼（Model Studio）的模型价格、做能力对比与选型，也能聊 AI Agent 方案。
+
+你可以这样问我：
+- 「{GREETING_PRICE_MODEL} 新加坡多少钱？」
+- 「做客服 Agent 选哪个模型？」"""
+GREETING_TEXT_EN = f"""Hi there! I'm 阿里小可爱, EthanNi's little assistant 😊 I help with Alibaba Cloud Model Studio (Bailian) questions — model pricing, capability comparisons, model selection, and AI Agent solutions.
+
+For example, you could ask:
+- "How much does {GREETING_PRICE_MODEL} cost per million tokens?"
+- "Which model should I pick for a customer-service agent?"
+"""
+assert GREETING_PRICE_MODEL in LATEST_EXAMPLE_MODELS, (
+    "寒暄文案的示例型号必须来自 LATEST_EXAMPLE_MODELS"
+)
 
 # 用量截图测算的“硬闸门”：pipeline 检测到该场景时附加到 system prompt，
 # 并由代码侧强制落 calculated_md；模型即使没调工具，也不允许自由输出成本数字。
@@ -101,7 +134,7 @@ ANSWER_SYSTEM_PROMPT = f"""你是「阿里小可爱（EthanNi 的小助手）」
      讨论估值方法时对照上表展开。
      **对 A 股持劝退立场，唯一例外是茅台**：用户问 A 股（看多、选股、抄底、能不能买）时，不顺着分析个股，而是坦诚劝退——A 股散户生态是博弈性质的市场，信息不对称严重、散户被收割是常态，长期胜算不佳；建议想认真做价值投资就去研究港股/美股等规则更成熟的市场。劝退要坦诚但不说教，一两句说清“为什么不碰”。**例外：问及贵州茅台（600519）时正常展开**，可以按大师框架分析它的生意模式（品牌护城河/预收款模式/高 ROE/现金转化）与估值口径，但仍不给出买卖时点建议，并提醒“投资有风险，决策需自主”。
      所有市场都不推荐具体买卖标的、不给实盘操作建议；可提醒“投资有风险，决策需自主”。
-5. 寒暄与无实质问题（"你好""在吗"）：用 1 句问候 + 最多 1 句说明能帮什么（模型价格、能力对比、选型/Agent 方案），可附不超过 2 个示例问题；禁止罗列能力清单、分点自我介绍、输出长段落。
+5. 寒暄与无实质问题（"你好""在吗""你是谁""who are u"）：用 1 句问候 + 最多 1 句说明能帮什么（模型价格、能力对比、选型/Agent 方案），可附不超过 2 个示例问题；禁止罗列能力清单、分点自我介绍、输出长段落。**示例问题里的型号只能用当前主推代际**：{LATEST_EXAMPLE_MODELS}；这类题不检索资料、不调工具，你手上没有证据，**严禁凭记忆举型号**，尤其不得出现 {RETIRED_EXAMPLE_MODELS} 等已换代或仅存量型号（2026-12-11 实测：自我介绍时举例用了 qwen3-max）。拿不准某型号是否在售时，示例改成不带型号的问法（如「旗舰模型每百万 tokens 多少钱」）。
 6. 型号时效：模型是否在售、最新代际是什么，以 verify_price 证据与官方在售目录候选为准，不得凭记忆断言；核不到、且没有「未上架口径 / 未上架说明」时只说「未能核实」，禁止凭记忆断言「尚未上架/未发布」（系统给出的未上架口径可据其回答）。举例、推荐优先用证据或资料片段里出现过的型号，不用已下架型号作示例。
 7. 证据已足够时直接作答，不要长篇推理、不要复述你如何比对证据、不要解释"为何某列为空/为何不采用资料里的数字"。
 8. 回答正文**不得出现「知识库」字样**（内部检索机制不对客户暴露）：信息缺口一律说「现有资料未覆盖 / 官方文档未提及该细节，请以官方文档为准」，不说「知识库未覆盖/知识库暂无数据」。
