@@ -65,13 +65,36 @@
 
 ### 一个请求的数据流
 
-1. **查找前缀。** 请求到达后，引擎按前缀逐级查找已经算过的 KV：先查显存，再查主机内存层，最后查 KVCacheStore。
-2. **读回命中的部分。** 命中的块从所在层读回显存，从 KVCacheStore 读回时日志写 `loaded N/M EFC blocks`（`N` 是读回成功的块数，`M` 是要读的块数）；没有这行日志而请求返回的 `cached_tokens` 大于 0 时，命中来自显存或主机内存层。
+引擎不直接读写 KVCacheStore，中间隔着三层代码：
+
+| 层 | 代码位置 | 负责什么 |
+|---|---|---|
+| 调度器 | vLLM 的 `vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py` | 决定一个请求能复用多少个已经算过的 token |
+| 分层卸载管理器 | vLLM 的 `vllm/v1/kv_offload/tiering/manager.py`，类 `TieringOffloadingManager` | 管理数据在显存、主机内存层和 KVCacheStore 之间搬运 |
+| 存储层接入类 | kvcs SDK 的 `kvcs/integrations/vllm/tiering.py`，类 `KvcsSecondaryTierManager` | 把搬运任务转成对 KVCacheStore 的读写 |
+| SDK 客户端 | 类 `KvcsLowLevelClient` | 通过本机 socket `/var/run/kvcs/efc-grpc.sock` 读写 KVCacheStore |
+
+前三层在引擎的调度线程里执行，SDK 客户端在 SDK 自己的一个后台线程里执行。引擎只用到 SDK 客户端的三个接口：
+
+| SDK 接口 | 用途 | 何时调用 |
+|---|---|---|
+| `ll_batch_query` | 查询一批键是否存在 | 查找前缀时 |
+| `ll_batch_get_into_items` | 把键对应的数据读回来，直接写进主机内存层 | 前缀在 KVCacheStore 里命中时 |
+| `ll_batch_put` | 把主机内存层里的数据写入 KVCacheStore | 新算出的块写入主机内存层之后 |
+
+SDK 0.8.0 与镜像里的 vLLM 不兼容，兼容补丁 `patch_kvcs_sdk.py` 改的是存储层接入类里「请求到达时创建上下文对象」的 `on_new_request`，不影响下面的调用过程。
+
+一个请求的处理过程如下。
+
+1. **查找前缀。** 调度器调用 `get_num_new_matched_tokens`，按前缀逐块调用分层卸载管理器的 `lookup`。管理器先查主机内存层，未命中再调用存储层接入类的 `lookup`。接入类把键交给后台线程，由后台线程调用 `ll_batch_query` 查询，结果缓存 0.5 秒。查询结果还没有返回时，这次查找返回「稍后重试」，请求继续排队。
+2. **读回命中的部分。** 命中后，管理器调用主机内存层的 `prepare_write` 占一个位置，并在这一步结束时调用存储层接入类的 `submit_load`。后台线程随即调用 `ll_batch_get_into_items`，把数据直接写进刚才占的位置。写完之后，管理器在下一步里调用 `get_finished_jobs` 和主机内存层的 `complete_write`，这一块才可以被 GPU 读取。此时日志写 `loaded N/M EFC blocks`（`N` 是读回成功的键数，`M` 是要读回的键数）。没有这行日志而请求返回的 `cached_tokens` 大于 0 时，命中来自显存或主机内存层。
 3. **计算未命中的部分。** 引擎只对没有命中的 tokens 做 prefill。
-4. **写入下层。** 显存放不下的块卸载到主机内存层。每一批卸载完成后，后台线程随即把它异步复制到 KVCacheStore，不等主机内存层放不下才写。日志写 `stored N/M EFC blocks`。
+4. **写入下层。** 显存放不下的块卸载到主机内存层。卸载完成后，管理器调用 `prepare_store` 和存储层接入类的 `submit_store`，后台线程调用 `ll_batch_put` 把它复制到 KVCacheStore，不等主机内存层放不下才写。日志写 `stored N/M EFC blocks`。
 5. **缓存键。** 键的前缀包含模型标识、块大小和 `CACHE_EPOCH`。换一个新的 `CACHE_EPOCH` 等于换一批键，上一轮运行写入的缓存不会再被读到。
 
 块的大小分两种：引擎的块是 16 tokens（`--block-size 16`）；卸载和存储使用的块约 14.55 MB，约合 2,176 tokens，即 136 个引擎块。
+
+键按缓存组分开计算：本次模型有 8 个缓存组（编号 0～7），同一段 token 会对应多个键，每个键对应主机内存层里的一行。日志里的 `N` 和 `M` 数的是键的个数。
 
 ### 各层的淘汰顺序
 
@@ -545,4 +568,4 @@ curl -s http://127.0.0.1:8000/metrics | grep -E 'num_requests_(running|waiting)\
 | 2026-12-10 | 补充让存储层参与的两轮对照及其复现脚本；新增技术架构与数据流、可用配置、问题汇总、报错速查，其中淘汰顺序和 SDK 等待时限读镜像内源码确认；复现脚本入库后未原样重跑 |
 | 2026-12-10 | 部署类脚本合并到 `deployment/` 目录（环境检查、安装、验收合成一个脚本，重启并入启动脚本），测试脚本留在 `scripts/`；合并后未在节点上重跑 |
 | 2026-12-10 | 对照组精简为 `host` 与 `kvcs` 两组：只用显存的运行不再作为对照，文档中相关的表格、命令和历史参考值已删除，脚本同步去掉该组，该组的汇总文件已移出仓库 |
-| 2026-12-11 | 补测长上下文下的正确性和存储命中路径的 TTFT（6.2、6.4），`check_parity.py` 增加 `--pad-tokens`；重复运行 16 GiB 配置的对照，新增请求停滞的现象与排查方法（6.6、第 12 节）；删去没有形成对照的两次尝试、未执行负载的设计与步骤和重复的结果小节，压缩 2 GiB 配置的结果；技术架构与数据流前移到实验设计之前，参考资料移到文末，章节重新编号；删去意义不大的待测项 |
+| 2026-12-11 | 补测长上下文下的正确性和存储命中路径的 TTFT（6.2、6.4），`check_parity.py` 增加 `--pad-tokens`；重复运行 16 GiB 配置的对照，新增请求停滞的现象与排查方法（6.6、第 12 节）；删去没有形成对照的两次尝试、未执行负载的设计与步骤和重复的结果小节，压缩 2 GiB 配置的结果；技术架构与数据流前移到实验设计之前，参考资料移到文末，章节重新编号；删去意义不大的待测项；「一个请求的数据流」细化到 SDK 接口 |
