@@ -186,7 +186,7 @@ if [ "$DO_BUILD" = "1" ]; then
     --build-arg APT_MIRROR="$APT_MIRROR" \
     --build-arg PIP_INDEX_URL="$PIP_INDEX_URL" \
     -t "$IMAGE" "$INSTALL_DIR" \
-    || die "镜像构建失败。若卡在拉取基础镜像，改用镜像站：BASE_IMAGE=<镜像站>/python:3.12-slim 重新执行"
+    || die "镜像构建失败。若卡在拉取基础镜像，改用镜像站：BASE_IMAGE=<镜像站>/python:3.14-slim 重新执行"
   ok "镜像就绪：$(docker images "$IMAGE" --format '{{.Repository}}:{{.Tag}} {{.Size}}' | head -1)"
 else
   docker image inspect "$IMAGE" >/dev/null 2>&1 || die "--no-build 但本地没有 $IMAGE"

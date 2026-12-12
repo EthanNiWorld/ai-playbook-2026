@@ -6,7 +6,7 @@
 #     --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
 #     -t alibaba-presale-agent .
 # 注意 pip 别用阿里云镜像：其 PyPI 镜像缺 pydantic 2.14.3，依赖解析会失败。
-ARG BASE_IMAGE=python:3.12-slim
+ARG BASE_IMAGE=python:3.14-slim
 FROM ${BASE_IMAGE}
 
 ARG APT_MIRROR=""

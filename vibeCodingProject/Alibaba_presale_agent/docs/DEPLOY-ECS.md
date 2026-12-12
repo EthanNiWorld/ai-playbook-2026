@@ -16,7 +16,7 @@
 | **B. 手动 Docker 逐步** | 想理解每一步 / 排查问题 / 定制 | 约 20 分钟 | §2 起 |
 | **C. docker compose** | 已有 Docker、想要最简一条命令 | 2 分钟 | [README「快速开始」](../README.md#快速开始docker-compose推荐) |
 
-> 国内网络说明：`docker.io` 直连常被拦，但**基础镜像 `python:3.12-slim` 一旦拉到本地就可长期复用**；
+> 国内网络说明：`docker.io` 直连常被拦，但**基础镜像 `python:3.14-slim` 一旦拉到本地就可长期复用**；
 > apt 走 `mirrors.aliyun.com`；**pip 必须走清华源** —— 阿里云 PyPI 镜像缺 `pydantic==2.14.3`，会解析失败。一键脚本已按此默认值配好。
 
 ---
@@ -157,7 +157,7 @@ sudo SERVER_NAME="你的域名" bash /tmp/deploy-ecs.sh --from-tar
 
 ### 1.3 镜像
 
-**Ubuntu 22.04 / 24.04 64 位**。宿主机只需要 Docker 与 nginx，应用跑在容器里的 `python:3.12-slim`，因此**宿主 Python 版本无关紧要**。
+**Ubuntu 22.04 / 24.04 64 位**。宿主机只需要 Docker 与 nginx，应用跑在容器里的 `python:3.14-slim`，因此**宿主 Python 版本无关紧要**。
 
 ### 1.4 系统盘
 
@@ -266,7 +266,7 @@ docker build \
 
 | 坑 | 现象 | 处理 |
 |---|---|---|
-| 拉基础镜像失败 | `dial tcp ... docker.io: connect: connection refused` | 机器上已有 `python:3.12-slim` 就直接复用；否则加 `--build-arg BASE_IMAGE=<你的镜像站>/python:3.12-slim` |
+| 拉基础镜像失败 | `dial tcp ... docker.io: connect: connection refused` | 机器上已有 `python:3.14-slim` 就直接复用；否则加 `--build-arg BASE_IMAGE=<你的镜像站>/python:3.14-slim` |
 | pip 解析失败 | 找不到 `pydantic==2.14.3` | **阿里云 PyPI 镜像滞后**，改用清华源（上面命令已默认） |
 | apt 拉包卡住 | 卡在 `deb.debian.org` | 必须带 `--build-arg APT_MIRROR=mirrors.aliyun.com` |
 
@@ -524,7 +524,7 @@ certbot 会改写 `sites-available/alibaba-presale-agent` 加 443 段，`proxy_b
 |---|---|---|
 | `/api/health` 返回 200，但提问报 **401 Incorrect API key** | 只配了 Key，没配 `DASHSCOPE_BASE_URL`，回落到默认北京端点 | 补上配套的 workspace 端点，重建容器（§4.3） |
 | 提问报 **403 Workspace endpoint access denied** | Key 与端点不属于同一 workspace | 换成配套的 `_KEY` + `_URL`（§4.3） |
-| `docker build` 报 **`connection refused`** | 国内直连 docker.io 不通 | 复用本机已有的 `python:3.12-slim`，或 `--build-arg BASE_IMAGE=<镜像站>/python:3.12-slim` |
+| `docker build` 报 **`connection refused`** | 国内直连 docker.io 不通 | 复用本机已有的 `python:3.14-slim`，或 `--build-arg BASE_IMAGE=<镜像站>/python:3.14-slim` |
 | `pip` 找不到 **`pydantic==2.14.3`** | 阿里云 PyPI 镜像滞后 | 改用 `PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple` |
 | `nginx -t` 报 **`"limit_req_status" directive is duplicate`** | 机器上还有旧限流文件（如 `bqa-ratelimit.conf`） | 把旧文件移到 `/root/nginx-conf-backup/`（一键脚本已自动处理） |
 | `nginx -t` 报 **`duplicate default_server`** | 旧站点链接与本站点都声明了 `default_server` | 移走 `sites-enabled/` 下的旧站点链接 |

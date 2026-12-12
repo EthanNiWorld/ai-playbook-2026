@@ -78,12 +78,12 @@ docker compose up -d --build
 sudo bash deploy/deploy-ecs.sh
 ```
 
-基础镜像也可覆盖：`docker build --build-arg BASE_IMAGE=<你的镜像站>/python:3.12-slim .`
+基础镜像也可覆盖：`docker build --build-arg BASE_IMAGE=<你的镜像站>/python:3.14-slim .`
 
 ## 本地开发
 
 ```bash
-python3.12 -m venv .venv          # 需 3.12（3.13 亦可，勿用 3.14）
+python3.14 -m venv .venv          # 需 3.14（本仓库默认口径；3.12 存量环境仍可运行）
 source .venv/bin/activate
 pip install -r requirements.txt
 
