@@ -20,9 +20,11 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ossx  # noqa: E402
 
-CN_BUCKET = "ai-project-2026"
+# bucket 名属账号资源标识，不入库：由环境变量注入（HW_CN_BUCKET / HW_US_BUCKET），
+# 缺省值为占位符，运行前须按实际 bucket 设置
+CN_BUCKET = os.environ.get("HW_CN_BUCKET", "your-cn-bucket")
 CN_ENDPOINT = "oss-cn-beijing.aliyuncs.com"
-US_BUCKET = "happywan-xregion-test-us"
+US_BUCKET = os.environ.get("HW_US_BUCKET", "your-us-bucket")
 US_ENDPOINT = "oss-us-east-1.aliyuncs.com"
 KEY_PREFIX = "hw-xregion/"
 FILES = ["v8_720p.mp4", "v45_720p.mp4", "img_1080p.jpg"]
