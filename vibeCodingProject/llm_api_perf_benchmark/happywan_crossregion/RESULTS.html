@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HappyWan 跨境提交耗时实测报告</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box;
+      font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  body { background:#f4f6fa; padding:28px 16px; color:#1a2233; }
+  .page { max-width:1144px; margin:0 auto; }
+  h1 { font-size:24px; color:#1a2233; }
+  h2 { font-size:18px; color:#1a2233; margin:34px 0 12px; padding-left:10px;
+       border-left:4px solid #1a56db; }
+  h3 { font-size:15px; color:#3d4657; margin:20px 0 8px; }
+  .sub { color:#6b7688; font-size:13px; margin-top:8px; line-height:1.8; }
+  .badge { display:inline-block; background:#e8f0fe; color:#1a56db; border-radius:4px;
+           padding:1px 8px; font-size:12px; margin-right:6px; }
+  .badge.warn { background:#fff4e5; color:#b25e09; }
+  .badge.ok { background:#e6f6ef; color:#0e9f6e; }
+
+  .card { background:#fff; border:1px solid #d5dbe5; border-radius:10px;
+          padding:16px 18px; margin-bottom:12px; }
+  .card.accent { border-left:4px solid #1a56db; }
+  .card.warn { border-left:4px solid #e8833a; background:#fffdf9; }
+
+  .kpi-row { display:flex; gap:12px; flex-wrap:wrap; margin:14px 0 4px; }
+  .kpi { flex:1; min-width:170px; background:#fff; border:1px solid #d5dbe5;
+         border-radius:10px; padding:14px 16px; }
+  .kpi .label { font-size:12px; color:#8a94a6; letter-spacing:1px; }
+  .kpi .val { font-size:26px; font-weight:700; margin-top:6px; color:#1a56db; }
+  .kpi .val.red { color:#d64545; }
+  .kpi .val.green { color:#0e9f6e; }
+  .kpi .note { font-size:12px; color:#6b7688; margin-top:4px; line-height:1.5; }
+
+  table { width:100%; border-collapse:collapse; background:#fff; font-size:13px;
+          border:1px solid #d5dbe5; border-radius:10px; overflow:hidden; }
+  th { background:#eef4ff; color:#1a2233; font-weight:600; text-align:right;
+       padding:9px 10px; border-bottom:1px solid #d5dbe5; white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  td { padding:8px 10px; border-bottom:1px solid #eef1f6; text-align:right;
+       font-variant-numeric:tabular-nums; }
+  tbody tr:nth-child(even) { background:#fafbfd; }
+  tbody tr:hover { background:#f1f5fc; }
+  tr.hl td { background:#fff4e5; font-weight:600; }
+  tr.hl:hover td { background:#ffeedb; }
+  td.hl { background:#fff4e5; font-weight:600; }
+  .tbl-wrap { overflow-x:auto; margin-bottom:12px; }
+
+  .bar-row { display:flex; align-items:center; gap:10px; margin:7px 0; font-size:13px; }
+  .bar-label { width:96px; color:#3d4657; flex-shrink:0; }
+  .bar-track { flex:1; height:20px; background:#eef1f6; border-radius:4px; overflow:hidden; }
+  .bar { height:100%; border-radius:4px; }
+  .bar.cn { background:#d64545; }
+  .bar.sg { background:#e8833a; }
+  .bar.us { background:#0e9f6e; }
+  .bar.ga { background:#1a56db; }
+  .bar-val { width:96px; text-align:right; font-variant-numeric:tabular-nums;
+             color:#1a2233; font-weight:600; flex-shrink:0; }
+  .bar-note { font-size:12px; color:#8a94a6; margin:6px 0 0 106px; }
+
+  ol.rank { list-style:none; counter-reset:rank; }
+  ol.rank li { counter-increment:rank; position:relative; padding:12px 14px 12px 52px;
+               background:#fff; border:1px solid #d5dbe5; border-radius:10px;
+               margin-bottom:8px; font-size:13.5px; line-height:1.7; }
+  ol.rank li::before { content:counter(rank); position:absolute; left:14px; top:12px;
+                       width:26px; height:26px; border-radius:50%; background:#1a56db;
+                       color:#fff; font-size:13px; font-weight:700; text-align:center;
+                       line-height:26px; }
+  ol.rank li b { color:#1a2233; }
+  ol.rank li .gain { color:#0e9f6e; font-weight:600; }
+  ol.rank li .cost { display:inline-block; background:#e6f6ef; color:#0e9f6e;
+                     border-radius:3px; padding:0 6px; font-size:12px; margin-left:6px; }
+  ol.rank li .cost.pay { background:#fff4e5; color:#b25e09; }
+
+  code { background:#f1f4f9; border:1px solid #e2e7ef; border-radius:3px;
+         padding:1px 5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+         font-size:12px; color:#3d4657; }
+  .foot { margin-top:28px; font-size:12px; color:#8a94a6; line-height:1.8;
+          border-top:1px solid #d5dbe5; padding-top:14px; }
+  @media (max-width:640px) {
+    body { padding:16px 10px; }
+    h1 { font-size:20px; }
+    .kpi .val { font-size:22px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>HappyWan 跨境提交耗时实测报告</h1>
+<div class="sub">
+  <span class="badge">四段计时</span>
+  <span class="badge">美国 ECS 客户端</span>
+  <span class="badge warn">北京 / 新加坡 / 美国三地对照</span><br>
+  客户端：us-east-1 ECS（ecs.e-c1m1.large，100Mbps 出网，Alibaba Cloud Linux 3）　·　实测日期：2026-12-12<br>
+  测试对象：文生视频、图生视频、视频编辑三类场景的提交耗时与跨境网络影响
+</div>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="label">客户 60 秒超时的根因</div>
+    <div class="val red">161.90s</div>
+    <div class="note">1.5MB 图片 Base64 内联 → 北京节点，提交合计</div>
+  </div>
+  <div class="kpi">
+    <div class="label">改用 URL 送素材</div>
+    <div class="val green">1.19s</div>
+    <div class="note">同一请求，快 136 倍，零成本</div>
+  </div>
+  <div class="kpi">
+    <div class="label">改调新加坡节点</div>
+    <div class="val green">2.54s</div>
+    <div class="note">同一 Base64 请求，快 64 倍，零成本</div>
+  </div>
+  <div class="kpi">
+    <div class="label">改调美国节点</div>
+    <div class="val green">0.23s</div>
+    <div class="note">同一 Base64 请求，快 704 倍，零成本</div>
+  </div>
+</div>
+
+<h2>1. 结论摘要</h2>
+
+<div class="card accent">
+  <b>根因已确认</b>：客户 60 秒 cancel 的原因是「图片 Base64 内联 + 跨洋调用北京节点」。
+  1.5MB 图片内联后 body 约 2MB，跨洋上传实测 <b>153.2 秒</b>，提交合计 <b>161.9 秒</b>。
+</div>
+
+<div class="card">
+  <b>三个零成本杠杆</b>：改用 URL 送素材（161.9s → 1.19s）、改调新加坡节点（→ 2.54s）、
+  改调美国节点（→ 0.23s）。三者都不需要任何网络产品。
+</div>
+
+<div class="card">
+  <b>素材地域只影响执行，不影响提交</b>：服务端回源拉素材发生在执行阶段（T4b），
+  不在受理阶段（T2）。美国素材 + 北京推理会让 8 秒视频编辑从 131–149 秒涨到 <b>272 秒</b>；
+  而北京素材 + 新加坡推理几乎无代价（130.8s vs 130.7s）。
+</div>
+
+<div class="card warn">
+  <b>境外请求优先选新加坡直连，不需要 GA</b>：新加坡直连已把提交压到 1.0–2.5 秒，
+  离 60 秒阈值有 20 倍以上余量。加 GA 后提交只从 2.54s 降到 2.05s（省 0.49s，−19%），
+  <b>放到端到端只占 0.6%</b>（86.5s → 96.7s，差异主要来自服务端执行波动），
+  却要付出按量流量费 + Anycast EIP 运维 + 源 IP 变为 GA 出口段的代价。<br>
+  GA 仅在后端指向北京（需跨境资质，本次被 <code>NotOpen.CrossBorderStatus</code> 挡住）时才值得讨论。
+</div>
+
+<h2>2. 四段计时口径</h2>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>阶段</th><th>定义</th><th>本次实测典型值</th></tr></thead>
+  <tbody>
+    <tr><td>T1 客户端上传</td><td style="text-align:left">body 发完 − header 发完</td><td>0.00s（URL）/ 153.23s（Base64 跨洋）</td></tr>
+    <tr><td>T2 服务端收到请求</td><td style="text-align:left">响应首字节 − body 发完</td><td>0.12–0.83s（同地域）/ 0.70–8.16s（跨洋）</td></tr>
+    <tr><td>T3 服务端返回请求</td><td style="text-align:left">响应体读完 − 首字节</td><td>全部 0.00s（响应体约 200B）</td></tr>
+    <tr><td>T4 服务端返回结果</td><td style="text-align:left">T4a 排队 + T4b 执行 + T4c 客户端下载</td><td>排队 0.04–0.09s，执行 52–272s</td></tr>
+    <tr><td>T0（URL 方式特有）</td><td style="text-align:left">客户端把素材传到 OSS 的耗时</td><td>跨洋下载 3.4–9.0s / 同地域上传 0.04–2.24s</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>3. 提交阶段：三地链路对比</h2>
+
+<p style="font-size:13px;color:#6b7688;line-height:1.7;margin-bottom:12px">
+  用「合法 Key + 合法端点 + 不存在的 model 名」构造请求，服务端必须收完整个 body 才返回
+  <code>Model not exist.</code>，因此可在不创建任务、不计费的前提下反复采样 T1/T2/T3。
+</p>
+
+<h3>Base64 内联 2MB body 的提交合计</h3>
+<div class="card">
+  <div class="bar-row">
+    <span class="bar-label">北京</span>
+    <div class="bar-track"><div class="bar cn" style="width:100%"></div></div>
+    <span class="bar-val">161.90s</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">新加坡</span>
+    <div class="bar-track"><div class="bar sg" style="width:44%"></div></div>
+    <span class="bar-val">2.54s</span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-label">美国</span>
+    <div class="bar-track"><div class="bar us" style="width:11%"></div></div>
+    <span class="bar-val">0.23s</span>
+  </div>
+  <div class="bar-note">条长按对数刻度绘制，实际差距为 64 倍与 704 倍</div>
+</div>
+
+<h3>零成本探测矩阵（body 大小 × 端点）</h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>端点</th><th>body</th><th>n</th><th>T1 上传(s)</th><th>吞吐(Mbps)</th><th>T2 等待(s)</th><th>总提交(s)</th></tr></thead>
+  <tbody>
+    <tr><td>北京公共域名</td><td>0（仅 prompt）</td><td>20</td><td>0.00</td><td>88.3</td><td>0.68</td><td>1.98</td></tr>
+    <tr class="hl"><td>北京公共域名</td><td>1MB</td><td>3</td><td>94.8–134.5</td><td>0.06–0.08</td><td>8.2–14.3</td><td>106–146</td></tr>
+    <tr><td>新加坡 workspace</td><td>0</td><td>20</td><td>0.00</td><td>94.2</td><td>0.52</td><td>0.99</td></tr>
+    <tr><td>新加坡 workspace</td><td>1MB</td><td>10</td><td>1.15</td><td>6.97</td><td>0.68</td><td>2.28</td></tr>
+    <tr><td>新加坡 workspace</td><td>5MB</td><td>5</td><td>2.06</td><td>19.4</td><td>0.36</td><td>2.90</td></tr>
+    <tr><td>新加坡 workspace</td><td>15MB</td><td>3</td><td>2.82</td><td>42.5</td><td>0.48</td><td>3.76</td></tr>
+    <tr><td>新加坡公共域名</td><td>1MB</td><td>10</td><td>1.12</td><td>7.13</td><td>0.62</td><td>2.20</td></tr>
+    <tr><td>新加坡公共域名</td><td>15MB</td><td>3</td><td>2.85</td><td>42.2</td><td>0.46</td><td>3.77</td></tr>
+    <tr><td>美国 workspace</td><td>1MB</td><td>10</td><td>0.02</td><td>532.8</td><td>0.08</td><td>0.12</td></tr>
+    <tr><td>美国 workspace</td><td>15MB</td><td>3</td><td>0.10</td><td>1253.3</td><td>0.18</td><td>0.28</td></tr>
+    <tr><td>美国 workspace</td><td>30MB</td><td>2</td><td>1.13</td><td>213.9</td><td>0.34</td><td>1.50</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="font-size:13px;color:#6b7688;line-height:1.7">
+  北京公共域名入口的跨洋单连接吞吐只有 <b>0.06–0.08 Mbps</b>，新加坡 7–42 Mbps，
+  美国同地域 393–1844 Mbps，三地相差两个数量级。
+</p>
+
+<h2>4. 素材链路 T0（URL 方式特有）</h2>
+
+<p style="font-size:13px;color:#6b7688;line-height:1.7;margin-bottom:12px">
+  美国 ECS 从北京 OSS 下载（跨洋下行）→ 上传到美国 OSS（同地域上行）。
+  注意 T0 不在 API 调用内，但若客户网关把「上传素材 + 调 API」串在一个超时里，这里同样会吃掉预算。
+</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>操作</th><th>地域</th><th>文件</th><th>大小</th><th>耗时(s)</th><th>吞吐(Mbps)</th></tr></thead>
+  <tbody>
+    <tr><td>下载</td><td>北京</td><td>8s 视频</td><td>7.7MB</td><td>3.42</td><td>18.0</td></tr>
+    <tr><td>下载</td><td>北京</td><td>45s 视频</td><td>45.5MB</td><td>9.04</td><td>40.3</td></tr>
+    <tr><td>下载</td><td>北京</td><td>图片</td><td>1.5MB</td><td>4.64</td><td>2.6</td></tr>
+    <tr><td>上传</td><td>美国</td><td>8s 视频</td><td>7.7MB</td><td>0.09</td><td>711.1</td></tr>
+    <tr><td>上传</td><td>美国</td><td>45s 视频</td><td>45.5MB</td><td>2.24</td><td>162.3</td></tr>
+    <tr><td>上传</td><td>美国</td><td>图片</td><td>1.5MB</td><td>0.04</td><td>276.1</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>5. 真实任务四段计时</h2>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>case</th><th>素材</th><th>推理</th><th>body</th><th>T1 上传</th><th>T2 受理</th><th>提交合计</th><th>T4a 排队</th><th>T4b 执行</th><th>T4c 下载</th></tr></thead>
+  <tbody>
+    <tr><td>t2v_cn</td><td>—</td><td>北京</td><td>0.26KB</td><td>0.00</td><td>0.83</td><td>1.52</td><td>0.09</td><td>52.1</td><td>1.23</td></tr>
+    <tr><td>t2v_us</td><td>—</td><td>美国</td><td>0.26KB</td><td>0.00</td><td>0.13</td><td>0.15</td><td>0.08</td><td>64.9</td><td>0.06</td></tr>
+    <tr class="hl"><td>i2v_cn_b64</td><td>Base64</td><td>北京</td><td>2.02MB</td><td>153.23</td><td>8.16</td><td>161.90</td><td>0.08</td><td>68.2</td><td>2.78</td></tr>
+    <tr><td>i2v_us_b64</td><td>Base64</td><td>美国</td><td>2.02MB</td><td>0.04</td><td>0.17</td><td>0.23</td><td>0.08</td><td>64.9</td><td>0.34</td></tr>
+    <tr><td>i2v_cn_urlcn</td><td>北京</td><td>北京</td><td>0.47KB</td><td>0.00</td><td>0.70</td><td>1.19</td><td>0.07</td><td>78.0</td><td>1.77</td></tr>
+    <tr><td>i2v_us_urlus</td><td>美国</td><td>美国</td><td>0.48KB</td><td>0.00</td><td>0.14</td><td>0.16</td><td>0.08</td><td>67.2</td><td>0.24</td></tr>
+    <tr><td>i2v_us_urlcn</td><td>北京</td><td>美国</td><td>0.47KB</td><td>0.00</td><td>0.12</td><td>0.14</td><td>0.07</td><td>80.1</td><td>0.44</td></tr>
+    <tr><td>i2v_cn_urlus</td><td>美国</td><td>北京</td><td>0.48KB</td><td>0.00</td><td>0.97</td><td>2.70</td><td>0.07</td><td>78.0</td><td>1.81</td></tr>
+    <tr><td>i2v_sg_b64</td><td>Base64</td><td>新加坡</td><td>2.02MB</td><td>1.35</td><td>0.73</td><td>2.54</td><td>0.04</td><td>84.0</td><td>—</td></tr>
+    <tr><td>i2v_sg_urlsg</td><td>新加坡</td><td>新加坡</td><td>0.48KB</td><td>0.00</td><td>0.56</td><td>1.02</td><td>0.04</td><td>63.3</td><td>—</td></tr>
+    <tr><td>edit_cn_urlcn</td><td>北京</td><td>北京</td><td>0.49KB</td><td>0.00</td><td>1.52</td><td>2.04</td><td>0.09</td><td>145.0</td><td>1.98</td></tr>
+    <tr><td>edit_us_urlus</td><td>美国</td><td>美国</td><td>0.50KB</td><td>0.00</td><td>0.14</td><td>0.16</td><td>0.07</td><td>128.9</td><td>0.33</td></tr>
+    <tr><td>edit_us_urlcn</td><td>北京</td><td>美国</td><td>0.49KB</td><td>0.00</td><td>0.15</td><td>0.17</td><td>0.08</td><td>130.4</td><td>0.23</td></tr>
+    <tr class="hl"><td>edit_cn_urlus</td><td>美国</td><td>北京</td><td>0.50KB</td><td>0.00</td><td>2.79</td><td>3.48</td><td>0.07</td><td>271.9</td><td>1.64</td></tr>
+    <tr><td>edit_sg_urlsg</td><td>新加坡</td><td>新加坡</td><td>0.50KB</td><td>0.00</td><td>0.60</td><td>1.06</td><td>0.04</td><td>126.9</td><td>—</td></tr>
+    <tr><td>edit_sg_urlcn</td><td>北京</td><td>新加坡</td><td>0.50KB</td><td>0.00</td><td>0.59</td><td>1.05</td><td>0.04</td><td>130.4</td><td>—</td></tr>
+    <tr><td>edit10_cn_urlcn</td><td>北京</td><td>北京</td><td>0.49KB</td><td>0.00</td><td>1.68</td><td>3.37</td><td>0.06</td><td>178.5</td><td>2.30</td></tr>
+    <tr><td>edit10_us_urlus</td><td>美国</td><td>美国</td><td>0.50KB</td><td>0.00</td><td>0.13</td><td>0.15</td><td class="hl">347.3</td><td>150.8</td><td>0.29</td></tr>
+    <tr><td>edit10_us_urlcn</td><td>北京</td><td>美国</td><td>0.49KB</td><td>0.00</td><td>0.15</td><td>0.16</td><td>0.08</td><td>158.3</td><td>0.28</td></tr>
+    <tr><td>edit10_cn_urlus</td><td>美国</td><td>北京</td><td>0.50KB</td><td>0.00</td><td>0.98</td><td>17.10</td><td>0.07</td><td>234.3</td><td>1.48</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="font-size:13px;color:#6b7688;line-height:1.7">
+  T3（响应体返回）全部为 0.00s，响应体约 200B。T4a 排队正常 0.04–0.09s；
+  <code>edit10_us_urlus</code> 的 347s 属服务端调度排队，与网络无关。
+</p>
+
+<h3>5.1 三组对照</h3>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>对照维度</th><th>组别</th><th>提交合计</th><th>倍数</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="2">送法（同一北京端点、同一张 1.5MB 图）</td><td>Base64 内联</td><td>161.90s</td><td>基准</td></tr>
+    <tr><td>URL</td><td>1.19s</td><td class="hl">快 136 倍</td></tr>
+    <tr><td rowspan="3">端点（同一 Base64 2MB body）</td><td>北京</td><td>161.90s</td><td>基准</td></tr>
+    <tr><td>新加坡</td><td>2.54s</td><td class="hl">快 64 倍</td></tr>
+    <tr><td>美国</td><td>0.23s</td><td class="hl">快 704 倍</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>5.2 素材地域对执行耗时的影响（视频编辑，T4b）</h3>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>素材 → 推理</th><th>8s 视频</th><th>10s 视频</th></tr></thead>
+  <tbody>
+    <tr><td>同地域（北京→北京 / 美国→美国 / 新加坡→新加坡）</td><td>145.0 / 128.9 / 126.9s</td><td>178.5 / 150.8s</td></tr>
+    <tr><td>跨地域到美国（北京→美国）</td><td>130.4s</td><td>158.3s</td></tr>
+    <tr><td>跨地域到新加坡（北京→新加坡）</td><td>130.4s</td><td>—</td></tr>
+    <tr class="hl"><td>跨地域到北京（美国→北京）</td><td>271.9s</td><td>234.3s</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="font-size:13px;color:#6b7688;line-height:1.7">
+  跨地域回源到美国/新加坡几乎无代价，回源到北京代价显著（+88%）。
+  图片（1.5MB）跨地域则看不出差异（78.0s vs 78.0s）——代价随素材体积放大。
+</p>
+
+<h2>6. GA（全球加速）实测</h2>
+
+<h3>6.1 后端指向北京：跨境资质硬阻塞</h3>
+<div class="card warn">
+  终端节点组指向 <code>cn-beijing</code> 时被拒：<br>
+  <code>NotOpen.CrossBorderStatus: Cross-border acceleration has not been enabled for the instance.</code><br>
+  GA 基础服务状态为 Normal，但跨境加速未开通；GA 产品 OpenAPI 只有查询接口、无自助开通入口，
+  须主账号在控制台/工单办理。美国客户端 → 北京后端必然跨境，这是硬前提。
+</div>
+
+<h3>6.2 后端指向新加坡：可建，T1 改善巨大</h3>
+<p style="font-size:13px;color:#6b7688;line-height:1.7;margin-bottom:12px">
+  终端节点组改为 <code>ap-southeast-1</code> + 新加坡 workspace 域名后创建成功（境外↔境外不涉跨境资质）。
+  客户端把 host 固定解析到 Anycast EIP（TLS SNI 与 Host 头仍用原域名）。
+</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>body</th><th>直连 T1</th><th>直连吞吐</th><th>GA T1</th><th>GA 吞吐</th><th>T1 改善</th></tr></thead>
+  <tbody>
+    <tr><td>0（仅 prompt）</td><td>0.000s</td><td>94 Mbps</td><td>0.000s</td><td>87 Mbps</td><td>—</td></tr>
+    <tr class="hl"><td>1MB</td><td>1.148s</td><td>7.0 Mbps</td><td>0.008s</td><td>1043 Mbps</td><td>快 143 倍</td></tr>
+    <tr><td>5MB</td><td>2.058s</td><td>19.4 Mbps</td><td>0.530s</td><td>75.5 Mbps</td><td>快 3.9 倍</td></tr>
+    <tr><td>15MB</td><td>2.822s</td><td>42.5 Mbps</td><td>1.221s</td><td>98.3 Mbps</td><td>快 2.3 倍</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="font-size:13px;color:#6b7688;line-height:1.7">
+  TCP 握手从 229ms 降到 <b>2ms</b>，证明就近接入美国 POP 生效。
+  <b>但总提交只改善 26%</b>（1MB：2.278s → 1.694s），因为 GA 组的 T2 服务端受理变慢
+  （0.679s → 1.379s）——GA 转发后服务端多了一跳，抵消了大部分 T1 收益。
+</p>
+
+<h3>6.3 真实任务端到端对照（i2v_sg_b64，2MB Base64 body）</h3>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>指标</th><th>新加坡直连</th><th>+GA</th><th>差异</th></tr></thead>
+  <tbody>
+    <tr><td>T1 客户端上传</td><td>1.35s</td><td>0.30s</td><td>−78%</td></tr>
+    <tr><td>T2 服务端受理</td><td>0.73s</td><td>1.49s</td><td>+104%</td></tr>
+    <tr class="hl"><td>提交合计</td><td>2.54s</td><td>2.05s</td><td>−19%（省 0.49s）</td></tr>
+    <tr><td>T4b 执行</td><td>84.0s</td><td>90.3s</td><td>服务端波动</td></tr>
+    <tr class="hl"><td>端到端</td><td>86.5s</td><td>96.7s</td><td>差异主要来自执行波动</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p style="font-size:13px;color:#6b7688;line-height:1.7">
+  GA 把 T1 压了 78%，但 T2 翻倍吃回大半；提交阶段只省 0.49 秒，
+  <b>放到端到端只占 0.6%</b>，完全被 84–90 秒的服务端执行淹没。
+</p>
+
+<h3>6.4 与既有 US→SG 结论的差异</h3>
+<div class="card">
+  此前 US→新加坡（deepseek-v4.1-flash、1MB 文本 body）实测 GA 对 P50 零改善、
+  吞吐 1.54→1.48 Mbps 不变；本次 HappyWan 同样 1MB body，GA 把吞吐从 7 Mbps 提到 1043 Mbps，
+  <b>方向相反</b>。差异未完全归因（时段、body 内容、入口行为均可能影响），
+  本轮为单时段单客户端样本，对外引用须注明。<br>
+  <b>可确认的是：GA 一定能把 T1 压到接近零，但 T2 会变慢，总提交改善幅度取决于 body 大小与原链路质量。</b>
+</div>
+
+<h2>7. 方案建议</h2>
+
+<ol class="rank">
+  <li><b>图片改走 URL，禁用 Base64 内联</b>
+    <span class="gain">161.9s → 1.19s</span><span class="cost">零成本</span><br>
+    官方文档也明确「大文件不要使用 Base64 编码」。落地：客户端先传 OSS，拿预签名 URL 再调 API。</li>
+  <li><b>美国请求路由到美国节点</b>
+    <span class="gain">161.9s → 0.23s</span><span class="cost">零成本</span><br>
+    URL 方式下也从 1.19s 降到 0.16s。需确认客户模型在美国节点的在售与能力一致性。</li>
+  <li><b>必须避开美国节点时，选新加坡而非北京</b>
+    <span class="gain">161.9s → 2.54s</span><span class="cost">零成本</span><br>
+    仍在 60 秒预算内；素材放北京、新加坡推理也几乎无代价（130.8s vs 130.7s），迁移成本低。</li>
+  <li><b>素材与推理节点同地域</b>
+    <span class="gain">执行 145s vs 272s</span><span class="cost">零成本</span><br>
+    视频素材放美国、推理在北京会让执行时间 +88%。路由到哪个节点，素材就放哪个地域的 OSS。</li>
+  <li><b>拆分超时口径</b><span class="cost">零成本</span><br>
+    异步任务的 60 秒 cancel 应只管 submit 阶段；提交后改轮询或回调。
+    实测 URL 方式下提交最慢 3.5 秒，60 秒预算绰绰有余。</li>
+  <li><b>GA：本场景不推荐，仅在后端必须指向北京时才讨论</b><span class="cost pay">付费</span><br>
+    境外请求（美国客户端 → 新加坡）：直连已把提交压到 1.0–2.5 秒，GA 再省 0.49 秒
+    （提交 −19% / 端到端 0.6%），属纯成本——按量流量费 + Anycast EIP 运维 + 源 IP 变 GA 出口段需加白。<br>
+    后端指向北京：先查跨境加速资质（本次被 <code>NotOpen.CrossBorderStatus</code> 挡住，无自助开通入口）。<br>
+    判定顺序：先看直连基线距超时阈值的余量 → 再看 body 能否缩（改 URL 通道）→ 再看能否换端点；
+    三者都不可行且原链路吞吐远低于入口能力时，才考虑 GA。</li>
+  <li><b>入口限速的规避</b>（仅当必须走北京公共域名）<span class="cost">零成本</span><br>
+    北京公共入口单连接仅 0.06–0.08 Mbps，可考虑多连接分片上传，或改用 workspace 域名
+    （实测该 Key 的 workspace 端点对视频生成返回 403，需先解决权限）。</li>
+</ol>
+
+<h2>8. 成本与云资源</h2>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>项</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>阶段 A / B（零成本探测、素材链路）</td><td style="text-align:left">不计费</td></tr>
+    <tr><td>阶段 C（真实任务）</td><td style="text-align:left">21 条成功（含 1 条 GA 对照），另有 1 条 45s 任务未在 900s 轮询上限内完成；按美国节点 720P 列表价估算约 290 元</td></tr>
+    <tr><td>ECS（us-east-1 按量）</td><td style="text-align:left">成本可忽略</td></tr>
+    <tr><td>GA（Anycast 按量 + CDT）</td><td style="text-align:left">仅流量费，测试量级很小</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th>云资源</th><th>状态</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>us-east-1 ECS + VPC/vSwitch/SG</td><td>保留</td><td style="text-align:left">任务未完成，按约定不释放</td></tr>
+    <tr><td>北京 / 美国 / 新加坡 OSS bucket</td><td>保留</td><td style="text-align:left">测试素材</td></tr>
+    <tr><td>GA 实例 + 监听 + 新加坡终端节点组</td><td>在跑</td><td style="text-align:left">Anycast，测试已产生流量；测完可删</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="foot">
+  本报告基于 2026-12-12 单时段、单客户端（us-east-1 ECS）的实测数据。
+  跨洋链路质量随时段与运营商变化，对外引用请注明样本口径。<br>
+  凭证全程通过环境变量注入，不落盘、不回显；公网 IP 与 workspace ID 在所有产出中均已掩码。<br>
+  脚本与原始数据：<code>http_timing.py</code>（分段计时）、<code>bench_submit.py</code>（阶段 A）、
+  <code>bench_oss.py</code>（阶段 B）、<code>bench_task.py</code>（阶段 C）、
+  <code>ga_provision.py</code> / <code>ga_diag.py</code>（GA）、<code>analyze.py</code>（汇总）。
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# 临时云资源状态（含实例/VPC 标识，不入库）
+state_*.json
+state.json
+
+# 测试素材与结果（大文件，不入库）
+assets/
+results/
+*.mp4
+*.jpg
+*.png
+
+# 报告图片版例外（与 RESULTS.html 配套，需入库）
+!RESULTS.png
+
+# 探测输出
+probe_env_result.json
+
+# 预签名 URL（含签名，不入库）
+urls_*.json
