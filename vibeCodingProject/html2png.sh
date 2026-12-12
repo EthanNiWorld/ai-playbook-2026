@@ -10,6 +10,9 @@
 # 镜像配置（国内网络默认走阿里云/npmmirror，加速安装）
 # 海外网络可设环境变量回退默认源：
 #   PIP_INDEX="" PW_HOST="" html2png.sh input.html output.png
+#
+# 解释器默认 python3.14（显式指定，避免裸 python3 随系统 / CLT 升级漂移），可用 PW_PYTHON 覆盖：
+#   PW_PYTHON=python3.12 html2png.sh input.html output.png
 
 set -e
 
@@ -29,10 +32,28 @@ CHROMIUM_DIR="$HOME/Library/Caches/ms-playwright"
 PIP_INDEX="${PIP_INDEX:-https://mirrors.aliyun.com/pypi/simple/}"
 PW_HOST="${PW_HOST:-https://registry.npmmirror.com/-/binary/playwright}"
 
-# [1/3] 检查 venv（解释器或 pip 缺失即视为损坏，--clear 重建）
+# 解释器：显式指定，不依赖裸 python3（本项目默认 CPython 3.14）
+PY="${PW_PYTHON:-python3.14}"
+if ! command -v "$PY" >/dev/null 2>&1; then
+  echo "错误: 找不到解释器 ${PY}，可用 PW_PYTHON 指定（如 PW_PYTHON=python3.12）" >&2
+  exit 1
+fi
+EXPECT_VER=$("$PY" -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")')
+
+# [1/3] 检查 venv（解释器 / pip 缺失，或 Python 版本与 ${PY} 不符即视为损坏，--clear 重建）
+NEED_REBUILD=false
 if [ ! -f "$VENV/bin/python" ] || [ ! -f "$VENV/bin/pip" ]; then
-  echo "[1/3] 重建 venv（pip 镜像: ${PIP_INDEX:-默认源}）..."
-  python3 -m venv --clear "$VENV"
+  NEED_REBUILD=true
+  echo "[1/3] 重建 venv（解释器 ${PY} ${EXPECT_VER}，pip 镜像: ${PIP_INDEX:-默认源}）..."
+else
+  CUR_VER=$("$VENV/bin/python" -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")' 2>/dev/null || echo unknown)
+  if [ "$CUR_VER" != "$EXPECT_VER" ]; then
+    NEED_REBUILD=true
+    echo "[1/3] venv 版本不符（当前 ${CUR_VER}，期望 ${EXPECT_VER}），重建（pip 镜像: ${PIP_INDEX:-默认源}）..."
+  fi
+fi
+if [ "$NEED_REBUILD" = true ]; then
+  "$PY" -m venv --clear "$VENV"
 fi
 # 依赖：playwright（截图）+ pillow（分段拼接）
 if ! "$VENV/bin/python" -c "import playwright, PIL" 2>/dev/null; then
