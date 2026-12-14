@@ -2,14 +2,14 @@
 
 > **AI 解决方案售前知识库** — 模型选型 · 竞品对比 · 行业方案 · 技术通识，一站式参考
 >
-> 最后更新：2026-12-13
+> 最后更新：2026-12-14
 
 <p align="center">
   <img src="https://img.shields.io/badge/覆盖厂商-16-blue?style=for-the-badge" alt="覆盖厂商 16 家：阿里云 + 15 家外部厂商">
   <img src="https://img.shields.io/badge/结构化文档-132-orange?style=for-the-badge" alt="结构化文档 132 篇">
   <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
   <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--13-lightgrey?style=for-the-badge" alt="最后更新 2026-12-13">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--14-lightgrey?style=for-the-badge" alt="最后更新 2026-12-14">
 </p>
 
 <!-- 统计口径：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）；HTML/PNG 交付件不计入。篇数为近似值，按月统一校准（约每月一次 find 实测），单次入库不随文档新增更新本数字；上次校准 2026-12-13（53 + 79 = 132）。校准前请用 find 重测，勿凭报告/印象自增 -->
@@ -128,7 +128,7 @@
 | [MiniMax Agent Team](knowledge/minimax/agent-team.md) | Leader–Worker–Verifier 对抗制衡、多 Agent runtime 设计哲学 |
 | [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价 |
 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) | 自研推理框架 DeepInfer + 六项昇腾组件，昇腾 950 上 FlashMLA 98.5% / 86.1% 峰值利用率，每卡收入约为英伟达 SM100 的 37% |
-| [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，Coding Plan 阶段、QwenCloud 北京节点 12-02 上架，权重/定价待开放）/ GLM-5.3 / 5.3-Flash 开源 SOTA，Terminal-Bench 4.1 41.21%，1M 上下文 |
+| [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，TB 4.1 44.24%，权重未开放）/ GLM-5.3（TB 4.1 41.21%）/ 5.3-Flash 开源轻量多模态，1M 上下文 |
 | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
 | [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 / Sonnet 5.5 / Haiku 5.5 分层定价），护栏从领域级下沉到任务阶段级 |
 | [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.2 Astra（11-17 接任旗舰，AA v5.0.1=62 总榜第二，token 效率主引擎）/ GPT-6.2 Sol / 6.1 Terra（性价比档）/ Luna（272K 分段），1M+ 上下文 |
@@ -138,16 +138,8 @@
 ## ☁️ 阿里云 AI 全栈速览
 
 > **53 篇深度文档，覆盖从底层算力到上层应用的完整 AI 产品矩阵（含行业方案）。**
-
-| 层级 | 核心产品 | 快速入口 |
-|------|---------|---------|
-| 🧠 **MaaS 模型即服务** | QwenCloud · Qwen4-Max · 向量与重排序 · HappyWan | [QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [售前工具](alibaba-ai-hub/maas/sales-tools/) |
-| ⌨️ **AI Coding** | Qoder（企业级 AI Coding） | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) · [Qoder 架构分析](alibaba-ai-hub/ai-coding/qoder_survey_20260622.md) · [vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) |
-| 🤖 **AI 应用平台** | QwenWork · Claw | [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) · [Claw](alibaba-ai-hub/ai-application/claw-family.md) |
-| ⚡ **AI Infra（存储 / 算力）** | GPU 选型 · 国产 GPU · AgenticFS · KVCacheStore | [GPU 选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [平头哥真武](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [AgenticFS](alibaba-ai-hub/ai-infra/agenticfs.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) |
-| 🛡️ **AI 安全** | AI 安全护栏（LLM 输入输出防护） | [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) |
-| 🥊 **竞品对比** | vs Trae · vs Hy4 · vs Doubao · 真武 vs 昇腾 | [Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) · [Qwen vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) · [Qwen vs Doubao](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) · [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) |
-
+> 分区条目与一句话简介的唯一权威维护位在 [index.md · 阿里云分区](index.md)，本节不再重复维护；高频入口见上方快速导航卡与精华速览。
+>
 > 💡 **重点推荐**：[企业自建 AI 平台方案](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) — Higress AI 网关 + 灵骏 GPU + QwenCloud Fallback 全栈方案
 
 ---
