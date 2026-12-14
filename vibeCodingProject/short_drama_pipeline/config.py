@@ -51,8 +51,8 @@ NATIVE_BASE_URL = (
 # 主模型（可通过环境变量覆盖，便于探测不同候选）
 LLM_MODEL = os.getenv("SDP_LLM_MODEL", "qwen4-max")
 IMAGE_MODEL = os.getenv("SDP_IMAGE_MODEL", "qwen-image-3.0-pro")
-# 限流降级链：3.0-pro → 3.0（同代非 pro，额度独立）→ 2.1 系 → wan 系（异步路径）
-IMAGE_MODEL_FALLBACKS = ["qwen-image-3.0", "qwen-image-2.1-pro", "qwen-image-2.1-turbo", "wan2.7-image-pro"]
+# 限流降级链：3.0-pro → 3.0（同代非 pro，额度独立）
+IMAGE_MODEL_FALLBACKS = ["qwen-image-3.0"]
 # 2026-12-08 起默认 happywan-prime（HappyWan All-in-One 优速版，2026-12-07 上线，
 # 最长 45s；新加坡列表价 480P 输出 $0.068/s，输入视频另计 $0.0408/s），
 # wan3.0 系（上一代 All-in-One，30s 上限）转为降级链
@@ -158,6 +158,14 @@ DUBBED_FINAL = os.getenv("SDP_DUBBED", "0") == "1"
 ONESHOT_MAX_DURATION = 45
 # 轮询目标 QPS（百炼任务查询接口默认 RPS 20）
 POLL_QPS = float(os.getenv("SDP_POLL_QPS", "15"))
+
+# ---------- pre-flight 闸门（提交视频前的可行性检查） ----------
+# L1 本地确定性检查（台词字数 vs 时长、镜头数 vs 时长、服饰关键词）可 block；
+# L2 VLM 语义检查（年代冲突/服饰不完整/道具缺失/人数矛盾）一律只 warn——
+# eval 实测 L2 会误杀（15s/3 镜头被判动作过密 block，而该分镜实际出片成功）。
+# 图库模式有本地参考图 → L1+L2；AI 生图模式参考图是公网 URL → 只跑 L1。
+PREFLIGHT = os.getenv("SDP_PREFLIGHT", "1") == "1"
+PREFLIGHT_VLM = os.getenv("SDP_PREFLIGHT_VLM", "1") == "1"
 
 
 def check_credentials() -> bool:

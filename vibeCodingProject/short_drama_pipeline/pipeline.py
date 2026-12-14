@@ -817,6 +817,31 @@ class ShortDramaPipeline:
 
     # ================= 整场一镜（one-shot per scene） =================
 
+    def _preflight_gate(self, sc):
+        """提交视频前的可行性闸门：L1 确定性检查可 block，L2 VLM 语义检查只 warn。
+
+        block 时返回 (False, issues)，调用方跳过该场景的视频提交（不产生计费）；
+        模块不可用或执行异常时一律放行——闸门不能反过来把生产卡死。
+        图库模式有本地参考图 → L1+L2；AI 生图模式参考图是公网 URL → 只跑 L1。"""
+        if not config.PREFLIGHT:
+            return True, []
+        try:
+            sys.path.insert(0, os.path.join(config.PROJECT_DIR, "scripts"))
+            from preflight_faces import review_scene
+        except Exception as e:
+            self._log(f"⚠️ pre-flight 模块不可用，跳过检查：{type(e).__name__}: {e}")
+            return True, []
+        llm = self.llm if (config.PREFLIGHT_VLM and self.custom_images) else None
+        try:
+            issues = review_scene(sc, self.custom_images or [], llm)
+        except Exception as e:
+            self._log(f"⚠️ pre-flight 执行异常，不阻断：{type(e).__name__}: {e}")
+            return True, []
+        for it in issues:
+            flag = "⛔" if it["severity"] == "block" else "⚠️"
+            self._log(f"{flag} pre-flight 场景{sc.get('id')} [{it['type']}] {it['detail']}")
+        return not any(i["severity"] == "block" for i in issues), issues
+
     def _scene_refs(self, sc, ref_uris):
         """本场景传入的参考图列表：分镜场景的 ref_seqs 指定子集，缺省传全部。
 
@@ -1203,6 +1228,11 @@ class ShortDramaPipeline:
                 video_records.append((sc, rec, saved["model"], saved.get("take_id", 0)))
                 self.report["models_used"].add(saved["model"])
                 chain_frame = saved.get("last_frame_url") if config.ONESHOT_CHAIN else None
+                continue
+            # pre-flight 闸门：block 则不提交该场景（不产生计费），改分镜后 --resume 可重提
+            if not self._preflight_gate(sc)[0]:
+                self._log(f"⛔ 场景{sc['id']} pre-flight 未通过，跳过视频提交"
+                          f"（修改分镜后 --resume 可重提）")
                 continue
             for take_id in range(config.ONESHOT_TAKES):
                 task_id, model = self.gen.scene_oneshot(

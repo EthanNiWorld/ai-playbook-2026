@@ -15,6 +15,16 @@ import threading
 import uuid
 
 
+# Mock 状态机阶段时长（秒）。默认压到 1s + 1s：Mock 任务不产生真实产物，
+# 只用于演示任务纳管与状态流转，不应拖慢流水线收尾（实测原 2s + 6s 时，
+# TaskManager 要 12s 才确认终态）。演示完整流转时用 SDP_IMS_MOCK_SLOW=1 调回。
+_MOCK_STAGES = (
+    [("PENDING", 2), ("RUNNING", 6), ("SUCCESS", 0)]
+    if os.getenv("SDP_IMS_MOCK_SLOW", "").strip() == "1"
+    else [("PENDING", 1), ("RUNNING", 1), ("SUCCESS", 0)]
+)
+
+
 class IMSClient:
     def __init__(self, region="cn-beijing", real=False):
         self.region = region
@@ -95,7 +105,7 @@ class IMSClient:
             self._mock_jobs[job_id] = {
                 "kind": kind, "payload": str(payload)[:80],
                 "state": "PENDING", "t0": time.time(),
-                "stages": [("PENDING", 2), ("RUNNING", 6), ("SUCCESS", 0)],
+                "stages": list(_MOCK_STAGES),
             }
         mode = "真实" if self.real else "MOCK"
         print(f"    [IMS-{mode}] 已提交 {kind} 任务 {job_id}")
@@ -107,12 +117,18 @@ class IMSClient:
             if not job:
                 return "UNKNOWN", {}
             elapsed = time.time() - job["t0"]
-            state = job["stages"][0][0]
+            # 阶段时长按顺序累加，elapsed 落在哪一段就返回该段状态；
+            # 超出（或恰好等于）总时长即末阶段 SUCCESS。
+            # 不能用「初值 = 首阶段名 + 逐项判断 elapsed >= dur」：首阶段消耗后
+            # state 会被重新赋成同名的 PENDING，第二阶段不满足时 break，
+            # RUNNING 永远不会被返回（实测 2.5s/5s/7.5s 全为 PENDING）。
+            state, acc = "PENDING", 0.0
             for st_name, st_dur in job["stages"]:
-                if elapsed >= st_dur:
+                acc += st_dur
+                if elapsed < acc:
                     state = st_name
-                    elapsed -= st_dur
-                else:
                     break
-            job["state"] = state if state != "SUCCESS" else "SUCCESS"
+            else:
+                state = job["stages"][-1][0]
+            job["state"] = state
         return job["state"], {"mock": True, "kind": job["kind"]}

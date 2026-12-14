@@ -1,7 +1,7 @@
 """探测 qwen-image-edit 参考图生图（多图输入）可用性。
 
 用途：女主角替换链路的前置验证——
-- 图1 = 角色参考（org_file/female_lead_tina.png，定人物面容发型）
+- 图1 = 角色参考（org_file/example_ref.png，定人物面容发型）
 - 图2 = 原客户图（定场景构图光影服饰）
 - prompt 指示仅把场景中女主角替换为参考人物
 
@@ -25,8 +25,8 @@ from llm_client import Qwen4MaxClient
 # 探测通道与模型候选：逐条尝试，任一通即止
 # - sync 多模态：qwen-image 系走 multimodal-generation，探测是否接受图像输入（编辑形态）
 # - async 图编辑：wan 系走 image2image/image-synthesis 异步路径（input.base_image_url）
-SYNC_EDIT_CANDIDATES = ["qwen-image-edit", "qwen-image-3.0-pro", "qwen-image-2.1-pro"]
-ASYNC_EDIT_CANDIDATES = ["wanx2.1-imageedit", "wan2.7-imageedit"]
+SYNC_EDIT_CANDIDATES = ["qwen-image-edit", "qwen-image-3.0-pro"]
+ASYNC_EDIT_CANDIDATES = ["wanx2.1-imageedit"]
 IMAGE2IMAGE_PATH = "/services/aigc/image2image/image-synthesis"
 
 # 探测用例：火锅夜市自拍场景，女主角替换为参考照片人物
@@ -41,7 +41,7 @@ PROBE_PROMPT = (
 
 def main():
     photo = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-        config.PROJECT_DIR, "org_file", "female_lead_tina.png")
+        config.PROJECT_DIR, "org_file", "example_ref.png")
     scene = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
         config.PROJECT_DIR, "output", "run_012_20261121_225209", "custom_01.png")
     out_path = os.path.join(config.PROJECT_DIR, "org_file", "probe_edit_result.png")

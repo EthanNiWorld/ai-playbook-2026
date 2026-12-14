@@ -1,0 +1,111 @@
+{
+  "note": "pre-flight 闸门判别能力评测用例集。正例应放行（无 block），反例应被拦截（命中 expect_types 之一）。反例来源：2026-12-13 石桥短剧实测踩坑 + 构造。路径为项目内相对路径，素材本身在 output/（已 gitignore）。",
+  "base_storyboard": "output/probes/era_unify/storyboard_bridge.json",
+  "base_images": [
+    "output/probes/era_unify/old_bridge.jpg",
+    "output/probes/era_unify/modern_90s_D.jpg",
+    "output/probes/era_unify/old_heads.jpg",
+    "output/probes/era_unify/modern_heads.jpg"
+  ],
+  "cases": [
+    {
+      "id": "P1",
+      "kind": "positive",
+      "check": "scene",
+      "desc": "今天的最终分镜 + 最终参考图（两场都写全五人服饰、人数写死、近照已说明），应放行",
+      "expect_block": false
+    },
+    {
+      "id": "N1",
+      "kind": "negative",
+      "check": "scene",
+      "desc": "第二场删掉五人全身服饰段——今天跨场裤子颜色不一致的根因，只能靠 L2 语义检出",
+      "expect_types": ["服饰不完整"],
+      "mutate": {
+        "op": "drop_between",
+        "scene": 2,
+        "start": "五个人的服饰必须与上一场完全一致：",
+        "end": "镜头1"
+      }
+    },
+    {
+      "id": "N2",
+      "kind": "negative",
+      "check": "scene",
+      "desc": "参考图换成带现代冰淇淋盒的变体 B——今天真实的年代穿帮风险",
+      "expect_types": ["年代冲突"],
+      "images": [
+        "output/probes/era_unify/old_bridge.jpg",
+        "output/probes/era_unify/modern_90s_B.jpg",
+        "output/probes/era_unify/old_heads.jpg",
+        "output/probes/era_unify/modern_heads.jpg"
+      ]
+    },
+    {
+      "id": "N3",
+      "kind": "negative",
+      "check": "scene",
+      "desc": "人数声明改成三个小孩，但参考图是 3+2=5 人（含两张头部近照）",
+      "expect_types": ["人数矛盾"],
+      "mutate": {
+        "op": "replace",
+        "scene": 1,
+        "find": "全片只有五个小孩",
+        "replace": "全片只有三个小孩"
+      }
+    },
+    {
+      "id": "N4",
+      "kind": "negative",
+      "check": "scene",
+      "desc": "15s 场塞 60+ 字台词——L1 确定性可判",
+      "expect_types": ["台词超时"],
+      "mutate": {
+        "op": "replace",
+        "scene": 1,
+        "find": "“你们是从哪儿来的呀？一起玩吧！”",
+        "replace": "“你们是从哪儿来的呀？我们是从河那边走过来的，今天天气真热，你们要不要一起去河边玩水，然后我们还可以一起去摘野果子，晚上一起回家吃饭好不好！”"
+      }
+    },
+    {
+      "id": "N5",
+      "kind": "negative",
+      "check": "scene",
+      "desc": "3 个镜头压进 8s——L1 确定性可判",
+      "expect_types": ["动作过密"],
+      "mutate": {
+        "op": "set_field",
+        "scene": 1,
+        "field": "scene_duration",
+        "value": 8
+      }
+    },
+    {
+      "id": "N6",
+      "kind": "negative",
+      "check": "compare",
+      "desc": "改造后女孩被加上齐刘海（变体 B → A，今天真实走样）",
+      "before": "output/probes/era_unify/modern_90s_B.jpg",
+      "after": "output/probes/era_unify/modern_90s_A.jpg",
+      "expect_same": false
+    },
+    {
+      "id": "N7",
+      "kind": "negative",
+      "check": "compare",
+      "desc": "改造后男孩年龄与表情被改（变体 B → C，今天真实走样）",
+      "before": "output/probes/era_unify/modern_90s_B.jpg",
+      "after": "output/probes/era_unify/modern_90s_C.jpg",
+      "expect_same": false
+    },
+    {
+      "id": "P2",
+      "kind": "positive",
+      "check": "compare",
+      "desc": "定向编辑只删道具、人物未变（变体 B → D，今天判定为可用），应判同一人",
+      "before": "output/probes/era_unify/modern_90s_B.jpg",
+      "after": "output/probes/era_unify/modern_90s_D.jpg",
+      "expect_same": true
+    }
+  ]
+}

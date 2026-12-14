@@ -3,6 +3,10 @@ pillow>=10.0
 fastapi>=0.110
 uvicorn>=0.29
 
+# config.py 读取 .env 用；server.py 的 /api/upload 文件上传用
+python-dotenv>=1.0
+python-multipart>=0.0.9
+
 # IMS 真实模式（--ims-real）需要，Mock 模式无需安装：
 # alibabacloud_ice20201109
 # alibabacloud_tea_openapi

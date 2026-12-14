@@ -2,7 +2,7 @@
 
 探测项（均以最小成本试探）：
 1. qwen4-max：OpenAI 兼容 chat 一次（max_tokens=20）
-2. 图像模型候选（qwen-image-3.0-pro → 2.1-pro → 2.1-turbo → wan2.7-image-pro）：
+2. 图像模型候选（qwen-image-3.0-pro → qwen-image-3.0）：
    提交最小文生图任务，task_id 返回即视为可用
 3. 视频模型候选（wan3.0-video → prime → wan2.7-i2v/t2v）：提交最小文生视频任务
 4. wan2.7-videoedit：仅校验模型名是否可提交（探测用 t2v 相同路径 + videoedit 模型，
