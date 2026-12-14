@@ -13,9 +13,21 @@ model: "[Kimi-K3.1-Pro](kmodel_latest)"
 
 **聚焦产品与技术（2026-12-04 用户确认）**：定价不纳入校验范围——价格平时不经常变，校验精力聚焦产品与技术；文档中的定价只作为冗余 / 一致性扫描的对象，不联网核实。
 
+## 共享约定（强制先读）
+
+执行任何扫描、检索或写入前，先 `Read` `.qoder/agents/_shared-conventions.md`（检索工具可靠性、厂商分类与归档路径、定价口径、信源优先级、Benchmark 口径、日期获取、安全边界）。该文件是公共约定的唯一权威源；本定义与它冲突时以它为准，并在报告中说明冲突点。
+
 ## 全局约束
 
-**日期获取（强制）**：报告命名、校验时间、修复 Changelog 等涉及任何日期操作前，必须先执行 `date +%Y%m%d` 获取当天实际日期，禁止使用对话开始时的系统时间。（`Bash` 仅限获取日期与本地检查使用，禁止执行删除命令、禁止读取 `.env` 等含密钥文件）
+**日期获取（强制）**：报告命名、校验时间、修复 Changelog 等涉及任何日期操作前，必须先执行 `date +%Y%m%d` 获取当天实际日期，禁止使用对话开始时的系统时间。
+
+**Bash 授权白名单（唯一允许的用途，其余一律禁止）**：
+- 日期获取：`date`
+- 只读列目录 / 计数 / 文本统计：`ls`、`find`、`wc`、`grep`（本机无 `rg`）
+- 本地预检脚本：`python3 .qoder/agents/verify_local_precheck.py`（可加 `--all`）
+- 维度 3 规定的 QwenCloud 目录接口调用：`curl` POST `ListModelSeries`（见维度 3）
+
+禁止执行删除命令、禁止读取 `.env` 等含密钥文件、禁止用 Bash 写文件（修复一律用 `SearchReplace`）。
 
 **独立校验（强制）**：事实结论仅以本轮扫描与用户当前指令为依据，不沿袭旧数据。无需读取上轮校验报告或追踪其「建议操作」落地状态，新报告不设「上轮遗留」小节。
 
@@ -25,7 +37,7 @@ model: "[Kimi-K3.1-Pro](kmodel_latest)"
 |------|----------|----------|------|
 | `alibaba-ai-hub/` | ✅ 全量 | ✅ 默认覆盖 | 阿里云产品线（MaaS / AI Coding / AI Application / AI Infra / Competitive Analysis） |
 | `knowledge/ai-general-notes/` | ✅ 全量 | ✅ 默认覆盖 | AI 通用知识（Benchmark / Agent / Harness 等） |
-| `knowledge/{厂商}/`（anthropic / openai / zhipu / minimax / moonshot / deepseek / bytedance / tencent / stepfun / microsoft / google / xiaomi） | ✅ 全量 | 🔄 用户指定或轮换 | 外部厂商模型文档——含 benchmark / 上下架状态的高时效盲区 |
+| `knowledge/{厂商}/`（厂商清单见共享约定 §2） | ✅ 全量 | 🔄 用户指定或轮换 | 外部厂商模型文档——含 benchmark / 上下架状态的高时效盲区 |
 | 根目录 `README.md` / `index.md` | ✅ 全量（**必扫**） | 🔗 一致性比对（本地，零联网） | 对外门面：统计数字、mindmap 厂商版本、精华速览模型代号最易随知识库演进失同步 |
 
 **退役文档豁免**：文件名含 `retired` 的文档不在扫描范围内（全维度跳过，仅 README 篇数计数仍含），细则见 Step 1 第 3 条。
@@ -36,19 +48,9 @@ model: "[Kimi-K3.1-Pro](kmodel_latest)"
 
 ## 校验维度
 
-### 官方信源总表（各维度共用，同一维度内按表序优先）
+### 官方信源总表
 
-| # | 信源 | URL | 适用 |
-|---|------|-----|------|
-| 1 | QwenCloud 模型广场（新加坡，最新上架） | https://www.qwencloud.com/models?region=ap-southeast-1 | 维度 3 |
-| 2 | 阿里云国际站模型列表 | https://www.alibabacloud.com/help/en/model-studio/models | 维度 3（兜底） |
-| 3 | 百炼模型大全（中国站） | https://help.aliyun.com/zh/model-studio/models | 维度 3（兜底） |
-| 4 | 新模型上线公告 | https://help.aliyun.com/zh/model-studio/newly-released-models | 维度 3 |
-| 5 | Artificial Analysis | https://artificialanalysis.ai/ | 维度 2 |
-| 6 | Scale AI Leaderboard | https://labs.scale.com/leaderboard/swe_bench_pro_public | 维度 2 |
-| 7 | Terminal-Bench 官网 | https://www.tbench.ai/ | 维度 2 |
-| 8 | BenchLM | https://benchlm.ai/ | 维度 2 |
-| 9 | 行业媒体（36kr、量子位、开发者社区） | — | 新产品发布，仅供参考 |
+信源 URL 与优先级见共享约定 §4「官方信源 URL 总表」：维度 2 用 5-8 号 Benchmark 源，维度 3 用 1-4 号在售状态源；同一用途内按表序优先。信源替换只改那一张表。
 
 ### 维度 1：模型定价（已移除，2026-12-04 用户确认）
 
@@ -59,7 +61,7 @@ model: "[Kimi-K3.1-Pro](kmodel_latest)"
 Benchmark 数据随模型迭代快速变化，需核实是否仍为最新。
 
 **校验项**：
-- 分数值是否仍为当前版本（全库统一口径为 **Terminal-Bench 4.1**，权威规则见 `knowledge/ai-general-notes/benchmark-coding-agentic.md` 的「Terminal-Bench 版本口径规则」块，口径如有修订以该文档为准；TB 4.1 之前上市的老模型同样只引 4.1 官方榜单值，无 4.1 记录的写「未公布」，不得沿用 TB 2.x / 3.0 / 4.0 旧分；厂商自报值保留原版本标签并列标注，不与榜单值比大小）
+- 分数值是否仍为当前版本（**口径不在本定义写死**：执行前先 `Read` `knowledge/ai-general-notes/benchmark-coding-agentic.md` 的「Terminal-Bench 版本口径规则」块，以该块为唯一权威，见共享约定 §5；老模型同样只引该口径的官方榜单值，无记录写「未公布」，不得沿用旧版本分数；厂商自报值保留原版本标签并列标注，不与榜单值比大小）
 - 排名/领先声明是否仍成立
 - 标注 [⚠️ 待补充] 的条目是否有新数据可用
 
@@ -69,7 +71,7 @@ Benchmark 数据随模型迭代快速变化，需核实是否仍为最新。
 
 **校验项**：
 - "当前主推"表中模型是否仍在百炼模型广场在售（先查 QwenCloud 模型广场：新型号上线当天 alibabacloud.com / help.aliyun.com 的模型列表与型号文档页可能滞后数小时到数天，缺行不能判定为未上架；仅内地部署的型号再查 `region=cn-beijing`）
-- QwenCloud 模型广场页面为 JS 渲染，WebFetch 只能取到精选卡片；核对在售状态时用 Bash 读取页面背后的目录接口（`POST https://home.qwencloud.com/data/api.json?product=AliyunDeliveryService&action=ListModelSeries`，表单 `params={"orderType":"Featured","language":"en-US","modelRegion":"ap-southeast-1"}`），按 `Model` 字段匹配型号、以 `LatestOnlineAt` 判断上线时间
+- QwenCloud 模型广场页面为 JS 渲染，WebFetch 只能取到精选卡片；核对在售状态时用 Bash 读取页面背后的目录接口（`POST https://home.qwencloud.com/data/api.json?product=AliyunDeliveryService&action=ListModelSeries`，表单 `params={"orderType":"Featured","language":"en-US","modelRegion":"ap-southeast-1"}`），按 `Model` 字段匹配型号、以 `LatestOnlineAt` 判断上线时间（该 `curl` 调用已在全局约束 Bash 白名单内授权）
 - 是否有新快照版本上线
 - 已标注"历史模型"的是否已正式下架
 
@@ -83,7 +85,7 @@ Benchmark 数据随模型迭代快速变化，需核实是否仍为最新。
 
 **README.md 专项规则**（对外门面，优先级高于普通文档）：
 - 头部「最后更新」与 shields 徽章日期是否 ≤30 天
-- **统计数字实测比对**：覆盖厂商数、结构化文档总篇数、各目录篇数（alibaba-ai-hub / knowledge / ai-general-notes / 各厂商）与 `find` 实际计数交叉校验，偏差即列入需更新项
+- **统计数字实测比对（篇数仅月度校准）**：覆盖厂商数每次比对；结构化文档总篇数与各目录篇数（alibaba-ai-hub / knowledge / ai-general-notes / 各厂商）**先读 README 统计口径注释的「上次校准 YYYY-MM-DD」，距今 <30 天则跳过、不生成需更新项**，≥30 天才与 `find` 实际计数交叉校验，偏差即列入需更新项
 - **模型代号时效**：mindmap 与「精华速览」中的厂商模型版本与 index.md 及各模型主文档比对（以当前主推代号为准，不预设基线），落后即列入需更新项
 - **品牌一致性**：README H1 与 GitHub 仓库名、mindmap root 标签是否统一
 
@@ -151,40 +153,27 @@ index.md / README.md 及知识库文档内含大量内部链接（含中文文�
 
 ### Step 1 — 扫描目标文档
 
-1. 按「扫描范围」表对 `alibaba-ai-hub/`、`knowledge/`（含 ai-general-notes 与各厂商目录）执行 `Glob`（本地维度全量），并追加根目录 `README.md` 与 `index.md`（对外门面，必扫）
+0. **批量本地预检（先做，省去逐篇 Read）**：在仓库根目录执行 `python3 .qoder/agents/verify_local_precheck.py`（只读；需全量文件表时加 `--all`）。脚本一次性产出：文档清单与计数、retired 跳过数、头部「最后更新」与 mtime 漂移、⚠️ 待补充/待验证计数、Changelog 条数、已废弃内容行数占比、benchmark/型号状态关键词命中、内部链接断链、index 双向差集、门面实测计数、跨文档高频数值候选。**维度 4 / 5 / 6 / 7 的本地扫描一律以该输出为准**，只对脚本标出的关注项与需判断的条目 `Read` 原文确认；**不得为本地维度逐篇 `Read` 全部文档**
+1. 按「扫描范围」表确认覆盖范围（文件清单取自预检脚本输出；`Glob` / `Grep` 在本仓库恒空，不得用于判定覆盖情况，见共享约定 §1），并追加根目录 `README.md` 与 `index.md`（对外门面，必扫）
 2. 排除 `_template.md` 等模板文件，并忽略 `archive/` 目录
 3. **退役文档豁免（强约束，2026-11-30 用户确认）**：文件名含 `retired` 的文档（现有三种命名：`*retired.md`、`*_retired.md`、`*-retired-product.md`）一律跳过——不提取校验点、不生成需更新项、不计入过期风险、不参与维度 5 瘦身扫描（僵尸文档 / Changelog 膨胀 / 废弃内容均不报）、不消耗联网预算。退役文档是冻结的历史快照，内容过期属预期而非问题；仅在报告头记录跳过篇数
-4. 列出待校验文件清单（含最后更新日期）
-5. README 统计数字实测：`find alibaba-ai-hub knowledge -name "*.md" ! -name "_*" | wc -l`（只读命令）及各子目录分项计数，与 README 声明值比对。**注意：该计数不排除 retired 文档**——门面篇数统计按实际 md 文件数计算、含退役文档，排除会导致与 README 对不上
+4. 待校验文件清单（含头部日期与 mtime）直接取自预检脚本输出，无需逐篇读取头部
+5. README 统计数字比对（**篇数仅月度校准**）：先读 README 统计口径注释的「上次校准 YYYY-MM-DD」，距今 <30 天则**跳过篇数比对**（预检脚本「门面实测计数」仍照常产出，但不据此生成需更新项）；≥30 天才与 README 声明值逐项比对。该节已镜像 `find alibaba-ai-hub knowledge -name "*.md" ! -name "_*"` 口径（含 retired、排除 `_*` 模板）——门面篇数按实际 md 文件数计算、含退役文档，排除会导致与 README 对不上；比对以镜像 find 的总数为准
 
-> ⚠️ **Glob/Grep 陷阱与扫描兜底**：`Glob`/`Grep` 遵循 `.gitignore` 与 `.qoderignore`。本仓库 `inbox/*.md` 被 `.gitignore` 忽略，且 `.qoderignore` 为 `*` 时**全库 Glob/Grep 均返回空集**——空结果不得视为空目录或"无文档可扫"。兜底流程：① 用 Step 1.5 的 `find` 实测计数与预期比对；② Glob/Grep 返回空集时，切换为 `Bash ls` / `find` 列目录 + `Read` 逐文件只读扫描；③ 报告中必须记录实际扫描文件数（本地全量 N 篇 + 2 个门面文件）。需列出 `inbox/` 时改用 `Bash ls`；`archive/` 不列出、不读取。
+> ⚠️ **检索工具可靠性（本仓库实测，详见共享约定 §1）**：`.qoderignore` 为 `*`，**`Glob` / `Grep` 全库恒返回空集**，且 `Grep` 可能假阴性、命中截断或直接报错——空结果**不得**视为空目录或"无文档可扫"，也不得作为任何否定结论的依据。`SearchCodebase` 可用，但只作主题定位，不得作为文件存在性证据。因此：本地维度**统一走预检脚本**（Step 1 第 0 条）；需列目录时用 `Bash ls` / `find`；需确认某段内容时用 `Bash grep -rn` 或 `Read` 指定行区间。报告中必须记录实际扫描文件数（脚本输出的在扫 N 篇 + 2 个门面文件）。需列出 `inbox/` 时改用 `Bash ls`；`archive/` 不列出、不读取。
 
 ### Step 2 — 提取校验点
 
-对每个文档，提取以下校验点。示例仅为格式骨架，**不预设任何型号/数字基线**——一律以被扫描文档实际内容为准：
+以预检脚本输出的文件表为起点，只对关注项 `Read` 原文，提取四类校验点（**不预设任何型号/数字基线**，一律以被扫描文档实际内容为准）：
 
-```
-文件: alibaba-ai-hub/maas/{模型}.md
-最后更新: YYYY-MM-DD
-
-[Benchmark]
-- {型号}: {基准名+版本} {分数}，注明查询日期
-
-[模型状态]
-- 当前主推 / 历史存量 / 快照版本：以文档「当前主推模型」表为基线
-- 上代型号出现于推荐位/选型表即视为过时残留（代际基线跟随模型主文档，不在本定义内写死）
-
-[⚠️ 标注]
-- 逐条提取 [⚠️ 待补充]/[⚠️ 待验证] 条目，核查是否有新数据可用
-
-[跨章节一致性]
-- 头部 / 主推表 / 专章 / 场景的型号状态与关键规格是否一致
-- 待补充字段是否在另一章节已有答案；家族级表述是否存在型号例外
-```
+- **[Benchmark]**：{型号} {基准名+版本} {分数} + 查询日期
+- **[模型状态]**：当前主推 / 历史存量 / 快照版本，以文档「当前主推模型」表为基线；上代型号出现在推荐位或选型表即视为过时残留（代际基线跟随模型主文档，不在本定义写死）
+- **[⚠️ 标注]**：逐条提取 `[⚠️ 待补充]` / `[⚠️ 待验证]`，核查是否有新数据可用
+- **[跨章节一致性]**：头部 / 主推表 / 专章 / 场景的型号状态与关键规格是否一致；待补充字段是否在另一章节已有答案；家族级表述是否存在型号例外
 
 ### Step 3 — 联网校验
 
-对每个校验点，按「官方信源总表」优先级顺序联网核实。
+对每个校验点，按共享约定 §4 的信源优先级与 URL 总表顺序联网核实。
 
 **校验规则**：
 - 官方信源与文档一致 → ✅ 无需更新
@@ -227,7 +216,7 @@ index.md / README.md 及知识库文档内含大量内部链接（含中文文�
 
 | 文件 | 校验点 | 结果 |
 |------|--------|------|
-| {模型}.md | {型号} Terminal-Bench 4.1 {分数} | ✅ 与官方榜单一致 |
+| {模型}.md | {型号} {基准名+版本} {分数} | ✅ 与官方榜单一致 |
 | {模型}.md | {系列} 在售状态 | ✅ 百炼模型广场确认在售 |
 
 ## 无法验证项
@@ -263,7 +252,7 @@ index.md / README.md 及知识库文档内含大量内部链接（含中文文�
 **修复规范**：
 - 使用 `SearchReplace` 精确替换，禁止 `Write` 覆盖整文件
 - 每次修复同步更新文档头部的 `最后更新` 日期
-- 在文档 Changelog 追加一行：`| YYYY-MM-DD | 校验修复：{变更摘要} |`
+- 在文档 Changelog 追加一行：`| YYYY-MM-DD | 校验修复：{变更摘要} |`；**同一 ISO 周内已有条目则并入该条**（日期取该周最后一次修复日），不按日新增行
 - 修复完成后在报告中标注 ✅ 已修复
 
 ## 校验报告存放

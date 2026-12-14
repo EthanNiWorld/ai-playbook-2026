@@ -129,8 +129,4 @@ vLLM 的 `MooncakeConnector` 已通过真实请求、RDMA 和完整 c16 验证�
 | 日期 | 变更内容 |
 |---|---|
 | 2026-12-06～07 | 完成单机稳态与真实 traces 基线、SGLang/vLLM PD、RDMA、FP4/FP8 兼容性及性能对照；原始数据保留在对应路线目录 |
-| 2026-12-07 | 目录重组为 single-node / pd / agentx；统一 AgentX 与无负载污染的伴随观测采集，按 profiling 窗口汇总阶段证据；历史过程入口已清理，单机与 PD 云助手工具分别迁入对应 scripts |
-| 2026-12-07 | 新增 provisioning：GPU 测试节点开通脚本与说明（200GB 系统盘、辅助 ERI、按流量带宽、模型测速/分片下载/合并、含 PROF 字段的 DCGM exporter） |
-| 2026-12-07 | 新增 AgentX 实测基础上的优化思路：准入并发、KV 池、Prefill 预算、MTP 步数、KV 卸载、同卡数对照与 P:D 比例判据，待实测项单独列出 |
-| 2026-12-10 | 新增 single-node-with-kvcachestore-g3：在单机基线上对照「显存 / 加主机内存 / 加 KVCacheStore G3」三组的 TTFT、命中率与吞吐，G3 在普通 GPU 节点上手动部署并通过验收，正确性闸门通过，完成真实 traces 的三组对照；每组只跑一次，镜像含 SDK 兼容补丁，预配置性能的单价未核对 |
-| 2026-12-11 | KVCacheStore 对照补测：长上下文正确性、存储命中路径的 TTFT，并重复运行 16 GiB 配置；重复运行中发现接 KVCacheStore 的那组会在预热阶段请求停滞，原因未定位 |
+| 2026-12-11 | KVCacheStore 对照补测：长上下文正确性、存储命中路径的 TTFT，并重复运行 16 GiB 配置，重复运行中发现接 KVCacheStore 的那组会在预热阶段请求停滞、原因未定位；同周新增 single-node-with-kvcachestore-g3（对照「显存 / 加主机内存 / 加 KVCacheStore G3」三组的 TTFT、命中率与吞吐，G3 在普通 GPU 节点手动部署并通过验收，正确性闸门通过，完成真实 traces 三组对照，每组只跑一次，镜像含 SDK 兼容补丁，预配置性能单价未核对）；同周目录重组为 single-node / pd / agentx，统一 AgentX 与无负载污染的伴随观测采集并按 profiling 窗口汇总阶段证据，历史过程入口已清理，单机与 PD 云助手工具分别迁入对应 scripts；新增 provisioning（GPU 测试节点开通脚本与说明：200GB 系统盘、辅助 ERI、按流量带宽、模型测速/分片下载/合并、含 PROF 字段的 DCGM exporter）；新增 AgentX 实测基础上的优化思路（准入并发、KV 池、Prefill 预算、MTP 步数、KV 卸载、同卡数对照与 P:D 比例判据，待实测项单独列出） |

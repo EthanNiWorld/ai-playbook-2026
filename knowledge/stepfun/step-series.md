@@ -146,8 +146,7 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：Step 5 对比表 TB 行恢复为厂商自报 TB 4.1 原标签（不再归入 4.0）；Step 3.7 Flash 未公布口径同步 |
-| 2026-12-03 | 旗舰切换：Step 5 Preview → Step 5（2026-12-01 正式发布，模型 ID step-5，延续 Preview 架构，1M/64K，推理强度扩为五档，新增 Responses API）；定价与 Preview 持平（¥7/¥20/¥0.70）；百炼北京节点收录；新增 Step 5 vs Preview benchmark 表与开放式研究能力限制；Preview 小节按 preview 规范降为历史注释（开源协议补为 StepFun Model License 1.0）；Step 5 自报 TB 按全库口径归 TB 4.0；正式版参数量与权重开放状态待验证 |
+| 2026-12-03 | 旗舰切换：Step 5 Preview → Step 5（2026-12-01 正式发布，模型 ID step-5，延续 Preview 架构，推理强度扩为五档，新增 Responses API），定价与 Preview 持平，百炼北京节点收录；新增 Step 5 vs Preview benchmark 表与开放式研究能力限制，Preview 小节按 preview 规范降为历史注释（开源协议补为 StepFun Model License 1.0）；口径修订（全库 TB 4.1 规则）：Step 5 对比表 TB 行恢复为厂商自报 TB 4.1 原标签（不再归入 4.0），Step 3.7 Flash 未公布口径同步；正式版参数量与权重开放状态待验证 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：3.7 Flash 与 GPT 5.5 的 TB 2.1 对比行改为 4.0 口径（均无记录，标未公布），核心限制表同步 |
 | 2026-11-03 | 校验修复+补研（knowledge-verification-2026-11-03）：新增 Step 5 Preview 小节并切为当前旗舰（2026-09-20，600B/27B、1M；定价 ¥7/¥20 见正文；HF 开放权重、百炼收录）；3.7 Flash 降为效率型；Step 4 路线图标记已兑现；标题与文件名泛化为 Step 系列；规格定价以 StepFun 官方文档站一手核实 |
 | 2026-07-27 | 创建：基于 inbox/ai-knowledge-by-qoder-ai-native-agent-20260727.md 提炼，收录 Step 3.7 Flash 详情与版本代际 |

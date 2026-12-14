@@ -203,5 +203,4 @@ DeepSeek V4 官方发布页明确点名 OpenClaw 集成：
 | 2026-05-27 | 合并 ai-native-expert 沉淀：新增「底座模型选型建议」章节，含 DeepSeek V4 vs V3.2 在龙虾场景下的关键差异与各产品选型推荐 |
 | 2026-06-09 | 修正：常搭配底座模型从 qwen3.6-plus 更新为 qwen3.7-plus |
 | 2026-11-05 | 底座模型信息统一换代：Qwen3.7 系列 → Qwen3.8 代（Max/27B/Flash，**Qwen3.7-Plus 同日退出主推**，仅存量在售）；DeepSeek-V4 → V4.1-Flash-1017 / V4-Pro GA；新增「当前可选底座」表（新加坡 USD 定价）、V4.1-Flash vs V4-Pro 对比表（替换原 V3.2 vs V4-Pro）、各产品选型表按 Manager/Worker 分层重写；「百炼上架状态」待验证项关闭（V4.1-Flash / V4-Pro 均已在售）；SUMMARY 常搭配与素材截止说明同步 |
-| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：底座表 TB 值改官方 4.1 榜，DeepSeek 自报值保留并标注 |
-| 2026-12-04 | 校验修复：旗舰底座由 Qwen3.8-Max 切为 Qwen4-Max（2026-11-16 GA），底座表、选型建议、SUMMARY 与参考链接同步；3.8-Max 转存量 |
+| 2026-12-04 | 校验修复：旗舰底座由 Qwen3.8-Max 切为 Qwen4-Max（2026-11-16 GA），底座表、选型建议、SUMMARY 与参考链接同步，3.8-Max 转存量；同周口径修订（全库 TB 4.1 规则）：底座表 TB 值改官方 4.1 榜，DeepSeek 自报值保留并标注 |

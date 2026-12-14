@@ -331,14 +331,11 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 | 日期 | 变更内容 |
 |------|----------|
 | 2026-12-08 | 校验修复：AA 统一座次整段重刷为 2026-12-08 live 快照（28 个模型，含 Neon 62 / Astra 62 / Sonnet 55 / K3.1 Pro 47 / GLM-5.4 42 / Qwen4 35B A3B 25）；删除 2026-11-19 valyu 转述段（已被 live 值取代）；新增版本警告与「各模型文档只留本模型分」的瘦身约定 |
-| 2026-12-03 | 合并：Gemini 4 世代复核素材（inbox 20261203）- 新增核心洞察 4（延迟指标区分首声 / 首义，Gemini 4 Live 实例）；TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式；AA 统一座次补 Gemini 4 世代快照（经 valyu 转述）；HLE 表补 Gemini 4 Neon |
-| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像；其中 10 条经官方 4.1 发布说明交叉核对）；操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值；移除 Gemini 4 Neon 例外条款 |
+| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像，其中 10 条经官方 4.1 发布说明交叉核对），操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值，移除 Gemini 4 Neon 例外条款；同周合并 Gemini 4 世代复核素材（新增核心洞察 4 延迟指标区分首声/首义与 Gemini 4 Live 实例，TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式，AA 统一座次补 Gemini 4 世代快照经 valyu 转述，HLE 表补 Gemini 4 Neon） |
 | 2026-11-24 | 校验修复：Qwen3.8 Max 的 AA Intelligence Index 由旧 v5.0 的 45 统一为 v5.0.1 的 34，与 qwen.md 主文档对齐 |
 | 2026-11-20 | 口径修订：TB 4.0 之前上市的老模型一律改引 TB 4.0（官方 tbench 榜单已收录旧代际实测），新增「旧代际模型 TB 4.0 座次表」；仍无 4.0 数据的模型写「未公布」，禁用旧版分数顶替；存档表移除 TB 旧版列。数据源为官方榜单 + Vals AI 镜像（AA 页本机超时未直取） |
 | 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：TB 4.1 已发布注记（版本号核实、榜单数值 JS 空表待复核，统一对比仍用 4.0）；AA 统一座次补 Fable 5.2 登顶（v5.0.1，其余总分待全量复核）；Changelog 折叠最早 1 条 |
-| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：**确立 TB 4.0 统一对比口径规则**（适用范围 2026-09 起前沿模型；TB 4.0 之前的模型不追溯更新）；TB 表补 tbench.ai 榜单值并明确 harness 并列原则；新增 AA Intelligence Index v5 live 座次行（6 模型，全库统一引用口径）；Changelog 最早 2 条折叠 |
-| 2026-11-03 | 重刷（knowledge-verification-2026-11-03 B 组）：三维度表按 TB 4.0 / 新官方口径统一重刷为当前世代模型（数值见正文）；SWE-bench Pro 列移除（Scale 403）；GDPval 表新增 K3.1 Pro 1846（v2.1）；上代表整体移入 <details> 存档不混排 |
-| 2026-11-03 | 校验修复（knowledge-verification-2026-11-03）：TB 当前版本改为 4.0（官网首页口径），补 AA Intelligence Index v5.0 切换（2026-10-27，纳入 TB 4.0 / FrontierCode 2.0 / HLE-Diamond 等 9 项；GDPval-AA 当前 v2.1）；三维度分数表保留 TB 2.1 / 旧版 AA 口径并加「待统一重刷、勿混排」提醒，未擅自重刷分数 |
+| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：**确立 TB 4.0 统一对比口径规则**（适用范围 2026-09 起前沿模型，TB 4.0 之前的模型不追溯更新），TB 表补 tbench.ai 榜单值并明确 harness 并列原则，新增 AA Intelligence Index v5 live 座次行（6 模型，全库统一引用口径），Changelog 最早 2 条折叠；同周重刷（knowledge-verification-2026-11-03 B 组，三维度表按 TB 4.0 / 新官方口径统一重刷为当前世代模型，SWE-bench Pro 列移除因 Scale 403，GDPval 表新增 K3.1 Pro 1846 v2.1，上代表整体移入 details 存档不混排）；同周校验修复（TB 当前版本改为 4.0 官网首页口径，补 AA Intelligence Index v5.0 切换 2026-10-27 纳入 TB 4.0 / FrontierCode 2.0 / HLE-Diamond 等 9 项、GDPval-AA 当前 v2.1，三维度分数表保留 TB 2.1 / 旧版 AA 口径并加「待统一重刷、勿混排」提醒，未擅自重刷分数） |
 | 2026-09-17 | 校验修复（knowledge-verification-2026-09-17）：DeepSeek-V4-Pro Terminal-Bench 2.1 待确认项回填 87.9%（厂商自报 GA 0813 口径，非 AA 统一 harness，与表内 AA harness 分数不完全可比） |
 | 2026-07-20 | 校验修复：Qwen3.7-Max TB 69.7[v2.0] → 74.5（AA harness v2.1）；GLM-5.1 TB 63.5[v2.0] → 58.7（Claude Code harness v2.1）；DeepSeek-V4-Pro 移除 v2.0 数值待确认 v2.1 |
 | 2026-06-14 | 初始创建：SWE-bench 三代演进 + Terminal-Bench 2.1 + OSWorld-Verified 三层能力光谱；含用户口述 OSWorld-Verified 发布时间与 GUI 登录场景判断 [ 来源: 用户口述] |

@@ -188,7 +188,4 @@ python3 gpu_remote.py 0 'rdma link show; curl -s http://$(hostname -I | cut -d" 
 
 | 日期 | 变更内容 |
 |---|---|
-| 2026-12-07 | 新建 GPU 测试节点开通工具：200GB 系统盘、辅助 ERI 开通 eRDMA、按流量带宽、多节点模型下载（测速/分片/合并）与含 PROF 字段的 DCGM exporter；`download_model.py` 附本地回环自测 |
-| 2026-12-07 | 在 cn-beijing-i 实开 1 台单卡节点并逐项验收；按实测修正带宽上限（99 Mbit/s）、网卡 API、ERI 复用、安全组规则、DCGM counters 格式与 peermem 判断，新增 `resume` 续跑 |
-| 2026-12-07 | 新增 `add` 追加节点、`GPU_DOCKER_MIRRORS`、`GPU_FORCE_INIT`、`copy_image.sh`（VPC 内复制镜像）与 `finish_model.sh`（下载后互相合并）；`fetch`/`merge` 仅对 ≥1MiB 文件强制 sha256。us-east 两节点的合并、镜像复制与 Mooncake 未验证；北京 1 台与 us-east 4 台单卡实验节点已按用户要求释放 |
-| 2026-12-10 | 新增从自定义镜像开通（`GPU_IMAGE_ID`）与从快照恢复数据盘（`GPU_DATA_SNAPSHOT_ID`、`mount_snapshot_disk.sh`、`DATA_DISK_KEEP`）；在 us-east-1a 实开 1 台并验收 |
+| 2026-12-10 | 新增从自定义镜像开通（`GPU_IMAGE_ID`）与从快照恢复数据盘（`GPU_DATA_SNAPSHOT_ID`、`mount_snapshot_disk.sh`、`DATA_DISK_KEEP`），在 us-east-1a 实开 1 台并验收；同周新建 GPU 测试节点开通工具（200GB 系统盘、辅助 ERI 开通 eRDMA、按流量带宽、多节点模型下载测速/分片/合并、含 PROF 字段的 DCGM exporter，`download_model.py` 附本地回环自测），在 cn-beijing-i 实开 1 台单卡节点并逐项验收（按实测修正带宽上限 99 Mbit/s、网卡 API、ERI 复用、安全组规则、DCGM counters 格式与 peermem 判断，新增 `resume` 续跑），并新增 `add` 追加节点、`GPU_DOCKER_MIRRORS`、`GPU_FORCE_INIT`、`copy_image.sh`（VPC 内复制镜像）与 `finish_model.sh`（下载后互相合并），`fetch`/`merge` 仅对 ≥1MiB 文件强制 sha256（us-east 两节点的合并、镜像复制与 Mooncake 未验证；北京 1 台与 us-east 4 台单卡实验节点已按用户要求释放） |

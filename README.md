@@ -2,17 +2,17 @@
 
 > **AI 解决方案售前知识库** — 模型选型 · 竞品对比 · 行业方案 · 技术通识，一站式参考
 >
-> 最后更新：2026-12-11
+> 最后更新：2026-12-13
 
 <p align="center">
   <img src="https://img.shields.io/badge/覆盖厂商-16-blue?style=for-the-badge" alt="覆盖厂商 16 家：阿里云 + 15 家外部厂商">
-  <img src="https://img.shields.io/badge/结构化文档-131-orange?style=for-the-badge" alt="结构化文档 131 篇">
+  <img src="https://img.shields.io/badge/结构化文档-132-orange?style=for-the-badge" alt="结构化文档 132 篇">
   <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
   <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--11-lightgrey?style=for-the-badge" alt="最后更新 2026-12-11">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--13-lightgrey?style=for-the-badge" alt="最后更新 2026-12-13">
 </p>
 
-<!-- 统计口径：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）；HTML/PNG 交付件不计入。最近一次 find 实测为 2026-12-11（53 + 78 = 131 篇；含 alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend 与 knowledge/ai-general-notes 下另一会话新增的 single-node-with-kvcachestore-g3 的 README 与其 scripts/README.md 共 2 篇）。修改门面数字前请用 find 重测，勿凭报告/印象自增 -->
+<!-- 统计口径：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）；HTML/PNG 交付件不计入。篇数为近似值，按月统一校准（约每月一次 find 实测），单次入库不随文档新增更新本数字；上次校准 2026-12-13（53 + 79 = 132）。校准前请用 find 重测，勿凭报告/印象自增 -->
 
 <p align="center">
   <a href="index.md"><img src="https://img.shields.io/badge/📋-全局索引-blue?style=for-the-badge" alt="全局索引"></a>
@@ -256,7 +256,7 @@ flowchart LR
 │   └── ai-industry-solutions/ ← 🟩 行业方案（企业AI平台 / 短剧出海 / IPC / 商业地产）
 ├── inbox/              ← 📥 原始素材暂存（处理后自动归档）
 ├── archive/            ← 🗄️ 已处理素材备份
-├── knowledge/          ← 🎯 结构化知识库（通识 + 他厂商，78 篇）
+├── knowledge/          ← 🎯 结构化知识库（通识 + 他厂商，79 篇）
 │   ├── ai-general-notes/   ← 🟦 AI 通识（43 篇：Agent / Harness / Prompt / 记忆 / ReAct / 增长飞轮 / Benchmark / RL 算法选型 / 开源定价套利 / 算子经济学 / Agent Native 存储 / 推理服务栈（vLLM/SGLang/Mooncake/EPD/Prefill-Decode 瓶颈/Qwen3.8-27B 部署实测/Qwen4-35B-A3B 生产部署调研）/ 存储超级周期…）
 │   ├── google/             ← 🔵 Google（4 篇：MaaS / Platform / TPU）
 │   ├── anthropic/          ← 🔵 Anthropic（5 篇：MaaS / Coding / App）
@@ -265,7 +265,7 @@ flowchart LR
 │   ├── meta/               ← 🔵 Meta（1 篇：Muse 系列）
 │   ├── deepseek/           ← 🟣 DeepSeek（4 篇：公司分析 / V系列 / R系列 / 推理基础设施 + 知识地图 HTML）
 │   │   └── gpu-infra/       ← DeepInfer 推理框架与昇腾 950 适配
-│   ├── minimax/            ← 🟣 MiniMax（5 篇：公司分析 / M系列 / H系列 / MSA论文 / Agent Team）
+│   ├── minimax/            ← 🟣 MiniMax（6 篇：公司分析 / M系列 / H系列 / MSA论文 / MFlashKV / Agent Team）
 │   ├── moonshot/           ← 🟣 月之暗面（2 篇：公司分析 / Kimi K系列）
 │   ├── bytedance/          ← 🟣 字节跳动（2 篇：Doubao-Seed-2.1 / Seedance 系列）
 │   ├── zhipu/              ← 🟣 智谱 AI（2 篇：公司分析 / GLM系列）

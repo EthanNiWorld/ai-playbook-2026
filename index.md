@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-10
+> 最后更新：2026-12-13
 
 ## 目录
 
@@ -76,6 +76,7 @@
 | 存储超级周期 / HBM / 内存涨价 / 上下文经济学 / KV cache 显存需求 / 三星利润超英伟达 | [AI 存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) |
 | 安全护栏 / 分类器拦截 / 降级兜底 / 护栏粒度 / CVP | [安全护栏粒度](knowledge/ai-general-notes/safety-guardrail-granularity.md) ⭐ |
 | MSA / 稀疏注意力 / MiniMax 架构 | [MSA 稀疏注意力](knowledge/minimax/msa-sparse-attention.md) |
+| MFlashKV / KV Cache 存 SSD / 稀疏注意力卸载 / 2 层 lookahead / GPU 直驱 NVMe / HBM 容量瓶颈 / 昇腾 950DT 适配 | [MFlashKV](knowledge/minimax/mflashkv.md) |
 | Claude / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.2 / 分层定价 | [Claude API](knowledge/anthropic/claude-api.md) |
 | S-1 / 招股书 / 营收增速 / 毛利率 / NRR / 客户分层 / IPO | [Anthropic 公司分析](knowledge/anthropic/general_intro.md) ⭐ + [看板](knowledge/anthropic/general_intro.html) |
 | Claude Code / 竞品 | [Claude Code](knowledge/anthropic/claude-code.md) |
@@ -247,6 +248,7 @@
 - 模型系列: [M 系列](knowledge/minimax/minimax-series.md) — **M4（🚩 12-03 旗舰，2.74T/66B 激活、1M、MSA2+MFlashKV）** / M3.1-Flash（1M、五档思考，QwenCloud 已上架）；M3/M2.7 转历史；原 M3 Pro 路线图项已以 M4 名义发布（命名对应待确认）
 - H 系列: [H 系列](knowledge/minimax/h3-series.md) — **H3-Image（11-10 开源图像旗舰，33.1B DiT、10s 内 4K、AA 双榜开放权重第一）** / H3（视频）/ Music 3.0；H3.1 仍路线图
 - 技术论文: [MSA 稀疏注意力](knowledge/minimax/msa-sparse-attention.md) — 块级稀疏注意力架构（arXiv:2606.13392）、Kernel 设计、选择粒度 × 硬件对齐
+- 推理基础设施: [MFlashKV](knowledge/minimax/mflashkv.md) — KV Cache 存到分离式 SSD 池的模型–存储协同设计（arXiv:2612.09588，2026-12-07 开源 I/O 引擎）、2 层 lookahead 造 I/O 窗口、4 KiB 页对齐、GPU 直驱 NVMe
 - Agent: [Agent Team](knowledge/minimax/agent-team.md) — Leader–Worker–Verifier 对抗制衡多 Agent 协作系统
 
 ### 智谱 AI（Zhipu）

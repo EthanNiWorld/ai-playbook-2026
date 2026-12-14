@@ -732,13 +732,4 @@ Prefill 侧 `#bootstrap-req` 中位数为 16，说明大量请求在等待 Decod
 
 | 日期 | 变更内容 |
 |---|---|
-| 2026-12-08 | 新增 P 侧排队的逐请求定位、巨型冷请求的单请求测量，以及处理期间的 Prefill 侧 GPU 指标：排队来自巨型首轮请求独占 Prefill，已排除准入、KV 传输、矩阵算力用满、限频与显存带宽用满；记录三个读取口径（压测起始时刻、日志吞吐字段、采集器默认间隔） |
-| 2026-12-07 | 新增 P 侧 `max-num-batched-tokens` 两档对照，结论为保留默认值；记录 Decode #1 一次未复现的 CUDA 崩溃现象，以及同配置轮次波动与采集窗口对均值的影响 |
-| 2026-12-07 | 新增 1P:2D 同机混部实测与 Decode #2 硬件归因；修复启动脚本在 `--privileged` 下 GPU 绑定失效的问题，并补全 Decode 节点 dcgm-exporter 缺失的指标文件挂载 |
-| 2026-12-07 | 新增已验证的 1P1D 官方镜像部署流程、eRDMA 开通步骤、分层验收清单与完整排障表；同步标注脚本中的修复原因和失效边界，明确性能与 parity 仍待验证 |
-| 2026-12-07 | 补充多轮缓存通过证据、`nvidia_peermem` 前置条件、三层长上下文超时、实际 KV 容量过滤和长测自动释放事故；原始带宽增加 QP/消息大小口径 |
-| 2026-12-07 | 完成 Mooncake 1P1D 与单 GPU 聚合 c16 对照及原始 artifacts 归档；记录 NIXL 当前环境不可用，结论为当前 PD 配置不推荐 |
-| 2026-12-07 | 通过同请求、KV 容量和 scheduler 日志定位 Day-0 PD 瓶颈；显式 FP4 PD 启动实测确认 P/D 均被拒绝，并记录 Decode radix cache 默认关闭 |
-| 2026-12-07 | FP8 KV PD 通过端到端连通与 RDMA 验证；c16 输出由 BF16 的 16.95 提升至 50.08 tok/s，但仍低于单 GPU 聚合，剩余 running batch 瓶颈已归档 |
-| 2026-12-07 | 完成 vLLM NVFP4 Mooncake RDMA 与 c16 实测：475 请求、0 失败、输出 364.67 tok/s；记录 NIXL 失败边界、30 秒传输超时、缓存明细参数及 TTFT 长尾 |
-| 2026-12-07 | 将 qwen4_pd_remote.py 从通用压测目录迁入 pd/scripts，补充按 prefill/decode 执行远程命令的 CLI 与状态文件边界 |
+| 2026-12-08 | 新增 P 侧排队逐请求定位与巨型冷请求单请求测量（排队来自巨型首轮请求独占 Prefill，已排除准入、KV 传输、矩阵算力、限频与显存带宽；记录压测起始时刻、日志吞吐字段、采集器默认间隔三个读取口径）；同周补充：P 侧 `max-num-batched-tokens` 两档对照（结论保留默认值）与 Decode #1 一次未复现的 CUDA 崩溃、1P:2D 同机混部实测与 Decode #2 硬件归因、已验证的 1P1D 官方镜像部署流程与 eRDMA 开通步骤及分层验收清单和排障表、多轮缓存通过证据与 `nvidia_peermem` 前置条件及三层长上下文超时与长测自动释放事故、Mooncake 1P1D 与单 GPU 聚合 c16 对照（结论为当前 PD 配置不推荐）、Day-0 PD 瓶颈定位与显式 FP4 PD 启动实测（记录 Decode radix cache 默认关闭）、FP8 KV PD 端到端连通与 RDMA 验证、vLLM NVFP4 Mooncake RDMA c16 实测（记录 NIXL 失败边界、传输超时与 TTFT 长尾）；修复启动脚本在 `--privileged` 下 GPU 绑定失效与 Decode 节点 dcgm-exporter 指标文件挂载缺失；`qwen4_pd_remote.py` 迁入 pd/scripts 并补充按 prefill/decode 执行远程命令的 CLI 与状态文件边界；性能与 parity 仍待验证 |

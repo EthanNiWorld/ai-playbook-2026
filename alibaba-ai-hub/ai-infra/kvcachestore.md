@@ -1,6 +1,6 @@
 # KVCacheStore（大模型推理 KVCache 存储）
 
-> 最后更新: 2026-12-10
+> 最后更新: 2026-12-13
 > 所属厂商: 阿里云
 > 产品类别: 存储 / AI Infra
 > 状态: Published（产品处于邀测阶段，规格与计费以官方定价页及开通后实际为准。2026-10 发布材料称"公测发布"，但 2026-12-10 产品页入口仍为"申请邀测"，两种口径不一致，对外以产品页为准、待官方确认）
@@ -174,6 +174,45 @@ flowchart TD
 
 > 替代方案的瓶颈描述来自 DOIT 报道中的阿里云展台口径（媒体）与官方「什么是 KVCacheStore」文档（G3.5 层可提供优于远端共享存储的性能）。
 
+## 技术路线对照：稀疏注意力路线（MFlashKV）
+
+> 本节说明 KVCacheStore 与 MiniMax MFlashKV 的路线差异与影响量级判断。**两者不构成同类竞品**：KVCacheStore 服务于 dense KV、读集在执行前已知的前缀复用与 PD 分离；MFlashKV 解决稀疏注意力下读集依赖 hidden state、必须保留全量 KV 历史的容量问题。MFlashKV 技术细节见 [MFlashKV](../../knowledge/minimax/mflashkv.md)，本节不复制。
+
+### 路线差异
+
+| 维度 | KVCacheStore | MFlashKV |
+|------|-------------|----------|
+| 性质 | 分层缓存的产品化工程（G3.5 层，可购买） | 模型架构 + 存储的协同设计范式（论文 + 开源引擎） |
+| 前提 | 读集在执行前已知（dense KV） | 读集依赖每层 hidden state（稀疏注意力） |
+| 解决的问题 | 重复 prefill 不用算（前缀复用 / PD 分离 / 跨节点共享） | 长历史 KV 不用全放 HBM（容量换并发） |
+| 模型侧改造 | 不需要，引擎侧接入即可 | 必须训练进模型（2-layer lookahead + Softmax Pool） |
+| 适用面 | 现有 dense / MoE 模型零改造接入 | 仅做过模型侧适配的模型可用 |
+| 成熟度 | 邀测阶段，可购买 | 开源仅覆盖 I/O 引擎，数据全来自 MiniMax 自家回放 |
+| 产业指向 | 降低 TTFT 与推理成本，不改变 HBM 依赖结构 | 直指 HBM / DRAM 依赖 |
+
+### 影响量级判断
+
+**MFlashKV 的影响更大，但属于范式级、滞后的影响；KVCacheStore 是当期可兑现的影响。** 判断依据：
+
+1. MFlashKV 定义了新问题而非优化旧问题——「稀疏注意力 × 分层存储」正成为独立赛道，论文把 HiSparse、ECHO、Janus、SolidAttention、IndexCache、Multi-layer indexer 等列为相关工作，而它是目前唯一连模型侧一起改的方案。
+2. HBM→DRAM→SSD 分层 + RDMA 池化这条路 Mooncake / LMCache / NVIDIA CMX 都在做（见 [AI 存储超级周期](../../knowledge/ai-general-notes/ai-memory-supercycle.md)），KVCacheStore 的贡献是产品化；MFlashKV 的「把 KV 选择时机变成模型设计选择」此前无同类。
+3. 它的命题是降低行业对 HBM 与 DRAM 的依赖，并使 HBM 容量偏小的加速器也能承载长上下文。
+
+**时间尺度上的边界**：短期（12 个月内）KVCacheStore 实际影响更大——今天可买、覆盖几乎所有现有模型、已有 SGLang HiCache / vLLM Connector 标准接入；MFlashKV 强依赖模型侧训练改造，第三方模型无法直接套用。
+
+### 战略信号
+
+若稀疏注意力成为主流（MiniMax MSA2、DeepSeek sparse、GLM 均在走），dense KV 前缀复用的边际收益会下降，KVCacheStore 需要向「动态读集」演进，否则可能在新范式下被绕过。这是 MFlashKV 影响真正会传导过来的路径。
+
+### 可借鉴的工程点
+
+与存储服务选型无关，属纯工程改进：GPU 直驱 NVMe + 两端零 CPU 中继；让 KV 块大小凑整 4 KiB 页（消除子页读放大）；issue / finish 双 kernel 分离，不留驻留轮询 kernel。
+
+### 待验证
+
+- MFlashKV 尚无第三方复现，其「HBM 容量换并发」的收益曲线在非 MiniMax 栈上未验证。
+- 本节不做成本换算对比：KVCacheStore 配置容量标准单价未公布，MFlashKV 的 99.4% 是每 GB 容量单价对比。
+
 ## 参考资料
 
 - 产品页：https://www.aliyun.com/product/kvcachestore
@@ -188,6 +227,5 @@ flowchart TD
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-01 | 创建：基于官方文档与媒体信源整理 KVCacheStore 定位（G3.5 层）、规格、命中率三因子原理、EBOF 介质、计费口径、常见误解与接入最佳实践 |
-| 2026-12-01 | 补充：命中路径节新增 HBM / DRAM / KVCacheStore 三层请求流转 Mermaid 图与三条路径说明 |
-| 2026-12-10 | 补充：新增「客户实践效果（发布口径）」节，测试条件未披露、具名案例仍待补充；状态行记录发布材料「公测发布」与产品页「申请邀测」入口不一致，对外暂以产品页为准 |
+| 2026-12-01 | 创建：基于官方文档与媒体信源整理 KVCacheStore 定位（G3.5 层）、规格、命中率三因子原理、EBOF 介质、计费口径、常见误解与接入最佳实践；同周补充命中路径节的 HBM / DRAM / KVCacheStore 三层请求流转 Mermaid 图与三条路径说明 |
+| 2026-12-13 | 补充：新增「客户实践效果（发布口径）」节（测试条件未披露、具名案例仍待补充；状态行记录发布材料「公测发布」与产品页「申请邀测」入口不一致，对外暂以产品页为准）；同周合并 inbox/ai-knowledge-by-qoder-ai-native-agent-20261213.md，新增「技术路线对照：稀疏注意力路线（MFlashKV）」节，说明 KVCacheStore 与 MFlashKV 不构成同类竞品、影响量级判断与战略信号（MFlashKV 技术细节引用 knowledge/minimax/mflashkv.md 不复制） |
