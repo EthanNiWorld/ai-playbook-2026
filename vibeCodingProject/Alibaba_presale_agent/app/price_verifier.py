@@ -73,6 +73,7 @@ MODEL_NAME_RE = re.compile(
     r"|qwen-(?:mt-)?image(?:-[\d.]+)?(?:-(?:pro|turbo|max|flash|preview))*"
     rf"|wan[\d.]+(?:-(?:{_TIER_ALT}))*"
     r"|happyhorse[\d.]*"
+    r"|happywan(?:-prime(?:-us)?)?"
     r"|deepseek-v[\d.]+(?:-pro|-flash)?"
     r"|claude-(?:opus|sonnet|haiku)-?[\d.]*"
     r"|gpt-[\d.]+(?:-mini|-nano)?"
@@ -100,7 +101,7 @@ PRICE_KEYWORDS_RE = re.compile(
 # "那kimi呢"/"kimi的" 在 \b 下不命中，追问场景会漏拦截。
 _FAMILY_HINT_RE = re.compile(
     r"(?<![a-z])(qwen|wan|deepseek|glm|kimi|claude|gpt|gemini|doubao|minimax"
-    r"|cosyvoice|funasr|fun-music|happyhorse)(?![a-z])",
+    r"|cosyvoice|funasr|fun-music|happyhorse|happywan)(?![a-z])",
     re.IGNORECASE,
 )
 
@@ -1012,12 +1013,14 @@ def _media_label(seg: str, pos: int) -> str:
 
 
 def _media_kind(label: str) -> str:
-    """计费项 → 输出图 / 输入图 / 视频 / 未知（去空格后判，容忍 1KImageInput 写法）"""
+    """计费项 → 输出图 / 输入图 / 视频 / 输入视频 / 未知（去空格后判，容忍 1KImageInput 写法）"""
     low = label.lower().replace(" ", "")
     if "imageinput" in low:
         return "输入图"
     if "imageoutput" in low or "imagegeneration" in low:
         return "输出图"
+    if "videoinput" in low:
+        return "输入视频"
     if "videogeneration" in low or "videooutput" in low:
         return "视频"
     return ""
@@ -1029,6 +1032,35 @@ def _media_res(label: str) -> str:
         return ""
     return re.sub(r"\s+", "", m.group(0)).upper().replace("*", "×")
 
+
+# 同一分辨率多档（4K SDR / 4K HDR）靠限定词区分：只认这两个词，避免把
+# "Video Input (Output Resolution 480P)" 这类计费项原名里的其它词带进分辨率列。
+_MEDIA_RES_QUAL_RE = re.compile(r"\b(SDR|HDR)\b", re.IGNORECASE)
+
+
+def _media_res_label(label: str) -> str:
+    """分辨率 + 动态范围限定词（如 "4K HDR"）；无分辨率返回空串。"""
+    base = _media_res(label)
+    if not base:
+        return ""
+    q = _MEDIA_RES_QUAL_RE.search(label or "")
+    return f"{base} {q.group(1).upper()}" if q else base
+
+
+# 主定价页按秒/按张价的单元格写法：官方页用缩写单位（"$0.068/s"、"$0.04/image"），
+# 与详情页的 "0.068 Per second" 不同；缩写漏认会让整张媒体表解析为空。
+_MEDIA_CELL_RE = re.compile(
+    r"\$([\d.]+)\s*/\s*(seconds?|secs?|s|images?|imgs?|videos?)\b", re.IGNORECASE
+)
+_MEDIA_CELL_UNIT_ZH = {
+    "second": "秒",
+    "sec": "秒",
+    "s": "秒",
+    "image": "张",
+    "img": "张",
+    "video": "条",
+}
+
 # 详情页全部地域标题（仅用于切段，输出仍只取 Singapore + China (Beijing)）
 _ALL_REGION_HEADS = (
     "Singapore",
@@ -1037,20 +1069,33 @@ _ALL_REGION_HEADS = (
     "Germany (Frankfurt)",
     "US (Virginia)",
     "China (Hong Kong)",
+    "Hong Kong (China)",
 )
 
 _MEDIA_HEADER = "| 模型 (Model ID) | Region | 分辨率 | 单价 | 备注 |"
 _MEDIA_SEP = "|---|---|---|---|---|"
 # 横排最多几档分辨率：再多就超出聊天列宽，保持竖排
 _MEDIA_MAX_COLS = 6
-_MEDIA_KIND_EN = {"视频": "Video Generation", "输出图": "Image Generation"}
+_MEDIA_KIND_EN = {
+    "视频": "Video Generation",
+    "输出图": "Image Generation",
+    "输入视频": "Video Input",
+}
 
 
 def _pricing_window(text: str) -> str:
-    """从详情页纯文本切出 Pricing 节（到 Rate limits 为止）"""
+    """从详情页纯文本切出 Pricing 节（到 Rate limits 为止）
+
+    标题写法不统一：老页是 "Pricing / original price"，HappyWan 这类新页写
+    "Model Price"；只认前两种会切不出窗口、按秒计费项全部漏掉。
+    """
     pi = text.find("original price")
     if pi < 0:
-        pi = text.lower().find("pricing")
+        low = text.lower()
+        for kw in ("pricing", "model price", "billing item"):
+            pi = low.find(kw)
+            if pi >= 0:
+                break
     if pi < 0:
         return ""
     ri = min(
@@ -1092,7 +1137,9 @@ def _parse_media_pricing(text: str) -> dict:
         for m in _MEDIA_PRICE_RE.finditer(seg):
             label = _media_label(seg, m.start())
             unit = _UNIT_ZH.get(m.group(2).lower(), m.group(2))
-            items.append((_media_res(label), _media_kind(label), f"${m.group(1)}/{unit}"))
+            items.append(
+                (_media_res_label(label), _media_kind(label), f"${m.group(1)}/{unit}")
+            )
         if items:
             out[region] = items
     return out
@@ -1174,16 +1221,19 @@ def _media_note_rows(items: list, note_of=None) -> list[tuple]:
     输入图价放备注，不能混为一谈（qwen-image-3.0 输入 $0.003 vs 输出 $0.04）。
     note_of 可给出计费项原名里的补充说明（目录的 no audio / thinking 档等）。
     """
-    input_by_res = {it[0]: it[2] for it in items if it[1] == "输入图"}
+    input_img_by_res = {it[0]: it[2] for it in items if it[1] == "输入图"}
+    input_vid_by_res = {it[0]: it[2] for it in items if it[1] == "输入视频"}
     outputs = [it for it in items if it[1] in ("输出图", "视频")]
     if not outputs:  # 只有输入价等异常情况：原样给出，不吞数据
-        outputs = [it for it in items if it[1] != "输入图"] or items
+        outputs = [it for it in items if it[1] not in ("输入图", "输入视频")] or items
     rows: list[tuple] = []
     for it in outputs:
         res, kind, price = it[0], it[1], it[2]
         notes = []
-        if kind == "输出图" and res in input_by_res:
-            notes.append(f"输入图 {input_by_res[res]}")
+        if kind == "输出图" and res in input_img_by_res:
+            notes.append(f"输入图 {input_img_by_res[res]}")
+        if kind == "视频" and res in input_vid_by_res:
+            notes.append(f"输入视频 {input_vid_by_res[res]}")
         extra = note_of(*it) if note_of else ""
         if extra:
             notes.append(extra)
@@ -1284,7 +1334,8 @@ def _catalog_token_rows(entries: list, region_name: str) -> list[tuple]:
 # 目录按秒/按张计费项的原名：只由「分辨率 + 类别」构成的算普通项，备注留 —；
 # 带 no audio / std / pro / thinking 等限定词的，原名进备注以免两行同价不同义
 _PLAIN_MEDIA_NAME_RE = re.compile(
-    r"^(?:video generation\s*\(\d{3,4}p\)|(?:\d+k\s+)?image (?:generation|input|output))$",
+    r"^(?:video generation\s*[（(]\d{3,4}p(?:\s+output)?[）)]"
+    r"|(?:\d+k\s+)?image (?:generation|input|output))$",
     re.IGNORECASE,
 )
 
@@ -1308,7 +1359,17 @@ def _catalog_media_items(entries: list) -> list[tuple]:
 
 
 def _catalog_media_extra_note(res: str, kind: str, price: str, name: str = "") -> str:
-    return "" if _PLAIN_MEDIA_NAME_RE.match(name or "") else (name or "")
+    name = name or ""
+    if _PLAIN_MEDIA_NAME_RE.match(name):
+        return ""
+    # 视频项原名 "Video generation（4K SDR output）" → 限定词 "4K SDR 输出"，
+    # 同一分辨率多档（4K SDR/HDR）靠它区分，不把整句英文原名写给客户
+    m = re.match(
+        r"video (?:generation|input)\s*[（(](.+?)\s+output[）)]$", name, re.IGNORECASE
+    )
+    if m:
+        return f"{m.group(1)} {'输入' if kind == '输入视频' else '输出'}"
+    return name
 
 
 def _catalog_evidence(
@@ -1683,6 +1744,7 @@ def _media_rows_from_main(rows: list[dict], token: str) -> list[tuple]:
 
     图片模型表头同时有 Input unit price 与 Output unit price：**单价列取输出价**
     （问“每张多少钱”指的是生成价），否则会把 $0.003 的输入图价当报价报出去。
+    视频模型（HappyWan 等）表头同构：输入视频价进备注，单价列取生成价。
     """
     out: list[tuple] = []
     seen: set = set()
@@ -1698,25 +1760,39 @@ def _media_rows_from_main(rows: list[dict], token: str) -> list[tuple]:
                     return i
             return None
 
-        def _price_at(i: int | None) -> str:
-            if i is None or i >= len(cells):
-                return ""
-            m = re.search(r"\$([\d.]+)\s*/\s*(second|image)", cells[i], re.I)
-            return f"${m.group(1)}/{_UNIT_ZH[m.group(2).lower()]}" if m else ""
+        def _idx_any(*kws: str) -> int | None:
+            """表头含任一关键词的列（分辨率列在不同表里叫法不一）"""
+            for i, c in enumerate(hc):
+                cl = c.lower()
+                if any(k in cl for k in kws):
+                    return i
+            return None
 
-        res_i = _idx("resolution")
+        def _price_at(i: int | None) -> tuple[str, str]:
+            """→ (单价, 英文单位)；无价返回 ("", "")"""
+            if i is None or i >= len(cells):
+                return "", ""
+            m = _MEDIA_CELL_RE.search(cells[i])
+            if not m:
+                return "", ""
+            unit = m.group(2).lower().rstrip("s") or "s"
+            return f"${m.group(1)}/{_MEDIA_CELL_UNIT_ZH.get(unit, unit)}", unit
+
+        # 分辨率列：生图表叫 "Output image resolution"，视频表叫
+        # "Output video specifications"，只认 resolution 会整表丢分辨率
+        res_i = _idx_any("resolution", "specification")
         scope_i = _idx("scope")
         # 优先输出价，其次任意价格列
-        price = _price_at(_idx("output", "price"))
+        price, unit = _price_at(_idx("output", "price"))
         if not price:
-            price = _price_at(_idx("price"))
+            price, unit = _price_at(_idx("price"))
         if not price:
             continue
-        input_price = _price_at(_idx("input", "price"))
+        input_price, _ = _price_at(_idx("input", "price"))
         scope = cells[scope_i] if scope_i is not None and scope_i < len(cells) else ""
         region = f"{r['region']} · {scope}" if scope.strip() else r["region"]
-        res = cells[res_i] if res_i is not None and res_i < len(cells) else "—"
-        res = _media_res(res) or res  # 统一成 1K/2K/480P 写法（页面里有 1k 小写）
+        raw_res = cells[res_i] if res_i is not None and res_i < len(cells) else ""
+        res = _media_res_label(raw_res) or raw_res.strip() or "—"
         # 官方页同一型号会按 scope 重复多行（Global/无 scope 同价），按型号+地域+分辨率+价去重
         key = (r["model_id"], r["region"], res, price)
         if key in seen:
@@ -1725,7 +1801,8 @@ def _media_rows_from_main(rows: list[dict], token: str) -> list[tuple]:
         raw = cells[_idx("price")] if _idx("price") is not None else ""
         note = "列表价，限时折扣以官方页为准" if "limited" in raw.lower() else "—"
         if input_price and input_price != price:
-            note = f"输入图 {input_price}" if note == "—" else f"输入图 {input_price}；{note}"
+            label = "输入视频" if unit in ("second", "sec", "s", "video") else "输入图"
+            note = f"{label} {input_price}" if note == "—" else f"{label} {input_price}；{note}"
         out.append((r["model_id"], region, res, price, note))
     return out
 
@@ -1742,12 +1819,55 @@ def _cells(tr_html: str) -> list[str]:
     return cells
 
 
-def _parse_pricing_rows(html: str) -> list[dict]:
+def _rows_with_rowspan(tbl_html: str) -> list[list[str]]:
+    """按 <tr> 展开 rowspan：把被合并的单元格补回后续行，使每行与表头列一一对应。
+
+    视频/生图表用 rowspan 合并 Model ID / scope / Free quota 列，同一型号的其它
+    分辨率档是「首格只有分辨率」的续行；不展开则续行被当表头丢弃，只剩第一档。
+    """
+    carry: dict[int, list] = {}
+    out: list[list[str]] = []
+    for tr in re.finditer(r"<tr[\s\S]*?</tr>", tbl_html):
+        cells: list[tuple[str, int]] = []
+        for td in re.finditer(r"<t[dh]([^>]*)>([\s\S]*?)</t[dh]>", tr.group(0)):
+            txt = re.sub(r"&nbsp;?", " ", td.group(2))
+            txt = re.sub(r"<[^>]+>", " ", txt)
+            m = re.search(r"rowspan\s*=\s*[\"']?(\d+)", td.group(1), re.I)
+            cells.append((re.sub(r"\s+", " ", txt).strip(), int(m.group(1)) if m else 1))
+        row: list[str] = []
+        col = 0
+        i = 0
+        while True:
+            ent = carry.get(col)
+            if ent and ent[1] > 0:
+                row.append(ent[0])
+                ent[1] -= 1
+                col += 1
+                continue
+            if i >= len(cells):
+                break
+            text, span = cells[i]
+            i += 1
+            row.append(text)
+            if span > 1:
+                carry[col] = [text, span - 1]
+            col += 1
+        for c in [c for c, e in carry.items() if e[1] <= 0]:
+            carry.pop(c, None)
+        out.append(row)
+    return out
+
+
+def _parse_pricing_rows(html: str, media_only: bool = False) -> list[dict]:
     """把定价页全部 <table> 解析为行记录。
 
     每行 {region, model_id, cells, header}：
       region  = 行所属地域（由该表之前最近的 region 标题决定，bisect 定位）
       header  = 该表表头（用于证据中说明列含义）
+
+    media_only=True 时只解析按秒/按张计费的表，并展开 rowspan（同一型号的
+    720P/1080P/4K 等续行补回 Model ID / scope 单元格）；默认路径不动，保持
+    token 表的行数与列序语义不变。
     """
     # 提取页首官方缓存计费规则（explicit cache / implicit cache 说明段），
     # 供无独立命中价的模型附注引用
@@ -1783,6 +1903,29 @@ def _parse_pricing_rows(html: str) -> list[dict]:
             continue
         # 首行若含 "model" 视为表头
         first_cells = _cells(trs[0].group(0))
+        if media_only:
+            if not _MEDIA_CELL_RE.search(re.sub(r"<[^>]+>", " ", tbl.group(0))):
+                continue
+            for cells in _rows_with_rowspan(tbl.group(0)):
+                if not cells:
+                    continue
+                first = cells[0]
+                if (
+                    not _ROW_MODEL_RE.match(first)
+                    or any(k in first.lower() for k in _ROW_SKIP_KW)
+                    or not _CACHE_BADGE_RE.sub("", first).strip()
+                ):
+                    continue
+                rows.append(
+                    {
+                        "region": region,
+                        "model_id": _CACHE_BADGE_RE.sub("", first).strip(),
+                        "cells": cells,
+                        "header": " ｜ ".join(c for c in first_cells if c)[:220],
+                        "header_cells": first_cells,
+                    }
+                )
+            continue
         # 缓存子表（qwen4 代起缓存价独立成表，紧跟同地域主表之后）：
         # 表头新旧文案为 Cache write/Cache creation，主行链接为 Cache price/Cache unit price。
         # 无 Model ID 列；只适用于主表中 ID 格带缓存价格链接的型号。
@@ -1868,13 +2011,20 @@ def _first_price(cell: str) -> str:
 
 
 def _model_evidence(
-    rows: list[dict], token: str, region: str = "", catalog: dict | None = None
+    rows: list[dict],
+    token: str,
+    region: str = "",
+    catalog: dict | None = None,
+    media_rows: list[dict] | None = None,
 ) -> list[str]:
     """某模型 → 单节点标准价格表（默认 Singapore；明确北京时仅 China (Beijing)）。
 
     按表头列映射取数，杜绝 LLM 渲染时的跨 scope 挪用（此前 US scope 的 $2
     曾被当成 Singapore·International 价）。busy/idle 双价同格的行拆为两行，
     同 region 同 scope 同价的重复行合并。缓存列在文档页缺失时用官方目录补位。
+
+    media_rows：按秒/按张计费表的行（_parse_pricing_rows(media_only=True) 产物，
+    已展开 rowspan）；不传时退回在 token 行里找媒体行（只能拿到首档分辨率）。
     """
     selected_regions = _selected_regions(region)
     hits = [
@@ -1899,7 +2049,14 @@ def _model_evidence(
     # 视频/图像模型按秒/按张计费：直接出「分辨率 × 单价」表，不套用 LLM 列。
     # 强拉进输入/输出/缓存六列会让标题（每 1M tokens）与数值（每秒）互相矛盾，
     # 丢失分辨率与单位，模型只能靠推理猜哪行属于哪个型号。
-    media = _media_rows_from_main(hits, token)
+    media_src = hits
+    if media_rows is not None:
+        media_src = [
+            r for r in media_rows
+            if r["region"] in selected_regions and _row_matches(r["model_id"], token)
+        ]
+        media_src = [r for r in media_src if _exact_row(r["model_id"], token)] or media_src
+    media = _media_rows_from_main(media_src, token)
     if media:
         return [
             _render_media_table(
@@ -1908,6 +2065,12 @@ def _model_evidence(
             + id_note
             + f"\n来源链接（回答时**直接引用此 URL**，不要自己拼接）：{_pricing_url_for_region(selected_regions[0])}"
         ]
+    # 守卫：命中行里明明是按秒/按张价却没解析出媒体表（表头/单位又改了写法），
+    # 宁可无证据也不能套 token 六列表——标题写“每 1M tokens”、值却是每秒，
+    # 会把客户直接引到错误口径上（happywan-prime 2026-12-18 实测事故）。
+    if any(_MEDIA_CELL_RE.search(c) for r in hits for c in r["cells"]):
+        log.warning("媒体计费行未能解析出分辨率表，放弃渲染 token 表: %s", token)
+        return []
     selected = hits
 
     table_rows: list[tuple] = []
@@ -2110,9 +2273,11 @@ async def verify_price_for(
     #    才抓文档页（第二信源）。文档页行目录同时参与 ID 裁决，补充目录未收录的存量型号。
     pricing_html = ""
     rows: list[dict] = []
+    media_rows: list[dict] = []
     if not models or any(not _catalog_renderable(catalog.get(m) or []) for m in models):
         pricing_html = await _get_pricing_html()
         rows = _parse_pricing_rows(pricing_html) if pricing_html else []
+        media_rows = _parse_pricing_rows(pricing_html, media_only=True) if pricing_html else []
         models = _resolve_official_ids(model, rows, list(catalog))
 
     # 仅在用户未指定地域时回退：默认 Singapore 没有该型号的价格、Beijing 有，则直接
@@ -2132,6 +2297,9 @@ async def verify_price_for(
         if not has_sg and not has_bj and not pricing_html:
             pricing_html = await _get_pricing_html()
             rows = _parse_pricing_rows(pricing_html) if pricing_html else []
+            media_rows = (
+                _parse_pricing_rows(pricing_html, media_only=True) if pricing_html else []
+            )
         if not has_sg and not has_bj:
             # 存在精确同型行时只按精确行判断是否列出，宽松匹配的相邻型号不算数
             sg_rows = [
@@ -2262,7 +2430,9 @@ async def verify_price_for(
     unlisted: list[str] = []
     main_page_hit = False
     for m in need_main_page_models:
-        blocks = _model_evidence(rows, m, selected_region, catalog) if rows else []
+        blocks = (
+            _model_evidence(rows, m, selected_region, catalog, media_rows) if rows else []
+        )
         if blocks:
             official_blocks.extend(blocks)
             main_page_hit = True

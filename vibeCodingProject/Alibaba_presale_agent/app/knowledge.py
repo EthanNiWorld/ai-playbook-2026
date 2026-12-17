@@ -20,7 +20,14 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from .config import KB_SYNC_INTERVAL_HOURS, PROJECT_ROOT, SPARSE_DIRS, get_data_dir, get_repo_url
+from .config import (
+    KB_EXCLUDE_DIRS,
+    KB_SYNC_INTERVAL_HOURS,
+    PROJECT_ROOT,
+    SPARSE_DIRS,
+    get_data_dir,
+    get_repo_url,
+)
 
 log = logging.getLogger("kb")
 
@@ -212,12 +219,14 @@ class KnowledgeIndex:
                     continue
                 if any(part.startswith("__") for part in f.parts):  # __pycache__ 等
                     continue
+                relpath = f.relative_to(root).as_posix()
+                if any(relpath.startswith(ex) for ex in KB_EXCLUDE_DIRS):
+                    continue  # 售前话术/工具物料，不参与权威事实召回
                 try:
                     text = f.read_text(encoding="utf-8")
                 except Exception as e:
                     log.warning("读取失败 %s: %s", f, e)
                     continue
-                relpath = f.relative_to(root).as_posix()
                 self.chunks.extend(_split_chunks(text, relpath))
 
         n = len(self.chunks)

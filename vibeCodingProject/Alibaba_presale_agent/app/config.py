@@ -34,6 +34,16 @@ SPARSE_DIRS = (
     # 选型/对比题需要它们；曾只收 ai-general-notes 导致 deepseek-v-series.md
     # 从未入库，模型只能凭记忆写规格（2026-11-10 实测事故）。
 )
+# 索引排除目录（相对仓库根的路径前缀）。sales-tools 存放售前话术稿与交互式工具
+# 物料，不是权威事实文档，混入召回会与 maas/*.md 权威文档抢 top1——2026-12-18
+# 实测 happywan 话术稿以 43.2 分抢走「Wan3.0-Video 支持哪些分辨率」的 top1
+# （maas/happywan.md 36.2 分排第二）。需要把话术稿也纳入检索时设
+# KB_INDEX_INCLUDE_SALES_TOOLS=1。
+KB_EXCLUDE_DIRS = (
+    ()
+    if (os.getenv("KB_INDEX_INCLUDE_SALES_TOOLS") or "").strip().lower() in ("1", "true", "yes")
+    else ("alibaba-ai-hub/maas/sales-tools",)
+)
 # 克隆模式下距上次同步超过该小时数才自动 git pull（手动同步不受限）
 KB_SYNC_INTERVAL_HOURS = float(os.getenv("KB_SYNC_INTERVAL_HOURS") or "24")
 

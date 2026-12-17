@@ -444,6 +444,48 @@ def test_price_verifier_units():
     check("泛化价格题仍触发（无产品无模型）", pv.is_price_question("百炼怎么收费"))
 
 
+def test_media_main_page_rows():
+    """主定价页按秒/按张表：rowspan 续行 + 缩写单位 + 分辨率列名变体。
+
+    2026-12-18 事故：happywan-prime 的 720P/1080P/4K 续行首格只有分辨率、被当表头
+    丢弃；单位写成 "$0.068/s" 缩写不认；分辨率列叫 "Output video specifications"
+    也不认 —— 三处叠加导致只剩 480P 一档，并被套进「每 1M tokens」六列表报给客户。
+    """
+    print("[2a] 主定价页按秒/按张表（rowspan 续行 / 缩写单位 / 分辨率列名）")
+    from app import price_verifier as pv
+
+    html = (
+        "<h3>Singapore</h3>"
+        "<table><thead><tr>"
+        "<th>Model ID</th><th>Service Deployment Scope</th>"
+        "<th>Output video specifications</th><th>Input unit price</th>"
+        "<th>Output unit price</th><th>Free quota</th>"
+        "</tr></thead><tbody>"
+        '<tr><td rowspan="3">happywan-prime</td><td rowspan="3">International</td>'
+        "<td>480P</td><td>$0.0408/s</td><td>$0.068/s</td>"
+        '<td rowspan="3">None</td></tr>'
+        "<tr><td>720P</td><td>$0.084/s</td><td>$0.14/s</td></tr>"
+        "<tr><td>4K HDR</td><td>$0.31/s</td><td>$0.59/s</td></tr>"
+        "</tbody></table>"
+    )
+    rows = pv._parse_pricing_rows(html)
+    media_rows = pv._parse_pricing_rows(html, media_only=True)
+    check("媒体表: 展开 rowspan 后拿到全部分辨率档",
+          len(media_rows) == 3, str(media_rows))
+    blocks = pv._model_evidence(rows, "happywan-prime", "", {}, media_rows)
+    block = blocks[0] if blocks else ""
+    check("媒体表: 出分辨率×单价表而非每 1M tokens 六列表",
+          "按秒/按张计费" in block and "每 1M tokens" not in block
+          and "输入价格" not in block, block)
+    check("媒体表: 单价取生成价、输入视频价进备注",
+          "$0.068/秒" in block and "$0.14/秒" in block and "$0.59/秒" in block
+          and "输入视频 $0.0408/秒" in block, block)
+    check("媒体表: 4K HDR 限定词保留（不与 4K SDR 合并）", "4K HDR" in block, block)
+    # 守卫：命中行是按秒/按张价却解析不出分辨率表时，宁可无证据也不套 token 六列表
+    check("媒体守卫: 解析失败时不渲染 token 表",
+          pv._model_evidence(rows, "happywan-prime", "", {}, []) == [])
+
+
 def test_table_render_and_followup():
     """价格表代码渲染（排版一致性）+ 追问触发与历史模型名回退"""
     print("[1b] 标准表格渲染 / 追问触发")
@@ -2789,6 +2831,7 @@ def main():
     print("阿里小可爱AI问答助手 — 离线自测套件")
     print("=" * 56)
     test_price_verifier_units()
+    test_media_main_page_rows()
     test_table_render_and_followup()
     test_region_fallback_and_usage_cost()
     test_price_parsing_offline()
