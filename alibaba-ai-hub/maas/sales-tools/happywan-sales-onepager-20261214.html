@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HappyWan 视频生成大模型 · 销售一页纸 · 2026-12</title>
+<style>
+  :root {
+    --primary: #5b3df5;
+    --primary-dark: #3b21c4;
+    --accent: #ec4899;
+    --cyan: #06b6d4;
+    --success: #059669;
+    --warning: #b45309;
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --border: #e2e8f0;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #eef1f8;
+    color: var(--text);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  .page { max-width: 900px; margin: 0 auto; background: var(--surface); box-shadow: 0 1px 3px rgba(15,23,42,.05), 0 18px 50px rgba(15,23,42,.08); }
+  .hero {
+    background: linear-gradient(135deg, #1a0b3d 0%, #2e1a78 35%, #5b3df5 70%, #ec4899 120%);
+    color: #fff; padding: 52px 52px 44px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -40%; right: -15%; width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(236,72,153,.32) 0%, transparent 62%); border-radius: 50%;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -35%; left: -12%; width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(6,182,212,.22) 0%, transparent 62%); border-radius: 50%;
+  }
+  .badge {
+    display: inline-block; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px; padding: 5px 14px; font-size: 12px; letter-spacing: .3px; color: rgba(255,255,255,.92);
+    position: relative; z-index: 1; margin-bottom: 18px;
+  }
+  .hero h1 { font-size: 34px; font-weight: 800; line-height: 1.28; letter-spacing: -.5px; position: relative; z-index: 1; margin-bottom: 8px; }
+  .hero .tagline { font-size: 20px; font-weight: 600; color: #fbcfe8; position: relative; z-index: 1; margin-bottom: 14px; }
+  .hero p { font-size: 15px; color: rgba(255,255,255,.82); max-width: 640px; position: relative; z-index: 1; font-weight: 300; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; position: relative; z-index: 1; }
+  .stat { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 16px 18px; }
+  .stat .num { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -.5px; }
+  .stat .num small { font-size: 14px; font-weight: 600; margin-left: 3px; opacity: .85; }
+  .stat .lbl { font-size: 12px; color: rgba(255,255,255,.75); margin-top: 6px; line-height: 1.45; }
+
+  .content { padding: 44px 52px 52px; }
+  .sec { margin-bottom: 44px; }
+  .sec-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary);
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .sec-title::before { content: ''; width: 20px; height: 2.5px; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 2px; }
+  .sec h2 { font-size: 22px; font-weight: 800; margin-bottom: 18px; letter-spacing: -.3px; }
+  .lead { font-size: 15px; color: var(--text-2); margin-bottom: 18px; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .pill { background: #f1f0ff; color: var(--primary-dark); border: 1px solid #e0dcff; border-radius: 999px; padding: 5px 13px; font-size: 12.5px; font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; background: var(--surface); }
+  .card.tint { background: linear-gradient(180deg, #faf9ff 0%, #ffffff 100%); border-color: #e6e2ff; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card p { font-size: 13.5px; color: var(--text-2); line-height: 1.6; }
+  .card .k { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -.5px; margin-bottom: 4px; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing: .3px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row-em td { background: #faf9ff; font-weight: 700; }
+  .muted { color: var(--text-3); font-size: 12px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9em; background: #f1f5f9; border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 5px; color: var(--primary-dark); word-break: break-all;
+  }
+  .note { font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; padding: 10px 14px; margin-top: 12px; line-height: 1.6; }
+  .note.warn { border-left-color: var(--warning); background: #fffbeb; color: #78350f; }
+  .note b { color: var(--text); }
+
+  .callout { background: linear-gradient(135deg, #f5f3ff 0%, #fdf2f8 100%); border: 1px solid #e9e4ff; border-radius: var(--radius); padding: 22px 24px; }
+  .callout h3 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+  .callout ul { margin: 0; padding-left: 18px; }
+  .callout li { font-size: 13.5px; color: var(--text-2); margin-bottom: 6px; }
+
+  .faq { border-top: 1px solid var(--border); }
+  .faq-item { border-bottom: 1px solid var(--border); padding: 14px 0; }
+  .faq-q { font-size: 14.5px; font-weight: 700; margin-bottom: 5px; }
+  .faq-a { font-size: 13.5px; color: var(--text-2); }
+
+  .cta { background: linear-gradient(135deg, #1a0b3d 0%, #3b21c4 60%, #5b3df5 100%); color: #fff; border-radius: var(--radius); padding: 28px 30px; }
+  .cta h3 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .cta p { font-size: 13.5px; color: rgba(255,255,255,.8); margin-bottom: 16px; }
+  .cta .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta a { display: inline-block; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.26); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 999px; }
+  .cta a.primary { background: #fff; color: var(--primary-dark); border-color: #fff; }
+    .link-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .link-btn {
+      display: inline-block; border: 1px solid var(--primary); color: var(--primary-dark); background: #f5f3ff;
+      text-decoration: none; font-size: 13.5px; font-weight: 700; padding: 9px 18px; border-radius: 999px;
+    }
+    .link-btn.solid { background: var(--primary); color: #fff; }
+
+  .footer { padding: 22px 52px 34px; border-top: 1px solid var(--border); background: var(--surface-2); }
+  .footer p { font-size: 11.5px; color: var(--text-3); line-height: 1.7; }
+  .footer .sig { font-size: 12.5px; color: var(--text-2); font-weight: 700; margin-bottom: 6px; }
+
+  @media (max-width: 720px) {
+    .hero { padding: 38px 24px 32px; }
+    .hero h1 { font-size: 26px; }
+    .hero .tagline { font-size: 17px; }
+    .stats { grid-template-columns: 1fr; gap: 10px; }
+    .stat { display: flex; align-items: baseline; gap: 12px; padding: 13px 16px; }
+    .stat .num { font-size: 24px; }
+    .stat .lbl { margin-top: 0; }
+    .content { padding: 32px 24px 36px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .footer { padding: 20px 24px 28px; }
+    .sec h2 { font-size: 19px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; max-width: 100%; }
+    .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sec { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="badge">QwenCloud · 视频生成 · 2026-12</div>
+    <h1>HappyWan 视频生成大模型</h1>
+    <div class="tagline">万千想象，快乐发生</div>
+    <p>新一代 All-in-One 视频生成模型：单次最长 45 秒直出、最多 70 个全模态参考输入、精准可控的视频编辑，把文生视频、参考生视频、编辑与延长融为一体。</p>
+    <div class="stats">
+      <div class="stat">
+        <div class="num">45<small>秒</small></div>
+        <div class="lbl">单次生成最长时长，一次直出完整叙事</div>
+      </div>
+      <div class="stat">
+        <div class="num">70<small>个</small></div>
+        <div class="lbl">全模态参考输入：50 图 + 10 视频 + 10 音频</div>
+      </div>
+      <div class="stat">
+        <div class="num">24<small>fps</small></div>
+        <div class="lbl">原生输出帧率，480P / 720P / 1080P 三档</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <div class="sec">
+      <div class="sec-title">Positioning</div>
+      <h2>一个模型，覆盖视频创作全流程</h2>
+      <p class="lead">文本、图像、视频、音频可单独或任意组合输入，模型自动判断创作意图，无需在多个专用模型之间切换。</p>
+      <div class="pill-row">
+        <span class="pill">文生视频</span>
+        <span class="pill">首帧 / 尾帧 / 首尾帧</span>
+        <span class="pill">多关键帧</span>
+        <span class="pill">参考生视频</span>
+        <span class="pill">视频编辑</span>
+        <span class="pill">视频延长与补齐</span>
+        <span class="pill">音视频联合生成</span>
+        <span class="pill">智能时长</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Highlights</div>
+      <h2>五大核心亮点</h2>
+      <div class="grid-2">
+        <div class="card tint">
+          <h3>⏱️ 45 秒直出完整叙事</h3>
+          <p>单次生成最长 45 秒，一次创作即可获得剧情更饱满、完成度更高的广告片或短剧集作品，免去分段生成再拼接的帧率与色调断点。</p>
+        </div>
+        <div class="card tint">
+          <h3>🧩 70 个全模态参考</h3>
+          <p>最多 50 张图片 + 10 段视频 + 10 段音频同送，覆盖主体、场景、白模、多宫格等全品类参考任务，主体与声音一致性更强。</p>
+        </div>
+        <div class="card tint">
+          <h3>🎯 精准可控编辑</h3>
+          <p>支持局部时段与画面内容的精准修改，长时长、复杂参考与快切视频均可稳定响应；多项修改可一次组合完成。</p>
+        </div>
+        <div class="card tint">
+          <h3>📸 真实质感 · 多元风格</h3>
+          <p>画面质感与电影感提升，上千种影像风格稳定还原，从写实电影到黏土、水墨皆可呈现。</p>
+        </div>
+        <div class="card tint" style="grid-column: 1 / -1;">
+          <h3>🌏 全球化多语言</h3>
+          <p>支持 30 余种语言与多种中文方言，角色台词、背景音乐与画面文字渲染均可精准呈现，同一视频可逐句混用多语种。</p>
+          <div class="pill-row">
+            <span class="pill">中 / 英 / 日 / 韩 / 西 / 葡 / 德 / 法 / 俄</span>
+            <span class="pill">阿拉伯语 · 印地语 · 泰语 · 越南语 · 印尼语</span>
+            <span class="pill">粤语 · 闽南语 · 上海话 · 川渝话 · 东北话 · 河南话 · 京腔</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Capabilities</div>
+      <h2>能力速查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:130px;">输入素材</th><th>数量上限</th><th>规格限制</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>📝 提示词</td><td>≤ 25,000 字符</td><td>有富媒体时文本非必填，建议说明各素材职责</td></tr>
+            <tr><td>🖼️ 图片</td><td>0–50 张</td><td>单张 ≤ 30MB；单边 240–8000px；长宽比 ≤ 8:1</td></tr>
+            <tr><td>📹 视频</td><td>0–10 个</td><td>单个 ≤ 200MB、2–45 秒、24–60fps；总时长 ≤ 45 秒</td></tr>
+            <tr><td>🎵 音频</td><td>0–10 个</td><td>单个 ≤ 15MB、2–45 秒；总时长 ≤ 45 秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="card">
+          <h3>生成参数</h3>
+          <p>时长 2–45 秒整数，或 -1 由模型智能决定；分辨率 480P / 720P / 1080P；6 档预设宽高比 + adaptive 自适应；输出音频默认开启；固定 24fps，mp4（可指定 mov）；可选返回尾帧。</p>
+        </div>
+        <div class="card">
+          <h3>参考任务类型</h3>
+          <p>通用参考（主体 / 场景 / 局部元素）、音频参考（音色 / 台词 / 音效 / BGM）、白模与结构参考、时序参考（动作 / 运镜 / 节奏）、风格参考、内容理解参考（宫格分镜 / 故事板）、帧参考、延长补齐与重塑。</p>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px;">
+        <h3>编辑能力：一次请求叠加多项修改</h3>
+        <ul>
+          <li><b>指令编辑画面</b> — 实例增删改、背景与属性修改、特效添加、风格修改、表情动作修改、画质提升、镜头编辑、组合编辑</li>
+          <li><b>指令编辑声音</b> — 人声编辑（添加 / 删除台词）、背景音乐编辑（添加 / 删除 BGM）</li>
+          <li><b>参考编辑</b> — 图像参考（添加 / 替换实例）、视频参考（动作 / 特效 / 运镜）、音频参考（音色 + 台词）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Versions</div>
+      <h2>两个版本，能力一致，按速度选</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:120px;">对比维度</th><th>happywan 标准版</th><th>happywan-prime 优速版</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>模型名称</td><td><code>happywan</code></td><td><code>happywan-prime</code></td></tr>
+            <tr><td>可用地域</td><td>北京 · 新加坡</td><td>北京 · 新加坡 · 美国</td></tr>
+            <tr><td>能力范围</td><td>全能参考、精准编辑、首尾帧、延长与补齐</td><td>与标准版完全一致，无能力差异</td></tr>
+            <tr><td>速度定位</td><td>标准生成速度</td><td>约快 1 倍（内部自测参考）</td></tr>
+            <tr><td>适用场景</td><td>日常创作、效果探索与验证</td><td>时效敏感的生产、批量迭代与快速交付</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Pricing</div>
+      <h2>定价 · 按秒计费</h2>
+      <p class="lead">输入视频与输出视频分别按秒计费，单价档位按<b>输出视频分辨率</b>（480P / 720P / 1080P）确定。具体单价以官网定价页为准。</p>
+      <div class="callout">
+        <h3>计费规则</h3>
+        <ul>
+          <li><b>费用 = 输入视频时长 × 输入单价 + 输出视频时长 × 输出单价</b>（时长单位：秒）</li>
+          <li>无输入视频时仅收取输出视频费用；输入按实际视频秒数、输出按成功生成秒数计费</li>
+          <li><b>请求失败不收费</b>；当前各地域均无免费额度</li>
+          <li>视频延长：单向延长时输入视频与延长片段均计费；双向延长时输入视频与完整片段均计费</li>
+        </ul>
+      </div>
+      <div class="note" style="margin-top:14px;">单价、限时折扣与最终成交价以官网定价页与商务报价为准；需要按业务场景做成本测算，可联系阿里云商务团队或 AI 架构师。</div>
+      <div class="link-row">
+        <a class="link-btn solid" href="https://www.qwencloud.com/pricing/api" target="_blank" rel="noopener">官网 API 定价 →</a>
+        <a class="link-btn" href="https://www.qwencloud.com/models?region=ap-southeast-1" target="_blank" rel="noopener">模型广场（按模型查价）→</a>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Scenarios</div>
+      <h2>典型应用场景</h2>
+      <div class="grid-3">
+        <div class="card"><h3>🎬 短剧创作</h3><p>多角色一致性保持 + 45 秒完整叙事，剧情与表演跨镜头连贯，单集制作成本显著下降。</p></div>
+        <div class="card"><h3>🧊 白模调度 → 写实镜头</h3><p>白模视频提供动作、调度与运镜，搭配角色与场景参考图重渲染为写实电影镜头。</p></div>
+        <div class="card"><h3>📢 品牌创意广告</h3><p>产品质感、光影美学与品牌叙事一次成片，从概念直达可交付的 TVC 级创意。</p></div>
+        <div class="card"><h3>⚔️ 复杂动作与打斗</h3><p>符合物理规律的接触、受力与失衡反馈，动作节奏与镜头张力联合编排。</p></div>
+        <div class="card"><h3>📱 社媒创意</h3><p>趣味主体、方言台词与快速产出，面向信息流的创意短片高频迭代。</p></div>
+        <div class="card"><h3>🛍️ 电商与商品</h3><p>包装小字、门店招牌与品牌文字渲染稳定，兼顾 UI 与 MG 动效节奏。</p></div>
+      </div>
+      <div class="note">官方精选 18 个端到端生成案例，覆盖影视叙事、品牌广告、动画创意、UI 交互与视频编辑，可按需提供演示素材。</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Integration</div>
+      <h2>接入方式</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>调用形态</h3>
+          <p>异步任务接口：提交 <code>POST /api/v1/services/aigc/video-generation/video-synthesis</code>（携带 <code>X-DashScope-Async: enable</code>），轮询 <code>GET /api/v1/tasks/{task_id}</code> 取回结果。模型名称 <code>happywan</code> / <code>happywan-prime</code>。</p>
+        </div>
+        <div class="card">
+          <h3>地域与端点</h3>
+          <p>标准版支持北京、新加坡；优速版支持北京、新加坡、美国（美国节点为 <code>happywan-prime-us</code>）。端点形态 <code>{WorkspaceId}.{region}.maas.aliyuncs.com</code>，模型、Endpoint 与 API Key 需保持同地域。</p>
+        </div>
+      </div>
+      <div class="note">合规信息：模型算法备案号 网信算备310104602905501260017号；成片内嵌 AIGC 隐式标识，满足内容标识要求。</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">FAQ</div>
+      <h2>常见问题</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <div class="faq-q">视频编辑为什么时长必须设为 -1？</div>
+          <div class="faq-a">编辑需保持原视频时间线，时长设为 -1（智能）以对齐输入；生成结果时长可能略短于输入，最大误差不超过 0.2 秒。音频驱动、白模参考等任务同样推荐 -1。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">视频延长如何计费？</div>
+          <div class="faq-a">单向延长时，输出为延长片段，输入视频与延长片段均计费；双向延长时，输出为完整片段，输入视频与完整片段均计费。延长任务支持图像参考（<code>reference_task_type</code> 传 auto 时可同时传视频与图像）。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">输出格式与帧率是什么？</div>
+          <div class="faq-a">输出帧率固定 24fps；封装默认 mp4，可指定 mov；分辨率支持 480P / 720P / 1080P；输出音频默认开启，可关闭。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">编辑与延长为什么宽高比必须 adaptive？</div>
+          <div class="faq-a">编辑与延长需继承源画面几何，宽高比必须 adaptive；首尾帧、多关键帧、宫格故事板任务同样推荐 adaptive。多个参考文件比例不同时，优先参考首个文件。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">台词漏读、吞字或语速过快怎么办？</div>
+          <div class="faq-a">控制单位时间内的台词量：中文建议 ≤ 10 字/秒、英文 ≤ 5 词/秒，并写明说话人、语速与停顿；必要时缩短台词或延长时长。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-bottom:0;">
+      <div class="cta">
+        <h3>需要演示素材、试用额度或专属报价？</h3>
+        <p>联系阿里云商务团队或 AI 架构师，可提供案例演示、Prompt 调优支持与批量生产方案评估。</p>
+        <div class="links">
+          <a class="primary" href="https://www.qwencloud.com/models?region=ap-southeast-1" target="_blank" rel="noopener">模型广场</a>
+          <a href="https://www.qwencloud.com/pricing/api" target="_blank" rel="noopener">API 定价</a>
+          <a href="https://home.qwencloud.com/" target="_blank" rel="noopener">QwenCloud 控制台</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="sig">阿里 QwenCloud · HappyWan 销售一页纸 · 2026年12月</div>
+    <p>规格与能力依据 HappyWan 官方产品资料整理；模型能力、计费方式与单价以官方产品文档及定价页为准，限时折扣与商务折扣以官方页面与正式报价为准。文中速度相关表述为内部自测参考值，不构成 SLA 或完成时限承诺。</p>
+  </div>
+
+</div>
+</body>
+</html>
