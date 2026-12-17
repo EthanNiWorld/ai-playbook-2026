@@ -167,6 +167,25 @@ POLL_QPS = float(os.getenv("SDP_POLL_QPS", "15"))
 PREFLIGHT = os.getenv("SDP_PREFLIGHT", "1") == "1"
 PREFLIGHT_VLM = os.getenv("SDP_PREFLIGHT_VLM", "1") == "1"
 
+# ---------- prompt 模板增强（P0，2026-12-14） ----------
+# 抽取自 HappyWan 官方示例中「模型能力继续迭代后依然成立」的三类机制：
+#   1) 剧集级不变量集中声明一次，场景 prompt 只写本场变化；
+#   2) 每张参考图写明职责与「不继承什么」（官方示例：参考翅形配色但不带入白底与静态姿势）；
+#   3) 场景级禁止项写成可判定的现象（黑场/白闪/叠化、续写、凭空增减）。
+# 外加第 4 项：分镜自带验收清单（must_contain/must_avoid/focus），与 judge 同源。
+# 默认关：改动未经 A/B 验证前不影响现有产出；验证后置 SDP_PROMPT_V2=1。
+# 分镜 JSON 因此多出 invariants / ref_roles / scenes[].checklist 三个可选字段，
+# 老分镜缺字段时全部走缺省，存量 run 与预置分镜不受影响。
+PROMPT_V2 = os.getenv("SDP_PROMPT_V2", "0") == "1"
+
+# 参考图是否压缩后上传（缩到最长边 1024px + JPEG q85）。
+# 默认 0 = 原样上传（2026-12-14 用户口径：作为生视频输入的图不要压缩）。参考图是人物
+# 身份信息进入视频模型的唯一入口，压缩丢掉的人脸像素视频模型补不回来——全身照里的脸
+# 本来就只剩几十像素，再缩一次近景脸必然走样。
+# 置 1 退回旧行为，仅在原样上传反复 write timeout 时临时用（_post_task 已按请求体体积
+# 放宽 timeout，正常不需要开）。
+REF_COMPRESS = os.getenv("SDP_REF_COMPRESS", "0") == "1"
+
 
 def check_credentials() -> bool:
     if not API_KEY:

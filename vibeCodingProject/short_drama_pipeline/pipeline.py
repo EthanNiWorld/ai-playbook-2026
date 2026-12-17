@@ -28,6 +28,7 @@
 import os
 import sys
 import json
+import base64
 import glob
 import time
 import hashlib
@@ -43,6 +44,23 @@ from bailian_client import BailianAsyncClient
 from llm_client import Qwen4MaxClient
 from ims_client import IMSClient
 from task_manager import TaskManager
+
+
+# 参考图 data URI 的 MIME 映射（原样上传时按扩展名取，不重编码）
+_REF_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+             ".webp": "image/webp"}
+
+
+# 场景级禁止项（P0-3，config.PROMPT_V2 开时追加到每个场景 prompt 尾部）。
+# 用代码常量而不是让分镜 LLM 逐场写：这些都是模型确定会犯的失败模式，逐场生成会漏写。
+# 措辞一律写成「看得见的现象」而非「要更好」，这样同一条能直接进 eval 的 must_avoid。
+SCENE_BANS_V2 = (
+    "镜头之间只硬切或用遮挡物自然衔接，禁止用黑场、白闪、全屏叠化或穿透实体做转场；"
+    "画面内禁止出现字幕、水印、logo、片尾卡与任何文字；"
+    "本场只演分镜写的内容，到时长自然结束，禁止续写后续剧情或追加台词；"
+    "人物与道具不得凭空出现或消失，人数不得增减，同一人物不得换脸或中途换装；"
+    "配角动作须有自身动机，不得为配合主角而行动"
+)
 
 
 class ShortDramaPipeline:
@@ -873,11 +891,15 @@ class ShortDramaPipeline:
         self._log(f"场景{sc['id']} 尾帧已取回，下一场以它为首帧接续")
         return url
 
-    def _scene_oneshot_prompt(self, sc, chained=False):
+    def _scene_oneshot_prompt(self, sc, chained=False, board=None):
         """整场一镜 prompt：优先用分镜的 scene_prompt，缺失时由 shots 兜底拼接。
 
         chained=True（本场以首帧接续上一场）时改用分镜的 chain_prompt：此时没有
         参考图，人物以首帧画面为准。
+
+        config.PROMPT_V2 开时额外拼三段（均取自 HappyWan 官方示例里「模型能力继续
+        迭代后依然成立」的结构性约束）：剧集级不变量、参考图职责与不继承声明、场景级
+        禁止项。三段只读分镜里的可选字段，老分镜缺字段时退化为不加或走默认声明。
 
         尾部统一追加约束：人物与参考图一致、台词由模型原生生成并逐字对口型、
         台词必须写进 prompt（不写则模型不开口）。"""
@@ -907,7 +929,69 @@ class ShortDramaPipeline:
         else:
             tail.append("人物面容、发型与服饰全程与图1保持一致，全片同一人物不得变脸")
         tail.append("台词语音由视频模型原生生成，口型与语音逐字同步")
-        return base + "。" + "；".join(tail)
+        if config.PROMPT_V2:
+            tail.append(SCENE_BANS_V2)
+        head = []
+        if config.PROMPT_V2:
+            head += self._v2_invariant_lines(board)
+            if not chained:  # 接续模式不传参考图，没有图号可声明
+                head += self._v2_ref_role_lines(sc, board)
+        return ("\n".join(head + [base]) if head else base) + "。" + "；".join(tail)
+
+    @staticmethod
+    def _v2_invariant_lines(board):
+        """剧集级不变量（P0-1）：全片只声明一次，场景 prompt 只写本场发生的变化。
+
+        官方示例的同类做法：把「全片是同一只蝴蝶」「三位女性各用同一条声线」这类
+        跨镜头不变量集中写在一处，而不是在每个镜头里重写一遍。
+        """
+        inv = (board or {}).get("invariants")
+        if not isinstance(inv, dict):
+            return []
+        out = []
+        for key, label in (("characters", "人物"), ("props", "道具"), ("voices", "声音"),
+                           ("style", "风格"), ("must_not", "全片禁止")):
+            v = inv.get(key)
+            if isinstance(v, list):
+                v = "；".join(str(x).strip() for x in v if str(x).strip())
+            v = str(v or "").strip()
+            if v:
+                out.append(f"【全片不变量·{label}】{v}")
+        return out
+
+    def _v2_ref_role_lines(self, sc, board):
+        """每张参考图的职责与「不继承什么」（P0-2）。
+
+        官方示例的同类做法：「参考的是翅形、配色和花纹，不带入参考图的白底或静态展翅
+        姿势」——只写「以图为准」解决不了参考图把姿势/背景/构图一起搬进成片的问题。
+
+        分镜的 ref_roles 按全库图号写；本场用 ref_seqs 只传子集时，图号按本场实际传入
+        顺序重编（与 _scene_refs 同口径）。
+
+        分镜没写 ref_roles 时不猜：图库模式的客户图语义未知，一句「不继承构图」可能
+        正好禁掉用户想保留的东西。只在 AI 生图模式（图1 必为纯色背景的角色锚定图）
+        给默认声明。
+        """
+        roles = {r["seq"]: r for r in ((board or {}).get("ref_roles") or [])
+                 if isinstance(r, dict) and isinstance(r.get("seq"), int)}
+        if not roles:
+            if self.custom_images:
+                return []
+            n = 1
+        else:
+            n = len(self._scene_refs(sc, self.custom_images)) or 1
+        seqs = [s for s in (sc.get("ref_seqs") or [])
+                if isinstance(s, int) and 1 <= s <= max(len(self.custom_images), 1)]
+        out = []
+        for i in range(1, n + 1):
+            gseq = seqs[i - 1] if i <= len(seqs) else i
+            r = roles.get(gseq) or {}
+            use = str(r.get("use") or "人物的面容、发型与服饰").strip()
+            ignore = str(r.get("ignore") or "背景、姿势与构图").strip()
+            role = str(r.get("role") or "").strip()
+            out.append(f"【参考图职责】图{i}" + (f"（{role}）" if role else "")
+                       + f"：只取其{use}；不继承其{ignore}")
+        return out
 
     def _scene_oneshot_lines(self, sc):
         """整场一镜的台词真值：scene_prompt 里用引号包住的全部台词 + dialogue 字段。
@@ -966,15 +1050,28 @@ class ShortDramaPipeline:
                           "本次忽略该参数（SDP_ONESHOT=0 可走 legacy 换人链路）")
             uris = []
             for p in self.custom_images[:50]:
-                b64, mime = self.llm._encode_image(p)
-                uris.append(f"data:{mime};base64,{b64}")
+                uris.append(self._ref_uri(p))
             return uris
         if char_ref_url:
             return [char_ref_url]
         if char_ref_local and os.path.isfile(char_ref_local):
-            b64, mime = self.llm._encode_image(char_ref_local)
-            return [f"data:{mime};base64,{b64}"]
+            return [self._ref_uri(char_ref_local)]
         return []
+
+    def _ref_uri(self, path):
+        """参考图转 data URI：默认原样上传，不缩放不重编码。
+
+        压缩（缩到最长边 1024px + JPEG q85）会丢掉人脸像素与纹理细节，而参考图是人物
+        身份信息进入视频模型的唯一入口——视频模型只能「保持」不能「恢复」输入里没有的
+        信息，全身照里的脸本来就只剩几十像素。config.REF_COMPRESS=1 退回压缩，仅在原样
+        上传反复 write timeout 时用（_post_task 已按请求体体积放宽 timeout）。
+        """
+        if config.REF_COMPRESS:
+            b64, mime = self.llm._encode_image(path)
+            return f"data:{mime};base64,{b64}"
+        mime = _REF_MIME.get(os.path.splitext(path)[1].lower(), "image/jpeg")
+        with open(path, "rb") as f:
+            return f"data:{mime};base64," + base64.b64encode(f.read()).decode()
 
     def _run_oneshot(self):
         """整场一镜主流程（2026-12-09 起默认）：每场景一次 happywan-prime 调用出整场成片。
@@ -1204,13 +1301,13 @@ class ShortDramaPipeline:
         submit_secs = 0.0
         for sc in board["scenes"]:
             chained = bool(config.ONESHOT_CHAIN and chain_frame)
-            prompt = self._scene_oneshot_prompt(sc, chained=chained)
+            prompt = self._scene_oneshot_prompt(sc, chained=chained, board=board)
             dur = self._scene_oneshot_duration(sc)
             refs = self._scene_refs(sc, ref_uris)
             # 任务指纹：改词/改时长/换参考图后旧视频不可静默复用（否则字幕与原生
             # 音轨台词不一致，legacy 口型链路已踩过同类坑）；接续模式下本场走参考图
             # 还是首帧取决于上一场是否取到尾帧，两种提示词都计入
-            key = prompt + ("|" + self._scene_oneshot_prompt(sc, chained=True)
+            key = prompt + ("|" + self._scene_oneshot_prompt(sc, chained=True, board=board)
                             if config.ONESHOT_CHAIN and not chained else "")
             ph = hashlib.md5(("|".join([key, str(dur), str(len(refs)),
                                         config.ONESHOT_RESOLUTION, config.ONESHOT_RATIO])

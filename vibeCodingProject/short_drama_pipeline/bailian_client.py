@@ -65,13 +65,20 @@ class BailianAsyncClient:
         return h
 
     def _post_task(self, body, max_retry=3):
-        """提交异步任务，返回 task_id；限流时退避重试。"""
+        """提交异步任务，返回 task_id；限流时退避重试。
+
+        timeout 按请求体体积放宽：参考图原样上传（不压缩）时 body 可达数 MB，
+        默认 60s 在长距离链路上会 write timeout。
+        """
         url = self.base_url + VIDEO_PATH if body.get("_kind") == "video" else self.base_url + IMAGE_PATH
         body = {k: v for k, v in body.items() if not k.startswith("_")}
+        # 每 MB 加 30s，封顶 600s；小请求体仍用默认 timeout
+        size_mb = len(json.dumps(body, ensure_ascii=False).encode("utf-8")) / 1024 / 1024
+        timeout = min(600.0, self.timeout + size_mb * 30)
         last_err = None
         for attempt in range(max_retry):
             try:
-                resp = self.session.post(url, headers=self._headers(), json=body, timeout=self.timeout)
+                resp = self.session.post(url, headers=self._headers(), json=body, timeout=timeout)
             except requests.RequestException as e:
                 # 网络级错误（连接重置/超时）同样退避重试，否则长流水线一抖就整条挂
                 wait = random.uniform(0, 2 ** attempt + 1)

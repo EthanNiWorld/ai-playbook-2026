@@ -18,8 +18,6 @@ legacy 基线（2026-12-08 实测，见 README 关键要点）：480P/8s 首帧�
 
 参考图：默认用 qwen-image 现生成 2 张（图1 角色锚定 / 图2 场景道具），与 one-shot
 主流程的 AI 生图模式同口径；也可用 --ref 指定自己的合规素材。
-不可拿 org_file 下的真人照片做参考图：2026-12-09 实测，带百科水印的公众人物
-标准照会被内容安全拦截（FaceDetectionSuspect，提交后约 16s 返回 FAILED）。
 """
 import argparse
 import json
@@ -49,7 +47,7 @@ SCENE_PROMPT = (
 
 
 def gen_refs(gen, out_dir):
-    """用 qwen-image 生成 2 张参考图（AI 生图，规避真人肖像触发 FaceDetectionSuspect）。
+    """用 qwen-image 生成 2 张参考图（AI 生图）。
 
     与 one-shot 主流程同口径：图1 角色锚定图（1024*1024，与 pipeline 的 char_ref 一致），
     图2 场景/道具参考图（3:4）。两张并行提交。"""
@@ -164,7 +162,7 @@ def main():
             print(f"❌ 参考图不存在: {missing}")
             sys.exit(1)
     else:
-        print("生成参考图（qwen-image，规避真人肖像内容安全拦截）…", flush=True)
+        print("生成参考图（qwen-image）…", flush=True)
         ref_paths = gen_refs(gen, out_dir)
     ref_uris = to_data_uris(ref_paths)
     print(f"参考图 {len(ref_uris)} 张：{[os.path.basename(p) for p in ref_paths]}", flush=True)
@@ -200,10 +198,6 @@ def main():
         rec = {"label": label, "status": st, "elapsed_s": round(dt, 1)}
         out = info.get("output", {})
         rec["usage"] = info.get("usage", {})
-        msg = str(out.get("message") or "")
-        if "FaceDetectionSuspect" in msg:
-            rec["note"] = "参考图触发人脸/公众人物拦截，需换 AI 生成图或合规素材"
-            print(f"[{label}] ⚠️ 内容安全拦截：{msg[:200]}", flush=True)
         url = out.get("video_url")
         if st == "SUCCEEDED" and url:
             local = os.path.join(out_dir, f"{label}.mp4")

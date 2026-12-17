@@ -221,6 +221,12 @@ def _collect_cases(run_dirs: list) -> list:
                 if not (Path(config.OUTPUT_DIR) / rel).is_file():
                     continue
                 lines = jv.oneshot_lines(sc)
+                # P0-4：分镜自带的验收清单优先于事后 LLM 提炼（生成与验收同源——
+                # 清单与 scene_prompt 出自同一次生成，不会出现「生成按 A 写、验收按 B 判」）。
+                # 老分镜没有 checklist 字段时保持空，cmd_build 仍走 _extract_anchor。
+                cl = sc.get("checklist") or {}
+                mc = [str(x).strip() for x in (cl.get("must_contain") or []) if str(x).strip()][:6]
+                ma = [str(x).strip() for x in (cl.get("must_avoid") or []) if str(x).strip()][:5]
                 cases.append({
                     "case_id": f"{rel_dir}#s{sc['id']}t{take}",
                     "run": rel_dir,
@@ -239,7 +245,9 @@ def _collect_cases(run_dirs: list) -> list:
                     "char_ref_prompt": board.get("character_ref_prompt") or "",
                     "dialogue_lines": lines,
                     "dialogue_expected": "".join(lines),
-                    "must_contain": [], "must_avoid": [], "focus": "",
+                    "must_contain": mc, "must_avoid": ma,
+                    "focus": str(cl.get("focus") or "")[:80],
+                    "checklist_source": "storyboard" if (mc or ma) else "",
                 })
     return cases
 
@@ -289,13 +297,18 @@ def cmd_build(args) -> None:
         client = Qwen4MaxClient()
         ok = 0
         for c in cases:
+            if c.get("checklist_source") == "storyboard":
+                ok += 1
+                print(f"  {c['case_id']}: focus={c.get('focus') or '（分镜未给 focus）'}"
+                      f"  ✅ 用分镜自带清单（{len(c['must_contain'])}/{len(c['must_avoid'])} 条）")
+                continue
             anchor = _extract_anchor(client, c)
             c.update(anchor)
             if not anchor.get("anchor_error"):
                 ok += 1
             print(f"  {c['case_id']}: focus={anchor.get('focus') or '（提炼失败）'}"
                   + (f"  ⚠️ {anchor['anchor_error']}" if anchor.get("anchor_error") else ""))
-        print(f"锚点提炼成功 {ok}/{len(cases)}")
+        print(f"锚点就绪 {ok}/{len(cases)}")
     s = {"ts": _ts(), "video_model": jv.TARGET_VIDEO_MODEL, "judge_model": jv.JUDGE_MODEL,
          "runs": [_rel_dir(d) for d in run_dirs], "cases": cases}
     _atomic_write(GOLDEN_PATH, s)

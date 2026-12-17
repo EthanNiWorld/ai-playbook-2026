@@ -1,10 +1,7 @@
 """判别实验：happywan-prime 的 reference_audio 是「音色参考」还是「语音内容驱动」。
 
-同时验证素人真人照片作 reference_image 是否触发内容安全拦截（FaceDetectionSuspect）。
-
 判据
-  A 任务终态：SUCCEEDED = 素人照片未被拦；FAILED 且 code=FaceDetectionSuspect = 被拦
-  B 成片 ASR 与剧本台词相似度 >> 与音频样本原文相似度 → 台词优先，音色参考可用，
+  成片 ASR 与剧本台词相似度 >> 与音频样本原文相似度 → 台词优先，音色参考可用，
     不需要先复刻音色；反之 → 内容驱动，必须 voice-enrollment 复刻后 TTS 合成台词
 
 用法

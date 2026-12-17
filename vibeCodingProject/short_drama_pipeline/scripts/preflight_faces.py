@@ -68,23 +68,35 @@ COMPARE_QUESTION = (
     "请逐人逐项判断第二张图里的人是否仍是第一张图里的同一个人，输出严格 JSON：\n"
     '{"count_before": 人数, "count_after": 人数, "people": [{'
     '"before": "图1中的位置描述", "after": "图2中的位置描述", '
-    '"hair_same": true/false, "hair_diff": "发型差异（一致则填空串）", '
+    '"hair_style_same": true/false, "hair_style_diff": "发式差异（一致则填空串）", '
+    '"bangs_same": true/false, "bangs_diff": "刘海差异（一致则填空串）", '
     '"age_before": "约N岁", "age_after": "约N岁", "age_same": true/false, '
     '"face_same": true/false, "face_diff": "脸型五官差异（一致则填空串）", '
     '"same_person": true/false, "diff": "一句话差异"}], "summary": "一句话结论"}\n'
-    "逐项判据（三项独立判，不要因为一项差就整体否定或整体放过）：\n"
-    "1) hair_same：发型、发色、刘海形状是否一致。改造允许改服饰与背景，但发型不应变。\n"
-    "2) age_same：估计两人年龄感，相差 2 岁以上即 false。\n"
-    "3) face_same：脸型、五官比例是否一致。\n"
-    "4) same_person：三项都 true 才 true；任一项 false 则 false。\n"
+    "逐项判据（四项独立判，不要因为一项差就整体否定或整体放过）：\n"
+    "1) hair_style_same：发式是否一致——指头发的束放方式与长度"
+    "（扎起/披散/马尾/辫子/寸头/长短）。改造允许改服饰与背景，但发式不应变。硬性项。\n"
+    "2) bangs_same：刘海的形状与覆盖度是否一致（有无刘海、齐刘海/碎发/中分）。"
+    "刘海多寡的轻微变化不算走样，只作提醒。\n"
+    "3) age_same：估计两人年龄感，相差 2 岁以上即 false。\n"
+    "4) face_same：脸型、五官比例是否一致。\n"
+    "5) same_person：hair_style_same、age_same、face_same 三项都 true 才 true；"
+    "任一项 false 则 false。bangs_same 不参与 same_person。\n"
     "服饰与背景的差异是改造的预期结果，不算走样——不要因为服饰/背景变化判 false。\n"
     "单纯的表情变化（如大笑变严肃）本身不算走样，"
     "但若同时伴随年龄感或脸型变化，对应项必须判 false。\n"
     "人数变化时如实填 count_before / count_after，不要强行配对。"
 )
 
-# 改造/编辑副作用闸门的逐项特征（用于多次采样投票）
-_WALK_KEYS = (("发型", "hair_same"), ("年龄", "age_same"), ("脸型", "face_same"))
+# 改造/编辑副作用闸门的逐项特征（用于多次采样投票）。
+# 第三位 blocking：是否压 same 判定。发式/年龄/脸型变了才是走样；
+# 刘海多寡的轻微变化只提醒——2026-12-13 实测 E 变体被 2/3 判走样，
+# 抽图目视实为扎低马尾+碎发+发卡，与原图一致，属「刘海多寡」与「发式变化」
+# 混在同一项造成的误杀。
+_WALK_KEYS = (("发式", "hair_style_same", "hair_same", True),
+              ("刘海", "bangs_same", None, False),
+              ("年龄", "age_same", None, True),
+              ("脸型", "face_same", None, True))
 
 
 def _load(path):
@@ -221,14 +233,19 @@ def _vote(runs):
     cb = _mode([r.get("count_before") for r in runs])
     ca = _mode([r.get("count_after") for r in runs])
     walked = {}
-    for label, key in _WALK_KEYS:
+    for label, key, fallback, blocking in _WALK_KEYS:
         votes = sum(1 for r in runs
-                    if any(p.get(key) is False for p in (r.get("people") or [])))
-        walked[label] = {"votes": votes, "of": n, "walked": votes >= need}
+                    if any(p.get(key) is False
+                           or (p.get(key) is None and fallback and p.get(fallback) is False)
+                           for p in (r.get("people") or [])))
+        walked[label] = {"votes": votes, "of": n, "walked": votes >= need,
+                         "blocking": blocking}
     same = not (cb is not None and ca is not None and cb != ca) \
-        and not any(v["walked"] for v in walked.values())
+        and not any(v["walked"] for v in walked.values() if v["blocking"])
     return {"same": same, "repeat": n, "count_before": cb, "count_after": ca,
             "features": walked,
+            "soft_walked": [k for k, v in walked.items()
+                            if v["walked"] and not v["blocking"]],
             "n_walk_people": _mode([sum(1 for p in (r.get("people") or [])
                                         if p.get("same_person") is False) for r in runs], 0)}
 
@@ -261,8 +278,12 @@ def compare(before, after, repeat=3):
           f"（采样 {v['repeat']} 次，人数 {v['count_before']} → {v['count_after']}，"
           f"走样 {v['n_walk_people']} 人）")
     for label, f in v["features"].items():
-        mark = "⛔" if f["walked"] else "✅"
-        print(f"    {mark} {label}：{f['votes']}/{f['of']} 次判走样")
+        mark = "⛔" if (f["walked"] and f["blocking"]) else ("⚠️" if f["walked"] else "✅")
+        tail = "" if f["blocking"] else "（仅提醒，不压判定）"
+        print(f"    {mark} {label}：{f['votes']}/{f['of']} 次判走样{tail}")
+    if v.get("soft_walked"):
+        print(f"    ⚠️ 轻微差异（不判走样）：{'、'.join(v['soft_walked'])}"
+              f"——建议抽图目视确认，不要直接当不通过")
     last = runs[-1]
     for p in last.get("people") or []:
         if p.get("same_person") is False:

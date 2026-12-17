@@ -16,6 +16,47 @@ import requests
 import config
 
 
+# ---------- P0 prompt 增强字段（config.PROMPT_V2 开时注入分镜 schema） ----------
+# 三段都是普通字符串（不含 f-string 插值），注入 f-string 时花括号无需转义。
+_V2_INVARIANTS = '''"invariants": {
+    "characters": ["全片不变的人物属性，每条 ≤30 字（如：主角面容/发型/服饰以图1为准，全片不换装）"],
+    "props": ["全片不变的关键道具，每条 ≤30 字"],
+    "voices": "各角色声线属性（音区/厚度/咬字/句尾走向），≤60 字",
+    "style": "全片统一的影像风格与质感，≤60 字",
+    "must_not": ["全片禁止出现的东西，每条 ≤30 字"]
+  },'''
+
+_V2_REF_ROLES = '''"ref_roles": [
+    {"seq": 1, "role": "这张图是什么（人物/场景/道具/头部近照）",
+     "use": "只取它的什么（面容/发型/服饰/场景布局）",
+     "ignore": "不继承它的什么（姿势/背景/构图/白底/水印）"}
+  ],'''
+
+_V2_CHECKLIST = '''"checklist": {
+        "must_contain": ["本场成片必须出现的元素/动作/道具，3-6 条，每条 ≤20 字"],
+        "must_avoid": ["本场必须避免的生成瑕疵，3-5 条，每条 ≤20 字"],
+        "focus": "本场验收最该盯的一点，≤40 字"
+      },'''
+
+_V2_RULES = """【P0 结构性约束（模型能力迭代后依然成立）】
+1) invariants 是全片不变量，只在这里声明一次；scene_prompt 里不要再重复罗列全片通用的
+   人物/道具/风格设定，只写本场发生的变化——把全片通用的东西写进每一场会稀释模型的
+   注意预算，也容易在长场景里前后不一致；
+   注意：invariants 必须把原先散落在各场里的具体细节（每个人的发型、服饰、鞋、关键
+   道具的外观）全部搬进来并写具体，不许浓缩成「与图1一致」这类笼统话——搬漏了就等于
+   把这条信息从 prompt 里删掉；
+2) checklist 是本场成片的验收清单，会原样交给评审模型逐条核对：
+   must_contain 写「画面里必须出现的东西」（看视频能判定有无），
+   must_avoid 只写「生视频易发的生成瑕疵」（变脸、多指、乱码文字、物体融化、口型不同步、
+   人物凭空增减），不要写内容合规或剧情偏好；
+3) 清单条目必须能由看视频的人判定有无，不得写「表演自然」「画面好看」这类主观形容。
+"""
+
+_V2_REF_RULES = """4) ref_roles 必须覆盖全部图号（1 到最后一张），每张图写清「只取什么」与
+   「不继承什么」；同一人物的多张图必须写明它们是同一个人，否则模型会当成多个角色。
+"""
+
+
 class Qwen4MaxClient:
     def __init__(self, api_key=None, base_url=None, model=None, timeout=120):
         self.api_key = api_key or config.API_KEY
@@ -102,6 +143,11 @@ class Qwen4MaxClient:
         （主角标准像提示词）供角色锚定图生成，保全片角色一致性。
         num_scenes=None 时场景数量由 LLM 按剧情复杂度自行决定（业内做法，
         界面默认 AI 自动）；显式传值则为人工指定。"""
+        v2_top = v2_scene = v2_rules = ""
+        max_tokens = 4000
+        if config.PROMPT_V2:
+            v2_top, v2_scene, v2_rules = _V2_INVARIANTS, _V2_CHECKLIST, _V2_RULES
+            max_tokens = 6000  # 三个新字段约多占 600-1000 token，留足余量防截断
         if num_scenes:
             scenes_hint = f"共 {num_scenes} 个场景。"
         else:
@@ -115,6 +161,7 @@ class Qwen4MaxClient:
   "logline": "一句话剧情",
   "poster_prompt": "竖版海报的文生图提示词（中文，包含画面主体、氛围、风格）",
   "character_ref_prompt": "主角标准像提示词（中文，正面清晰半身照，明确发型服饰面容，背景纯色，供全片角色一致性参考）",
+  {v2_top}
   "scenes": [
     {{
       "id": 1,
@@ -135,6 +182,7 @@ class Qwen4MaxClient:
         {{"shot_id": 2, "framing": "...", "image_prompt": "...", "video_prompt": "...", "duration": 4}}
       ],
       "edit_instruction": "对场景成片做生成式编辑的指令（如：把背景替换为雨夜街头）；严禁要求对画面内文字做故障/重绘类特效，必须注明『保持画面内所有文字与原片逐字一致』（重绘小字必乱码）",
+      {v2_scene}
       "scene_prompt": "整场一镜叙事提示词（中文，一次生成整场全部镜头，见下方硬性要求）",
       "scene_duration": 整场总时长秒数（8-45 的整数，等于本场各镜头 duration 之和）
     }}
@@ -155,8 +203,8 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
    输出 2s 短片，故不得小于 8）；
 5) 输出的 JSON 字符串值内禁止出现未转义的英文双引号（"）——引用台词一律用中文
    引号“”，否则 JSON 无法解析。
-{scenes_hint}"""
-        raw = self.chat([{"role": "user", "content": prompt}], temperature=0.8, max_tokens=4000)
+{v2_rules}{scenes_hint}"""
+        raw = self.chat([{"role": "user", "content": prompt}], temperature=0.8, max_tokens=max_tokens)
         return self._parse_json_with_retry(raw)
 
     def generate_storyboard_with_images(self, theme, image_paths, num_scenes=None):
@@ -165,6 +213,14 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
         剧情围绕客户图来写（图先决）而非先生成分镜再硬配图：每张图必成为一个
         镜头首帧（seq 与图片顺序一一对应），剧情/台词/运镜必须与图内容严格自洽；
         场景数量由图数与剧情共同决定。返回的 shots 内含 seq 字段指向图序号。"""
+        v2_top = v2_scene = v2_rules = ""
+        max_tokens = 4000
+        if config.PROMPT_V2:
+            # 图库模式多一张图要写职责声明，ref_roles 只在这种模式下有意义
+            v2_top = _V2_INVARIANTS + "\n  " + _V2_REF_ROLES
+            v2_scene = _V2_CHECKLIST
+            v2_rules = _V2_RULES + _V2_REF_RULES
+            max_tokens = 6000
         if num_scenes:
             scenes_hint = f"场景数固定为 {num_scenes} 场。"
         else:
@@ -177,6 +233,7 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
             + "  \"title\": \"剧名\"," + chr(10)
             + "  \"logline\": \"一句话剧情\"," + chr(10)
             + "  \"character_ref_prompt\": \"主角标准像描述（供参考）\"," + chr(10)
+            + (v2_top + chr(10) if v2_top else "")
             + "  \"scenes\": [" + chr(10)
             + "    {" + chr(10)
             + "      \"id\": 1," + chr(10)
@@ -196,6 +253,7 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
             + "        }" + chr(10)
             + "      ]," + chr(10)
             + "      \"edit_instruction\": \"对场景成片做生成式编辑的指令；严禁对画面文字做故障/重绘特效，须注明保持画面内文字与原片逐字一致\"," + chr(10)
+            + (v2_scene + chr(10) if v2_scene else "")
             + "      \"scene_prompt\": \"整场一镜叙事提示词：把本场全部镜头串成一段连贯叙事，用「镜头1：…；镜头2：…」分段，写明景别/运镜/人物动作；台词原样写入并用中文引号“”包住、括号注明语气；用「图1」「图2」…指代对应客户图\"," + chr(10)
             + "      \"scene_duration\": 整场总时长秒数（8-45 的整数，等于本场各镜头 duration 之和）" + chr(10)
             + "    }" + chr(10)
@@ -209,6 +267,7 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
                 "（人物面容发型服饰以对应图为准）；scene_duration 取本场各镜头 duration 之和，"
                 "范围 8-45 的整数且不得小于 8；输出的 JSON 字符串值内禁止出现未转义的英文双引号，"
                 "引用台词一律用中文引号“”。" + chr(10)
+            + v2_rules
             + f"{scenes_hint} 共 {len(image_paths)} 张图。"
         )
         # 多图多模态消息：文本指令在前，图片依序附后（与 chat_with_image 同降采样规格）
@@ -217,7 +276,7 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
             b64, mime = self._encode_image(p)
             content.append({"type": "image_url",
                             "image_url": {"url": f"data:{mime};base64,{b64}"}})
-        raw = self.chat([{"role": "user", "content": content}], temperature=0.8, max_tokens=4000)
+        raw = self.chat([{"role": "user", "content": content}], temperature=0.8, max_tokens=max_tokens)
         return self._parse_json_with_retry(raw)
 
     def review_image(self, image_path, scene_desc, dialogue):
@@ -293,7 +352,8 @@ voice_mood 必须贴合人物身份与剧情情绪（如霸道总裁用沉稳从
                     f"下面这段内容本应是合法 JSON，但解析报错：{e}\n\n{raw}\n\n"
                     "请原样输出修正后的合法 JSON：只输出 JSON 本身，不要解释、不要 markdown 代码块；"
                     "字符串值内的英文双引号必须正确转义，引用台词一律改用中文引号“”。"
-                )}], temperature=0.1, max_tokens=4000)
+                )}], temperature=0.1,
+                    max_tokens=6000 if config.PROMPT_V2 else 4000)
         raise RuntimeError(f"分镜 JSON 解析失败（已自修复重试 {max_retry} 次）: {last}")
 
     @staticmethod

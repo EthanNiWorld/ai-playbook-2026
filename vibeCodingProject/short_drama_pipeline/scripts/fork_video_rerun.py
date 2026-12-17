@@ -8,8 +8,6 @@ finished；随后以 resume_dir=新目录 跑流水线（第 1-3 步全部复用
 注意：
 - 分镜以源 run 的 storyboard.json 为准（人工编辑/rework 的最终权威版），不用 checkpoint
   内嵌快照；两者不一致时打印差异（speaker/台词/needs_lipsync），并以 storyboard.json 覆盖。
-- 口型镜头的合规拦截（如 FaceDetectionSuspect）发生在任务执行阶段，降级链不覆盖，
-  失败场景需用 scripts/rework_lipsync_scene.py 单场景重制。
 
 用法：
   .venv/bin/python -u scripts/fork_video_rerun.py run_012_20261121_225209 run_013_20261122_103318
