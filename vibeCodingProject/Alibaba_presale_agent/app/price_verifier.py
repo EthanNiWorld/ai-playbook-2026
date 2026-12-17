@@ -1035,7 +1035,9 @@ def _media_res(label: str) -> str:
 
 # 同一分辨率多档（4K SDR / 4K HDR）靠限定词区分：只认这两个词，避免把
 # "Video Input (Output Resolution 480P)" 这类计费项原名里的其它词带进分辨率列。
-_MEDIA_RES_QUAL_RE = re.compile(r"\b(SDR|HDR)\b", re.IGNORECASE)
+# 边界不能只用 \b：目录 Type 写作 "4K_SDR_output"，下划线属 \w，\b 在那里不成立，
+# 限定词会整条漏掉、两档被合并成同一分辨率；数字一并排除，免得 "HDR10" 被当限定词。
+_MEDIA_RES_QUAL_RE = re.compile(r"(?<![A-Za-z0-9])(SDR|HDR)(?![A-Za-z0-9])", re.IGNORECASE)
 
 
 def _media_res_label(label: str) -> str:
@@ -1214,6 +1216,34 @@ def _render_media_table(title: str, rows: list[tuple]) -> str:
     return "\n".join(lines)
 
 
+def _input_price_maps(items: list, kind: str) -> tuple[dict, dict]:
+    """某类输入价按分辨率索引 → (带限定词的精确表, 基础分辨率表)。
+
+    精确表按带限定词的标签建键（"4K SDR" / "4K HDR"），同分辨率多档不再互相覆盖；
+    基础表按去掉限定词的分辨率建键，只保留该分辨率下输入价唯一的档，供输入/输出
+    两侧限定词写法不对称时回退，避免漏配或把别的档的价挂上来。
+    """
+    exact = {it[0]: it[2] for it in items if it[1] == kind}
+    base: dict = {}
+    conflict: set = set()
+    for it in items:
+        if it[1] != kind:
+            continue
+        b = it[0].split(" ")[0]
+        if b in base and base[b] != it[2]:
+            conflict.add(b)
+        else:
+            base[b] = it[2]
+    for b in conflict:
+        base.pop(b, None)
+    return exact, base
+
+
+def _lookup_input(maps: tuple[dict, dict], res: str) -> str:
+    exact, base = maps
+    return exact.get(res) or base.get((res or "").split(" ")[0], "")
+
+
 def _media_note_rows(items: list, note_of=None) -> list[tuple]:
     """[(分辨率, 类别, 单价[, 计费项原名]), ...] → [(分辨率, 单价, 备注)]。
 
@@ -1221,8 +1251,8 @@ def _media_note_rows(items: list, note_of=None) -> list[tuple]:
     输入图价放备注，不能混为一谈（qwen-image-3.0 输入 $0.003 vs 输出 $0.04）。
     note_of 可给出计费项原名里的补充说明（目录的 no audio / thinking 档等）。
     """
-    input_img_by_res = {it[0]: it[2] for it in items if it[1] == "输入图"}
-    input_vid_by_res = {it[0]: it[2] for it in items if it[1] == "输入视频"}
+    input_img = _input_price_maps(items, "输入图")
+    input_vid = _input_price_maps(items, "输入视频")
     outputs = [it for it in items if it[1] in ("输出图", "视频")]
     if not outputs:  # 只有输入价等异常情况：原样给出，不吞数据
         outputs = [it for it in items if it[1] not in ("输入图", "输入视频")] or items
@@ -1230,10 +1260,14 @@ def _media_note_rows(items: list, note_of=None) -> list[tuple]:
     for it in outputs:
         res, kind, price = it[0], it[1], it[2]
         notes = []
-        if kind == "输出图" and res in input_img_by_res:
-            notes.append(f"输入图 {input_img_by_res[res]}")
-        if kind == "视频" and res in input_vid_by_res:
-            notes.append(f"输入视频 {input_vid_by_res[res]}")
+        if kind == "输出图":
+            p = _lookup_input(input_img, res)
+            if p:
+                notes.append(f"输入图 {p}")
+        if kind == "视频":
+            p = _lookup_input(input_vid, res)
+            if p:
+                notes.append(f"输入视频 {p}")
         extra = note_of(*it) if note_of else ""
         if extra:
             notes.append(extra)
@@ -1354,7 +1388,10 @@ def _catalog_media_items(entries: list) -> list[tuple]:
         kind = _media_kind(e["name"])
         if not unit or not kind:
             return []
-        items.append((_media_res(e["name"]), kind, f"{_usd(e['price'])}/{unit}", e["name"]))
+        # 分辨率取机器生成的 Type：官方 PriceName 会误写（实测 video_ratio_540p 的
+        # PriceName 写成 "Video Generation(480P)"，会把 540P 档报成 480P）；抽不到再回退。
+        res = _media_res_label(e["type"]) or _media_res_label(e["name"])
+        items.append((res, kind, f"{_usd(e['price'])}/{unit}", e["name"]))
     return items or []
 
 
@@ -1368,6 +1405,9 @@ def _catalog_media_extra_note(res: str, kind: str, price: str, name: str = "") -
         r"video (?:generation|input)\s*[（(](.+?)\s+output[）)]$", name, re.IGNORECASE
     )
     if m:
+        # 分辨率列已带限定词（"4K SDR"）时不再往备注里重复一遍
+        if m.group(1).upper() in (res or "").upper():
+            return ""
         return f"{m.group(1)} {'输入' if kind == '输入视频' else '输出'}"
     return name
 

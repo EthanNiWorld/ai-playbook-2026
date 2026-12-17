@@ -486,6 +486,58 @@ def test_media_main_page_rows():
           pv._model_evidence(rows, "happywan-prime", "", {}, []) == [])
 
 
+def test_catalog_media_res_from_type():
+    """目录按秒/按张：分辨率取机器生成的 Type，4K SDR/HDR 不合并、540p 不被误标。
+
+    2026-12-18：目录路径原先取 PriceName 里的裸分辨率 —— happywan-prime 的
+    4K SDR/HDR 两档被合并成同一个 "4K"（只能靠备注区分，输入视频价同键互相覆盖），
+    pixverse/vidu 的 video_ratio_540p 因官方 PriceName 误写成 480P 而报错档位。
+    """
+    print("[2b] 目录媒体计费：分辨率取 Type + SDR/HDR 限定词")
+    from app import price_verifier as pv
+
+    def entry(type_, price, name, unit="Per second"):
+        return {
+            "type": type_, "band": "standard", "price": price, "unit": unit, "name": name,
+        }
+
+    hw = [
+        entry("480P_input", "0.0408", "Video input（480P output）"),
+        entry("480P_output", "0.068", "Video generation（480P output）"),
+        entry("4K_SDR_input", "0.31", "Video input（4K SDR output）"),
+        entry("4K_SDR_output", "0.51", "Video generation（4K SDR output）"),
+        entry("4K_HDR_input", "0.35", "Video input（4K HDR output）"),
+        entry("4K_HDR_output", "0.59", "Video generation（4K HDR output）"),
+    ]
+    items = pv._catalog_media_items(hw)
+    check("目录媒体: 分辨率取 Type 并带 SDR/HDR 限定词",
+          [it[0] for it in items] == ["480P", "480P", "4K SDR", "4K SDR", "4K HDR", "4K HDR"],
+          str(items))
+    blk = pv._catalog_evidence("happywan-prime", hw, "Singapore")[0]
+    check("目录媒体: 4K 两档各占一列，输入价不同也不互相覆盖",
+          "Video Generation<br>(4K SDR)" in blk and "Video Generation<br>(4K HDR)" in blk
+          and "$0.51/秒" in blk and "$0.59/秒" in blk
+          and "4K SDR 输入视频 $0.31/秒" in blk and "4K HDR 输入视频 $0.35/秒" in blk,
+          blk[:600])
+    check("目录媒体: 分辨率列已带限定词时备注不再重复",
+          "4K SDR 输出" not in blk and "4K HDR 输出" not in blk, blk[:600])
+
+    px = [
+        entry("video_ratio_540p", "0.04", "Video Generation(480P)"),
+        entry("video_ratio_720p", "0.054", "Video Generation(720P)"),
+    ]
+    pblk = pv._catalog_evidence("pixverse/pixverse-v6-t2v", px, "Singapore")[0]
+    check("目录媒体: PriceName 误写时以 Type 为准（540P 不报成 480P）",
+          "540P" in pblk and "480P" not in pblk, pblk[:400])
+
+    # 限定词边界：下划线/数字都不算字母边界，但 "HDR10" 这类不能当限定词
+    check("限定词边界: Type 写法 4K_SDR_output 能提出限定词，HDR10 不误判",
+          pv._media_res_label("4K_SDR_output") == "4K SDR"
+          and pv._media_res_label("4K HDR") == "4K HDR"
+          and pv._media_res_label("4K HDR10") == "4K",
+          f'{pv._media_res_label("4K_SDR_output")} / {pv._media_res_label("4K HDR10")}')
+
+
 def test_table_render_and_followup():
     """价格表代码渲染（排版一致性）+ 追问触发与历史模型名回退"""
     print("[1b] 标准表格渲染 / 追问触发")
@@ -2832,6 +2884,7 @@ def main():
     print("=" * 56)
     test_price_verifier_units()
     test_media_main_page_rows()
+    test_catalog_media_res_from_type()
     test_table_render_and_followup()
     test_region_fallback_and_usage_cost()
     test_price_parsing_offline()
