@@ -31,6 +31,9 @@ node_modules/
 vibeCodingProject/**/output/
 alibaba-ai-hub/maas/maas-solution-and-api-sample/output/
 
+# 原始素材目录（人脸参考图/音频/内部 prompt，任意层级均不入库）
+org_file/
+
 # 知识飞轮 - 敏感/临时目录
 inbox/*.md
 archive/*.md
