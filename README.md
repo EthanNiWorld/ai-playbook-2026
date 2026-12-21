@@ -2,14 +2,14 @@
 
 > **AI 解决方案售前知识库** — 模型选型 · 竞品对比 · 行业方案 · 技术通识，一站式参考
 >
-> 最后更新：2026-12-14
+> 最后更新：2026-12-21
 
 <p align="center">
   <img src="https://img.shields.io/badge/覆盖厂商-16-blue?style=for-the-badge" alt="覆盖厂商 16 家：阿里云 + 15 家外部厂商">
   <img src="https://img.shields.io/badge/结构化文档-132-orange?style=for-the-badge" alt="结构化文档 132 篇">
   <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
   <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--14-lightgrey?style=for-the-badge" alt="最后更新 2026-12-14">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--21-lightgrey?style=for-the-badge" alt="最后更新 2026-12-21">
 </p>
 
 <!-- 统计口径：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）；HTML/PNG 交付件不计入。篇数为近似值，按月统一校准（约每月一次 find 实测），单次入库不随文档新增更新本数字；上次校准 2026-12-13（53 + 79 = 132）。校准前请用 find 重测，勿凭报告/印象自增 -->
@@ -40,7 +40,7 @@
 **🔀 竞品对比**
 > SA 打法建议 + 差异化分析
 
-[Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) · [Qwen vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) · [Qwen vs Doubao](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) · [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md)
+[Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) · [Qwen vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) · [Qwen vs Doubao](alibaba-ai-hub/competitive-analysis/qwen-vs-doubao/overview.md) · [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) · [HappyWan vs Seedance 2.6](alibaba-ai-hub/competitive-analysis/happywan-vs-seedance/overview.md)
 
 </td>
 </tr>
@@ -68,7 +68,7 @@
 **⌨️ AI Coding & App**
 > IDE 插件 · Agent 办公 · 桌面协作
 
-[Qoder](alibaba-ai-hub/ai-coding/qoder.md) · [Claude Code](knowledge/anthropic/claude-code.md) · [Codex](knowledge/openai/codex.md) · [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) · [Claude Cowork](knowledge/anthropic/claude-cowork.md)
+[Qoder](alibaba-ai-hub/ai-coding/qoder.md) · [Claude Code](knowledge/anthropic/claude-code.md) · [Codex](knowledge/openai/codex.md) · [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) · [QoderWake](alibaba-ai-hub/ai-application/qoderwake.md) · [Claude Cowork](knowledge/anthropic/claude-cowork.md)
 
 </td>
 <td width="50%" valign="top">
@@ -101,6 +101,7 @@
 | [平头哥真武 vs 华为昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) | 国产算力两条路线：大容量 HBM + 主流框架兼容 vs 自研片上内存 PR / DT 分档；含规格口径、超节点、软件生态、市场份额与 SA 打法 |
 | [企业自建 AI 平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) | Higress AI 网关 + 灵骏 GPU + QwenCloud Fallback 完整方案 |
 | [Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) | 企业级 vs 个人开发者 AI Coding 定位差异 |
+| [HappyWan vs Seedance 2.6](alibaba-ai-hub/competitive-analysis/happywan-vs-seedance/overview.md) | 视频生成对比：时长（45s vs 30s）、参考输入（70 vs 50）、1080P 定价与 Seedance 2.6 能力升级点；附极速版 happywan-prime 一句话注记 |
 
 ### 🟦 通识基石
 
@@ -126,12 +127,12 @@
 | 文档 | 一句话价值 |
 |------|-----------|
 | [MiniMax Agent Team](knowledge/minimax/agent-team.md) | Leader–Worker–Verifier 对抗制衡、多 Agent runtime 设计哲学 |
-| [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价 |
+| [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价；1214 快照为英伟达 GPU 与昇腾 950DT 联合训练 |
 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) | 自研推理框架 DeepInfer + 六项昇腾组件，昇腾 950 上 FlashMLA 98.5% / 86.1% 峰值利用率，每卡收入约为英伟达 SM100 的 37% |
 | [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，TB 4.1 44.24%，权重未开放）/ GLM-5.3（TB 4.1 41.21%）/ 5.3-Flash 开源轻量多模态，1M 上下文 |
 | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
 | [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 / Sonnet 5.5 / Haiku 5.5 分层定价），护栏从领域级下沉到任务阶段级 |
-| [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.2 Astra（11-17 接任旗舰，AA v5.0.1=62 总榜第二，token 效率主引擎）/ GPT-6.2 Sol / 6.1 Terra（性价比档）/ Luna（272K 分段），1M+ 上下文 |
+| [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.3 Astra（旗舰，AA v5.0.2=64 总榜第二，原生音视频感知 + persistent mode）/ GPT-6.2 Sol / 6.1 Terra（性价比档）/ Luna（272K 分段），1M+ 上下文 |
 
 ---
 
@@ -161,13 +162,13 @@ mindmap
       阿里云 ☁️ 53 篇
         MaaS: Qwen4-Max / HappyWan
         AI Coding: Qoder
-        AI App: QwenWork / Claw
+        AI App: QwenWork / QoderWake / Claw
         AI Infra: GPU 选型 / 真武系列 / AgenticFS / KVCacheStore
         AI 安全: AI 护栏
       Anthropic
         Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 · Claude Code
       OpenAI
-        GPT-6.2 Astra·Sol / Terra·Luna · Codex
+        GPT-6.3 Astra / 6.2 Sol / Terra·Luna · Codex
       Google
         Gemini 4 Neon·Carbon·Hydrogen·Live（Argon 已弃用）/ Orchestrator · Vertex AI · TPU 8tx/8i Max
       Microsoft AI
@@ -175,7 +176,7 @@ mindmap
       Meta
         Muse Wonder Full·Wonder·Ember · Muse Code
       DeepSeek
-        V4.1 Flash / V4-Pro GA / R1
+        V4.1 Flash（1214）/ V4-Pro GA / R1
       智谱
         GLM-5.4 Loop 旗舰 / 5.3 / 5.3-Flash 开源 SOTA
       月之暗面
@@ -183,7 +184,7 @@ mindmap
       MiniMax
         M4 旗舰 2.74T / M3.1-Flash / H3-Image / H3 视频 / Agent Team
       字节跳动
-        Doubao-Seed-2.1 Pro 260915 / Evolving / Lite 260915 · Seedance 2.5
+        Doubao-Seed-2.1 Pro 260915 / Evolving / Lite 260915 · Seedance 2.6
       腾讯混元
         Hy4 正式版 / Hy4 flash
       小米 MiMo
@@ -241,10 +242,10 @@ flowchart LR
 ├── alibaba-ai-hub/     ← 🟧 阿里云 AI 全栈（核心阵地·主推，53 篇）
 │   ├── maas/                  ← MaaS 模型服务（QwenCloud / Qwen / Qwen Embedding & Rerank / HappyWan / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
 │   ├── ai-coding/             ← Qoder（企业级 AI Coding IDE）
-│   ├── ai-application/        ← QwenWork / Claw / 万镜一刻
+│   ├── ai-application/        ← QwenWork / QoderWake（数字员工）/ Claw / 万镜一刻
 │   ├── ai-infra/              ← GPU 选型 / 平头哥真武系列（M890 / V900）/ AgenticFS（Agent 原生文件存储）/ KVCacheStore（推理 KVCache 存储）
 │   ├── ai-guardrails/         ← AI 安全护栏（产品文档 + 实测报告 + 架构图）
-│   ├── competitive-analysis/  ← 竞品对比（vs Trae / vs Hy4 / vs Doubao / 真武 vs 昇腾）
+│   ├── competitive-analysis/  ← 竞品对比（vs Trae / vs Hy4 / vs Doubao / 真武 vs 昇腾 / HappyWan vs Seedance）
 │   └── ai-industry-solutions/ ← 🟩 行业方案（企业AI平台 / 短剧出海 / IPC / 商业地产）
 ├── inbox/              ← 📥 原始素材暂存（处理后自动归档）
 ├── archive/            ← 🗄️ 已处理素材备份
