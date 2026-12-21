@@ -161,7 +161,7 @@
       </div>
       <div class="stat">
         <div class="num">24<small>fps</small></div>
-        <div class="lbl">原生输出帧率，480P / 720P / 1080P 三档</div>
+        <div class="lbl">原生输出帧率，480P / 720P / 1080P / 4K 四档</div>
       </div>
     </div>
   </div>
@@ -235,7 +235,7 @@
       <div class="grid-2" style="margin-top:14px;">
         <div class="card">
           <h3>生成参数</h3>
-          <p>时长 2–45 秒整数，或 -1 由模型智能决定；分辨率 480P / 720P / 1080P；6 档预设宽高比 + adaptive 自适应；输出音频默认开启；固定 24fps，mp4（可指定 mov）；可选返回尾帧。</p>
+          <p>时长 2–45 秒整数，或 -1 由模型智能决定；分辨率 480P / 720P / 1080P / 4K（4K 及以上仅优速版支持）；6 档预设宽高比 + adaptive 自适应；输出音频默认开启；固定 24fps，mp4（可指定 mov）；可选返回尾帧。</p>
         </div>
         <div class="card">
           <h3>参考任务类型</h3>
@@ -263,8 +263,8 @@
           <tbody>
             <tr><td>模型名称</td><td><code>happywan</code></td><td><code>happywan-prime</code></td></tr>
             <tr><td>可用地域</td><td>北京 · 新加坡</td><td>北京 · 新加坡 · 美国</td></tr>
-            <tr><td>能力范围</td><td>全能参考、精准编辑、首尾帧、延长与补齐</td><td>与标准版完全一致，无能力差异</td></tr>
-            <tr><td>速度定位</td><td>标准生成速度</td><td>约快 1 倍（内部自测参考）</td></tr>
+            <tr><td>能力范围</td><td>全能参考、精准编辑、首尾帧、延长与补齐（最高 1080P）</td><td>与标准版一致，另支持 4K / 4K HDR 输出</td></tr>
+            <tr><td>速度定位</td><td>标准生成速度</td><td>快 1～2 倍（内部自测参考）</td></tr>
             <tr><td>适用场景</td><td>日常创作、效果探索与验证</td><td>时效敏感的生产、批量迭代与快速交付</td></tr>
           </tbody>
         </table>
@@ -274,7 +274,7 @@
     <div class="sec">
       <div class="sec-title">Pricing</div>
       <h2>定价 · 按秒计费</h2>
-      <p class="lead">输入视频与输出视频分别按秒计费，单价档位按<b>输出视频分辨率</b>（480P / 720P / 1080P）确定。具体单价以官网定价页为准。</p>
+      <p class="lead">输入视频与输出视频分别按秒计费，单价档位按<b>输出视频分辨率</b>（480P / 720P / 1080P / 4K，4K 及以上仅优速版支持）确定。具体单价以官网定价页为准。</p>
       <div class="callout">
         <h3>计费规则</h3>
         <ul>
@@ -335,7 +335,7 @@
         </div>
         <div class="faq-item">
           <div class="faq-q">输出格式与帧率是什么？</div>
-          <div class="faq-a">输出帧率固定 24fps；封装默认 mp4，可指定 mov；分辨率支持 480P / 720P / 1080P；输出音频默认开启，可关闭。</div>
+          <div class="faq-a">输出帧率固定 24fps；封装默认 mp4，可指定 mov；分辨率支持 480P / 720P / 1080P，优速版另支持 4K / 4K HDR；输出音频默认开启，可关闭。</div>
         </div>
         <div class="faq-item">
           <div class="faq-q">编辑与延长为什么宽高比必须 adaptive？</div>

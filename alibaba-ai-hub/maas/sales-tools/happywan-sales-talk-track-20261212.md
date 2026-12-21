@@ -1,6 +1,6 @@
 # HappyWan 对外销售话术（BD 内部使用）
 
-> **对客转发件**：同目录 [`happywan-sales-onepager-20261214.html`](happywan-sales-onepager-20261214.html)（单文件、零外链、微信内可直接打开）。
+> **对客转发件**：同目录 [`happywan-sales-onepager-202612.html`](happywan-sales-onepager-202612.html)（单文件、零外链、微信内可直接打开）。
 > **最后更新**：2026-12-14
 
 ---

@@ -1,6 +1,6 @@
 # HappyWan
 
-> 最后更新: 2026-12-08
+> 最后更新: 2026-12-21
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 > 状态: Published
@@ -28,8 +28,8 @@
 
 | 模型 | Model ID | 输入 → 输出 | 时长 | 帧率 / 分辨率 | 可用平台 / 生命周期 |
 |------|----------|-------------|------|---------------|---------------------|
-| HappyWan | `happywan` | 文本 / 图像 / 视频 / 音频 → 视频 | 2–45 秒 | 默认 24 fps（参数表无输出帧率入参）；默认 1080P | 新加坡节点（ap-southeast-1）已上架；中国站模型大全已收录 |
-| HappyWan Prime | `happywan-prime` | 同上 | 2–45 秒 | 默认 24 fps（参数表无输出帧率入参）；默认 1080P | 同上 |
+| HappyWan | `happywan` | 文本 / 图像 / 视频 / 音频 → 视频 | 2–45 秒 | 默认 24 fps（参数表无输出帧率入参）；480P / 720P / 1080P（默认 1080P） | 新加坡节点（ap-southeast-1）已上架；中国站模型大全已收录 |
+| HappyWan Prime | `happywan-prime` | 同上 | 2–45 秒 | 默认 24 fps（参数表无输出帧率入参）；480P / 720P / 1080P / 4K / 4K HDR（默认 1080P） | 同上 |
 
 > 规格来源：官方 API 参考国际站 https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-api-reference / 中国站 https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference （中英双份参数表核对日期 2026-12-08：`parameters` 仅有 reference_task_type / resolution / ratio / duration / audio / return_last_frame / output_format / watermark，**不含 fps**）；在售状态来源：QwenCloud 模型目录 `ListModelSeries`（`modelRegion=ap-southeast-1`，查询日期 2026-12-08，`LatestOnlineAt` 2026-12-07）+ 中国站模型大全 https://help.aliyun.com/zh/model-studio/models
 
@@ -57,12 +57,14 @@
 
 ## 定价概览
 
-> 视频类模型按秒/按档计费，不与文本 token 单价混排。
+> 视频类模型按秒/按档计费，不与文本 token 单价混排；缓存输入价维度不适用（按秒计费，无文本模型式缓存命中价）。主口径为阿里云国际站新加坡节点 USD 官方列表价（2026-12-21 直取），北京节点 ¥ 为参考标注。
 
-| 模型 | 定价 | 备注 |
-|------|------|------|
-| happywan | `[⚠️ 待补充]` | 以官方定价页为准；本轮未取得官方列表价（2026-12-08） |
-| happywan-prime | `[⚠️ 待补充]` | 同上 |
+| 模型 | 新加坡（主口径，USD/秒） | 北京（参考，元/秒） |
+|------|--------------------------|---------------------|
+| happywan | 1080P 输入 $0.20 / 输出 $0.20；720P $0.10；480P $0.05 | 1080P 输入/输出 1.2；720P 0.6；480P 0.3 |
+| happywan-prime | 1080P 输入 $0.168 / 输出 $0.28；720P $0.084 / $0.14；480P $0.0408 / $0.068；4K $0.31 / $0.51；4K HDR $0.31 / $0.59 | 1080P 输入 1.08 / 输出 1.8；720P 0.54 / 0.9；4K 1.98 / 3.3；4K HDR 1.98 / 3.8 |
+
+> 计费规则：输入视频与输出视频均按秒计费，单价按**输出分辨率**定档；无输入视频只收输出费；失败不收费。定价来源：[阿里云国际站模型定价](https://www.alibabacloud.com/help/en/model-studio/model-pricing) / [中国站模型定价](https://help.aliyun.com/zh/model-studio/model-pricing) / [QwenCloud HappyWan 模型页](https://www.qwencloud.com/models/happywan?region=ap-southeast-1)（2026-12-21 直取）。
 
 ## 平台接入与生命周期
 
@@ -118,6 +120,10 @@
 ## 参考资料
 
 - [HappyWan 视频生成 API 参考（国际站）](https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-api-reference)
+- [阿里云国际站模型定价（HappyWan 新加坡 USD）](https://www.alibabacloud.com/help/en/model-studio/model-pricing)
+- [百炼模型定价（HappyWan 北京 CNY）](https://help.aliyun.com/zh/model-studio/model-pricing)
+- [QwenCloud HappyWan 模型页](https://www.qwencloud.com/models/happywan?region=ap-southeast-1)
+- [HappyWan vs Seedance 2.6 竞品对比](../competitive-analysis/happywan-vs-seedance/overview.md)
 - [中国站模型大全（图像与视频生成区收录 happywan / happywan-prime）](https://help.aliyun.com/zh/model-studio/models)
 - [Wan 系列文档（已进入退役流程）](wan-tobe-retired.md)
 - [HappyHorse（已退役）](happyhorse_retired.md)
@@ -126,4 +132,5 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-21 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261221.md — 定价回填（原 `[⚠️ 待补充]`）：新加坡 USD / 北京 CNY 全档位官方列表价 + 计费规则；型号规格补分辨率档位（标准 480P/720P/1080P，Prime 另 4K / 4K HDR） |
 | 2026-12-08 | 新建：承接校验报告「HappyWan 全库零覆盖」——记录 happywan / happywan-prime 双档规格（45 秒 / 70 参考输入 / 24 fps）与 HappyHorse 退役承接关系，定价未取得官方列表价标待补充；同日修正定位（用户口述）：由「与 Wan 并列的独立模型线、非换代」改为「Wan + HappyHorse 团队合并后的新一代、替代版本」，Wan 系列改注退役流程，帧率项据中英双份 API 参数表复核明确 24 fps 为默认输出且参数表无 fps 入参、[24, 60] 属参考视频输入约束，用户「可调 fps」反馈标待核实 |
