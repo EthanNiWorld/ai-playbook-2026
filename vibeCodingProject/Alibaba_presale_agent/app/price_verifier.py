@@ -2989,9 +2989,14 @@ def audit_price_completeness(
     """检查“完整价格题”的回答是否覆盖了官方证据中的每一行。
 
     返回 {"checked": bool, "missing_rows": [tuple...]}
-      - checked=False：非完整价格题或官方证据无表格行，不做完整性判定；
+      - checked=False：非完整价格题、非模型产品或官方证据无表格行，不做完整性判定；
       - missing_rows 非空：回答漏掉官方表行（如 qwen3-vl-embedding 只报 Image/Video，漏 Text）。
     """
+    # 非模型产品（GA/RDS/OSS…）的证据是多口径分项表（包月规格档 + 按量 CU/CDT + 资源包），
+    # 回答按用户问的口径裁剪属正常交付；套用「模型完整价格表必须逐行覆盖官方证据行」
+    # 会把正常裁剪误报成 incomplete（2026-12-21 线上实测 GA-1Gbps 价格被如此标记）。
+    if question and _NON_MODEL_PRODUCT_RE.search(question):
+        return {"checked": False, "missing_rows": []}
     if not is_full_price_question(question):
         return {"checked": False, "missing_rows": []}
     official_rows = _table_rows(official_md)

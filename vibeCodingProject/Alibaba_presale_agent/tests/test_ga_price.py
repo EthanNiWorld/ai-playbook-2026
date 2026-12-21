@@ -127,6 +127,15 @@ def test_clarify_guard():
     check("模型缺型号仍反问", pv.needs_model_clarify("模型价格是多少"))
     check("带型号不反问", not pv.needs_model_clarify("qwen4-max 价格"))
 
+    # 非模型产品不做模型价格表的行级完整性审计（2026-12-21 线上 GA 被误报 incomplete）
+    ga_md = "| GA 资源包 | 价格（USD） |\n|---|---|\n| 1,000 CU | $56.00 |"
+    c = pv.audit_price_completeness("只给包月口径的回答", ga_md, "GA-1Gbps 价格")
+    check("GA 题不做模型表完整性审计", c["checked"] is False and not c["missing_rows"])
+    model_md = "| Region | 输入价格 |\n|---|---|\n| Singapore | $1.5 |"
+    c2 = pv.audit_price_completeness("不含表格的回答", model_md, "qwen4-max 价格是多少")
+    check("模型完整价格题仍做完整性审计",
+          c2["checked"] is True and len(c2["missing_rows"]) == 1, str(c2))
+
 
 def test_tool_registration():
     print("[7] 工具注册与执行")
