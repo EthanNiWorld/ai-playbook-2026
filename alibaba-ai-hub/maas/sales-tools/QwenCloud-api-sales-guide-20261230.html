@@ -418,27 +418,6 @@
     color: var(--text-muted);
   }
 
-  /* PTU section */
-  .ptu-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 16px;
-    margin-bottom: 16px;
-  }
-  .ptu-card {
-    background: linear-gradient(135deg, #eef2ff, #f5f3ff);
-    border: 1px solid #c7d2fe;
-    border-radius: var(--radius);
-    padding: 24px 16px;
-    text-align: center;
-    transition: all 0.3s;
-  }
-  .ptu-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-  .ptu-card .emoji { font-size: 28px; margin-bottom: 8px; }
-  .ptu-card .label { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
-  .ptu-card .desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
-
   /* Scenario cards */
   .scenario-grid {
     display: grid;
@@ -524,7 +503,7 @@
   @media (max-width: 768px) {
     .hero, .content { padding-left: 20px; padding-right: 20px; }
     .hero h1 { font-size: 24px; }
-    .principle-grid, .ptu-grid, .adv-grid { grid-template-columns: 1fr; }
+    .principle-grid, .adv-grid { grid-template-columns: 1fr; }
     .mx-cols, .mx-row2 { grid-template-columns: 1fr; }
     .scenario-grid { grid-template-columns: 1fr; }
     table { font-size: 12px; }
@@ -584,7 +563,7 @@
         <div class="mx-panel mx-p2">
           <div class="mx-group">
             <div class="mx-names">
-              <span><b>H</b>appyWan<em>主推 · 45s</em></span>
+              <span><b>H</b>appyWan<em>主推 · 45s</em></span><span><b>H</b>appyWan-prime<em>1~2 倍极速版</em></span>
             </div>
             <div class="mx-bar">Video Generation</div>
           </div>
@@ -611,7 +590,7 @@
           </div>
         </div>
       </div>
-      <div class="mx-foot">更多能力：<code>qwen3.7-text-embedding</code> 向量嵌入 · <code>qwen3.7-text-rerank</code> 重排序 · PTU 专属算力 · TPM 预留吞吐 —— 一套 API Key 调多家模型，OpenAI 兼容协议，迁移零成本。</div>
+      <div class="mx-foot">更多能力：<code>qwen3.7-text-embedding</code> 向量嵌入 · <code>qwen3.7-text-rerank</code> 重排序 · TPM 预留吞吐 —— 一套 API Key 调多家模型，OpenAI 兼容协议，迁移零成本。</div>
     </div>
 
     <!-- 千问云四大优势 -->
@@ -652,8 +631,8 @@
           <p>客户正在使用的模型（DeepSeek 官网 / 智谱开放平台 / 月之暗面开放平台等），千问云均有同款在售，可无损平切，一套 API Key 统一纳管。</p>
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:12px;line-height:1.7;">
             <div><strong>🎯 推理质量</strong> — 同款模型、同版本，推理能力一致</div>
-            <div><strong>💰 性价比</strong> — 缓存命中计费、国际站 USD 定价、TPM/PTU 预留更优惠</div>
-            <div><strong>🛡️ SLA</strong> — 阿里云企业级 SLA，PTU 专属算力保障吞吐稳定</div>
+            <div><strong>💰 性价比</strong> — 缓存命中计费、国际站 USD 定价、TPM 预留更优惠</div>
+            <div><strong>🛡️ SLA</strong> — 阿里云企业级 SLA，TPM 预留专属容量保障吞吐稳定</div>
             <div><strong>⚖️ 合规</strong> — 全球合规：SOC 2 审计（无保留意见），符合 GDPR，数据不用于模型训练</div>
           </div>
         </div>
@@ -731,7 +710,7 @@
             <tr>
               <td class="model-name">DeepSeek-V4.1-Flash</td>
               <td>主打极致性价比<br><span style="font-size:11px;color:var(--text-muted);">典型场景：办公 Agent · 大批量推理</span></td>
-              <td>高性价比推理模型（原生多模态视觉；当前版本 2026-10-17 的 1017 快照，取代 0731 版），千问云直接调用</td>
+              <td>高性价比推理模型（原生多模态视觉；当前版本 2026-12-14 的 1214 快照，取代 1017 版：并行工具调用 + CUA 后台代办，TB 4.1 自报 61.1 / AA Index 41，规格与定价不变），千问云直接调用</td>
             </tr>
             <tr>
               <td class="model-name">Kimi-K3.1-Pro（月之暗面）</td>
@@ -747,7 +726,7 @@
     <!-- API 计费模式 -->
     <div class="model-section">
       <div class="section-title">LLM API 计费模式 Billing Modes</div>
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;padding-left:4px;">三种方案在计费单位、容量保障强度、超额处理与接入改动上各有侧重，按业务诉求对号入座。</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;padding-left:4px;">两种方案在计费单位、容量保障强度、超额处理与接入改动上各有侧重，按业务诉求对号入座。</div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>方案</th><th>计费单位</th><th>容量保障</th><th>适用场景</th><th>超额处理</th><th>代码改动</th></tr></thead>
@@ -768,14 +747,6 @@
               <td>可选：自动溢出按量（默认）<br>或仅预留容量返回 429</td>
               <td>替换 model 参数即可</td>
             </tr>
-            <tr>
-              <td><span class="model-name">PTU · 模型部署</span><span class="badge badge-max">高性能</span></td>
-              <td>按 kTPM 预付费</td>
-              <td><strong style="color:var(--primary);">专属部署实例</strong></td>
-              <td>高吞吐 + 极致延迟</td>
-              <td>可选：自动溢出按量（默认）<br>或仅 PTU 容量返回 429</td>
-              <td>替换 model 参数即可</td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -784,15 +755,14 @@
         <ul>
           <li><strong>流量波动 / 初期验证</strong> → <strong>按量付费</strong>（零门槛起步）</li>
           <li><strong>流量可预估、不能限流</strong> → <strong>TPM 预留</strong>（容量刚性兑付）</li>
-          <li><strong>高吞吐 + 低延迟</strong> → <strong>PTU</strong>（专属部署实例）</li>
         </ul>
-        <div class="hint">TPM 预留与 PTU 均按 kTPM 预付费、超额可自动溢出按量：前者保「稳定」，后者保「性能」。</div>
+        <div class="hint">TPM 预留按 kTPM 预付费、超额可自动溢出按量，保障「稳定」。</div>
       </div>
 
       <div class="notice" style="background:linear-gradient(135deg,#fef3c7,#fffbeb);margin-bottom:16px;">
         <div class="notice-icon">⚠️</div>
         <div>
-          <h3>PTU / TPM 预留支持的模型</h3>
+          <h3>TPM 预留支持的模型</h3>
           <p>支持 Qwen4-Max、Qwen3.8-Flash、Qwen3.8-27B、DeepSeek-V4.1-Flash 等核心模型（以控制台为准；Qwen4-35B-A3B 2026-12-04 新上线，是否支持预留以控制台为准）。</p>
         </div>
       </div>
@@ -805,7 +775,7 @@
       <div class="scenario-card" style="background:linear-gradient(135deg,#1e1b4b,#7c3aed);box-shadow:0 8px 32px rgba(124,58,237,0.3);margin-bottom:16px;">
         <div class="tag">🆕 新旗舰 · 主推</div>
         <h4>HappyWan</h4>
-        <p>一次生成 <strong>45 秒</strong> · 同时参考 <strong>70 个素材</strong> · 并能精准改局部<br>把视频生成从“拼片段”推向“出成片”</p>
+        <p>一次生成 <strong>45 秒</strong> · 同时参考 <strong>70 个素材</strong> · 并能精准改局部<br>把视频生成从“拼片段”推向“出成片”<br><span style="font-size:12px;opacity:.88;">另有极速版 <strong>happywan-prime</strong>：速度提升 1~2 倍（内部自测参考），能力一致并支持 4K / 4K HDR</span></p>
         <div style="margin-top:14px;">
           <a href="https://weixin.qq.com/sph/ApLncnHsCF" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;padding:8px 18px;border-radius:20px;transition:background .2s;">
             ▶ 观看官方演示视频
@@ -845,7 +815,7 @@
             <tr>
               <td><span class="badge badge-green">推理+编程</span></td>
               <td class="model-name">deepseek-v4.1-flash</td>
-              <td>极致性价比：办公 Agent / 大批量推理首选（552B CED 非对称架构、原生多模态视觉；当前版本为 <b>2026-10-17</b> 的 V4.1-Flash-1017 快照——架构不变、后训练重做，TB 4.0 42.3 / DeepSWE 77.0；取代 0731 版）</td>
+              <td>极致性价比：办公 Agent / 大批量推理首选（552B CED 非对称架构、原生多模态视觉；当前版本为 <b>2026-12-14</b> 的 V4.1-Flash-1214 快照——并行工具调用压缩端到端耗时、CUA 后台代办（需 Harness 0.3.0-rc2），TB 4.1 自报 61.1 / AA Index 41；规格、API ID 与定价不变，取代 1017 版）</td>
             </tr>
             <tr>
               <td><span class="badge badge-max">旗舰</span></td>
@@ -870,6 +840,11 @@
               <td><span class="badge badge-max">新旗舰 · 主推</span></td>
               <td class="model-name">HappyWan</td>
               <td>一次生成 45 秒 · 同时参考 70 个素材 · 精准修改局部，把视频生成从“拼片段”推向“出成片”</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-plus">极速版</span></td>
+              <td class="model-name">happywan-prime</td>
+              <td>优速版：速度提升 <b>1~2 倍</b>（内部自测参考），能力与标准版一致，另支持 4K / 4K HDR 输出；适合时效敏感的生产、批量迭代与快速交付</td>
             </tr>
           </tbody>
         </table>
