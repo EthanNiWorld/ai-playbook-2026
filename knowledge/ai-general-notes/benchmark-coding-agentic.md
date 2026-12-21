@@ -159,6 +159,8 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 
 > 注（2026-11-03 重刷口径）：① Carbon / Argon / Astra / Opus 5.5 / Fable 5.1 的 AA 与 OSWorld 数值来自 Google 2026-10-28 发布对比表（DataLearner 转述原始口径）；② K3.1 Pro 来自 Moonshot 官方发布（Claude Code harness），Opus 5.5 66.4% 来自 Claude 系发布口径（同 harness 可比）；③ **SWE-bench Pro 列已移除**——Scale Leaderboard 持续 403 无法复核，上代分数见下方存档；④ OSWorld 2.1 offline 为离线子集（Carbon 取三次最佳，Google 口径），与旧 OSWorld-Verified 不直接可比；⑤ **首列为官方 tbench 4.1 榜单（2026-12-02 快照，经 benchlm 镜像；Opus 5.5 / Sonnet 5.5 / GPT-6 Astra / Fable 5.1 等 10 条经官方 4.1 发布说明交叉核对）**，榜首为 GitHub Copilot Fusion 71.21%（agent 级条目，未列入表内）；第二列 AA harness 与厂商自报值仅作旁证，不与首列并列比大小，对外引用须注明 harness 与查询日期。
 
+> 📌 **2026-12-18 新增（尚无官方 tbench 4.1 榜单记录，按规则③④仅作旁证）**：**GPT-6.3 Astra** 厂商自报 TB 4.1 **67.3%**（每任务 $4.40，OpenAI 官方博客 2026-12-11）；**DeepSeek-V4.1-Flash-1214** 厂商自报 TB 4.1 **61.1**（前代 1017 自报 39.2；官方表为图片格式，数值经三处第三方转述交叉）。两者均未进入 2026-12-02 榜单快照，**不得与首列榜单值并列比大小**。
+
 > 📐 **Terminal-Bench 版本口径规则（2026-11-08 确立，2026-11-20 / 12-03 修订：统一口径改为 TB 4.1）**
 > ① **统一对比口径 = TB 4.1**：跨模型横向对比只用官方 tbench 4.1 榜单分数，不与 2.0 / 2.1 / 3.0 混排（不同版本难度天差地别，同表并列会得出反向结论）。TB 4.1（2026-11-09）题集与 4.0 相同（66 题），仅用加固验证器对 4.0 已存试次重评分，35 个条目均落在 4.0 的 95% 置信区间内；2026-11-09 之后提交的模型（Fable 5.2、GPT-6.2 Astra / Sol、Gemini 4 Carbon / Neon / Hydrogen、Qwen4 Max 等）只有 4.1 分数，故全库统一用 4.1。
 > ② **TB 4.0 发布（2026-08-28）之前上市的老模型，同样只引用 TB 4.1 榜单分数**：官方 4.1 榜单已收录旧代际模型在同一 66 题上的实测（见下表），故 Qwen3.8-Max、GLM-5.3、Claude Opus 4.8、Kimi K3、Gemini 3.8 Flash、DeepSeek-V4-Pro、MiniMax M3、Gemini 3.1 Pro 等**一律改用 TB 4.1 数值描述能力**；TB 2.x / 3.0 分数仅作"发布时口径"的历史注记，不进入任何对比表，也不与 4.0 分数比大小。
@@ -219,6 +221,21 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 > ⚠️ **版本警告**：AA 指数逐版本重校准（v4.3.2 → v5.0 → v5.0.1），跨版本分数不可比。旧口径（2026-11-08 v5.0 首页 live：Astra 57 / Sol 55 / K3.1 Pro 46 / MiMo 38）已全部过期，以本表为准。各模型文档只保留「本模型分 + 版本 + 查询日」，全榜座次仅在本文件维护（见瘦身约定）。
 >
 > 历史快照：2026-11-19 经 valyu 转述的 Gemini 4 世代值（Neon 61 / Argon 50）已被本次 live 值取代（Neon 62 / Argon 51），原文不再保留。
+
+> 🆕 **AA Intelligence Index v5.0.2（2026-12-11 起）新增数据点——与上表 v5.0.1 跨版本不可比，不得混表**：
+>
+> | 模型 | AA 指数（v5.0.2） | 每任务成本 |
+> |------|:---:|:---:|
+> | Claude Fable 5.2 | 64.8 | $26.54 |
+> | **GPT-6.3 Astra（max）** | **64.0**（总榜第 2） | $6.13 |
+> | Gemini 4 Neon | 61.5 | $6.44 |
+> | Claude Opus 5.5 | 59.1 | $10.04 |
+> | **DeepSeek V4.1 Flash 1214（max）** | **41**（>150B 开源权重第 2，中位 25） | $0.86 |
+>
+> ⚠️ **为何不并入上表**：本次仅取得上述 5 个数据点（来自 OpenAI 官方对比表与 AA 模型页），**未取得 v5.0.2 全榜 live 快照**，故不重刷上表；待取得全榜快照后统一重刷。
+> ⚠️ **观察**：v5.0.2 与 v5.0.1 的同模型数值差异极小（Fable 5.2 65→64.8、Opus 5.5 59→59.1、Neon 62→61.5），疑为小数位精度披露而非大幅重校准；AA 未说明两版差异 [⚠️ 待确认]。在取得官方说明前，仍按既有规则视为跨版本不可比。
+> ⚠️ **v5.0.2 评测构成（九项）**：AA-Briefcase v1.1、AutomationBench-AA、Terminal-Bench 4.1、FrontierCode-AA 2.0、AA-Omniscience v1.1、GDP.pdf、HLE-Diamond、CritPt v2 Hard Subset、Terminal-Bench-Science 0.1。
+> ⚠️ **模型文档引用规则不变**：各模型文档只保留「本模型分 + 版本 + 查询日」，全榜座次仅在本文件维护。
 
 **知识工作力**：
 
@@ -330,6 +347,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 AA Intelligence Index **v5.0.2** 独立注记块（GPT-6.3 Astra 64.0 / DeepSeek V4.1 Flash 1214 41 等 5 个数据点 + 九项评测构成），明确与 v5.0.1 座次表跨版本不可比、未取得全榜快照故不重刷；操作执行力表下方补 6.3 Astra 与 1214 的厂商自报 TB 4.1 值（无官方榜单记录，按规则③④仅作旁证） |
 | 2026-12-08 | 校验修复：AA 统一座次整段重刷为 2026-12-08 live 快照（28 个模型，含 Neon 62 / Astra 62 / Sonnet 55 / K3.1 Pro 47 / GLM-5.4 42 / Qwen4 35B A3B 25）；删除 2026-11-19 valyu 转述段（已被 live 值取代）；新增版本警告与「各模型文档只留本模型分」的瘦身约定 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像，其中 10 条经官方 4.1 发布说明交叉核对），操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值，移除 Gemini 4 Neon 例外条款；同周合并 Gemini 4 世代复核素材（新增核心洞察 4 延迟指标区分首声/首义与 Gemini 4 Live 实例，TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式，AA 统一座次补 Gemini 4 世代快照经 valyu 转述，HLE 表补 Gemini 4 Neon） |
 | 2026-11-24 | 校验修复：Qwen3.8 Max 的 AA Intelligence Index 由旧 v5.0 的 45 统一为 v5.0.1 的 34，与 qwen.md 主文档对齐 |

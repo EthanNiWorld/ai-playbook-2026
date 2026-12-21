@@ -1,12 +1,12 @@
 # DeepSeek V 系列模型
 
-> 最后更新: 2026-12-04
+> 最后更新: 2026-12-18
 > 所属厂商: DeepSeek（深度求索）
 > 产品类别: MaaS
 > 状态: Published
 
 **定位**: DeepSeek 通用旗舰模型系列，MoE 架构创新驱动，强调极致性价比与开源 SOTA
-**当前主推**: V4.1 Flash-1017（2026.10.17，架构完全继承 + 后训练重做）/ V4-Pro GA（0813 快照，官方确认 9-14 后继续提供、计费不变）——1M 上下文 + 384K 最大输出 + 峰谷分时定价
+**当前主推**: V4.1 Flash-1214（2026.12.14，API ID `deepseek-flash` 不变；并行工具调用 + CUA 强化；英伟达 GPU 与昇腾 950DT 联合训练）/ V4-Pro GA（0813 快照，官方确认 9-14 后继续提供、计费不变）——1M 上下文 + 384K 最大输出 + 峰谷分时定价
 **适用**: 通用推理、Agentic Coding、长上下文、高并发企业场景
 **不适用**: 超低延迟实时对话、需要严格中文合规的场景（需确认）
 
@@ -14,9 +14,10 @@
 
 | 模型 | 定位 | 上下文 | 特点 | 推出时间 |
 |------|------|--------|------|----------|
-| **DeepSeek-V4.1-Flash-1017** | 🚩 新架构系列首发（1017 快照） | 100 万 tokens，最大输出 384K | 552B MoE（**CED 非对称**：Prefill 激活 8B / Decode 激活 16B）；原生视觉理解；reasoning_effort 连续 1~100；TB 4.0 42.3（自报；官方 4.1 榜 38.48%）/ DeepSWE 77.0；闲时输出 ¥4/M、并发额度 2500 | **2026.10.17** |
+| **DeepSeek-V4.1-Flash-1214** | 🚩 当前主力快照（接任 1017） | 100 万 tokens，最大输出 384K | API ID `deepseek-flash` 不变；**英伟达 GPU 与昇腾 950DT 联合训练**；并行工具调用压缩端到端耗时；CUA 后台代办（需 Harness 0.3.0-rc2）；TB 4.1 自报 61.1（1017 为 39.2）；AA Index 41（v5.0.2）；同价、并发额度 2500 | **2026.12.14** |
 | **DeepSeek-V4-Pro**（GA） | 全能旗舰（上代） | 100 万 tokens，最大输出 384K | 1.6T MoE（49B 激活）；Terminal-Bench 4.1 **6.67%**（官方 4.1 榜，0813 提交）/ 14.14%（Vals）；HLE w/ tools 60.0；原生 Responses API（Codex 适配）；官方定价页脚注确认 2026-09-14 后继续提供 API 服务、计费方式不变（被路由下线的是 deepseek-v4-flash / -vision-exp 旧名，非 V4-Pro）[来源: api-docs.deepseek.com/quick_start/pricing，2026-09-17 核实] | Preview 2026.04.24 / **GA 2026.08.13** |
 
+> 📌 **Flash 线快照迭代**：V4.1-Flash-1017（2026.10.17）已被 **1214**（2026.12.14）接任；`deepseek-flash` 现由 1214 承接，旧名 `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` 仍被接受但对应模型已退役、请求按 Flash 价计费。1017 快照能否单独 pin 调用，官方公告未说明 [⚠️ 待补充]。两代规格（1M / 384K / 并发 2500）与定价完全一致，差异集中在后训练与 CUA 能力；1017 专章保留作历史参考。
 > 📌 **历史模型**：**V4-Flash 正式版（0731 快照，284B MoE / 13B 激活）**——官方侧已于 2026-09-10 下线，模型名 deepseek-v4-flash 暂时路由到 V4.1 Flash 并按 Flash 价格计费（百炼侧 0731 快照暂保留）；关键基准 DeepSWE 54.4 / Cybergym 76.7 / NL2Repo 54.2（TB 旧版 2.1 分数已按全库规则停用；4.0 无官方记录，Vals 为 18.69%），均低于 V4-Pro-GA；DeepSeek-V3.2（2025.12，V3 最终版）、V3（2024.12）、V2（2024.05）、V1（2024.01）已被 V4 系列取代，不建议新项目选用。
 
 ### DeepSeek-V4.1-Flash
@@ -51,8 +52,55 @@
 - **新增 API**：独立 Search / Fetch API 各 **5 元（$0.75）/千次**；自 **2026-11-18 12:00** 起，模型调用触发的服务端搜索/网页读取不再单独计费，而是作为模型 token 上下文计费；自研搜索引擎索引千亿网页、日均数亿请求、过滤 SEO 作弊/GEO 操纵/低质 AIGC
 - **应用 API（2026-11-13）**：DeepSeek App 开放 web search、file input、URL reading、voice interaction、safety 等完整应用 API
 - **Harness 依赖（关键风险）**：官方要求 **DeepSeek Harness 0.2.1-rc.1 及以上**才拿到完整收益；官方 77.0 由 mini-swe-v2 取得，换 `[CC]` 仅 **69.8（-7.2）**，跨 6 框架家族 8 种配置 DeepSWE 波动 65.5~74.2
-- **第三方口径**：AA Intelligence Index **39**（同类中位 19）；AA 每任务成本 $0.27、输出 176 t/s、**250M tokens/套（中位 130M，判 very verbose）**；LMArena Elo 1475 ± 6，**第 38 名**；OpenRouter $0.15 输入 / $0.60 输出、1.21s TTFT / 152 tps
+- **第三方口径**：AA Intelligence Index **39**（同类中位 19）[⚠️ 口径待统一：全库 AA 座次权威源 [benchmark-coding-agentic.md](../ai-general-notes/benchmark-coding-agentic.md) 记 1017 为 **32**（v5.0.1，2026-12-08 live），本行 39 未记录 AA 版本与查询日期，两者不可混用]；AA 每任务成本 $0.27、输出 176 t/s、**250M tokens/套（中位 130M，判 very verbose）**；LMArena Elo 1475 ± 6，**第 38 名**；OpenRouter $0.15 输入 / $0.60 输出、1.21s TTFT / 152 tps
 - **⚠️ 网传参数校正**：二手文章流传的「763B 总参数」与官方发布稿、HF 模型卡、百炼模型页三方冲突，正确口径为 **552B backbone**
+
+#### V4.1-Flash-1214（1214 快照，当前生效）
+
+> 来源：[DeepSeek 官方英文公告](https://api-docs.deepseek.com/news/news261214/)、[官方中文公告](https://api-docs.deepseek.com/zh-cn/news/news261214/)、[官方定价页](https://api-docs.deepseek.com/quick_start/pricing)、[AA 模型页](https://artificialanalysis.ai/models/deepseek-v4-1-flash)；2026-12-18 合并入库
+
+- **时间**：2026-12-14，官网 / App / API 三端同步切换（文档路径 `news261214`）
+- **官方标题**：英文「DeepSeek-V4.1-Flash-1214: More Autonomy, Less Effort」；中文「DeepSeek V4.1 Flash 进阶更新：自主执行，一步到位」
+- **API ID**：**`deepseek-flash` 调用方式不变**；旧名 `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` 仍被接受，但对应模型已退役，请求由 1214 承接并按 Flash 价计费
+- **规格**：1M 上下文 / 最大输出 384K；文本 + 图像输入、文本输出；thinking / non-thinking 双模式（默认 thinking）；Json Output / Tool Calls / Responses API / Anthropic API 均支持，Chat Prefix Completion（Beta）、FIM Completion（Beta，仅 non-thinking）；并发上限 2500
+- **开源**：Hugging Face `deepseek-ai/DeepSeek-V4.1-Flash-1214` + ModelScope 同名仓库
+- **训练算力**：官方中文页明示「通过**英伟达 GPU 和昇腾 950DT 联合训练**」——国产算力从推理侧适配走向训练侧参与（昇腾规格见 [昇腾系列](../huawei/ascend-series.md)）
+
+**官方自报 benchmark（对比 1017 版）**：
+
+| Benchmark | 1214 | 1017（前代） |
+|---|:---:|:---:|
+| Terminal-Bench 4.1 | **61.1** | 39.2 |
+| Terminal-Bench Science 0.1 | **46.5** | 11.3 |
+| SWE-sweep | **13.1** | 4.9 |
+| OSWorld V2.1（offline subset） | **83.3** | 74.9 |
+
+> ⚠️ **口径提示**：上表为 DeepSeek 自报值，须与官方 tbench 4.1 榜单值并列标注、不比大小（[全库 TB 口径规则](../ai-general-notes/benchmark-coding-agentic.md)）。**官方 benchmark 表为图片格式，本次未能程序化读取**，数值经三处第三方转述交叉确认，建议回读官方图或 HF 模型卡原文复核。
+> ⚠️ **OSWorld V2.1 题数未确认**：已核实信源仅标注 "offline subset"（不含联网能力），具体题数标 [⚠️ 待补充]。
+
+**技术亮点与独创性分级（本次无可验证 🌟 首创）**：
+
+1. ⚙️ **工程优化｜并行工具调用压缩端到端墙钟时间**：官方原文「dramatically reduces end-to-end task time through parallel tool calls at comparable output lengths」。**收益落在墙钟时间而非 token 数**——总输出长度基本不变，说明是把串行工具往返改为并发，而非“想得更短”。官方以 DeepSWE v1.1（coding）与 Terminal-Bench 4.1（长程）上的「性能—墙钟时间帕累托前沿优化」为证据
+2. 📋 **跟进对齐｜CUA（Computer Use Agent）强化**：官方称经一定 Agent 框架 + 对应权限 + 明确指令，模型可后台使用电脑、读取屏幕信息并完成一系列操作。Computer Use 为行业既有方向，不升 🌟；工程价值在生态适配广度——**DeepSeek Harness（需升级至 0.3.0-rc2）**、Codex、Claude Code、OpenCode 均支持调用，适配 **DSH CUA / Trycua / Codex CUA** 三类后端
+3. 🔧 **组合创新｜英伟达 GPU + 昇腾 950DT 联合训练**（见上方「训练算力」）
+4. 🔧 **组合创新｜面向 RSI 的自训练能力与两个内部评测集**：官方称强化了“模型自我训练所需的能力”，并构造 **Internal-RSI-Infra-Bench**（分布式并行与通信、RL 基础设施、Agent Harness 开发、容错存储、大规模集群故障诊断）与 **Internal-Ascend-Kernel-Bench**（在昇腾 950DT 上编写复杂算子）。⚠️ **两个评测集均为内部集、分数不可外部复核**，按“未公开”口径处理，不得当第三方 benchmark 引用
+5. ⚙️ **能力增强｜许愿式编程 / 视频动态场景 3D 建模还原**：以较少指令与素材参照即可对复杂视频动态场景建模还原；官方示例含 three.js + 自定义 GLSL shader 的“金属鹈鹕骑钻石自行车”、机械手解魔方视频片段复刻
+
+**官方自述（原样保留）**：「整体性能已媲美参数规模为其数倍的其他开源模型，但仍与海外顶尖模型存在差距」——**官方自己承认与闭源前沿仍有差距**。
+
+**第三方独立评测（Artificial Analysis，2026-12-16 口径）**：
+
+- **AA Intelligence Index 41（max）**，>150B 参数开源权重模型中排第 2（同档中位 25）
+- **极啰嗦**：每 Intelligence Index 任务生成 **208k output token**，远高于同类中位 **82k**；input 43M token/任务
+- **慢于平均**：每任务 15.1 分钟（同档中位 13.2 分钟）；首答 token 26.25s；输出速度 229 tok/s
+- **成本**：每 Intelligence Index 任务 **$0.86**；AA 引用单价为 DeepSeek 忙时价（$0.30 输入 / $1.20 输出），cache 折扣 98%
+- **AA-PersonalityBench**：与 10 月版同构——高 Conviction、高 Organization、低 Warmth
+- **[⚠️ 待核实] AA 独立 TB 4.1**：数值为 **53%**（低于官方自报 61.1%，harness 不同）；该值位于 AA 模型页图表中、文本抽取未取到，入库前须回 AA 模型页确认
+- ⚠️ **版本口径**：41 为 **v5.0.2** 口径，与全库 AA 座次表的 **v5.0.1（2026-12-08 live）** 跨版本不可比，**不得与 1017 的 32 直接相减得出“+9”**；提升方向成立，幅度不可跨版本引用
+
+**成本测算警示**：**单价低 ≠ 任务总账低**。AA 实测输出 token 为同类中位约 2.5×、每任务耗时高于中位，按「输出 token 量 × 输出单价 + 耗时」测算，低单价可能被 token 膨胀抵消（与 [MiniMax M4](../minimax/minimax-series.md) 「默认 max effort、输出 token 膨胀」的警示同构）。定价与 1017 完全一致、无降价（见定价章节）。
+
+**与 1017 的关系**：规格（1M / 384K / 并发 2500）与定价两代完全一致，差异集中在后训练与 CUA 能力；`deepseek-flash` ID 与定价均未变，属同型号点更新。
 
 ### DeepSeek-V4-Pro
 
@@ -139,6 +187,9 @@
 | **原生多模态** | V4.1 Flash 原生视觉理解（V4-Flash 需独立 Vision Exp 版） |
 | **V4.1 Flash 能力越级** | 官方声明全面超越 V4 Pro（性能/费用/速度/总用时；benchmark 分数官方以图片发布） |
 | **同架构后训练增效（1017）** | 1017 快照架构完全继承、仅后训练重做：Terminal-Bench 4.0 +11.1、ProgramBench +8.8，同时输出更短、任务更快——后训练 Scaling 的又一实证 |
+| **并行工具调用（1214）** | 总输出长度相近时以并发工具调用压缩端到端墙钟时间（详见 1214 小节） |
+| **CUA 后台代办（1214）** | 经 Agent 框架 + 权限 + 明确指令，后台读屏并操作电脑；需 DeepSeek Harness 0.3.0-rc2 及以上 |
+| **国产算力参与训练（1214）** | 英伟达 GPU 与昇腾 950DT 联合训练；配套 Internal-Ascend-Kernel-Bench 内部评测集（未公开） |
 
 ### 核心限制
 
@@ -155,7 +206,8 @@
 
 | 场景 | 推荐模型 | 说明 |
 |------|----------|------|
-| Agentic Coding（重度） | V4.1 Flash-1017 | TB 4.0 42.3 / DeepSWE 77.0；但需 mini-swe-v2 类框架才拿到峰值，换 [CC] 降至 69.8 |
+| Agentic Coding（重度） | V4.1 Flash-1214 | TB 4.1 自报 61.1（1017 为 39.2）/ SWE-sweep 13.1；⚠️ 需对应 Harness 版本才拿到峰值（1214 要求 0.3.0-rc2，1017 为 0.2.1-rc.1） |
+| CUA 后台代办（购物 / 求职 / 设计 / 办公） | V4.1 Flash-1214 | 需 Agent 框架 + 权限 + 明确指令；适配 DSH CUA / Trycua / Codex CUA 三类后端 |
 | 日常推理 / 高并发 | V4.1 Flash | 闲时输出 ¥4/M，并发额度 2500 |
 | 图像理解 | V4.1 Flash | 原生视觉，无需独立 Vision 版（百炼实测可用） |
 | 批量任务调度 | V4.1 Flash / V4-Pro | 空闲时段（北京时间工作日 9-12 / 14-18 以外）价格减半 |
@@ -174,9 +226,11 @@
 
 ## 定价（API，峰谷分时模式）
 
-> **V4.1 Flash 新价 2026-09-10 12:00 生效** [来源: api-docs.deepseek.com/zh-cn/quick_start/pricing]。**峰时段 = 北京时间周一至周五 9:00-12:00、14:00-18:00（即旧口径 UTC 01-04 / 06-10），其余为空闲时段；空闲价 = 峰时价的一半**——鼓励将批量任务调度到空闲时段。官方定价页现以人民币（CNY）计价。
+> **V4.1 Flash 新价 2026-09-10 12:00 生效** [来源: api-docs.deepseek.com/zh-cn/quick_start/pricing]。**峰时段 = 北京时间周一至周五 9:00-12:00、14:00-18:00（即 UTC 01:00-04:00 / 06:00-10:00，**不含中国法定节假日**），其余为空闲时段；空闲价 = 峰时价的一半**——鼓励将批量任务调度到空闲时段。
 >
-> 📌 **1017 快照价格未变**：2026-10-17 版本更新不改定价，API 标识 `deepseek-flash` 不变；旧名 `deepseek-v4-flash` 自 2026-09-10 起即路由至最新快照，非 1017 新增。
+> 📌 **计价币种双口径**：官方定价页中文版以人民币（CNY）计价、英文版以美元（USD）计价，两者按约 6.67 汇率一致（¥0.02 / ¥1.0 / ¥4.0 ↔ $0.003 / $0.15 / $0.60）。下文表格保留 CNY 主口径，USD 见下方英文页口径。
+>
+> 📌 **1017 / 1214 快照价格均未变**：2026-10-17（1017）与 2026-12-14（1214）两次版本更新均不改定价，API 标识 `deepseek-flash` 不变；旧名 `deepseek-v4-flash` 自 2026-09-10 起即路由至最新快照，非 1017 新增。
 >
 > 📌 **服务端搜索计费变更（2026-11-18 12:00）**：模型调用触发的 Search/Fetch 不再单独按次计费，而是计入模型 token 上下文；独立 Search/Fetch API 仍为 $0.75/千次。
 
@@ -189,6 +243,8 @@
 | 输出 | ¥4.0 | ¥8.0 |
 
 > 并发限制 2500（V4 Pro 为 500）。较 0731 旧价（USD 折算，≈7.2 汇率：输入 miss ≈¥1.6、输出 ≈¥4.8、cache hit ≈¥0.05）约下降 17%-60%。
+
+> **DeepSeek 官方英文定价页 USD 口径**（2026-12-18 核实，模型版本 1214）：缓存命中 **$0.003（闲）/ $0.006（忙）**；输入（未命中）**$0.15 / $0.30**；输出 **$0.60 / $1.20**；并发 2500。缓存命中价相对输入价折扣 98%，长 prompt / 高复用场景成本差异可达数十倍。
 
 > **百炼国际站（新加坡）USD 口径**（2026-09-17 核实 [来源: alibabacloud.com 国际站定价页]）：deepseek-v4.1-flash 闲时 $0.15/$0.6、峰时 $0.3/$1.2；deepseek-v4-pro（稳定别名）$2.4/$4.8 平价；deepseek-v4-pro-0813 快照闲时 $0.66/$1.98、峰时 $1.32/$3.96（与 DeepSeek 官方 API 峰谷价一致）；均标 context caching discount。
 
@@ -220,7 +276,11 @@
 - [DeepSeek V4.1 Flash 技术报告](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)（CED 架构细节）
 - [百炼 DeepSeek 文档](https://www.alibabacloud.com/help/en/model-studio/deepseek-api)（V4.1 Flash 上架节点、Responses API 区域、reasoning_effort 映射、v3/r1 系列 2026-10-10 下架）
 - [DeepSeek V4-Pro GA 发布公告](https://api-docs.deepseek.com/news/news260813)
-- [DeepSeek API 定价页](https://api-docs.deepseek.com/quick_start/pricing)（2026-08-16 峰谷定价生效）
+- [DeepSeek API 定价页](https://api-docs.deepseek.com/quick_start/pricing)（2026-08-16 峰谷定价生效；2026-12-18 复核：模型版本 1214、忙闲时段不含中国法定节假日、缓存命中价、并发 2500、旧模型名退役说明）
+- [DeepSeek-V4.1-Flash-1214 发布公告（英文）](https://api-docs.deepseek.com/news/news261214/)（2026-12-14，"More Autonomy, Less Effort"；并行工具调用口径）
+- [DeepSeek-V4.1-Flash-1214 发布公告（中文）](https://api-docs.deepseek.com/zh-cn/news/news261214/)（2026-12-14；含英伟达 GPU 与昇腾 950DT 联合训练、CUA 框架与后端适配清单、RSI 内部评测集定义）
+- [Hugging Face - DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) · [ModelScope 同名仓库](https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214)（开源权重）
+- [Artificial Analysis 模型页 — DeepSeek V4.1 Flash](https://artificialanalysis.ai/models/deepseek-v4-1-flash)（2026-12-16 口径；AA Index 41（v5.0.2）、208k output token/任务、15.1 min/任务、$0.86/任务、cache 折扣 98%）
 - [DeepSeek API 文档](https://www.alibabacloud.com/help/en/model-studio/deepseek-api)
 - [DeepSeek 官网](https://www.deepseek.com)
 - [百炼国际站 DeepSeek 授权](https://modelstudio.console.alibabacloud.com/ap-southeast-1?tab=doc#/doc/?type=model&url=2840915)
@@ -229,6 +289,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 V4.1-Flash-1214 快照小节并接任主推（12-14；API ID 与定价未变；并行工具调用、CUA 强化、英伟达 GPU 与昇腾 950DT 联合训练、两个内部 RSI 评测集）；主推表/核心能力/适用场景/定价章/参考资料同步；忙时段补“不含中国法定节假日”、补官方英文页 USD 口径；1017 的 AA Index 39 与全库权威源 32 的冲突标为口径待统一；1214 的 AA 41（v5.0.2）标注跨版本不可比、不得与 1017 直接相减 |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；同周口径修订（全库 TB 4.1 规则）：V4-Pro GA 改引官方 4.1 榜，V4.1-Flash-1017 补官方 4.1 榜值（自报值保留并标注） |
 | 2026-11-24 | 校验修复：同步 2026-11-18 服务端 Search/Fetch 计费变更（模型触发计入 token 上下文，独立 API 仍按次计费）；补记 2026-11-13 App 侧完整应用 API |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：V4-Pro GA 改引官方榜单 4.0（Vals 并列）；V4-Flash 0731 旧版 TB 分数停用；能力表派生结论同步 |

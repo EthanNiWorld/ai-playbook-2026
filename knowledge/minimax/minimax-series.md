@@ -1,6 +1,6 @@
 # MiniMax M 系列模型
 
-> 最后更新: 2026-12-13
+> 最后更新: 2026-12-18
 > 所属厂商: MiniMax（稀宇科技）
 > 产品类别: MaaS
 > 状态: Published
@@ -37,9 +37,59 @@
 1. **MSA2**（MiniMax Sparse Attention 2）：共享 KV 的 MQA + 细粒度块稀疏 + 压缩多头索引 + 提前两层索引预测；较上版单 token KV 容量降 4 倍，Prefill 吞吐 4.48x / Decode 8x。为 M3 的 MSA（见 [MSA 论文解读](msa-sparse-attention.md)）代际演进
 2. **MFlashKV**：KV Cache 主体放 SSD，仅热块与索引留 HBM；lookahead 将索引计算与 SSD 加载完全掩盖在前一层计算中，无额外开销——大幅降低 Decoding 的 HBM 占用；机制拆解、实测与开源范围见 [MFlashKV](mflashkv.md)（arXiv:2612.09588，2026-12-07 开源 I/O 引擎）
 3. **国产芯片部署**：支持华为 950DT 与平头哥真武 M890 超节点；100 TPS 输出下 950DT 部署 M4 吞吐为 GB300 部署 Kimi-K3.1 的 3 倍（950DT HBM 容量/算力分别为 GB300 的 50%/13%；Kimi 对照数据官方援引 SemiAnalysis）
-4. **RL 体系**：RL 算力相当于预训练的 20%（计划提升至 50%）；沿用 CISPO 算法，28 个领域专家模型分别训练后整合为统一模型；百万沙盒、多芯片混部、超长程任务容错
+4. **RL 体系**：沿用 CISPO 算法，28 个领域专家模型分别训练后**以 MOPD 合并**为统一模型（机制见下方 MOPD 小节）；百万沙盒、多芯片混部、超长程任务容错。**算力口径**：论文 arXiv:2612.11484 记 **mid-training 占预训练算力 20% / RL 占 21%**（[⚠️ 口径修正] 原文「RL 相当于预训练的 20%」疑为 mid-training 口径误记）；官方博客另称计划把 RL 算力提升至 50%（路线图，未兑现）
 5. **RSI（递归自我改进）**：M4 早期版本参与自身后训练（RL 数据构造、RFT、Infra 优化、训练监控），占研发总算力约 15%；Posttrain Bench v1.2 得分 38.2（与 M3 时代 PostTrainBench 0.37 版本不同，不可直接对比）
 6. **网安能力分级发布**：公开版主动弱化部分网安能力，面向合规安全研究机构单独提供 Cyber 版本；官方披露模型已能破解多个无公开破解方法的同行评审密码方案、发现生产级开源代码未知高危漏洞、组合漏洞逃逸沙箱
+
+#### MOPD（多教师在线策略蒸馏）机制
+
+> 来源：论文 *MiniMax-M4: Scaling Model Intelligence Under Compute Constraints*（[arXiv:2612.11484](https://arxiv.org/abs/2612.11484)，v1 2026-12-07）§6.2–§6.4；配套工程博客 [Hugging Face forge-v2](https://huggingface.co/blog/MiniMaxAI/forge-v2) 与 [GitHub 技术报告仓库](https://github.com/MiniMax-AI/MiniMax-M4) **本机抓取超时未直取**，仅经搜索摘要与论文交叉。2026-12-18 合并入库。
+
+> ⚠️ **原创性归属（须显著标注）**：**MOPD = multi-teacher on-policy distillation（多教师在线策略蒸馏），本身不是 MiniMax 的原创方法**——论文自引 (Ma et al., 2026) 为主，另引 Agarwal et al. 2024、DeepSeek-AI 2025b、LLM-Core Xiaomi 2026。MiniMax 的原创贡献在于**在 3T 级模型上把 28 个领域专家合并为单一模型、且做到「匹配或略超单个专家上限」的训练配方与算法/工程实现**。
+
+**三支柱后训练架构（论文 §6）**：数据 / 算法 / 基建紧耦合——① **MSynth**（自动化 RL 任务合成）② **两阶段训练范式**（领域专家 RL + MOPD 合并）③ **Forge**（高效率、鲁棒的 RL 基础设施）。
+
+**训练流程**：
+
+- **预训练**：大规模多模态语料，**从零（from scratch）应用稀疏注意力，序列长度 24K**
+- **Mid-training 三阶段**：前两阶段把上下文窗口依次扩到 **192K** 再到 **1M**，同时大规模引入精选 agentic 轨迹以平滑衔接预训练与后训练分布；第三阶段在轨迹主导的混合数据上做 **SFT**，为策略做冷启动
+- **后训练 scale-out-then-scale-in**：先在多个集群上**并行训练 28 个领域专家 RL 模型**，再用 MOPD 合并为单一模型
+- **稳定性**：全程**无 loss spike**，各阶段能力持续提升，**RL 阶段提升最显著且未见饱和**（论文以虚线箭头与阴影带投影「继续加大 RL 算力仍有收益」）
+
+**28 个领域专家构成（§6.2 / Table 1）**：**28 条专家训练赛道、横跨 7+ 领域**，每条赛道都从**共享的 SFT 冷启动 checkpoint 独立训练**（因此新增领域或专项子任务可直接横向扩展）。主力为 Coding、Terminal Use and Agent；专项为 Computer Use、Design and Artifacts、Cybersecurity；科学与专业为 Science、Finance，以及法律、咨询、电路工程等其他专项。
+
+**MOPD 基础配方（§6.3.1）**：
+
+- 学生模型 **on-policy 采样轨迹**；对来自领域 \(d\) 的样本，由**对应领域专家 \(E_d\) 在完全相同的上下文**（含 prompt、此前模型输出、工具返回、环境观测）下**对同一批采样 token 打分**
+- 以 **expert–student log-probability gap** 作为**稠密的 token 级信号**
+- 目标函数：**最小化负 CISPO 目标**，把任务优势项替换为**裁剪后的蒸馏优势**；**单边上限**只限制过大的重要性权重，不设下裁剪界
+- **关键效率洞察**：① **避免 expert rollout**（否则每个专家都要独立运营一套环境集群）② **避免物化/传输词表级专家分布** ③ **冻结的专家通过 batched prefill 对已完成的学生轨迹打分**——使专家能在学生自己走过的状态上改进学生，并在 token / 领域 / reasoning-effort 三个粒度上提供可度量的收敛信号
+
+**稳定性：Muon 动量系数（§6.3.3，本论文最具原创性的算法发现）**：
+
+- MOPD 面对的是**异步学生 rollout 产生的移动分布**（不同于固定离线数据集上的 SFT）；on-policy RL 更新选择性极强，许多参数矩阵与奇异方向几乎不含任务信号
+- **发现**：Muon 默认动量系数 **β = 0.95 会造成严重的早期过冲并收敛到更差的平台**；**降到 β = 0.80 后快速恢复并达到显著更小的稳态 gap**；**继续降到 0.50 无额外收益**
+- **机理**：β=0.95 过度压制各向同性采样方差，使归一化更新中沿中性方向的弱持续偏置凸显并被 Newton–Schulz 放大为相干参数漂移；较小动量虽增大瞬时方向噪声，但降低相邻归一化更新间的时间相关性，从而加大步间抵消、减小累积随机游走位移
+- **定量验证**：β 由 0.95 降至 0.80，**预测**的 100 步纯噪声位移比为 **0.466×**，**实测**跨全部 **64 个 router 层**为 **0.464×**——预测与实测高度吻合
+
+**分阶段视野扩展（§6.3.4，训练效率）**：在 DeepSWE v1.1、ProgramBench、AutomationBench 三个代表性 benchmark 上对比：
+
+| 方案 | 效果 | 算力 |
+|---|---|---|
+| 分阶段扩展·首轮 prefix 阶段 | 已弥合到专家差距的**约 80% 或更多** | 仅需全长训练的**约 10%–15% GPU 小时** |
+| 分阶段扩展·后续各轮 | 补齐尾部行为，**接近或略超领域专家上限** | **全长预算的 40% 以内** |
+| 一开始就全长训练 | 提升慢得多，**在 DeepSWE v1.1 与 ProgramBench 上始终低于专家上限** | 消耗**分阶段方案的 2.5× 以上** |
+
+> 结论：**分阶段视野扩展以不到 40% 的算力达到或略超专家上限，而全长训练花 2.5× 以上算力仍不达标**——这是 MOPD 在 3T 级模型上可行的关键工程前提。
+
+**Forge 基建侧与 MOPD 相关的工程（§6.4）**：
+
+1. **多专家时分复用**：单次 MOPD 实验可能**同时运行 40+ 个垂直领域专家模型**为学生轨迹打分；因各领域请求量高度倾斜，为每个专家独占实例会让大量加速器闲置，**只有跨专家共享同一实例池并时分复用才能打满单实例算力**
+2. **Delta-Based Expert Hot-Switching（基于增量的专家热切换）**：领域专家均由**共享基座模型**微调而来、权重差异小；做法为**预计算权重 delta → 压缩 → 存入分布式池**，切换专家时实例经 **RDMA** 拉取压缩 delta 并**直接在加速器上解压**。实测**压缩后的权重 delta 仅占完整 checkpoint 的 1%–10%**，使存储池能常驻更多专家。配套调度：正常模式为逐实例 max-queue 调度 + 从 Checkpoint Service 并行分片加载；阻塞模式为抢占式切换到卡住队首轨迹的专家（Windowed FIFO / head-of-window）
+3. **Checkpoint Service**：统一了**分层存储管理**（tiered shared filesystem / DRAM / 加速器 HBM）与**通用权重格式转换**到单一平面——trainer→rollout 权重同步、Prefill-Decode 实例热切换、MOPD 中的专家权重时分复用都依赖它
+
+> 📌 **算力口径区分**：本文「RL rollout/评测占研发算力 30–40%」为官方博客口径（分母为研发总算力）；论文「RL 占预训练算力 21%」分母为预训练算力，两者不可互相换算。
+> ⚠️ **权重状态未变**：本次调研**未获取 M4 权重发布状态的新信息**，本文「M4 权重待开放」的标注维持不变。
 
 #### Benchmark（技术报告 Table 2，max effort；官方自报，部分取自 Vals AI）
 
@@ -141,6 +191,7 @@ M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M
 |------|------|
 | **Agentic Coding（M4）** | 官方对比 30 项中 27 项领先开源阵营；完整数据见 M4 专章 Benchmark 节 |
 | **长程自主运行（M4）** | 24h 系统级软件工程（纯 Rust 浏览器）、Code to Everything；案例见 M4 专章 |
+| **MOPD 多专家合并（M4）** | 28 个领域专家 RL 后以 multi-teacher on-policy distillation 合并为单模型，接近或略超单个专家上限（机制见 M4 专章 MOPD 小节） |
 | **Agentic Coding（M3，历史）** | SWE-Bench Pro 59.0%（> GPT-5.5, > Gemini 3.1 Pro）、Terminal-Bench 4.1 7.58%（官方 4.1 榜） [来源: minimaxi.com/blog/minimax-m3] |
 | **Agentic Coding（M2.7）** | SWE-Pro 56.22%，追平 GPT-5.3-Codex；可完成端到端完整项目交付、Bug 定位 |
 | **MSA 稀疏注意力（M3）** | 1M 上下文计算量降为上代 1/20，Prefill 9.7x / Decode 15.6x 加速 [来源: minimaxi.com/blog/minimax-m3] |
@@ -233,6 +284,8 @@ M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M
 ## 参考资料
 
 - [MiniMax M4 官方博客](https://www.minimaxi.com/blog/m4)（架构/MSA2/MFlashKV/RL/RSI/安全/定价/开源计划，2026-12-04 核实）
+- [MiniMax-M4 论文：Scaling Model Intelligence Under Compute Constraints](https://arxiv.org/abs/2612.11484)（arXiv:2612.11484 v1，2026-12-07；MOPD 机制、Muon β 0.95→0.80、分阶段视野扩展、Forge 基建的一手来源，§6.2–§6.4）
+- [Hugging Face 工程博客 — Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4](https://huggingface.co/blog/MiniMaxAI/forge-v2)（2026-12-04；⚠️ 本机抓取超时未直取，仅经搜索摘要与论文交叉）
 - [平头哥真武系列（真武 M890 / V900）](../../alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md)（M890 部署平台规格权威源） · [真武 vs 昇腾 950 竞争分析](../../alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md)
 - [MiniMax M4 技术报告仓库](https://github.com/MiniMax-AI/MiniMax-M4)（权重待发布）
 - [Atomic Chat：M4 规格/Benchmark/定价逐项核对](https://atomic.chat/blog/guides/minimax-m4)（2026-12-03 署名，技术报告 Table 2 转述）
@@ -252,6 +305,7 @@ M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 MOPD（多教师在线策略蒸馏）机制小节（全称与引用归属、log-prob gap 信号、batched prefill 打分、Muon β 0.95→0.80 及 0.466×/0.464× 验证、分阶段视野扩展算力数据、Delta 热切换 1%–10%、40+ 专家时分复用、Checkpoint Service）；技术亮点第 4 条算力口径修正为「mid-training 20% / RL 21%（论文口径）」并保留官方博客 50% 路线图；核心能力表与参考资料同步。HF forge-v2 与 GitHub 仓库本机抓取超时未直取，已标注 |
 | 2026-12-13 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261213.md - M4 技术亮点第 2 条补 MFlashKV 论文与独立文档交叉引用（机制与实测已另建 [MFlashKV](mflashkv.md) 收敛，本文不展开） |
 | 2026-12-04 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261204.md - 新增 M4 专章并升 🚩 主推（12-03 API、权重待开放）；M3/M2.7 移入历史模型；路线图 M3 Pro 项改写为"已以 M4 名义发布"（命名对应为推断待确认）；最大输出限制改型号级口径；素材中「对阿里云售前的含义」节按内容归属红线未入库；同日补研新增 M890 部署平台小节，后按用户要求拆出独立建档 [国产 AI 芯片](../../alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md)，本文收敛为引用；按用户要求移除 M4 百炼上架评估标注（后续竞品模型不再评估百炼上架状态）；删除各型号小节冗余「公司」字段（厂商专档头部已标明）；市场表现节瘦身：公司级重复 bullet 删除（公司档已有）、M3 发布日股价迁移至公司档时间线、OpenRouter 旧快照折叠，保留用户反馈与生态洞察；同周口径修订（全库 TB 4.1 规则）：M3 三处 TB 2.1 发布时分数改引官方 4.1 榜值（上次修订漏改） |
 | 2026-11-20 | 校验修复：清理限时促销/免费额度等营销性信息，定价保留官方标准列表价口径 |

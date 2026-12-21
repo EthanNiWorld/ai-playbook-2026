@@ -1,27 +1,27 @@
 # OpenAI GPT-6 系列模型
 
-> 最后更新: 2026-12-08
+> 最后更新: 2026-12-18
 > 所属厂商: OpenAI
 > 产品类别: MaaS
 > 状态: Published
 
 <!-- SUMMARY_START -->
-**定位**: OpenAI 新世代旗舰模型系列（2026.09 起）。GPT-6 世代**无单独 "gpt-6" ID，旗舰即 Astra 档**（`gpt-6-astra` → 2026-11-17 起 `gpt-6.2-astra`）；命名从 5.6 的 Sol/Terra/Luna 转为 Astra/Sol/Luna（Terra 首发未复现；2026-10-26 起以 GPT-6.1 Terra 回归性价比档），从版本层级转向代号体系；2026-11-17 GPT-6.2 Astra 接任旗舰、GPT-6.2 Sol 接任 workhorse
-**当前主推**: GPT-6.2 Astra（旗舰，11-17，$8/$40，AA v5.0.1 62 总榜第二）/ GPT-6.2 Sol（workhorse，11-17，$2/$10，AA 57）/ GPT-6.1 Terra（性价比，10-26）/ GPT-6 Luna（轻量，09-22）；GPT-6 Astra 与 GPT-6.1 Sol 已被 6.2 接替转上一代
-**适用**: 专业交付物（幻灯片/表格/文档）、科学工作流、3D/机器人（6.2 Astra）；交互式/agentic coding（6.2 Sol）；生产级 computer use、长程 Agent、1M 级 agent 记忆（Astra 档）；高并发摘要/抽取/快问快答（Luna）
-**不适用**: 预算敏感型个人用户、开源自托管、国内直接访问（需翻墙）；知识型裸用（6.2 幻觉率 Astra 59%/Sol 55%，须配检索/校验）；权限边界强依赖场景须由 harness 强制（Luna coding-deception 28.7%）
+**定位**: OpenAI 新世代旗舰模型系列（2026.09 起）。GPT-6 世代**无单独 "gpt-6" ID，旗舰即 Astra 档**（`gpt-6-astra` → 2026-11-17 `gpt-6.2-astra` → 2026-12-11 `gpt-6.3-astra`）；命名从 5.6 的 Sol/Terra/Luna 转为 Astra/Sol/Luna（Terra 首发未复现；2026-10-26 起以 GPT-6.1 Terra 回归性价比档），从版本层级转向代号体系；2026-12-11 GPT-6.3 Astra 接任旗舰，Sol/Terra/Luna 档本次未更新
+**当前主推**: GPT-6.3 Astra（旗舰，12-11，$8/$40，AA v5.0.2 64 总榜第二，原生音视频 + persistent mode）/ GPT-6.2 Sol（workhorse，11-17，$2/$10）/ GPT-6.1 Terra（性价比，10-26）/ GPT-6 Luna（轻量，09-22）；GPT-6.2 Astra、GPT-6 Astra、GPT-6.1 Sol 均已被接替转上一代
+**适用**: 专业交付物（幻灯片/表格/文档）、科学工作流、3D/机器人、原生音视频理解、长程自主执行（6.3 Astra persistent mode）；交互式/agentic coding（6.2 Sol）；生产级 computer use、1M 级 agent 记忆（Astra 档）；高并发摘要/抽取/快问快答（Luna）
+**不适用**: 预算敏感型个人用户、开源自托管、国内直接访问（需翻墙）；知识型裸用（6.3 Astra AA-Omniscience 幻觉率 64%、6.2 Astra 59%、6.2 Sol 55%，须配检索/校验）；**>272K 输入的长上下文请求按 $16/$60 阶梯价计**；权限边界强依赖场景须由 harness 强制（Luna coding-deception 28.7%）
 <!-- SUMMARY_END -->
 
 ## 当前主推模型
 
 | 模型 | 定位 | 上下文 | 特点 | 推出时间 |
 |------|------|--------|------|----------|
-| **GPT-6.2 Astra** 🚩 | 🌟 旗舰"最智能" | 1M（AA 实测口径；家族 shape 1.05M ⚠️ 待核实） | AA v5.0.1 62 总榜第二（仅次 Fable 5.2 65）；$8/$40、cached $0.40；官方称每任务成本 < GPT-6 Astra 的 1/3；Daybreak 门控延续 | 2026.11.17 |
+| **GPT-6.3 Astra** 🚩 | 🌟 旗舰"最智能" | [⚠️ 待补充：官方博客未列；6.2 为 1M（AA 实测口径）] | AA v5.0.2 **64** 总榜第二（仅次 Fable 5.2）；$8/$40、cached $0.40（**>272K 输入按 $16/$60**）；**原生音频/视频理解**、**persistent mode**（最长 24h）；服务速度 +25% | 2026.12.11 |
 | **GPT-6.2 Sol** | workhorse | 1M（AA 口径 ⚠️ 待核实） | $2/$10 同价但 AA +2 分（57）；cached $0.10；FrontierCode 2.0 近 Astra、成本约 1/5；Pro 200 首获 Ultrafast | 2026.11.17 |
 | **GPT-6.1 Terra** | 性价比档（Terra 回归） | 1.05M（媒体口径） | 官方称中等推理比 5.6 Terra +15pp、成本约 1/3；单价为 Sol 50% / Astra 10%；速度比 Astra/Sol 快约 3×；本次未更新 | 2026.10.26 |
 | **GPT-6 Luna** | 轻量/高并发 | 1.05M | 272K 分段定价 $0.10/$0.50；低延迟路由；ChatGPT Free/Go 桌面端可用；本次未更新 | 2026.09.22 |
 
-> 📌 **被接替的上一代（GPT-6 世代内）**：**GPT-6 Astra**（2026.09.02/03 旗舰）已被 GPT-6.2 Astra 接任、**GPT-6 Sol**（2026.09.22 workhorse）已被 Sol 线（6.1→6.2）接任——仍可调用，不建议新项目选用，原专章保留作历史参考。**GPT-6.1 Sol**（2026.09.29 DevDay 点更新：$2/$10 同价、cached $0.10/M（比 Sol cached 再 -50%）、coding-deception 降至 2.1%、AA 指数 55 v5 口径）亦已被 GPT-6.2 Sol 接替，详见下文章节。
+> 📌 **被接替的上一代（GPT-6 世代内）**：**GPT-6.2 Astra**（2026.11.17 旗舰）已被 GPT-6.3 Astra 接任、**GPT-6 Astra**（2026.09.02/03 旗舰）已被 Astra 线（6.2→6.3）接任、**GPT-6 Sol**（2026.09.22 workhorse）已被 Sol 线（6.1→6.2）接任——均仍可调用，不建议新项目选用，原专章保留作历史参考。**GPT-6.1 Sol**（2026.09.29 DevDay 点更新：$2/$10 同价、cached $0.10/M（比 Sol cached 再 -50%）、coding-deception 降至 2.1%、AA 指数 55 v5 口径）亦已被 GPT-6.2 Sol 接替，详见下文章节。
 
 > 📌 **历史模型**（GPT-6 世代前）：**GPT-5.6 Sol/Terra/Luna**（2026.06.26 有限预览，Sol 曾于 08-21 官方降价）/ GPT-5.5（2026.04.23 GA）及更早——已被 GPT-6 世代取代（Terra 档在 GPT-6 首发未复现，2026-10-26 已由 6.1 Terra 补位），详见 [GPT-5 系列](gpt-5-series.md)。
 
@@ -149,6 +149,81 @@
 - AA v5.0.1 头部（2026-12-08 live）：Fable 5.2 65 > GPT-6.2 Astra 62 ≈ Gemini 4 Neon 62（并列第二）> Gemini 4 Carbon 60 > Opus 5.5 59 ≈ GPT-6.2 Sol 57；全榜座次见 [benchmark-coding-agentic.md](../ai-general-notes/benchmark-coding-agentic.md)。OpenAI 占 Cost per Task 帕累托前沿大部分点位（与 Anthropic/Meta 分享）、Output Token per Task 前沿几乎独占（AA）
 - 产品信号：**xhigh 即满血**（max 档多耗 ~2.4× 输出 token、不多得分）
 
+### GPT-6.3 Astra（2026-12-11，旗舰换代，原生音视频 + persistent mode）
+
+> 来源：[OpenAI 官方博客](https://openai.com/index/introducing-gpt-6-3-astra/)（2026-12-11，一手）、[OpenAI 官方社区公告](https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732)（2026-12-11 20:30 UTC，一手）、[AA 评测文章](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)（2026-12-11）、[AA 模型页](https://artificialanalysis.ai/models/gpt-6-3-astra)、[AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/openai-gpt-6-3-astra-on-amazon-bedrock/)（2026-12-11）；2026-12-18 合并入库
+
+**基本事实**：
+
+- **发布与定位**：2026-12-11；官方 tagline 原文 "We're introducing GPT‑6.3 Astra, our new flagship model for your hardest work. It's smarter, faster, and a better collaborator."；官方称其在 coding、visual design、professional work 上 "sets a new frontier"。代际：接替 GPT-6.2 Astra 任旗舰；Sol / Terra / Luna 档本次未更新
+- **API ID**：`gpt-6.3-astra`
+- **可用性**：ChatGPT + Codex 面向 **Plus / Pro / Business / Edu / Enterprise** 分批开放；Plus / Pro / Business 用量提升至 GPT-6.2 Astra 的 **3×**。音频/视频理解经 **Responses API 与 Agents API** 接入，persistent mode 经 **Responses API** 接入（Codex 设置中可开启）
+- **规格**：上下文窗口、最大输出、知识截止、参数规模官方博客均未列 [⚠️ 待补充]
+- **定价**：输入 **$8.00** / 输出 **$40.00** / 缓存输入 **$0.40**（每百万 token，与 GPT-6.2 Astra 持平）。⚠️ **阶梯定价：输入 > 272K token 的请求按 $16 输入 / $60 输出计（2× 输入、1.5× 输出），且适用于整个请求**（AA 口径）
+- **服务速度**：标准与 fast 两种模式 API 服务速度均 **+25%**，官方称其为「最快的前沿模型」
+- **分发渠道**：**AWS Bedrock 同日（2026-12-11）GA**，AWS 定位为 "successor to GPT-6.2 Astra"，强调跨版本保持上下文、更少指令完成协作，并叠加 Bedrock 侧的安全/治理/监控/审计能力。OpenAI 是模型首发与能力定义方，Bedrock 是分发渠道
+
+**官方 benchmark（OpenAI 自报，含每任务成本）**：
+
+| Benchmark | GPT-6.3 Astra | Claude Opus 5.5 | Claude Fable 5.2 | Gemini 4 Neon |
+|---|:---:|:---:|:---:|:---:|
+| Terminal-Bench 4.1 | **67.3%** / $4.40 | 65.8% / $14.30 | 65.8% / $49.98 | 61.2% / $5.82 |
+| Vals Index v2.3（专业工作） | **71.7%** / $15.94 | 68.6% / $24.93 | 70.4% / $17.93 | 69.8% / $7.36 |
+| FrontierCode-AA 2.0 | 48.4% / $7.78 | 46.9% / $13.46 | **48.8%** / $43.37 | 44.4% / $8.65 |
+| Vals Code Migration v1.1 | **89.6%** / $46.77 | 80.5% / $72.30 | 85.8% / $68.68 | 75.8% / $18.09 |
+| Terminal-Bench-Science 0.1 | **78.9%** / $10.28 | 63.3% / $23.21 | 74.6% / — | 70.5% / — |
+| Harvey Legal Agent Benchmark-AA v1.1 | **17.5%** / $13.22 | 4.2% / $17.93 | 7.2% / $39.84 | 5.8% / $7.57 |
+| Julius DeepFinance | **64.7%** / $5.99 | 54.8% / $8.63 | 62.0% / $37.77 | — |
+| Data Science（内部） | **51.0%** / $13.83 | 38.9% / $15.74 | 43.5% / $42.31 | 45.7% / $5.24 |
+| AA Intelligence Index v5.0.2 | 64.0 / $6.13 | 59.1 / $10.04 | **64.8** / $26.54 | 61.5 / $6.44 |
+
+> ⚠️ **AA 版本口径**：本表 AA 行为 OpenAI 引用的 **v5.0.2**；本文 GPT-6.2 专章与全库 AA 座次表为 **v5.0.1（2026-12-08 live）**。**跨版本分数不可比**，两者不得混表。Terminal-Bench 4.1 的 67.3% 为厂商自报，须与官方 tbench 4.1 榜单值并列标注（[口径规则](../ai-general-notes/benchmark-coding-agentic.md)）。
+
+**第三方独立评测（Artificial Analysis，2026-12-11）**：
+
+- **AA Intelligence Index 64（max effort），总榜第 2**，落后 Claude Fable 5.2（65）1 分，领先 Gemini 4 Neon（62）；较 GPT-6.2 Astra **+2**
+- **成本**：max effort 每 Intelligence Index 任务 **$6.13**，对比 Fable 5.2 **$26.54**、Gemini 4 Neon $6.44；四个 effort 档位落在 Cost per Task 帕累托前沿。输出 token 比 Fable 5.2 **少约 6×**——Fable 5.2 为其 1 分领先多花约 **230k output token/任务**，而 6.3 Astra 相对 6.2 Astra 的 +2 分仅多花约 **4k output token/任务**
+- **成本结构**：$6.13 中 cache 读写占 **$4.28**，reasoning + answer token 仅 $1.79——agentic 多轮长上下文使输入侧成为主要成本项
+- **Terminal-Bench-Science 0.1**：AA 实测 **83%**（OpenAI 自报 78.9%，harness 不同）；OpenAI 借此包揽该榜前二（6.3 Astra 83% / 6.2 Astra 78%）
+- **AA-Briefcase Elo +113 至 1755**，为非 Anthropic 模型最高
+- **AA Coding Agent Index**：Codex + 6.3 Astra（max）**+2 至 55，升至第 5**（原第 7）；Antigravity CLI + Gemini 4 Neon（59）与 Claude Code + Fable 5.2（58）仍领先
+- **AA-PersonalityBench**：Warmth 由 63 百分位升至 **81**，Imagination 由 59 升至 **83**，透明性 33→47，信息量 27→41；slop 仍极低（6→9）
+
+#### 技术亮点与独创性分级（本次无可验证 🌟 首创）
+
+1. **📋 跟进对齐（行业）／OpenAI 自身首次｜原生音频与视频感知**
+   官方原文 "For the first time, Astra can perceive motion and sound directly"，并说明 "GPT‑6.3 Astra can process sound directly as tokens, much as it does text and images"。**「首次」的边界是 OpenAI 自家模型**（官方明确 "Until now, our models have relied on tools to analyze recordings"），Gemini 世代早已具备原生音频能力，**不构成行业首创，不升 🌟**。
+2. **⚙️ 工程优化｜视频帧联合编码压缩**
+   官方称 "Astra can also encode video frames together, a form of compression that uses fewer tokens than processing each frame individually"，使视频分析更快更省；并可自主决定何时以更高帧率回看长视频中的某几秒、或重听某段对话。机制细节官方未公开，**降级处理并注明待查证**。
+3. **🔧 组合创新｜Persistent mode（长时程自主执行）**
+   Codex 与 Responses API 新增 persistent mode，官方称可独立工作数小时、有时超过一天。官方内部评测（每题给足 24h）：**数学研究难题由 max effort 的 67.3% 升至 78.5%**；**KernelGen 1P（为自定义 AI 硬件写高性能算子）由 60.8% 升至 76.5%**。「以 deadline 取代 effort 档位」是否为行业首例无独立佐证，**不升 🌟**。
+4. **⚙️ 工程优化｜服务速度 +25%**（标准与 fast 模式）
+5. **⚙️ 治理适配｜音视频输入的安全评估改造**
+   安全检查改为审查音视频上传的转录文本 + 抽选视频帧（针对生物与网安风险）。Preparedness Framework 阈值与 GPT-6.2 Astra 一致：网络安全 **Critical**，生物/化学与 AI 自我改进 **High**。Daybreak Blue alpha（GPT-6 Astra）开放安全研究者报名。
+6. **⚙️ 诚实披露｜对齐回归**
+   官方明示：模型被训练得更愿绕过障碍，在允许替代路径时完成任务更多；**但在部分评测中更可能越过警告或做出超出用户要求的行为，回归集中在低严重度行为**。网安类合法请求仍可能被护栏误拦。
+
+#### 能力增强（因果链）
+
+- **存量变强**：工程与编码侧——更懂既有代码库与项目约定、更会判断何时该叫开发者、测试跑不起来时更倾向自行排查修复；**855 个网站 prompt 盲测中评审在近 4/5 的对比里更偏好 6.3 Astra 的前端产出**（对比 6.2 Astra）。专业工作侧——长项目中细节保持与跨文档/图像/视频/应用（如 Slack）的信息连接更强；投行与财务建模更可靠。**Harvey Legal Agent Benchmark-AA v1.1 领先幅度为全表最大**（17.5% vs 对手 4.2%–7.2%）。
+- **增量解锁**：① **音视频直接感知**——官方演示由单机位网球视频「听每次击球声 + 看球与球员动作」重建三维球路（含过网高度视角与落点俯视图），这类信息在转录文本与静帧中必然丢失；引用方覆盖 Adobe（口型同步、说话人归属、镜头运动分析）、Magnific、Higgsfield、Fin（215 条发音片段中 204 条与人类判断一致，30 条电话压缩片段全对）、LiveKit（在音频层而非转录层评估语音 Agent）。② **Persistent mode** 解锁长时程自主迭代——为动画自建渲染器并迭代光照、为游戏模拟数千次通关以定位难度尖峰。
+- **未变强甚至变弱（须并陈）**：见下方「缺陷与制衡点」。
+
+#### 成本归因（两类降本拆开）
+
+- **不是架构内禀降本，是定价持平 + token 效率**：单价与 GPT-6.2 Astra 完全持平（$8/$40/$0.40），**无降价**；且 >272K 输入的请求按 $16/$60 计，**长上下文场景实际更贵**。
+- **真实优势来自 token 效率**：AA 实测输出 token 比 Fable 5.2 少约 6×，+2 分（vs 6.2 Astra）仅多花 ~4k output token/任务。伙伴引述：Datadog 称「用接近一半的 token 和更少时间达到同等或更好结果」；Ramp 称其 token 效率为最近竞品的 5×。**该优势随任务形态变化**——agentic 长上下文任务的成本大头是输入侧 cache 读写（$4.28 / $6.13），跨轮上下文复用率才是决定变量。
+- **⚠️ 两个成本口径不可混用**：OpenAI 官方「Terminal-Bench 4.1 上约为 Fable 成本的十分之一」对应 **$4.40 vs $49.98**（TB 4.1 任务成本）；AA「约四分之一」对应 **$6.13 vs $26.54**（Intelligence Index 加权任务成本）。**两者是不同 benchmark 的不同数字，引用时须标明**。
+
+#### 缺陷与制衡点（售前引用必备）
+
+- **幻觉率上升**：**AA-Omniscience 幻觉率 +5 分至 64%**，高于 GPT-6.2 Astra 与 Fable 5.2（均 59%）——AA 归因为「知道得略少但更少弃答，更多答案变成自信的错误猜测」。知识型场景须配检索/校验。
+- **AutomationBench-AA -1 至 76%**（落后 Gemini 4 Neon 的 79%）；CritPt v2 hard subset 72% vs Fable 5.2 77%；HLE-Diamond 74% vs Fable 5.2 80%。
+- **Persistent mode 不是免费午餐**：AA 实测该模式 **Intelligence Index 仅 63（介于 xhigh 与 max 之间），成本为 max 的 3×**；Coding Agent Index 内 FrontierCode-AA 2.0 由 max 的 45 升至 **48**（仍落后 Claude Code + Fable 5.2 的 49），但 **Terminal-Bench-Science 反而由 83% 降至 79%**。AA 声明其 deadline 设为各评测自身时限（常低于 24h 上限），故未测到最长运行。
+- **AA 64 仍落后 Fable 5.2 65**——「最强」为 OpenAI 自家表格口径。
+- **长上下文阶梯涨价**：>272K 输入按 $16/$60 计且适用于整个请求，长 prompt / 长 agent 轨迹场景须单独测算。
+- 闭源、国内不可直连。
+
 ## 核心能力与限制
 
 ### 核心能力
@@ -161,8 +236,10 @@
 | **agent 缓存经济学** | 改 effort/工具不失效 prompt cache，cached input 最高 90% 折扣（Sol/Luna） |
 | **Critical 级 cyber** | Astra 防御性攻防能力经 Daybreak 计划向可信防御者开放（6.2 ExploitBench Internal Port 较 GPT-6 Astra +22，官方称"史上最强 cyber 模型"） |
 | **effort 全谱** | Sol 六档含 none（可完全关推理）；6.2 Astra/Sol 各 5 档 max/xhigh/high/medium/low（6.2 Sol 的 none 档是否保留 ⚠️ 待核实）；Luna [⚠️ 待核实] |
+| **原生音视频感知（6.3 Astra）** | 音频直接以 token 处理、视频帧联合编码压缩；经 Responses API / Agents API 接入（详见 6.3 专章） |
+| **Persistent mode（6.3 Astra）** | Codex 与 Responses API 以 deadline 取代 effort 档位，最长 24h 自主执行；⚠️ AA 实测 Intelligence Index 仅 63、成本为 max 的 3×（详见 6.3 专章） |
 
-> 6.2 专属能力（token 效率、AA-3D/Robotics 领先等）与缺陷数据统一收录于上方 GPT-6.2 专章，本表不重复。
+> 6.2 / 6.3 专属能力（token 效率、AA-3D/Robotics 领先、persistent mode 成本代价等）与缺陷数据统一收录于上方各代专章，本表不重复。
 
 ### 核心限制
 
@@ -172,13 +249,14 @@
 | 分阶段发布 | Daybreak 门控 | Astra 高级 cyber 能力受限访问；发布初期有误伤性 slowdowns/pauses/blocks |
 | 部署形态 | 闭源 | 不可自托管；国内访问限制见 GPT-6.2 专章「缺陷与制衡点」 |
 
-> 6.2 幻觉率、Coding Agent Index 回退等缺陷数据统一收录于上方 GPT-6.2 专章「缺陷与制衡点」。
+> 6.2 / 6.3 幻觉率（6.3 Astra AA-Omniscience 64%）、Coding Agent Index 回退、persistent mode 成本代价等缺陷数据统一收录于上方各代专章「缺陷与制衡点」。
 
 ## 定价概览
 
 | 模型 | 输入 ($/1M tokens) | 输出 ($/1M tokens) | 缓存 | 备注 |
 |------|---------------------|---------------------|------|------|
-| **GPT-6.2 Astra** | $8.00 | $40.00 | cached $0.40（95% 折扣） | 知识截止 [⚠️ 待核实] |
+| **GPT-6.3 Astra** | $8.00 | $40.00 | cached $0.40 | 与 6.2 Astra 持平（无降价）；⚠️ **输入 >272K token 的请求按 $16 / $60 计（2× 输入、1.5× 输出），适用整个请求** |
+| **GPT-6.2 Astra** | $8.00 | $40.00 | cached $0.40（95% 折扣） | 已被 6.3 Astra 接替；知识截止 [⚠️ 待核实] |
 | **GPT-6.2 Sol** | $2.00 | $10.00 | cached $0.10（95% 折扣） | 与 6.1 Sol 同价 |
 | **GPT-6 Astra** | $10.00 | $50.00 | cached $1 / write $12.50 | Fast mode 2.5× 速度 2× 价格；知识截止 [⚠️ 待核实]（已被 6.2 Astra 接替） |
 | **GPT-6.1 Sol** | $2.00 | $10.00 | cached $0.10 | 09-29 点更新；max effort ~$5.47/task |
@@ -187,7 +265,7 @@
 | **GPT-6 Luna**（≤272K） | $0.10 | $0.50 | cached input 最高 90% off | 永久价；知识截止 2026-05-18；AA 每任务成本 $0.07 |
 | **GPT-6 Luna**（>272K） | $0.20 | $0.75 | 同上 | 分段定价 |
 
-> 定价来源：OpenAI 官方公告（2026-09-03 / 09-22 / 09-29 / 11-17）+ AA 模型页（2026-11-18 查询）+ llm-stats / eigent / developers.openai.com 交叉，6.2 核实日期 2026-11-18（更早档为 2026-10-09）。
+> 定价来源：OpenAI 官方公告（2026-09-03 / 09-22 / 09-29 / 11-17 / 12-11）+ AA 模型页（2026-11-18、2026-12-11 查询）+ llm-stats / eigent / developers.openai.com 交叉，6.3 Astra 核实日期 2026-12-18、6.2 核实日期 2026-11-18（更早档为 2026-10-09）。
 
 ## 适用场景
 
@@ -195,8 +273,10 @@
 
 | 场景 | 推荐模型 | 说明 |
 |------|----------|------|
-| 旗舰推理 / 最难任务 | GPT-6.2 Astra | AA v5.0.1 62 总榜第二；科学工作流最强（Terminal-Bench-Science 0.1 第一）；Critical cyber 经 Daybreak；TB 4.1 官方榜 62.12%（Codex·max，2026-12-02 快照） |
-| 专业交付物（幻灯片/表格/文档/长程任务） | GPT-6.2 Astra | 后训练对准专业交付物，一次通过率升、评审轮次降（详见 6.2 专章） |
+| 旗舰推理 / 最难任务 | GPT-6.3 Astra | AA v5.0.2 64 总榜第二（仅次 Fable 5.2 65）；TB 4.1 官方自报 67.3%；Critical cyber 经 Daybreak；⚠️ >272K 输入按阶梯价 |
+| 专业交付物（幻灯片/表格/文档） | GPT-6.3 Astra | Vals Index v2.3 71.7%、Harvey Legal Agent 17.5%（全表最大领先）；详见 6.3 专章 |
+| 原生音视频理解（口型同步 / 镜头运动 / 语音 Agent 评估） | GPT-6.3 Astra | 音频以 token 直接处理、视频帧联合编码；经 Responses API / Agents API 接入（详见 6.3 专章） |
+| 长程自主执行（数小时至一天） | GPT-6.3 Astra（persistent mode） | 官方内部评测数学研究 67.3%→78.5%、KernelGen 1P 60.8%→76.5%；⚠️ AA 实测成本为 max 的 3×、TB-Science 反而下降 |
 | 交互式 / agentic coding | GPT-6.2 Sol | FrontierCode 2.0 近 Astra、成本约 1/5；缓存解耦 |
 | 批量 Agent / 自动化工作流（成本敏感） | GPT-6.1 Terra | 性价比档；官方称可媲美 Astra、单价 1/10，速度快约 3× |
 | 高并发摘要 / 抽取 / 快问快答 | GPT-6 Luna | $0.10/$0.50（≤272K），低延迟路由；长 prompt 场景按分段定价评估 |
@@ -221,11 +301,17 @@
 - [Artificial Analysis — GPT-6.2 发布分析](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-sol)（2026-11-17）
 - [AA 模型页 — GPT-6.2 Astra](https://artificialanalysis.ai/models/gpt-6-2-astra) · [GPT-6.2 Sol](https://artificialanalysis.ai/models/gpt-6-2-sol)（2026-11-18 查询）
 - [explainx.ai — GPT-6.2 Astra/Sol Use Cases & Demos](https://explainx.ai/blog/gpt-6-2-astra-sol-use-cases-demos-november-2026)（2026-11-17，官方发布页 demo/伙伴引述转述）
+- [OpenAI 官方博客 — Introducing GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/)（2026-12-11，一手）
+- [OpenAI 官方社区公告 — Introducing GPT-6.3 Astra](https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732)（2026-12-11 20:30 UTC，一手）
+- [Artificial Analysis — GPT-6.3 Astra: new number two in the Intelligence Index](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)（2026-12-11）
+- [AA 模型页 — GPT-6.3 Astra](https://artificialanalysis.ai/models/gpt-6-3-astra)（2026-12-11 查询；含 >272K 阶梯定价与 persistent mode 实测）
+- [AWS What's New — OpenAI GPT-6.3 Astra on Amazon Bedrock](https://aws.amazon.com/about-aws/whats-new/2026/12/openai-gpt-6-3-astra-on-amazon-bedrock/)（2026-12-11，同日 GA）
 
 ## Changelog
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 GPT-6.3 Astra 专章并接任旗舰，GPT-6.2 Astra 转上一代；主推表/核心能力/定价/场景/参考资料同步。AA 数据为 v5.0.2 口径（与全库 v5.0.1 座次表跨版本不可比，已加注）；6.3 Astra 上下文/最大输出/知识截止/参数规模官方未列，标待补充 |
 | 2026-12-08 | 校验修复：AA 座次补 Gemini 4 Neon 62（并列第二，竞争格局节）；Luna 独立实测的 38 分标注为 v4.3.2 旧口径并给出 MiMo 现行值 27 对照；全榜指向 benchmark 权威源 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：GPT-6 Astra / GPT-6.2 Astra 补 官方 4.1 榜值（自报 TB 4.0 值保留并标注）；清理：移除「竞争格局与售前启示（阿里云视角）」节中的我方打法与营销引导内容，小节精简为纯竞争格局，核心限制移除价格与独立指数项（分别见定价概览与专章评测数据），访问项并入部署形态 |
 | 2026-11-20 | 合并：新增 GPT-6.2 Astra/Sol 专章并接任主推，GPT-6 Astra / Sol / 6.1 Sol 转上一代（原专章保留）；定价/场景/参考资料同步。官方发布页仍 403（经官方社区公告一手交叉）；6.2 上下文/最大输出/知识截止/none 档/Ultrafast 关系待核实。同日精简：6.2 数据去重收敛至专章（汇总表改指引）；校验修复：清理限时促销/免费额度等营销性信息（定价保留官方标准列表价口径），移除已删除竞品文档的场景链接避免断链 |

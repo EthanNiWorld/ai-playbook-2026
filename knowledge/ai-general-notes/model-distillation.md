@@ -1,13 +1,13 @@
 # 模型蒸馏：把大模型的"智商"装进小模型
 
-> 最后更新: 2026-11-20
+> 最后更新: 2026-12-18
 > 领域: AI Engineering / LLM
 > 状态: Published
 
 <!-- SUMMARY_START -->
 **一句话说明**: 蒸馏 = teacher 产出信号、student 学习——按"信号载体"（文本样本 vs logit 分布）与"生成方向"（teacher 生成 vs student 生成 teacher 纠正）区分三条路线，LLM 时代主流是 CoT 数据蒸馏
 **核心价值**: 给出三条路线（SFT 数据蒸馏 / logit KD / on-policy 蒸馏）选型框架，附 DeepSeek-R1 800k 样本工程案例、数据配比实践、以及一个真实蒸馏 API 请求样本的解读标尺
-**相关产品**: [DeepSeek R 系列](../deepseek/deepseek-r-series.md), [Kimi K 系列](../moonshot/kimi-k-series.md), [RL 算法选型](rl-algorithm-selection-grpo-vs-ppo.md), [推理力度](reasoning-effort.md), [推测解码](speculative-decoding.md), [视频模型数据策略](video-model-data-strategy.md)
+**相关产品**: [DeepSeek R 系列](../deepseek/deepseek-r-series.md), [Kimi K 系列](../moonshot/kimi-k-series.md), [MiniMax M 系列](../minimax/minimax-series.md), [RL 算法选型](rl-algorithm-selection-grpo-vs-ppo.md), [推理力度](reasoning-effort.md), [推测解码](speculative-decoding.md), [视频模型数据策略](video-model-data-strategy.md)
 <!-- SUMMARY_END -->
 
 ## 是什么
@@ -50,6 +50,10 @@ student 直接拟合 teacher 的输出概率分布，软标签损失 + 硬标签
 - **分布偏移**：student 生成偏离 teacher 数据分布时，离线数据帮不上忙
 
 On-policy 蒸馏的反转：**student 自己生成，teacher 打分**——student 输出的每个 token 位置上，用 teacher 的 logit 对 student 的梯度做 KL 加权，teacher 当"实时教练"边生成边纠正。GKD（Tulu 3 采用）是同思路的学术版本。
+
+**多教师变体（multi-teacher on-policy distillation，MOPD）**：当能力来自多个互不重叠的领域专家时，单一 teacher 覆盖不到——做法是 student on-policy 采样后，由**对应领域专家在完全相同的上下文下对同一批采样 token 打分**，以 **expert–student log-probability gap** 作为稠密的 token 级信号。MiniMax-M4（[arXiv:2612.11484](https://arxiv.org/abs/2612.11484)，2026-12-07）把它用在 3T 级模型上：先并行训练 28 个领域专家 RL 模型，再用 MOPD 合并为单一模型，接近或略超单个专家上限。**工程关键点**是避免 expert rollout（否则每个专家要独立运营一套环境集群）、避免物化词表级专家分布，改为**冻结专家用 batched prefill 对已完成的学生轨迹打分**；机制拆解见 [MiniMax M 系列](../minimax/minimax-series.md) 的 MOPD 小节。
+
+> ⚠️ **方法论归属**：MOPD 并非 MiniMax 原创——论文自引 (Ma et al., 2026) 为主，另引 Agarwal et al. 2024、DeepSeek-AI 2025b、LLM-Core Xiaomi 2026；其原创贡献在于 3T 级规模上的合并配方与基建实现。
 
 ### 三路线对比
 
@@ -148,8 +152,9 @@ DeepSeek-R1（`arXiv:2501.12948`，2025-01）的 CoT 数据蒸馏是路线 1 的
 | DeepSeek-R1（`arXiv:2501.12948`，2025-01） | 工程化 | CoT 数据蒸馏大规模落地标杆，`800k` 样本 |
 | Tulu 3 / GKD（AI2，`arXiv:2411.15124`，2024-11） | 学术 | on-policy 方向（GKD）用于 `8B` 模型的系统验证 |
 | Thinking Machines《On-Policy Distillation》（2025-10） | 原创研究 + 工程 | 反转生成方向，命名"on-policy distillation"，给出两大失效模式 |
+| MiniMax-M4 / MOPD（`arXiv:2612.11484`，2026-12-07） | 工程化 | 多教师 on-policy 蒸馏在 3T 级模型上的规模化落地：28 个领域专家合并为单模型；附带 Muon 动量系数 β 0.95→0.80 的稳定性发现 |
 
-> 工程化吸收状态：路线 1 已被全行业吸收；路线 3 处于头部实验室实践、开源框架尚未标准化（关注点）。
+> 工程化吸收状态：路线 1 已被全行业吸收；路线 3 处于头部实验室实践、开源框架尚未标准化（关注点）——2026-12 起已出现 3T 级规模的工程落地样本（MiniMax-M4 MOPD），但仍无标准化开源框架。
 
 ## 参考资料
 
@@ -157,10 +162,12 @@ DeepSeek-R1（`arXiv:2501.12948`，2025-01）的 CoT 数据蒸馏是路线 1 的
 - [学术论文] DeepSeek-AI - DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning - https://arxiv.org/abs/2501.12948
 - [学术论文] AI2 - Tulu 3: Pushing Frontiers in Open Language Model Post-Training（GKD） - https://arxiv.org/abs/2411.15124
 - [官方文档] Thinking Machines - On-Policy Distillation - https://thinkingmachines.ai/blog/on-policy-distillation/
+- [学术论文] MiniMax - MiniMax-M4: Scaling Model Intelligence Under Compute Constraints（MOPD） - https://arxiv.org/abs/2612.11484
 - [用户样本] 2026-11-20 用户提供 kimi-k3.1-pro 数学蒸馏请求原文（本页"真实请求样本"节全量收录）
 
 ## Changelog
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 路线 3 补多教师变体（MOPD）说明与工程关键点；论文溯源表新增 MOPD 行；标注方法论归属非 MiniMax 原创；相关产品补 MiniMax M 系列链接 |
 | 2026-11-20 | 初始创建：三条蒸馏路线对比、R1 案例与数据配比实践、论文溯源对照；收录用户提供的 kimi-k3.1-pro 蒸馏请求真实样本及训练/评测同构判别要点 |
