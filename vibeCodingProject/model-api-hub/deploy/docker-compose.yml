@@ -1,0 +1,58 @@
+# 模型 API 聚合平台：New API、PostgreSQL、Redis
+# 用法：在服务器安装目录下执行 docker compose pull && docker compose up -d
+# 变量来自同目录的 .env，各项含义见 .env.example
+
+services:
+  new-api:
+    image: calciumion/new-api:${NEW_API_VERSION:?请在 .env 中指定 NEW_API_VERSION}
+    container_name: model-api-hub-new-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      # 只绑定服务器本机。外部访问经反向代理或 SSH 隧道，不直接暴露到公网
+      - "127.0.0.1:3000:3000"
+    environment:
+      SQL_DSN: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_CONN_STRING: redis://default:${REDIS_PASSWORD}@redis:6379
+      SESSION_SECRET: ${SESSION_SECRET}
+      CRYPTO_SECRET: ${CRYPTO_SECRET}
+      TZ: Asia/Hong_Kong
+    volumes:
+      - new-api-data:/data
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: model-api-hub-postgres
+    restart: unless-stopped
+    # 不映射端口，只有同一网络内的容器可以访问
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    image: redis:7-alpine
+    container_name: model-api-hub-redis
+    restart: unless-stopped
+    # 不映射端口，只有同一网络内的容器可以访问
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  new-api-data:
+  postgres-data:

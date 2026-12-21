@@ -1,0 +1,11 @@
+# 本地密钥与运行数据，不入库
+.env
+/data/
+/.venv/
+__pycache__/
+
+# 服务器密钥文件与云资源记录，不入库
+deploy/.env.server
+deploy/.server_state.json
+deploy/.ssh_egress
+deploy/.admin_password
