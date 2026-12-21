@@ -15,7 +15,7 @@ import json
 import logging
 from datetime import datetime
 
-from . import ecs_price, fx, price_verifier, rate_limits, share_card, tpm_calc
+from . import ecs_price, fx, ga_price, price_verifier, rate_limits, share_card, tpm_calc
 from .searcher import web_search
 
 log = logging.getLogger("tools")
@@ -279,6 +279,47 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "get_ga_price",
+            "description": (
+                "查询阿里云 GA 全球加速（Global Accelerator，网络产品）国际站官方 USD 目录价。"
+                "凡问 GA / 全球加速 / 带宽包 / 1Gbps 规格档的价格（如「GA-1Gbps 价格」"
+                "「全球加速包月多少钱」「GA 按量怎么计费」），必须先调用本工具，严禁凭记忆报价。"
+                "GA 价格取决于计费方式、加速地域、后端地域、是否跨境、带宽类型与峰值："
+                "用户没说计费方式时留空 billing_method（两种口径都给出），"
+                "缺关键信息时按工具返回的分项单价作答并追问，不得自行拼总价。"
+                "不适用于百炼模型 token 价格（那用 verify_price）。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "billing_method": {
+                        "type": "string",
+                        "description": "计费方式：subscription（包年包月）/ payg（按量付费）；不确定或用户没说时留空，工具会两种口径都给",
+                    },
+                    "bandwidth": {
+                        "type": "string",
+                        "description": "用户提到的带宽，如 1Gbps / 200Mbps，用于匹配包月规格档；没提就留空（返回全档位表）",
+                    },
+                    "months": {
+                        "type": "number",
+                        "description": "包年包月时长（月），默认 1",
+                    },
+                    "bandwidth_plan_mbps": {
+                        "type": "number",
+                        "description": "可选：包月基础带宽包峰值（Mbps）；用户明确要含带宽包估算时填，否则不填（带宽包按示例单价估算，需标注以购买页为准）",
+                    },
+                    "bandwidth_type": {
+                        "type": "string",
+                        "description": "可选：带宽类型 standard（标准加速）/ enhanced（增强加速）/ premium（精品加速）",
+                    },
+                },
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "search_web",
             "description": (
                 "联网搜索时效性信息（如竞品最新定价、新发布产品）。"
@@ -306,6 +347,7 @@ _TOOL_STATUS = {
     "get_current_time": "🕒 获取当前时间...",
     "estimate_tpm_cost": "📊 TPM/成本测算...",
     "get_ecs_price": "🖥️ 查询 ECS 官方列表价...",
+    "get_ga_price": "🌐 查询 GA 全球加速官方价格...",
     "search_web": "🔍 联网搜索...",
 }
 
@@ -500,6 +542,28 @@ async def execute_tool(name: str, arguments: str) -> dict:
             return {"content": r["error"]}
         # 证据计入 official 白名单：与 verify_price 同轮混用时（模型+服务器混合题）
         # 输出侧审计不会把 ECS 价格误判 mismatch；前端「已联网核实」徽章同样成立。
+        return {
+            "content": r["evidence_md"],
+            "sources": r["sources"],
+            "price_status": "official",
+            "official_md": r["evidence_md"],
+        }
+
+    if name == "get_ga_price":
+        try:
+            r = ga_price.query_ga_price(
+                billing_method=str(args.get("billing_method", "") or ""),
+                bandwidth=str(args.get("bandwidth", "") or ""),
+                months=args.get("months") or 1,
+                bandwidth_plan_mbps=args.get("bandwidth_plan_mbps") or 0,
+                bandwidth_type=str(args.get("bandwidth_type", "") or ""),
+            )
+        except Exception as e:
+            log.exception("get_ga_price 执行失败")
+            r = {"error": f"GA 价格查询失败（{e}）。请勿凭记忆报价，"
+                          f"引导用户到官方计费文档核对：{ga_price.BILLING_OVERVIEW_URL}"}
+        if "error" in r:
+            return {"content": r["error"]}
         return {
             "content": r["evidence_md"],
             "sources": r["sources"],

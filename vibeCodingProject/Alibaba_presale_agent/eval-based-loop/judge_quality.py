@@ -26,7 +26,9 @@ from pathlib import Path
 import httpx
 from openai import OpenAI
 
-BASE = "http://127.0.0.1:8000"
+# 提问端口与 eval_harness 的 EVAL_BASE 保持一致：改前/改后同口径对照时，
+# 旧代码服务留在 8000、新代码服务另起端口，用环境变量切换而不必重启用户进程。
+BASE = os.getenv("EVAL_BASE", "http://127.0.0.1:8000")
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "glm-5.3")
 REPORT_DIR = Path(__file__).resolve().parents[1] / "data" / "reports"
 

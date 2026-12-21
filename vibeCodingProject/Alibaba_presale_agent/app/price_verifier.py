@@ -281,6 +281,21 @@ _ECS_CONTEXT_RE = re.compile(
 _SHARE_LINK_RE = re.compile(r"链接|转发|分享卡片|报价卡片|价格卡片")
 
 
+# 阿里云非模型产品语境（网络 / 数据库 / 存储 / 大数据 / 安全）：
+# 这里的“价格”指产品目录价或规格档价，不是百炼模型 token 价，命中时不得走
+# “缺型号反问”快路径（2026-12-21 实测踩坑：问「GA-1Gbps 价格」被秒回
+# 「你想问哪个模型的价格？」），交工具循环调 get_ga_price / 联网核实。
+# 边界一律用 (?<![a-z])…(?![a-z])：Python 里汉字也算 \w，\b 在中英混排下失效。
+_NON_MODEL_PRODUCT_RE = re.compile(
+    r"(?<![a-z])ga(?![a-z])|全球加速|global\s*accelerator|"
+    r"(?<![a-z])(?:slb|alb|nlb|cdn|eip|nat|vpc|privatelink)(?![a-z])|"
+    r"(?<![a-z])(?:rds|redis|mongodb|polardb|elasticsearch|clickhouse|dts)(?![a-z])|"
+    r"(?<![a-z])(?:oss|nas|cpfs|ebs|tablestore)(?![a-z])|"
+    r"带宽包|流量包|规格档|加速地域|终端节点组|跨境加速",
+    re.IGNORECASE,
+)
+
+
 def needs_model_clarify(question: str, history: list | None = None) -> bool:
     """价格意图明确、但根本没说问哪个型号时，应该反问而不是直接拒答。
 
@@ -293,7 +308,8 @@ def needs_model_clarify(question: str, history: list | None = None) -> bool:
       3) 产品订阅价（Qoder 等，交知识库）；4) 列举式问法；5) 历史里问过型号（追问）；
       6) 股票/投资语境（股价≠模型价，交工具循环联网查行情）；
       7) ECS/服务器语境（实例包月价≠模型价，交工具循环调 get_ecs_price）；
-      8) 分享链接语境（对历史报价出卡片，交工具循环调 make_price_share_link）。
+      8) 分享链接语境（对历史报价出卡片，交工具循环调 make_price_share_link）；
+      9) 非模型产品语境（GA/网络/数据库/存储等目录价≠模型价，交工具循环）。
     """
     if not question or not PRICE_KEYWORDS_RE.search(question):
         return False
@@ -306,6 +322,8 @@ def needs_model_clarify(question: str, history: list | None = None) -> bool:
     if _ECS_CONTEXT_RE.search(question):
         return False
     if _SHARE_LINK_RE.search(question):
+        return False
+    if _NON_MODEL_PRODUCT_RE.search(question):
         return False
     # 追问：「它/这个多少钱」应沿用上一轮型号，反问反而打断
     for h in (history or [])[-6:]:
