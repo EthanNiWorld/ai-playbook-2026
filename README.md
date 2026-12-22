@@ -2,14 +2,14 @@
 
 > **AI 解决方案售前知识库** — 模型选型 · 竞品对比 · 行业方案 · 技术通识，一站式参考
 >
-> 最后更新：2026-12-21
+> 最后更新：2026-12-22
 
 <p align="center">
   <img src="https://img.shields.io/badge/覆盖厂商-16-blue?style=for-the-badge" alt="覆盖厂商 16 家：阿里云 + 15 家外部厂商">
   <img src="https://img.shields.io/badge/结构化文档-132-orange?style=for-the-badge" alt="结构化文档 132 篇">
   <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
   <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--21-lightgrey?style=for-the-badge" alt="最后更新 2026-12-21">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--22-lightgrey?style=for-the-badge" alt="最后更新 2026-12-22">
 </p>
 
 <!-- 统计口径：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）；HTML/PNG 交付件不计入。篇数为近似值，按月统一校准（约每月一次 find 实测），单次入库不随文档新增更新本数字；上次校准 2026-12-13（53 + 79 = 132）。校准前请用 find 重测，勿凭报告/印象自增 -->
@@ -130,8 +130,8 @@
 | [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价；1214 快照为英伟达 GPU 与昇腾 950DT 联合训练 |
 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) | 自研推理框架 DeepInfer + 六项昇腾组件，昇腾 950 上 FlashMLA 98.5% / 86.1% 峰值利用率，每卡收入约为英伟达 SM100 的 37% |
 | [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，TB 4.1 44.24%，权重未开放）/ GLM-5.3（TB 4.1 41.21%）/ 5.3-Flash 开源轻量多模态，1M 上下文 |
-| [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.1 Pro（10-24 后训练旗舰，权重已按期开放）/ K3 2.8T / 1M 上下文，K3 系已全部开源 |
-| [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档，AA v5.0.1 榜首）+ Claude 5.5 家族（Opus 5.5 / Sonnet 5.5 / Haiku 5.5 分层定价），护栏从领域级下沉到任务阶段级 |
+| [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.2 Flash（首个 Flash 高量执行档，1M / 原生多模态，权重计划开放）/ K3.1 Pro（后训练旗舰，权重已开放）/ K3（2.8T / 1M，权重已开放） |
+| [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档）/ Opus 5.6（AA v5.1=65，视觉空间与复杂工程跃升）/ Sonnet 5.6（高量 coding / Agent / 知识工作）/ Haiku 5.5（轻量分层定价）；高风险分类器可回退上一代 |
 | [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.3 Astra（旗舰，AA v5.0.2=64 总榜第二，原生音视频感知 + persistent mode）/ GPT-6.2 Sol / 6.1 Terra（性价比档）/ Luna（272K 分段），1M+ 上下文 |
 
 ---
@@ -166,11 +166,11 @@ mindmap
         AI Infra: GPU 选型 / 真武系列 / AgenticFS / KVCacheStore
         AI 安全: AI 护栏
       Anthropic
-        Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 · Claude Code
+        Fable 5.2 / Opus 5.6 / Sonnet 5.6 / Haiku 5.5 · Claude Code
       OpenAI
         GPT-6.3 Astra / 6.2 Sol / Terra·Luna · Codex
       Google
-        Gemini 4 Neon·Carbon·Hydrogen·Live（Argon 已弃用）/ Orchestrator · Vertex AI · TPU 8tx/8i Max
+        Gemini Helium·4 Neon·Carbon·Live（Hydrogen 转上一代，Argon 已弃用）/ Orchestrator · Vertex AI · TPU 8tx/8i Max
       Microsoft AI
         MAI-Thinking-1 / MAI-Code-1-Flash
       Meta
@@ -180,7 +180,7 @@ mindmap
       智谱
         GLM-5.4 Loop 旗舰 / 5.3 / 5.3-Flash 开源 SOTA
       月之暗面
-        Kimi K3.1 Pro / K3：2.8T / 1M
+        Kimi K3.2 Flash / K3.1 Pro / K3：2.8T / 1M
       MiniMax
         M4 旗舰 2.74T / M3.1-Flash / H3-Image / H3 视频 / Agent Team
       字节跳动
@@ -260,7 +260,7 @@ flowchart LR
 │   │   └── gpu-infra/       ← DeepInfer 推理框架与昇腾 950 适配
 │   ├── minimax/            ← 🟣 MiniMax（6 篇：公司分析 / M系列 / H系列 / MSA论文 / MFlashKV / Agent Team）
 │   ├── moonshot/           ← 🟣 月之暗面（2 篇：公司分析 / Kimi K系列）
-│   ├── bytedance/          ← 🟣 字节跳动（2 篇：Doubao-Seed-2.1 / Seedance 系列）
+│   ├── bytedance/          ← 🟣 字节跳动（3 篇：公司分析 / Doubao-Seed-2.1 / Seedance 系列）
 │   ├── zhipu/              ← 🟣 智谱 AI（2 篇：公司分析 / GLM系列）
 │   ├── stepfun/            ← 🟣 阶跃星辰（2 篇：公司分析 / Step 系列）
 │   ├── tencent/            ← 🟣 腾讯混元（1 篇：混元系列 Hy4 / Hy4 flash）

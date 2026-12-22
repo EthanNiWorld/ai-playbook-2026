@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-21
+> 最后更新：2026-12-22
 
 ## 目录
 
@@ -79,10 +79,10 @@
 | 安全护栏 / 分类器拦截 / 降级兜底 / 护栏粒度 / CVP | [安全护栏粒度](knowledge/ai-general-notes/safety-guardrail-granularity.md) ⭐ |
 | MSA / 稀疏注意力 / MiniMax 架构 | [MSA 稀疏注意力](knowledge/minimax/msa-sparse-attention.md) |
 | MFlashKV / KV Cache 存 SSD / 稀疏注意力卸载 / 2 层 lookahead / GPU 直驱 NVMe / HBM 容量瓶颈 / 昇腾 950DT 适配 | [MFlashKV](knowledge/minimax/mflashkv.md) |
-| Claude / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.2 / 分层定价 | [Claude API](knowledge/anthropic/claude-api.md) |
+| Claude / Opus 5.6 / Sonnet 5.6 / Haiku 5.5 / Fable 5.2 / 分层定价 / 高风险护栏 | [Claude API](knowledge/anthropic/claude-api.md) |
 | S-1 / 招股书 / 营收增速 / 毛利率 / NRR / 客户分层 / IPO | [Anthropic 公司分析](knowledge/anthropic/general_intro.md) ⭐ + [看板](knowledge/anthropic/general_intro.html) |
 | Claude Code / 竞品 | [Claude Code](knowledge/anthropic/claude-code.md) |
-| Gemini / Gemini 4 Neon / Carbon / Argon / Hydrogen / Gemini 4 Live / 实时语音 / Orchestrator / 1M 输出上限 / Google / Computer Use | [Gemini](knowledge/google/maas/gemini.md) |
+| Gemini / Helium / Gemini 4 Neon / Carbon / Gemini 4 Live / 实时语音 / Orchestrator / 1M 输出上限 / Google / Computer Use | [Gemini](knowledge/google/maas/gemini.md) · [Argon／Hydrogen／旧 Flash 迁移](knowledge/google/maas/gemini.md#平台接入与生命周期) |
 | TPU / 8tx / 8i Max / 机密计算 / 长上下文 / Google 自研芯片 | [TPU 第八代](knowledge/google/ai-platform/tpu.md) |
 | GPT-6 / GPT-6.1 / GPT-6.2 / GPT-6.3 / Astra / Sol / Terra / Luna / GPT-5 / ChatGPT / OpenAI / Codex | [GPT-6 系列](knowledge/openai/gpt-6-series.md) · [GPT-5 系列](knowledge/openai/gpt-5-series.md) · [Codex](knowledge/openai/codex.md) |
 | MAI / 微软自研 / Copilot 模型 | [MAI 模型家族](knowledge/microsoft/mai-models.md) |
@@ -98,10 +98,11 @@
 | HappyWan vs Seedance 2.6 / 视频生成竞争分析 / 45 秒 / 70 参考 / 1080P 定价 | [HappyWan vs Seedance 2.6](alibaba-ai-hub/competitive-analysis/happywan-vs-seedance/overview.md) |
 | MiniMax / M4 / M3 / M3.1-Flash / MSA2 / MOPD / 多教师在线策略蒸馏 / 海螺 AI | [M 系列](knowledge/minimax/minimax-series.md) |
 | H3-Image / 图像生成 / 4K / 开源图像 / MiniMax H 系列 | [H 系列](knowledge/minimax/h3-series.md) |
-| Kimi / 月之暗面 / Moonshot / K3 / K3.1 Pro | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) |
+| Kimi / 月之暗面 / Moonshot / K3 / K3.1 Pro / K3.2 Flash | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) |
 | GLM / 智谱 / GLM-5.4 / GLM-5.3 / GLM-5.3-Flash / FlashX / GLM-5.2 / Loop Transformer / 1M 上下文 / 长程任务 | [GLM 系列](knowledge/zhipu/glm-series.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) |
 | Loop Transformer / 循环深度 / 隐式推理 / latent reasoning / 共享权重 / Huginn / Ouro | [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ |
 | Seedance / Seedance 2.6 / Seedance 2.5 Flash / 字节视频生成 / AI 短剧 / 火山方舟 | [Seedance 系列](knowledge/bytedance/seedance-series.md) |
+| 字节跳动 / ByteDance / 豆包大模型 / 火山引擎 / 梁汝波 / 张一鸣 / 日均调用量 / 大模型 ARR / 飞书 ARR | [字节跳动公司分析](knowledge/bytedance/general_intro.md) |
 | 蚂蚁 / 百灵 / Ling-3.1-flash / antdigital | [Ling 系列](knowledge/ant/ling-series.md) |
 | GRPO / PPO / critic / RL 算法选型 / Agentic RL | [RL 算法选型](knowledge/ai-general-notes/rl-algorithm-selection-grpo-vs-ppo.md) |
 | 蒸馏 / Distillation / CoT 蒸馏 / on-policy 蒸馏 / 多教师蒸馏 / MOPD / R1 蒸馏 / student teacher | [模型蒸馏](knowledge/ai-general-notes/model-distillation.md) |
@@ -212,7 +213,7 @@
 
 **MaaS**
 - [Gemini Enterprise Agent Platform](knowledge/google/maas/overview.md)
-- [Gemini](knowledge/google/maas/gemini.md) — **4 Neon（11/18 发布，AA v5.0.1 xhigh=62 与 GPT-6.2 Astra 并列第二，Carbon 衍生）** / **4 Carbon 🚩（10/28 发布、11/10 公开 API，AA v5.0 = 60 曾榜首）** / **4 Hydrogen（11/12，workhorse：3.8 Flash 官方接棒者）** / **4 Live / Live Translate（12/02，实时音频线：单模型可调思考档）**；**4 Argon 已弃用（9/30 发布、10/13 上线，11/13 官方弃用、12/15 起生效）**；3.5 Flash-Lite / Omni Flash 在售；3.8 Flash 与 3.1 Pro 移入历史（仍在售）；3.5 Pro 确认搁置；Fairwind 仅限无护栏 cyber 版
+- [Gemini](knowledge/google/maas/gemini.md) — **Helium（12/18，当前高量执行/parallel subagent，AA v5.1=55，Hydrogen 衍生）** / **4 Neon（11/18，深度与效率平衡，Carbon 衍生；AA v5.0.1 历史口径 62）** / **4 Carbon 🚩（10/28 发布、11/10 公开 API，最难任务档）** / **4 Live / Live Translate（12/02，实时音频线）**；4 Hydrogen 转上一代 workhorse；**4 Argon 已弃用（12/15 起生效）**；3.5 Flash-Lite / Omni Flash 在售；3.8 Flash 与 3.1 Pro 移入历史；3.5 Pro 确认搁置；Fairwind 仅限无护栏 cyber 版
 
 **AI Platform**
 - [Vertex AI → Agent Platform](knowledge/google/ai-platform/vertex-ai.md) — 训练/部署/Agent
@@ -221,14 +222,14 @@
 ### Anthropic
 
 - 公司分析: [Anthropic 公司分析](knowledge/anthropic/general_intro.md) + [📊 增长与单位经济看板](knowledge/anthropic/general_intro.html) — S-1/A 口径（2026.11.02 修正，财报至 2026.09.30）：前三季营收 $332.4 亿、Q3 单季 $169.5 亿（YoY +1,127% / QoQ +47%）、毛利率约 85%、NRR ~900%、1.19 万家 $10 万+ 客户、算力承诺 $8,954 亿
-- MaaS: [Claude API](knowledge/anthropic/claude-api.md) — 🚩 Fable 5.2（最高能力档，AA v5.0.1=65 榜首）/ **⭐ Opus 5.5（2026.09.22，TB 4.1 65.76%、AA 59 曾独立榜第一）** / **Sonnet 5.5（2026.09.28，cache 读减半）** / **Haiku 5.5（2026.10.07，1M ctx，Claude 系首个分层定价）**
+- MaaS: [Claude API](knowledge/anthropic/claude-api.md) — 🚩 Fable 5.2（最高能力档，官方最难技术工作）/ **⭐ Opus 5.6（12-21，AA v5.1=65 当前榜首，视觉空间与复杂工程跃升）** / **Sonnet 5.6（高量 coding / Agent / 知识工作，AA v5.1=59）** / **Haiku 5.5（轻量高并发，Claude 系首个分层定价）**；Opus / Sonnet 5.5 转上一代但仍保留
 - AI Coding: [Claude Code](knowledge/anthropic/claude-code.md) — 终端 AI 编程
 - AI App: [Claude Cowork](knowledge/anthropic/claude-cowork.md) — 桌面通用知识工作 Agent · [Claude Managed Agents](knowledge/anthropic/claude-managed-agents.md)
 
 ### OpenAI
 
 - 公司分析: [OpenAI 公司分析](knowledge/openai/general_intro.md) — GPT-6 系列、ChatGPT、Native Computer Use
-- 模型系列: [GPT-6 系列](knowledge/openai/gpt-6-series.md) — 🚩 **GPT-6.3 Astra（12-11 接任旗舰，AA v5.0.2=64 总榜第二仅次 Fable 5.2，原生音视频感知 + persistent mode；$8/$40 与 6.2 持平，>272K 输入按 $16/$60 阶梯价）** / **GPT-6.2 Sol（workhorse，AA 57，FrontierCode 2.0 近 Astra 成本 1/5）** / **Luna（轻量，272K 分段）** / **6.1 Terra（10-26 性价比档回归）**；GPT-6.2 Astra / GPT-6 Astra（🌟 前代模型监督训练 + 首个 Critical 级 cyber + Daybreak 门控）/ 6.1 Sol 均已被接替转上一代；[GPT-5 系列](knowledge/openai/gpt-5-series.md) — 历史世代（5.5 GA / 5.6 Sol·Terra·Luna 已被 GPT-6 取代）
+- 模型系列: [GPT-6 系列](knowledge/openai/gpt-6-series.md) — 🚩 **GPT-6.3 Astra（12-11 接任旗舰，AA v5.0.2=64（该版本口径总榜第二），原生音视频感知 + persistent mode；$8/$40 与 6.2 持平，>272K 输入按 $16/$60 阶梯价）** / **GPT-6.2 Sol（workhorse，AA 57，FrontierCode 2.0 近 Astra 成本 1/5）** / **Luna（轻量，272K 分段）** / **6.1 Terra（10-26 性价比档回归）**；GPT-6.2 Astra / GPT-6 Astra（🌟 前代模型监督训练 + 首个 Critical 级 cyber + Daybreak 门控）/ 6.1 Sol 均已被接替转上一代；[GPT-5 系列](knowledge/openai/gpt-5-series.md) — 历史世代（5.5 GA / 5.6 Sol·Terra·Luna 已被 GPT-6 取代）
 - AI Coding: [Codex](knowledge/openai/codex.md) — 多形态 AI 编程 Agent 平台（CLI/IDE/Web/桌面），多 Agent 编排
 
 ### Microsoft AI (MAI)
@@ -243,8 +244,8 @@
 
 - 公司分析: [DeepSeek 公司分析](knowledge/deepseek/general_intro.md) ⭐ — MLA+MoE 架构创新、R1 纯 RL 推理、V4 开源 SOTA、557 万美元训练成本、"DeepSeek 时刻"、**Harness 团队组建（2026-05，对标 Claude Code）**
 - 模型系列:
-  - [V 系列](knowledge/deepseek/deepseek-v-series.md) — V1 / V2 / V3 / V3.2 / **V4.1 Flash（0910：552B CED 非对称架构、原生视觉、官方声明全面超越 V4 Pro）→ V4.1-Flash-1017（10/17：架构完全继承仅后训练重做，TB 4.0 31.2→42.3、DeepSWE 74.2→77.0，reasoning_effort 连续 1~100）→ V4.1-Flash-1214（12/14：API ID `deepseek-flash` 与定价均未变；并行工具调用压缩端到端耗时、CUA 强化、英伟达 GPU 与昇腾 950DT 联合训练；TB 4.1 自报 61.1）** / V4（Pro GA 0813：TB 4.1 6.67% / 384K 输出 / 峰谷定价；Flash 0731 已下线）
-  - [R 系列](knowledge/deepseek/deepseek-r-series.md) — R1 / R1-0528 / R2
+  - [V 系列](knowledge/deepseek/deepseek-v-series.md) — 官方 API 主力为 V4.1 Flash-1214；V4-Pro GA 仍提供。旧名与快照切换见[生命周期](knowledge/deepseek/deepseek-v-series.md#平台接入与生命周期)；托管接入另查 [QwenCloud 的 DeepSeek API 文档](https://www.alibabacloud.com/help/en/model-studio/deepseek-api)。
+  - [R 系列](knowledge/deepseek/deepseek-r-series.md) — 历史演进与 MIT 权重自托管；R2 不作为选型。
 - 知识地图: [DeepSeek AI 知识全景图](knowledge/deepseek/deepseek-ai-knowledge-map-JD-202606.html) — 202606 全景图（HTML）
 - AI Infra: [DeepSeek 推理基础设施（DeepInfer + 昇腾适配）](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) — 自研推理框架 DeepInfer（10-20 开源 / 12-01 昇腾生产级代码）、六项昇腾组件（TileLang / DeepGEMM / DeepEP / TileKernels / FlashMLA / DeepSelect）作用与英伟达对应关系、FlashMLA 425 / 372 TFLOPS（98.5% / 86.1%）、每加速器小时收入 $17.6（950DT）vs $47.5（SM100）、仅适配昇腾 950 系列
 
@@ -265,10 +266,11 @@
 ### 月之暗面（Moonshot AI）
 
 - 公司分析: [月之暗面公司分析](knowledge/moonshot/general_intro.md) — 2023 成立、估值 ~$315 亿（投前）、累计融资超 376 亿元、ARR >$3 亿
-- 模型系列: [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) — K2 / K2.5 / K2.6 / K3 / **K3.1 Pro（10-24 后训练旗舰，官方 4.1 榜 59.70% / 自报 65.7%）**；K3 2.8T / 1M 上下文、权重已开放
+- 模型系列: [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) — **K3.2 Flash（12-22 首个 Flash 高量执行档，1M / 原生图像视频，权重计划开放）** / **K3.1 Pro（后训练旗舰，官方 4.1 榜 59.70% / 自报 65.7%，权重已开放）** / K3（2.8T / 1M，权重已开放）/ K2.7-Code / K2.6；K3.2 不取代 K3.1 Pro
 
 ### 字节跳动
 
+- 公司分析: [字节跳动公司分析](knowledge/bytedance/general_intro.md) — 2012 成立、总部北京、董事长兼 CEO 梁汝波；2026-12 披露：豆包大模型日均调用量突破 400 万亿 Tokens（同比 +6 倍）；大模型业务总体 ARR 超 500 亿元；飞书 + 豆包工作企业客户合计 ARR 超 65 亿元；火山引擎 2026H1 中国 MaaS 份额 45.1% 第一
 - 模型系列: [Doubao-Seed-2.1](knowledge/bytedance/doubao-seed-2.1.md) — Pro 260915（稳定旗舰）/ Evolving（周级迭代）/ Lite 260915（轻量全模态）/ Turbo（轻量）；260628 公开 benchmark 仅作历史口径
 - 视频生成: [Seedance 系列](knowledge/bytedance/seedance-series.md) — 🚩 2.6（2026-12-16 发布，高动态/美感/指令遵循提升，30s 直出 + 50 全模态参考，取消 480p 与样片模式；2.6-Flash API 即将开放）；2.5 / 2.5 Flash / 2.0 / 2.0 Mini 仍在售，全球市占率第二仅次 Veo
 
@@ -323,5 +325,4 @@
 - [MaaS 产品模板](knowledge/_maas_template.md)
 - [产品模板](knowledge/_product_template.md)
 - [对比分析模板](alibaba-ai-hub/competitive-analysis/_template.md)
-- [内部产品对比模板](knowledge/_internal-comparison_template.md)
 - [解决方案模板](alibaba-ai-hub/ai-industry-solutions/_template.md)
