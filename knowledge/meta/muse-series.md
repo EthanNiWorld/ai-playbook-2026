@@ -36,7 +36,7 @@
   - AA v5.0.1 = 50（#22/119，2026-11-11 查询）；v4.3 发布时 = 56，十项评测全面超越 Spark 1.3（+8 分）
   - v4.3 口径六项评测进前三：CritPt 33%（#1）、GDP.pdf 33%（#1）、GDPval-AA v2.1 1857 Elo（#2）、AA-Briefcase 1729 Elo（#3）、AutomationBench-AA 71%（#3）、SciCode 63%（#3）；Terminal-Bench 4.0 33%→57%（+24 分，最大涨幅；发布时口径）
   - **TB 4.1 官方榜**：Wonder 条目 **46.97%**（Muse Code·xhigh，榜内约 #27），Wonder Full 无独立条目；4.0 的 57% 为旧版难度，不得与 4.1 混比
-  - 幻觉率 33%→23%，为 AA ≥45 分档第二低（仅次于 Gemini 4 Argon high 15%）
+  - AA-Omniscience 得分 30；幻觉率 33%→23%，为 AA ≥45 分档第二低（仅次于 Gemini 4 Argon high 15%）
   - Muse Code 内 Coding Agents Index = 68（max），与 Claude Code + Sonnet 5.5（max，68）持平
 - 定价：**不按 token 计价**，仅 Muse Code 用户可用，无公开 API（AA 2026-11-11 查询仍显示 No publicly available API），无 Cost per Task 数据
 
@@ -76,28 +76,27 @@
 - Muse Code 内 Coding Agents Index = 54；1M 上下文
 - 已被 Wonder / Wonder Full 取代（2026.10.12），不建议新项目选用
 
-## 核心能力与限制
+## 核心能力与使用边界
 
 ### 核心能力
 
 | 能力 | 说明 |
 |------|------|
-| 多模态输入 | Wonder / Wonder Full：文本+图像+音频+视频；Ember：文本+图像；输出均为文本 |
+| 多模态理解 | Wonder 系可理解音视频；Ember 面向轻量图文任务，具体输入输出见 [API 使用边界](#api-使用边界) |
 | 长上下文 | 全系 1M tokens（自 Spark 1.3 起不变） |
 | Agent 知识工作 | Wonder Full 在 GDPval-AA / AA-Briefcase / CritPt / GDP.pdf 进前三（v4.3 口径） |
 | Agentic 编码 | Muse Code 内 Coding Agents Index：Wonder Full 68 / Wonder 63 / Ember 46 |
 | 低幻觉 | Wonder Full 23%、Ember 17.4%（AA-Omniscience 口径），适合「宁可不答不可答错」场景 |
 | 推理努力档 | Ember 提供 max / xhigh；Wonder 系评测以 max 展示 |
 
-### 核心限制
+### API 使用边界
 
-| 限制项 | 具体值 | 说明 |
-|--------|--------|------|
-| 闭权重 | Proprietary | 全系参数未公开，不可自部署（Spark Open 变体待验证） |
-| Wonder Full 获取受限 | 仅 Muse Code | 无公开 API、不按 token 计价，售前不可承诺 API 获取 |
-| 知识广度弱 | AA-Omniscience：Wonder Full 30 / Wonder 25 / Ember 21.1% | 低于 Opus 5.5（46）、GPT-6 Astra（43）等；Ember 拒答率 64% |
-| Wonder 输入成本高 | 7.69M input/task（v4.3）；$6.95/task（v5.0.1） | 输入占 task 成本 76%，长任务场景需评估 |
-| 输出模态 | 仅文本 | 无图像/音频生成能力 |
+- **Muse Wonder** 接收文本、图像、音频和视频；**Muse Ember** 只接收文本和图像。两者均只输出文本；如需音视频输入不要选 Ember，如需图像或音频生成则另接生成模型。
+
+## 平台接入与生命周期
+
+- **Wonder Full** 仅能在 Muse Code 中使用，没有公开 API；需 API 集成时选 Wonder 或 Ember。
+- **现役型号**未开放权重，不能自部署；Spark Open 的权重与许可尚未核实。
 
 ## 定价概览
 

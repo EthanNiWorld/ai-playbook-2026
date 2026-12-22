@@ -1,6 +1,6 @@
 # AI Agent Benchmark 三维度评估框架
 
-> 最后更新: 2026-12-08
+> 最后更新: 2026-12-22
 > 领域: AI Engineering / AI Coding
 > 状态: Published
 
@@ -160,6 +160,8 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 > 注（2026-11-03 重刷口径）：① Carbon / Argon / Astra / Opus 5.5 / Fable 5.1 的 AA 与 OSWorld 数值来自 Google 2026-10-28 发布对比表（DataLearner 转述原始口径）；② K3.1 Pro 来自 Moonshot 官方发布（Claude Code harness），Opus 5.5 66.4% 来自 Claude 系发布口径（同 harness 可比）；③ **SWE-bench Pro 列已移除**——Scale Leaderboard 持续 403 无法复核，上代分数见下方存档；④ OSWorld 2.1 offline 为离线子集（Carbon 取三次最佳，Google 口径），与旧 OSWorld-Verified 不直接可比；⑤ **首列为官方 tbench 4.1 榜单（2026-12-02 快照，经 benchlm 镜像；Opus 5.5 / Sonnet 5.5 / GPT-6 Astra / Fable 5.1 等 10 条经官方 4.1 发布说明交叉核对）**，榜首为 GitHub Copilot Fusion 71.21%（agent 级条目，未列入表内）；第二列 AA harness 与厂商自报值仅作旁证，不与首列并列比大小，对外引用须注明 harness 与查询日期。
 
 > 📌 **2026-12-18 新增（尚无官方 tbench 4.1 榜单记录，按规则③④仅作旁证）**：**GPT-6.3 Astra** 厂商自报 TB 4.1 **67.3%**（每任务 $4.40，OpenAI 官方博客 2026-12-11）；**DeepSeek-V4.1-Flash-1214** 厂商自报 TB 4.1 **61.1**（前代 1017 自报 39.2；官方表为图片格式，数值经三处第三方转述交叉）。两者均未进入 2026-12-02 榜单快照，**不得与首列榜单值并列比大小**。
+>
+> 📌 **2026-12-22 新增厂商旁证**：Anthropic 发布表列 Opus 5.6 **73.0%**、Sonnet 5.6 **67.9%**（Terminal-Bench 4.1）；同表 Sonnet 5.5 为 68.8%，但该组数值不是官方 tbench 榜单口径。三者均无本次官方榜单新快照记录，**只作厂商自报旁证，不与首列或不同 harness 的 Sonnet 5.5 历史值比大小**。
 
 > 📐 **Terminal-Bench 版本口径规则（2026-11-08 确立，2026-11-20 / 12-03 修订：统一口径改为 TB 4.1）**
 > ① **统一对比口径 = TB 4.1**：跨模型横向对比只用官方 tbench 4.1 榜单分数，不与 2.0 / 2.1 / 3.0 混排（不同版本难度天差地别，同表并列会得出反向结论）。TB 4.1（2026-11-09）题集与 4.0 相同（66 题），仅用加固验证器对 4.0 已存试次重评分，35 个条目均落在 4.0 的 95% 置信区间内；2026-11-09 之后提交的模型（Fable 5.2、GPT-6.2 Astra / Sol、Gemini 4 Carbon / Neon / Hydrogen、Qwen4 Max 等）只有 4.1 分数，故全库统一用 4.1。
@@ -236,6 +238,19 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 > ⚠️ **观察**：v5.0.2 与 v5.0.1 的同模型数值差异极小（Fable 5.2 65→64.8、Opus 5.5 59→59.1、Neon 62→61.5），疑为小数位精度披露而非大幅重校准；AA 未说明两版差异 [⚠️ 待确认]。在取得官方说明前，仍按既有规则视为跨版本不可比。
 > ⚠️ **v5.0.2 评测构成（九项）**：AA-Briefcase v1.1、AutomationBench-AA、Terminal-Bench 4.1、FrontierCode-AA 2.0、AA-Omniscience v1.1、GDP.pdf、HLE-Diamond、CritPt v2 Hard Subset、Terminal-Bench-Science 0.1。
 > ⚠️ **模型文档引用规则不变**：各模型文档只保留「本模型分 + 版本 + 查询日」，全榜座次仅在本文件维护。
+>
+> 🆕 **AA Intelligence Index v5.1（2026-12-18～22 新模型数据点——非全榜快照，跨版本不可比）**：
+>
+> | 模型 | AA 指数（v5.1） | 模型 | AA 指数（v5.1） |
+> |------|:---:|------|:---:|
+> | **Claude Opus 5.6** | **65** | Claude Sonnet 5.5 | 52 |
+> | Claude Fable 5.2 | 62 | Gemini 4 Hydrogen Xhigh | 50 |
+> | **Claude Sonnet 5.6** | **59** | Kimi K3.2 Flash | 43 |
+> | Claude Opus 5.5 | 55 | Kimi K3.1 Pro | 43 |
+> | Gemini Helium Xhigh | 55 | MiniMax M4 Max | 43 |
+> | DeepSeek V4.1 Flash 1214 Max | 38 | — | — |
+>
+> ⚠️ 本轮仅取得上述数据点，来源为 Anthropic / Google / Moonshot 官方发布与 AA 对应分析，**不重刷 v5.0.1 / v5.0.2 历史表，也不推导未收录模型座次**。Opus 5.6 的当前榜首有 AA 官方账号交叉；Kimi 数值来自 AA 官方文章搜索摘要、页面直连超时。各模型文档继续只引用「本模型分 + 版本 + 查询日」。
 
 **知识工作力**：
 
@@ -347,6 +362,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-22 | 合并：追加 AA v5.1 局部数据点与 Claude 5.6 厂商自报 TB 旁证，非全榜快照不重刷历史座次；Kimi AA 页面直连超时，保留搜索摘要信源标记；同周校验修复：对齐头部日期并折叠早期记录 |
 | 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 AA Intelligence Index **v5.0.2** 独立注记块（GPT-6.3 Astra 64.0 / DeepSeek V4.1 Flash 1214 41 等 5 个数据点 + 九项评测构成），明确与 v5.0.1 座次表跨版本不可比、未取得全榜快照故不重刷；操作执行力表下方补 6.3 Astra 与 1214 的厂商自报 TB 4.1 值（无官方榜单记录，按规则③④仅作旁证） |
 | 2026-12-08 | 校验修复：AA 统一座次整段重刷为 2026-12-08 live 快照（28 个模型，含 Neon 62 / Astra 62 / Sonnet 55 / K3.1 Pro 47 / GLM-5.4 42 / Qwen4 35B A3B 25）；删除 2026-11-19 valyu 转述段（已被 live 值取代）；新增版本警告与「各模型文档只留本模型分」的瘦身约定 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像，其中 10 条经官方 4.1 发布说明交叉核对），操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值，移除 Gemini 4 Neon 例外条款；同周合并 Gemini 4 世代复核素材（新增核心洞察 4 延迟指标区分首声/首义与 Gemini 4 Live 实例，TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式，AA 统一座次补 Gemini 4 世代快照经 valyu 转述，HLE 表补 Gemini 4 Neon） |
@@ -356,16 +372,15 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 | 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：**确立 TB 4.0 统一对比口径规则**（适用范围 2026-09 起前沿模型，TB 4.0 之前的模型不追溯更新），TB 表补 tbench.ai 榜单值并明确 harness 并列原则，新增 AA Intelligence Index v5 live 座次行（6 模型，全库统一引用口径），Changelog 最早 2 条折叠；同周重刷（knowledge-verification-2026-11-03 B 组，三维度表按 TB 4.0 / 新官方口径统一重刷为当前世代模型，SWE-bench Pro 列移除因 Scale 403，GDPval 表新增 K3.1 Pro 1846 v2.1，上代表整体移入 details 存档不混排）；同周校验修复（TB 当前版本改为 4.0 官网首页口径，补 AA Intelligence Index v5.0 切换 2026-10-27 纳入 TB 4.0 / FrontierCode 2.0 / HLE-Diamond 等 9 项、GDPval-AA 当前 v2.1，三维度分数表保留 TB 2.1 / 旧版 AA 口径并加「待统一重刷、勿混排」提醒，未擅自重刷分数） |
 | 2026-09-17 | 校验修复（knowledge-verification-2026-09-17）：DeepSeek-V4-Pro Terminal-Bench 2.1 待确认项回填 87.9%（厂商自报 GA 0813 口径，非 AA 统一 harness，与表内 AA harness 分数不完全可比） |
 | 2026-07-20 | 校验修复：Qwen3.7-Max TB 69.7[v2.0] → 74.5（AA harness v2.1）；GLM-5.1 TB 63.5[v2.0] → 58.7（Claude Code harness v2.1）；DeepSeek-V4-Pro 移除 v2.0 数值待确认 v2.1 |
-| 2026-06-14 | 初始创建：SWE-bench 三代演进 + Terminal-Bench 2.1 + OSWorld-Verified 三层能力光谱；含用户口述 OSWorld-Verified 发布时间与 GUI 登录场景判断 [ 来源: 用户口述] |
-| 2026-06-14 | 新增 HLE：四层能力光谱完整化；补充 HLE 基本信息、各模型得分 |
-| 2026-06-14 | 架构重构：“四层光谱”→“双维度评估框架”（操作执行力 + 学术推理力），因 HLE 与前三层不在同一维度，正交而非递进 |
-| 2026-06-14 | 修正 HLE 定位：“深度推理力”→“学术推理力”，HLE 测博士级学科知识推理而非通用思考能力，不会 HLE ≠ 不会思考 |
-
 <details>
 <summary>历史早期记录（2026-06-14 建档阶段）</summary>
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-06-14 | 初始创建：SWE-bench 三代演进 + Terminal-Bench 2.1 + OSWorld-Verified 三层能力光谱；含用户口述 OSWorld-Verified 发布时间与 GUI 登录场景判断 [ 来源: 用户口述] |
+| 2026-06-14 | 新增 HLE：四层能力光谱完整化；补充 HLE 基本信息、各模型得分 |
+| 2026-06-14 | 架构重构：“四层光谱”→“双维度评估框架”（操作执行力 + 学术推理力），因 HLE 与前三层不在同一维度，正交而非递进 |
+| 2026-06-14 | 修正 HLE 定位：“深度推理力”→“学术推理力”，HLE 测博士级学科知识推理而非通用思考能力，不会 HLE ≠ 不会思考 |
 | 2026-06-14 | 新增维度三知识工作力（GDPval-AA）：三维度评估框架完整化；补充 GDPval-AA 基本信息、各模型 Elo 得分、与 HLE 的区别 [来源: 用户口述] |
 | 2026-06-14 | GDPval-AA 分数修正与补充（AA 独立评测交叉验证）：MiniMax M3 从 1,495 修正为 1,668（原误用 M2.7 分数）；新增 DeepSeek-V4-Pro 1,558 / Qwen3.7-Max 1,541 / GLM-5.1 1,535 / Qwen3.7-Plus 1,517（均来自 artificialanalysis.ai） |
 | 2026-06-14 | 三维度对照表补全 9 模型：操作执行力新增 GPT-5.5 / Gemini 3.1 Pro / MiniMax M3 / GLM-5.1 / DeepSeek-V4-Pro；学术推理力新增 Gemini 3.1 Pro，补充 AA text-only HLE 对比；知识工作力统一按 AA 独立评测 Elo 排序 |

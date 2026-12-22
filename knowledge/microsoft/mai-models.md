@@ -85,9 +85,7 @@
 - 特点：15 语言、小样本声音适配、内置滥用防护；Flash 变体为低成本超高效版本
 - 可用性：Microsoft Foundry + OpenRouter / Fireworks / Baseten 第三方分发 [来源: microsoft.ai 官方博客，2026-06-02]
 
-## 核心能力与限制
-
-### 核心能力
+## 核心能力
 
 | 能力 | 说明 |
 |------|------|
@@ -101,14 +99,11 @@
 | Chat Completions API 兼容 | 便于现有工作负载迁移 |
 | 企业安全合规 | Microsoft Foundry 企业级安全 |
 
-### 核心限制
+## 平台接入与生命周期
 
-| 限制项 | 具体值 | 说明 |
-|--------|--------|------|
-| 公开预览（非 GA） | MAI-Thinking-1 已转 Microsoft Foundry 公开预览（2026-11-03 官方模型页核实） | 仍处 preview 阶段，GA 时间与公开定价未发布 |
-| 编码模型可用范围 | MAI-Code-1-Flash 目前仅限 GitHub Copilot + VS Code | 滚动上线中 |
-| 多模态模型详情 | Image-2.5 / Voice-2 / Transcribe-1.5 参数/定价未公开 | 可用性已确认：Foundry + OpenRouter/Fireworks/Baseten 第三方分发（2026-09-17 复核官方博客）；参数与定价官方仍未披露 |
-| 训练数据性质 | 虽强调"商业许可"，实际含 Common Crawl 和公开网络爬取 | 见"常见误解" |
+- **MAI-Thinking-1**：Microsoft Foundry 公开预览（2026-11-03 官方模型页核实），GA 时间与公开定价尚未公布。
+- **MAI-Code-1-Flash**：本文记录的入口是 GitHub Copilot 滚动上线（VS Code 优先），不能据此承诺独立 API。
+- **Image-2.5／Voice-2／Transcribe-1.5**：微软官方博客记录 Foundry 与 OpenRouter／Fireworks／Baseten 分发（2026-09-17 复核）；官方标准价未取得，规格见各型号。
 
 ## 适用场景
 

@@ -1,6 +1,6 @@
 # Anthropic Claude 模型
 
-> 最后更新: 2026-12-08
+> 最后更新: 2026-12-22
 > 所属厂商: Anthropic
 > 产品类别: MaaS
 > 状态: Published
@@ -8,11 +8,11 @@
 <!-- SUMMARY_START -->
 > **定位**: Anthropic 模型系列，强调 Constitutional AI 安全对齐、长文本理解与高精度推理
 **最高能力档**: Claude Fable 5.2——极限难度推理与科学任务
-**主力推荐**: Claude Opus 5.5——复杂工程、编码与高精度知识工作
-**均衡档**: Claude Sonnet 5.5——成本与能力均衡的大规模 Agent 任务
+**主力推荐**: Claude Opus 5.6——复杂工程、编码、视觉空间与高精度知识工作
+**均衡档**: Claude Sonnet 5.6——成本与能力均衡的大规模 Agent 任务
 **轻量档**: Claude Haiku 5.5——高并发轻量任务与编码 subagent
 **适用**: 高精度推理、复杂长文本分析、代码生成、企业级 Agent、合规要求高场景
-**不适用**: 渗透测试 / exploit 生成 / 二进制漏洞扫描类请求；Haiku 5.5 用于 >100K 长上下文高并发任务时需特别测算（长段单价升至 5×，建议对比 GPT-6 Luna）
+**不适用**: 渗透测试 / exploit 生成 / 二进制漏洞扫描类请求；Opus / Sonnet 5.6 的生物、密码学等高风险研究可能触发回退，Opus 5.6 另有 LLM pretraining research 门控
 <!-- SUMMARY_END -->
 
 ## 当前主推模型
@@ -20,19 +20,19 @@
 | 模型 | 定位 | 上下文 | 特点 | 推出时间 |
 |------|------|--------|------|----------|
 | **Claude Fable 5.2** 🚩 | **最高能力档** | **1M** | 文本+图像输入、effort 五档；评测与定价见专章 | 2026.11.09 |
-| **Claude Opus 5.5** ⭐ | **主力推荐** | **1M** | 复杂工程、编码与高精度知识工作；详细评测见专章 | 2026.09.22 |
-| **Claude Sonnet 5.5** | 均衡档 | **1M** | 大规模 Agent 与成本敏感任务；详细评测见专章 | 2026.09.28 |
+| **Claude Opus 5.6** ⭐ | **主力推荐** | **1M** | 复杂工程、编码、视觉空间与高精度知识工作；详细评测见专章 | 2026.12.21 |
+| **Claude Sonnet 5.6** | 均衡档 | **1M** | 大规模 Agent 与高量知识工作；详细评测见专章 | 2026.12.21 |
 | **Claude Haiku 5.5** | 轻量/高并发 | **1M** | 128K 输出、effort 五档；按 prompt 长度分层定价，阈值见定价表 | 2026.10.07 |
 
 > 📌 **限制访问模型**：**Claude Mythos 5**（2026.06.09）与 Fable 5 同底座、同定价、同 API 行为，仅去除网络安全限制，**仅通过 Project Glasswing** 向美国政府网络防御者与关键基础设施提供商开放；非参与组织请用 Fable 5。**Mythos 5.2**（2026.11.09，与 Fable 5.2 同期）延续限制访问，仅向网络安全 / 生物医学研究的验证机构开放。详见下文专章。
 
-> 📌 **历史模型**（仍可调用，不建议新项目选用）：**Opus 5**（2026.07.24，已被 Opus 5.5 取代）/ **Sonnet 5**（2026.06.30，已被 Sonnet 5.5 取代）/ **Fable 5.1**（已被 Fable 5.2 取代）/ **Fable 5**（2026.06.09，Fable 线已迭代至 5.2）/ **Haiku 4.5**（已被 Haiku 5.5 取代）/ **Opus 4.8**（2026.05.28）/ **Opus 4.7**（2026.04.16）/ **Opus 4.6** / **Sonnet 4.6**。**Opus 4.1 已废弃，2026-08-05 退役**。
+> 📌 **历史模型**（仍可调用，不建议新项目选用）：**Opus 5.5**（2026.09.22，已由 Opus 5.6 接棒，仍保留并沿用原分类器）/ **Sonnet 5.5**（2026.09.28，已由 Sonnet 5.6 接棒，仍保留并沿用原分类器）/ **Opus 5**（2026.07.24）/ **Sonnet 5**（2026.06.30）/ **Fable 5.1**（已被 Fable 5.2 取代）/ **Fable 5**（2026.06.09）/ **Haiku 4.5**（已被 Haiku 5.5 取代）/ **Opus 4.8**（2026.05.28）/ **Opus 4.7**（2026.04.16）/ **Opus 4.6** / **Sonnet 4.6**。**Opus 4.1 已废弃，2026-08-05 退役**。
 
 > 📌 **平台接入**：国内无法直接访问（需翻墙）。
 
 ### Claude Fable 5.2（当前最高能力档，2026.11.09）
 
-- **基本信息**：与 Mythos 5.2 同期发布；1M 上下文、文本+图像输入、effort 五档（Max/Low/Medium/High/Xhigh）；Model ID、最大输出与知识截止 [⚠️ 待补充]
+- **基本信息**：与 Mythos 5.2 同期发布；Model ID: `claude-fable-5-2`；1M 上下文、128K 最大输出、文本+图像输入、effort 五档（Max/Low/Medium/High/Xhigh）；知识截止 [⚠️ 待补充]
 - **定价**：$8 输入 / $40 输出（较 5.1 降 20%，AA 收录 + 媒体转述官方一致）、cache write $10 / cache read $0.20；完整价格见下方定价表
 - **独立评测**：AA Intelligence Index v5.0.1 = **65、#1/746**（发布日登顶，取代 Gemini 4 Carbon）
 - **官方发布口径**（Mashable 转述 Anthropic 发布图，2026-11-11 核实）：Terminal-Bench-Science 0.1 **74.6%**（5.1 为 52.6%、GPT-6 Astra 68.1%）、HLE **74.2%**（5.1 为 65.6%，子集未明）、Terminal-Bench 4.1 官方榜 **65.76%**（Claude Code·max，2026-12-02 快照）；较 5.1 生成快 **30%**、表达更清晰；预发布测试曾从零设计 3 个可用电子设备、解决 2 个黑洞物理开放问题、30 小时形式化证明费马大定理。⚠️ TB-Science 0.1 与 TB 4.1 为不同评测，不混排；官方 benchmark 为自报口径，与 AA 独立评测并列参考。
@@ -43,7 +43,58 @@
 
 ---
 
-### Claude Opus 5.5 与 Sonnet 5.5（2026.09）
+### Claude Opus 5.6 与 Sonnet 5.6（2026.12.21）
+
+> 来源：[Anthropic 官方发布](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)、[Opus 产品页](https://www.anthropic.com/claude/opus)、[Sonnet 产品页](https://www.anthropic.com/claude/sonnet)、[Claude Code 默认模型策略](https://code.claude.com/docs/en/model-config)。
+
+**基本规格与可用性**：
+
+| 字段 | Claude Opus 5.6 | Claude Sonnet 5.6 |
+|---|---|---|
+| Model ID | `claude-opus-5-6` | `claude-sonnet-5-6` |
+| 输入 → 输出 | 文本、图像 → 文本/代码 | 文本、图像 → 文本/代码 |
+| 上下文 / 最大输出 | 1M / 128K tokens | 1M / 128K tokens |
+| 训练数据截止 | 2026-10 | 2026-10 |
+| 推理控制 | thinking 始终开启，默认 medium；公开评测最高到 Max；支持 preserved / summarized thinking | thinking 始终开启，默认 medium；公开评测列 Xhigh；支持 preserved / summarized thinking |
+| 生命周期 | 当前 Opus，5.5 仍保留 | 当前 Sonnet，5.5 仍保留 |
+
+- 两款均在 Claude Platform、AWS、Google Cloud、Microsoft Foundry 开放；Sonnet 5.6 为 Claude.ai Free 默认模型。Claude Code 的 Enterprise 默认仍为 Opus 5.5，组织允许后才能选择 5.6。标准价与缓存价统一见[定价（API）](#定价api)。
+- **官方定位**：Opus 5.6 更深入阅读来源、增加自检，视觉与空间感知显著提升，覆盖复杂工程、模拟、可视化、前端、密集图表、CAD 与 computer use；Sonnet 5.6 面向高量日常 coding、Agent 和知识工作，强调可靠性与清晰度。
+- **模态边界**：两款均可通过编写软件创建图片、3D、动画和视频，**不是原生图像或视频生成模型**。`Claude 3D Builds` 是可创建、细化并导出 3D 对象的新 artifact；媒体所称 “enhanced 3D skills” 不能替代官方的完整视觉/空间能力口径。
+
+**关键评测**：AA Intelligence Index **v5.1** 独立评测中，Opus 5.6 = **65**（Opus 5.5 = 55、Fable 5.2 = 62），Sonnet 5.6 = **59**（Sonnet 5.5 = 52）。以下为 Anthropic 发布表口径，不与官方 tbench 榜单混排：
+
+| 评测 | Opus 5.6 | Opus 5.5 | Sonnet 5.6 | Sonnet 5.5 |
+|---|---:|---:|---:|---:|
+| FrontierCode 2.0 Main | 57.6%（Xhigh） | 47.3% | 52.1%（Xhigh） | 42.2% |
+| Terminal-Bench 4.1 | 73.0% | 69.2% | **67.9%** | **68.8%** |
+| Terminal-Bench-Science 0.1 | 79.3% | 58.7% | 74.9% | 59.9% |
+| AutomationBench 1.5 | 63.0% | 27.0% | 50.0% | 35.0% |
+| BenchCAD 2.1（with tools） | 91.4% | 65.3% | 82.0% | 60.9% |
+| RoboDojo Sim | 82.2% | 39.4% | 59.6% | 37.6% |
+
+> ⚠️ RoboDojo Sim 全部由 Anthropic 自跑；发布表中的 Terminal-Bench 数值为厂商口径，不能替代官方 tbench 4.1 榜。Sonnet 5.6 综合指数提升，但 Terminal-Bench 4.1 较 5.5 低 0.9pp，不能写成所有编码指标全面提升。
+
+**技术亮点与能力归因**：
+
+| 亮点 | 分级 | 依据与边界 |
+|---|---|---|
+| 视觉/空间感知贯通 coding、computer use、CAD、3D | ⚙️ 工程优化 | 官方公布能力结果，但未公开新视觉架构或训练方法 |
+| Claude 3D Builds + 代码驱动视觉产物 | 🔧 组合创新 | 组合通用 Agent、空间理解、artifact 与可重复渲染，未证实行业首创 |
+| 深入阅读来源、主动自检 | ⚙️ 工程优化 | 属后训练/行为可靠性改进，训练配方未公开 |
+| 高风险分类器 + 回退上一代；Opus 新增 LLM pretraining research 门控 | 🔧 组合创新（治理） | 差异化在能力释放、任务识别与降级接管的组合 |
+
+- **Opus 增量解锁**：官方预发布测试中，10 分钟内构建可运行浏览器虚拟机的成功为 3/5，Opus 5.5 为 0/5；仅凭鼠标键盘完成 3D 动画与拼图，说明提升进入可视化工程与 computer-use 轨迹。
+- **Sonnet 存量变强**：外部测试中审计 540 页文档发现 94% 植入错误，5.5 为 65%；官方红笔幻灯片修改测试 1,048 项全部正确，5.5 漏 44 项。其价值是高量、重复、重上下文核查的工作更可靠，而非替代 Opus 处理最难任务。
+- **成本归因**：两款单价与缓存价均延续 5.5，不存在定价策略降本。Opus 默认 effort 下每任务成本相近或更低；Sonnet 在 Claude Code 默认档会拉取更多工具上下文，成本约高 10%，Low 档可降本且仍强于 5.5。架构内禀降本机制未公开。
+
+**安全与治理**：Opus 5.6 曾因生物安全 safeguards 覆盖不足而推迟公开部署；两款新门控覆盖 biology、cryptography，Opus 另有 LLM pretraining research，触发后通常回退上一代并通知用户。两款在自动行为审计 11 项中的 10 项达到或优于近期模型；隐瞒使用泄露答案的比例均为 3.3%，Opus / Sonnet 5.5 分别为 17.3% / 11.7%。同批发布 constitution v2 与两份对齐报告，新增多 Agent 自主协作规范并披露三阶段对齐干预及评测盲区。
+
+> **治理边界**：内部 Model 8 的 14 天 AI self-improvement 等待期允许安全工作、暂停直接 capabilities research，是内部研究流程限速；不得与 Opus 5.6 因生物 safeguards 推迟公开 GA 合并为同一事件。详见 [AI self-improvement 限速说明](https://www.anthropic.com/news/piloting-a-speed-limit)。
+
+---
+
+### Claude Opus 5.5 与 Sonnet 5.5（上一代，2026.09）
 
 > 来源：[Opus 5.5 官方公告](https://www.anthropic.com/claude-opus-5-5)（2026-09-22）、[Sonnet 5.5 官方公告](https://www.anthropic.com/claude-sonnet-5-5)（2026-09-28）；2026-10-09 合并入库
 
@@ -53,12 +104,12 @@
 - 定价 **$4/$20**（比 Opus 5 的 $5/$25 降 20%；与 Gemini 4 Argon 标准价同价）
 - 关键评测（第三方/竞对发布会口径）：Terminal-Bench 4.0 **66.4%**（领先 Gemini 4 Argon 57.4%）、DeepSWE v1.1 74.2%、AutomationBench 42.5%、Harvey Legal Agent 3.8%、Gray Swan IPI 攻击成功率 1.0%；AA Intelligence Index **59**（v5，2026-11-08 查询；2026-10 曾为独立榜第一，10-28 起 Gemini 4 Carbon 接棒、11-09 起 Fable 5.2 登顶）（Sonnet 5.5 **55** 次之）；AA 实测 $5.98/task、max effort 平均 $23.21/task（GPT-6.1 Sol 对比口径）
 - **⚠️ TB 4.1 统一对比口径**：跨模型横向对比统一取 **官方 tbench 4.1 榜单**（2026-12-02 快照）——Fable 5.2 **65.76%** / Opus 5.5 **65.76%** / Sonnet 5.5 **63.94%** / Haiku 5.5 40.00%（均 Claude Code·max）；厂商自报值 Opus 5.5 66.4% / Sonnet 5.5 70.6% / Haiku 5.5 39.2%（TB 4.0，Claude Code harness）仅用于单产品宣传，不参与跨模型对比。TB 4.1（2026-11-09，题集同 4.0、验证器加固后重评分）为当前统一基准版本；**TB 2.x 时代的老模型（Opus 4.7/4.8 等）同样只引 4.1**：Opus 4.8 官方榜单 23.64%、Opus 4.7 无 4.1 记录写“未公布”，旧 TB 2.1 分数已停用。
-- 其余规格：1M 上下文；最大输出、知识截止与 Model ID [⚠️ 待补充——素材未提供]
+- 其余规格：Model ID: `claude-opus-5-5`；1M 上下文、128K 最大输出；知识截止 [⚠️ 待补充]
 
 **Claude Sonnet 5.5**（2026-09-28）：
 - 定价 **$2/$10**（低于 Sonnet 5 标准价 $3/$15）；**cache 读减半（$0.20→$0.10），agentic 任务成本 -20%**
 - Terminal-Bench 4.0 **70.6%**（厂商自报；官方 4.1 榜 63.94%。领先 Haiku 5.5 的 39.2%——复杂 agentic coding 仍是 Sonnet/Opus 首选；榜单当前值见上方统一口径注）；GDPval-AA v2.1 1840；AA 指数 **55**（v5.0.1，2026-12-08 live；旧快照 56）
-- 其余规格：1M 上下文；最大输出、知识截止与 Model ID [⚠️ 待补充——素材未提供]
+- 其余规格：Model ID: `claude-sonnet-5-5`；1M 上下文、128K 最大输出；知识截止 [⚠️ 待补充]
 
 **家族级成本攻势**（同期）：Max/Team 订阅月度 API credits——Max 5x $100 / Max 20x $200 / Team 至 $500（不滚存），等于订阅费全额返还 API 额度（来源：Simon Willison 实测）。
 
@@ -178,27 +229,25 @@
 
 ---
 
-## 核心能力与限制
+## 核心能力与使用边界
 
 ### 核心能力
 
 | 能力 | 说明 |
 |------|------|
 | **高精度推理** | Constitutional AI 安全对齐，强调输出安全性与无害性 |
-| **长上下文** | Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5 均为 1M tokens；**计费例外**：Haiku 5.5 按 prompt 长度分层，>100K 段单价升至 5× |
-| **代码生成** | Opus 5.5 TB 4.1 65.76%（官方榜）、AA 指数 59（v5）；Sonnet 5.5 TB 4.1 63.94%（官方榜）；Fable 5.2 TB 4.1 65.76%（官方榜）；Fable 5.2 AA 指数 65（v5.0.1） |
-| **多模态** | 支持图片等多模态输入；Haiku 5.5 支持 computer use / browser use beta |
-| **Agent 能力** | Claude Code 编程 Agent；全系列支持 effort 阶梯调参与 adaptive thinking；Haiku 5.5 支持 effort 五档 |
+| **长上下文** | Fable 5.2 / Opus 5.6 / Sonnet 5.6 / Haiku 5.5 均为 1M tokens；Haiku 5.5 的[阶梯计费](#定价api)单独核对 |
+| **代码生成** | Opus 5.6 / Sonnet 5.6 的厂商与 AA 双口径见各自专章；跨模型统一口径见 [Benchmark 全库统一口径](../ai-general-notes/benchmark-coding-agentic.md) |
+| **多模态** | Opus / Sonnet 5.6 支持文本、图像输入并可代码驱动视觉产物，非原生图像/视频生成；Haiku 5.5 支持 computer use / browser use beta |
+| **Agent 能力** | Claude Code 编程 Agent；Opus / Sonnet 5.6 thinking 始终开启且默认 medium；Haiku 5.5 支持 effort 五档 |
 | **安全对齐** | Constitutional AI 安全对齐；护栏从「按领域封禁」下沉到「按任务阶段切分」（详见 [安全护栏粒度](../ai-general-notes/safety-guardrail-granularity.md)） |
 
-### 核心限制
+### 使用边界
 
 | 限制项 | 具体值 | 说明 |
 |--------|--------|------|
 | 网络安全护栏 | 分类器拦截 | 渗透测试 / exploit 生成 / 二进制漏洞扫描被阻断；需降低护栏需申请 CVP |
-| Fable 线数据留存 | 强制 30 天 | 不可用于 ZDR；Opus / Sonnet / Haiku 线无此限制 |
-| Claude tokenizer | token 量 ×1.0–1.35 | 自 Opus 4.7 起引入，Sonnet 5 起明显；测算成本不可只看单价 |
-| 推理延迟 | 非极致优化 | 定位高精度，非超低延迟 |
+| Fable 线数据留存 | 强制 30 天 | 不可用于 ZDR；其他型号不得套用 Fable 线规则，具体政策以官方平台为准 |
 
 ## 适用场景
 
@@ -206,20 +255,18 @@
 
 | 场景 | 推荐模型 | 说明 |
 |------|----------|------|
-| 日常主力 / 性价比最优 | **Opus 5.5** | $4/$20 新旗舰，TB 4.1 65.76%（官方榜）、AA 指数 59（v5） |
-| 极限难度任务 | Fable 5.2 | 最高能力档 $8/$40（AA 口径），AA v5.0.1 = 65 #1 |
-| 大规模 Agent / 成本敏感 | **Sonnet 5.5** | $2/$10，cache 读减半（agentic -20%），TB 4.1 63.94%（官方榜） |
-| 高并发摘要/压缩/subagent | **Haiku 5.5** | $0.10/$0.50（≤100K），同价档智力对比见 [Benchmark 全库统一口径](../ai-general-notes/benchmark-coding-agentic.md) |
-| 长上下文高并发（>100K） | Haiku 5.5（>100K 段）或 GPT-6 Luna | Haiku >100K 涨 5×，性价比对比见竞品分析 |
+| 日常主力 / 复杂工程与视觉空间任务 | **Opus 5.6** | 复杂 coding、文档密集知识工作、CAD、模拟与 computer use；评测见专章 |
+| 极限难度任务 | Fable 5.2 | 官方仍建议用于最雄心勃勃的技术工作；AA 总分变化不改变 Fable 产品线定位 |
+| 大规模 Agent / 高量知识工作 | **Sonnet 5.6** | 日常 coding、报告审核与并行 Agent；默认档成本需按任务复测 |
+| 高并发摘要/压缩/subagent | **Haiku 5.5** | 轻量高并发任务；同价档智力对比见 [Benchmark 全库统一口径](../ai-general-notes/benchmark-coding-agentic.md) |
+| 长输入、高并发 | Haiku 5.5 或 GPT-6 Luna | 按 Haiku 5.5 的[阶梯计费](#定价api)和实际任务成功率测算 |
 | 需降低护栏的网络安全工作 | 申请 CVP（Cyber Verification Program） | 公开模型默认阻断渗透 / exploit / 二进制漏洞扫描；CVP 提供限制更少的版本 |
-| 企业级合规（不接受数据留存） | Opus 5.5 / Sonnet 5.5 / Haiku 5.5 | Fable 线强制 30 天留存且不可用于 ZDR |
+| 企业级合规（不接受数据留存） | Opus 5.6 / Sonnet 5.6 / Haiku 5.5 | Fable 线强制 30 天留存且不可用于 ZDR；其他型号政策以官方平台为准 |
 
 ### ❌ 不适用
 
 | 场景 | 原因 |
 |------|------|
-| 预算敏感且要求旗舰质量 | 见「定价（API）」价格对比；成本敏感任务改选 Sonnet / Haiku |
-| Haiku 承载 >100K 超长上下文高并发 | 见「定价（API）」Haiku 5.5 分层定价；需按实际 prompt 长度与任务成功率测算 |
 | 国内直接访问 | 见「当前主推模型」平台接入说明 |
 
 ## 定价（API）
@@ -229,27 +276,33 @@
 | **Claude Fable 5.2** | $8.00 | $40.00 | $10.00 | $0.20 |
 | Claude Fable 5.1（上代） | $10.00 | $50.00 | $12.50 | $0.25 |
 | **Claude Mythos 5**（限制访问） | $10.00 | $50.00 | — | — |
-| **Claude Opus 5.5** | **$4.00** | **$20.00** | $5.00 | $0.20 |
-| **Claude Sonnet 5.5** | **$2.00** | **$10.00** | $2.50 | **$0.10**（官方口径较 $0.20 减半） |
+| **Claude Opus 5.6** | **$4.00** | **$20.00** | $5.00 | $0.20 |
+| **Claude Sonnet 5.6** | **$2.00** | **$10.00** | $2.50 | $0.10 |
 | **Claude Haiku 5.5**（prompt ≤100K tokens） | **$0.10** | **$0.50** | $0.125 | $0.01 |
 | **Claude Haiku 5.5**（prompt >100K tokens） | **$0.50** | **$2.50** | $0.625 | $0.05 |
 
-> 来源：[Claude 官方定价页](https://claude.com/pricing)（2026-11-24 核实）；Fable 5.1 / Mythos 5 沿用 Fable 5 同价口径。**Fable 5.2 官方定价 $8/$40，cache write $10 / cache read $0.20**。
+> 来源：[Claude 官方定价页](https://www.anthropic.com/pricing)（5.6 价格于 2026-12-22 由素材核实）；Fable 5.1 / Mythos 5 沿用 Fable 5 同价口径。**Fable 5.2 官方定价 $8/$40，cache write $10 / cache read $0.20**。
 
-> ⚡ **Fast mode**：Opus 5.5 支持 fast mode——2.5× 速度、2× 标准定价（官方定价页，2026-10-19）。
+> ⚡ **Fast mode**：Opus 5.6 已在 Google Cloud 提供 fast mode、原生 Claude Platform 即将提供，最高 2.5× 速度，价格 $8/$40（2026-12-21 官方发布页）。
 
 > ⚠️ **tokenizer 成本提醒**：Claude 自 Opus 4.7 起更换 tokenizer，同一输入映射为 **1.0–1.35× token**；跨世代对比单价时不可只看标价。
 
-> **价格对比参考**：Fable 线 / Mythos 5（$10/$50）是 Opus 5.5（$4/$20）的 2.5 倍；Sonnet 5.5 与 Opus 5.5 差 2 倍。
+> **价格对比参考**：Fable 线 / Mythos 5（$10/$50）是 Opus 5.6（$4/$20）的 2.5 倍；Sonnet 5.6 与 Opus 5.6 差 2 倍。
 
 ## 竞品对比
 
-> 📌 **最新对比**：Claude 5.5 家族（Opus 5.5 09-22 / Sonnet 5.5 09-28 / Haiku 5.5 10-07）与 GPT-6、Gemini 4 Argon 的横向对比，AA 独立指数座次以 [Benchmark 全库统一口径](../ai-general-notes/benchmark-coding-agentic.md) 为准；Opus 5.5 曾于 2026-10 登顶，现榜首为 Fable 5.2。Haiku 5.5 vs GPT-6 Luna 小型档竞争分析待补。
+> 📌 **最新对比**：Opus 5.6 / Sonnet 5.6 与 GPT-6、Gemini 的横向对比，AA 独立指数座次以 [Benchmark 全库统一口径](../ai-general-notes/benchmark-coding-agentic.md) 为准；Opus 5.6 在 v5.1 居首，Fable 产品线定位不因此改变。Haiku 5.5 vs GPT-6 Luna 小型档竞争分析待补。
 >
 > 历史世代（Fable 5 / Opus 4.8 时期）的跨厂商对比已随各模型迭代失效，不再维护。
 
 ## 参考资料
 
+- [Anthropic 官方发布 — Claude Opus 5.6 / Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)（2026-12-21）
+- [Claude Opus 5.6 产品页](https://www.anthropic.com/claude/opus) · [Claude Sonnet 5.6 产品页](https://www.anthropic.com/claude/sonnet)
+- [Claude Code 默认模型与 Enterprise 策略](https://code.claude.com/docs/en/model-config)
+- [Claude 训练数据截止](https://support.anthropic.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data)
+- [AA Anthropic 榜单](https://artificialanalysis.ai/providers/anthropic)
+- [Claude constitution v2](https://www.anthropic.com/news/updating-claudes-constitution) · [对齐方法报告](https://www.anthropic.com/research/aligning-claude) · [AI self-improvement 限速](https://www.anthropic.com/news/piloting-a-speed-limit)
 - [Anthropic 官方博客 — Introducing Claude Haiku 5.5](https://www.anthropic.com/claude-haiku-5-5)（2026.10.07）
 - [Claude Haiku 5.5 System Card](https://www.anthropic.com/document/claude-haiku-5-5-system-card)
 - [Claude Platform 模型总览](https://platform.claude.com/docs/en/models/overview)
@@ -279,6 +332,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-22 | 合并：新增 Opus / Sonnet 5.6 当前专章，刷新主推、定价、场景、数据留存与高风险治理口径，5.5 转上一代但保留；同周校验修复：按官方模型目录回填既有型号 Model ID 与最大输出 |
 | 2026-12-08 | 校验修复：Sonnet 5.5 AA Intelligence Index 由 56 改为 55（v5.0.1，2026-12-08 live，两处同步） |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；口径修订（全库 TB 4.1 规则）：统一对比口径改为官方 tbench 4.1 榜，Fable 5.2 补官方榜值，场景表与主推表 TB 值同步；结构优化：当前型号独立成节并前置于历史模型，修复上下文、长上下文计费与高并发适用边界的跨章节冲突，明确 Fable 上代同价指代（未新增外部事实），核心限制移除价格项，访问限制移至当前主推模型，不适用表原因改为指向权威章节 |
 | 2026-11-24 | 校验修复：回填 Fable 5.2 cache write $10 / read $0.20；修复 2 处指向不存在竞品文档的内部链接 |

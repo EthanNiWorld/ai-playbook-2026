@@ -1,29 +1,46 @@
 # Kimi K 系列模型
 
-> 最后更新: 2026-12-04
+> 最后更新: 2026-12-22
 > 所属厂商: 月之暗面（Moonshot AI）
 > 产品类别: MaaS
+> 状态: Published
 
 <!-- SUMMARY_START -->
 **定位**: 开源 Agent 模型系列，聚焦长程编码、端到端知识工作与多 Agent 协作
-**当前主推**: Kimi K3.1 Pro（2026-10-24 后训练旗舰，$2/$10，权重已按期开放）/ Kimi K3（旗舰，2.8T / 1M 上下文，权重已开放）/ Kimi K2.7-Code（编码专精）/ Kimi K2.6（长程 Agent）
+**当前主推**: Kimi K3.2 Flash（首个 Flash 高量执行档，产品端已发布，API 与权重未来数周开放）/ Kimi K3.1 Pro（后训练旗舰，权重已按期开放）/ Kimi K3（旗舰，2.8T / 1M 上下文，权重已开放）/ Kimi K2.7-Code（编码专精）/ Kimi K2.6（长程 Agent）
 **适用**: AI 编码助手、Agent 应用、多 Agent 系统、自动化工作流、超长上下文知识工作
-**不适用**: 轻量级对话、纯文本生成（性价比不如 Qwen/GPT 系列）
+**不适用**: 需要当前即通过 API 或开放权重接入 K3.2 Flash 的项目（两者均未来数周开放）；K3 始终 max 思考，轻量任务需单独评估成本；K2.x 上下文仍为 256K
 <!-- SUMMARY_END -->
 
 ## 当前主推模型
 
 | 模型 | 定位 | 上下文 | 特点 | 推出时间 |
 |------|------|--------|------|----------|
+| **Kimi K3.2 Flash** | 高量执行 / 高性价比档 | 1M | 首个 Flash 模型，原生图像/视频输入；产品端已发布，API 与权重未来数周开放 | 2026-12-22 |
 | 🚩 **Kimi K3.1 Pro** | 当前旗舰（K3 后训练版） | 1M | 沿用 K3 架构（2.8T MoE），长程编码/知识工作强化；$2/$10（低于 K3）；思考 low/high/max；权重 2026-11-04 前按期开放（官方/百炼口径 3T 级 open-weight） | 2026-10-24 |
 | **Kimi K3** | 旗舰（权重已开放） | 1M | 2.8T MoE（896 专家/激活 16）、KDA 线性注意力、原生多模态、始终 max 思考 | 2026-07-17 |
 | **Kimi K2.7-Code** | 编码专精 | 256K | 基于 K2.6 的编码专精模型，推理 token 减少 30%，长程软件工程优化 | 2026-06-12 |
 | **Kimi K2.6** | 长程 Agent | 256K | 原生多模态、13 小时长周期编码、Agent Swarm（300 子 Agent），价位低于 K3 | 2026-04-20 |
 
-> 📌 **产品分层**：K3.1 Pro 为当前旗舰（K3 后训练版，定价 $2/$10 低于 K3 的 $3/$15）；K3 为高端旗舰（始终 max 思考、权重已开放、可自部署评估）；K2.7-Code 守 IDE 快速编码循环；K2.6 守低价长程 Agent。K3.1 Pro 发布不取代 K2.7-Code / K2.6，按场景分流。
+> 📌 **产品分层**：K3.2 Flash 守高量文档处理、Browser use 与并行执行，**不取代 K3.1 Pro**；K3.1 Pro 为当前旗舰并负责更难任务与 orchestration；K3 为高端旗舰（始终 max 思考、权重已开放、可自部署评估）；K2.7-Code 守 IDE 快速编码循环；K2.6 守低价长程 Agent。各型号按场景分流。
 > 📌 **历史模型**：Kimi K2.5（2026-01-27）仍可调用，但已被 K2.6 取代，不建议新项目选用。Kimi K2（2025-07-11）已于 2026-05-25 正式下线。
 
 ## 模型演进
+
+### Kimi K3.2 Flash（2026-12-22，首个 Flash 执行层）
+
+> 来源：[Moonshot 官方技术博客](https://www.kimi.ai/en/blog/kimi-k3-2-flash)、[Kimi API 定价与开放状态](https://platform.kimi.com/docs/pricing/chat)。
+
+- **Model ID / 状态**：`kimi-k3.2-flash`；Kimi Work、Kimi Code、Kimi.ai、iOS / Android / HarmonyOS app 已滚动开放，可能需 12 小时；**API 与开放权重均为未来数周计划，当前尚未开放**。
+- **规格**：1M（K3 系列文档为 1,048,576）上下文；最大输出 `[⚠️ 待补充]`；知识截止 `[⚠️ 待补充]`。官方只称 smaller model，总参、激活参数与架构细节均未公布。
+- **模态**：原生文本、图像和视频输入 → 文本输出；视频理解不能误写成视频生成。
+- **推理控制**：官方提到 Low / High / Max，日常建议 Low 或 High，Max 用于最难任务。
+- **未来 API 标准价**：输入 $0.30 / 输出 $1.20 / 缓存读取 $0.006（每 1M tokens）；5min 缓存写入 $0.30、1h 缓存写入 $0.60。该价格为官方已公布的未来 API 标准价，不代表当前已可调用。
+- **能力定位**：面向高量文档处理、信息抽取、分类、实时助手和 Browser use；在 coding 中由 K3.1 Pro 负责规划、拆解与审查，多个 Flash 并行探索、实现、测试和验证。多模态场景覆盖科研/投研资料处理、视觉化、视频素材理解、分镜与 motion graphics 辅助。
+- **技术亮点**：首个 Kimi Flash 是产品线首次，属 📋 跟进对齐而非行业首创；小模型保留 1M 上下文与原生多模态为 🔧 组合创新；Pro 编排 + Flash 执行是 Kimi 家族新分工，行业已有同构模式。
+- **芯片适配**：已针对华为昇腾 950DT、平头哥真武 M890 等芯片适配优化，官方称可提高 token 生成效率且不损失模型质量；kernel、量化、吞吐与硬件 benchmark 未公开，不作进一步推断。
+- **成本归因**：小模型与多芯片推理工程是官方明确的降本方向，但具体架构机制未公开；标准价是否包含补贴或低于实际服务成本没有官方证据。
+- **已知局限**：①过度解释，需指定输出长度/格式；②Max 档过度思考，日常推荐 Low / High；③偶尔探索任务范围外文件或目录，生产使用需 prompt / AGENTS.md 边界，以及沙箱、目录权限和批准控制。
 
 ### Kimi K3.1 Pro（2026 年 10 月，当前旗舰）
 
@@ -48,14 +65,14 @@
 - **上下文**：1M（1,048,576 tokens）
 - **多模态**：Moonshot 官方托管 API 支持 文本 + 图像 + 视频（视频经 files API 上传，`video_url` + `ms://<file-id>`，官方 Quickstart 有完整示例）；**开源权重（HF checkpoint）官方口径 Modality 仅 Text + Image，不支持视频输入**（GitHub README Model Summary 表格明示；vLLM day-0 多模态预处理亦为 image-only；2026-09-07 代码级验证：HF 仓库 `kimi_k3_processor.py` 仅识别 `image_url`/`image`，非 image 类型直接 raise ValueError，`media_utils.py` 的 `MediaInput=ImageInput` 无视频解码依赖，`encoding_k3.py` 无 video 逻辑）。官方 API 视觉输入仅支持 base64 / `ms://` 文件 ID（不支持公网图片 URL）
 - **开源权重视频"残留痕迹"**：`preprocessor_config.json` 保留完整视频参数（`sample_fps=8.0`、`in_patch_limit_video`、`temporal_merge_kernel_size`、`timestamp_mode`，对应内部 `MoonViTMediaProcessorConfig` 完整版）但开源代码不读取；`config.json` vision tower 预留 4 帧时序位置编码（`init_pos_emb_time=4`、`merge_type=sd2_tpool` 时序池化、pos_embed 借鉴 InternVideo）——架构留了口子但官方 processor 未提供视频路径
-- **思考模式**：始终开启，`reasoning_effort` 当前仅 `max` 档；temperature=1.0 / top_p=0.95 固定
+- **思考与采样**：推理控制和固定采样值见 [API 使用边界](#api-使用边界)。
 - **输出**：max_completion_tokens 默认 131,072，最大 1,048,576
 - **量化**：MXFP4 权重 + MXFP8 激活（SFT 阶段起量化感知训练）
 - **开源**：全球首个 2.8T 级开源模型（官方宣传口径称"3 万亿级别"，精确值为 2.8T），权重 2026-07-27 前发布，Modified MIT
 - **部署**：官方建议 64 加速器超级节点，个人/小团队本地不可跑
 - **API**：模型 ID `kimi-k3`；`https://api.moonshot.cn/v1`（国内）/ `https://api.moonshot.ai/v1`（国际）
 - **定价**：缓存命中 $0.30 / 输入 $3.00 / 输出 $15.00（每 M tokens）；Mooncake 分离式推理架构下编程任务缓存命中率 >90%
-- **限制**：始终思考无法关闭（轻量任务成本高）；联网搜索工具更新中，近期不建议生产使用
+- **联网搜索**：既有记录为工具更新中；依赖内置搜索的存量流程须先核对当前可用性。
 
 ### Kimi K2.7-Code（2026 年 6 月，编码专精）
 
@@ -120,6 +137,14 @@
 
 ## Benchmark 对比
 
+### Kimi K3.2 Flash（2026-12-22 发布）
+
+| Benchmark | K3.2 Flash | 同稿对照 | 来源与边界 |
+|---|---:|---|---|
+| Artificial Analysis Intelligence Index | **43** | K3.1 Pro **43**、MiniMax M4（max）**43**；DeepSeek V4.1 Flash 1214（max）**38** | AA 2026-12-22 官方文章搜索摘要；页面直连超时，不与旧版指数混排 |
+
+> AA 暂无可 benchmark 的公开 API provider，未取得公开 API 的速度或每任务成本实测。综合指数同分不推翻官方“K3.1 Pro 在更难任务更强”的定位：综合指数、峰值难度与具体工程轨迹属于不同口径。官方性能图另有竞对对照，但正文未提供可抽取数值表，本库不转写未核实图中数字。
+
 ### Kimi K3.1 Pro（2026-10-24 发布）
 
 | Benchmark | Kimi K3.1 Pro | 对比参照 | 来源 |
@@ -170,30 +195,26 @@
 
 > K2.6 在 Agent、编码（尤其 SWE-Bench Pro）和 DeepSearchQA 上达到开源 SOTA，与 GPT-5.4、Claude Opus 4.6、Gemini 3.1 Pro 等闭源旗舰模型处于同一梯队。
 
-## 核心能力与限制
+## 核心能力与使用边界
 
 ### 核心能力
 
 | 能力 | 说明 |
 |------|------|
-| 超长上下文 | K3 支持 1M tokens（1,048,576）；K2.x 为 256K |
+| 超长上下文 | K3 / K3.2 Flash 支持 1M tokens（1,048,576）；K2.x 为 256K |
 | 长周期编码 | 13 小时连续编码，1,000+ 工具调用，跨语言（Rust/Go/Zig/Python） |
-| Agent Swarm | 300 子 Agent 并发协作，4,000 协调步骤 |
-| 原生多模态 | 文本 + 图像 + 视频理解（MoonViT）；⚠️ K3 开源权重官方口径仅 Text + Image，视频输入仅官方托管 API 可用 |
-| 思考模式 | K2.6 可开关（enable_thinking）；**K2.7-Code 仅支持思考模式**（不支持关闭，temperature 固定 1.0） |
+| Agent Swarm | 300 子 Agent 并发协作，4,000 协调步骤；K3.2 Flash 另支持 K3.1 Pro 编排下的并行执行分工 |
+| 原生多模态 | 文本 + 图像 + 视频理解；K3.2 Flash 产品端原生支持图像/视频输入；⚠️ K3 开源权重官方口径仅 Text + Image，视频输入仅官方托管 API 可用 |
+| 思考模式 | K2.6 可开关（enable_thinking）；K2.7-Code 仅支持思考；K3.2 Flash 官方列 Low / High / Max，日常推荐 Low / High |
 | Tool Calling | 原生工具调用，支持 MCP 协议 |
 | 编码驱动设计 | 从提示生成完整前端 + 全栈应用 |
 
-### 核心限制
+### API 使用边界
 
-| 限制项 | 具体值 | 说明 |
-|--------|--------|------|
-| 指定函数 tool_choice | 与思考开启不兼容 | Kimi 官方 API：思考开启时传 `{"type":"function","function":{"name":...}}` 返回 400（官方文档明示）；K3/K3.1 Pro 始终思考 → 官方 API 上该形态不可用，强制调用请用 `"required"` |
-| 上下文 | K2.x 为 256K tokens | K3 已达 1M；K2.x 不如 Qwen 系列的 1M 上下文 |
-| K3 思考模式 | 无法关闭 | 始终 max 档，轻量任务成本高 |
-| K3 联网搜索 | 更新中 | 近期不建议用于生产流程 |
-| 推理/数学 | 略弱于 GPT-5.4 | AIME 96.4 vs 99.2，HMMT 92.7 vs 97.7 |
-| 视觉理解 | 略弱于 Gemini 3.1 Pro | MMMU-Pro 79.4 vs 83.0 |
+- **Kimi 官方 API，思考开启时**：`tool_choice` 传指定函数的对象形式会返回 400；如只要求调用任意工具，可用 `"required"`，它不指定函数。K3／K3.1 Pro 始终思考，不能靠关闭思考绕开。见[官方工具选择说明](https://platform.kimi.com/docs/guide/use-tool-choice)。
+- **K3 官方 API**：`reasoning_effort` 仅 `max`，`temperature=1.0`、`top_p=0.95` 固定；视觉输入格式和托管／自部署模态差异见上方 K3 专章。
+
+K3.2 Flash 的文件访问、输出长度与思考档注意事项是当前产品端观察，保留在型号专章，不作为未开放 API 的调用约束。
 
 ## 推理部署
 
@@ -218,6 +239,7 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 
 | 日期 | 变更内容 |
 |------|---------|
+| 2026-12-22 | 合并：新增 K3.2 Flash 高量执行档与产品分层，保留 K3.1 Pro 旗舰地位；同步规格、未来 API 定价、可用性、独立评测与三项官方局限；AA 页面直连超时，数值来自其官方文章搜索摘要 |
 | 2026-12-04 | 校验修复：补录百炼 `kimi-k3.1-pro-prime` 上架（北京 + 新加坡，2026-11-19，Prime 模式版）；口径修订（全库 TB 4.1 规则）：K3.1 Pro / K3 改引官方 4.1 榜（自报值并列标注），K2.6 等无记录者同步；实测补充：K3.1 Pro 百炼 compatible-mode 缓存用量透出——写入字段与 `x-msh-*` 响应头已开始返回，清除 11-13“写入字段不透出”口径，带/不带 `prompt_cache_options` 为两套独立缓存，`mode: explicit` 静默接受未生效，计费口径待核实 [来源: test_kimi_k3_cache_stream_protocol.py] |
 | 2026-11-23 | 校验修复（knowledge-verification-2026-11-23）：K3.1 Pro 权重开放状态解除 [⚠️ 待确认]——HF 仓库 2026-11-02~11-05 上线，Kimi K3.1 Pro License（MIT-style），多源交叉确认 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：K3.1 Pro TB 补官方榜单值（自报值并列保留）；K3 改引 TB 4.0并删除 TB 2.1 双口径行；K2.6 等无 4.0 数据者标未公布 |
@@ -240,6 +262,9 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 
 ## 参考资料
 
+- [Kimi K3.2 Flash 官方技术博客](https://www.kimi.ai/en/blog/kimi-k3-2-flash)（2026-12-22）
+- [Kimi API 定价与 K3.2 Flash 开放状态](https://platform.kimi.com/docs/pricing/chat)
+- [AA — Kimi K3.2 Flash 分析](https://artificialanalysis.ai/articles/kimi-k3-2-flash) · [模型页](https://artificialanalysis.ai/models/kimi-k3-2-flash)
 - [Kimi K3.1 Pro 官方发布博客](https://www.kimi.com/en/blog/kimi-k3-1-pro)（2026-10-24，规格/官方评测/权重承诺）
 - [DataLearner — Kimi K3.1 Pro 价格与评测汇总](https://www.datalearner.com/ai-models/pretrained-models/kimi-k3-1)（API 定价/AA 独立评测，2026-11-03 核实）
 - [Kimi K3 Quickstart（官方文档）](https://platform.kimi.com/docs/guide/kimi-k3-quickstart)
