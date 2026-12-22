@@ -73,9 +73,7 @@
 | # | 信源 | URL | 适用 |
 |---|------|-----|------|
 | 1 | QwenCloud 模型广场（新加坡，最新上架） | https://www.qwencloud.com/models?region=ap-southeast-1 | 在售状态（首选） |
-| 2 | 阿里云国际站模型列表 | https://www.alibabacloud.com/help/en/model-studio/models | 在售状态（兜底） |
 | 3 | 百炼模型大全（中国站） | https://help.aliyun.com/zh/model-studio/models | 在售状态（兜底） |
-| 4 | 新模型上线公告 | https://help.aliyun.com/zh/model-studio/newly-released-models | 在售状态 |
 | 5 | Artificial Analysis | https://artificialanalysis.ai/ | Benchmark |
 | 6 | Scale AI Leaderboard | https://labs.scale.com/leaderboard/swe_bench_pro_public | Benchmark |
 | 7 | Terminal-Bench 官网 | https://www.tbench.ai/ | Benchmark |

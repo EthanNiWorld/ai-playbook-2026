@@ -214,7 +214,7 @@ Qoder 官方文档首页列出的家族成员与分工：
 
 ## 竞品快速对照
 
-> [⚠️ 待补充：本次素材未覆盖 QoderWake 的竞品对照，后续如需对比请新建对比文档（参考 `_internal-comparison_template.md` / `competitive-analysis/_template.md`）]
+> [⚠️ 待补充：本次素材未覆盖 QoderWake 的产品对照。同厂商场景分工可在本节补充；跨厂商深度对比见 [竞品分析模板](../competitive-analysis/_template.md)。]
 
 ## 参考资料
 
