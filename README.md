@@ -1,24 +1,17 @@
 # 🌐 AI Playbook 2026
 
-> **AI 解决方案售前知识库** — 模型选型 · 竞品对比 · 行业方案 · 技术通识，一站式参考
->
-> 最后更新：2026-12-23
+> **以阿里云 AI 全栈为核心（MaaS / AI Native Application / Agentic Cloud Infra / 行业 AI 方案），横向对标 15 家主流厂商的模型选型与竞品参考，由 AI 流水线持续维护。**
 
 <p align="center">
-  <img src="https://img.shields.io/badge/覆盖厂商-16-blue?style=for-the-badge" alt="覆盖厂商 16 家：阿里云 + 15 家外部厂商">
-  <img src="https://img.shields.io/badge/结构化文档-132-orange?style=for-the-badge" alt="结构化文档 132 篇">
-  <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
-  <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--23-lightgrey?style=for-the-badge" alt="最后更新 2026-12-23">
+  <img src="https://img.shields.io/badge/核心阵地-阿里云_AI_全栈-orange?style=for-the-badge" alt="核心阵地：阿里云 AI 全栈">
+  <img src="https://img.shields.io/badge/横向对标-16_家厂商-blue?style=for-the-badge" alt="横向对标 16 家厂商：阿里云 + 15 家外部厂商">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--24-lightgrey?style=for-the-badge" alt="最后更新 2026-12-24">
 </p>
-
-<!-- 统计口径：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）；HTML/PNG 交付件不计入。篇数为近似值，按月统一校准（约每月一次 find 实测），单次入库不随文档新增更新本数字；上次校准 2026-12-13（53 + 79 = 132）。校准前请用 find 重测，勿凭报告/印象自增 -->
 
 <p align="center">
   <a href="index.md"><img src="https://img.shields.io/badge/📋-全局索引-blue?style=for-the-badge" alt="全局索引"></a>
   <a href="#-快速导航"><img src="https://img.shields.io/badge/🧭-快速导航-orange?style=for-the-badge" alt="快速导航"></a>
   <a href="#-精华速览"><img src="https://img.shields.io/badge/⭐-精华速览-gold?style=for-the-badge" alt="精华速览"></a>
-  <a href="#-知识全景"><img src="https://img.shields.io/badge/🗺️-知识全景-green?style=for-the-badge" alt="知识全景"></a>
 </p>
 
 ---
@@ -30,9 +23,9 @@
 <td width="50%" valign="top">
 
 **☁️ 阿里云 AI 全栈**
-> 53 篇 · MaaS / AI Native 应用（编程+办公）/ Infra / 安全 / 行业方案 全链路
+> MaaS / AI Native Application / Agentic Cloud Infra / 行业方案
 
-[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) · [决策模型](alibaba-ai-hub/maas/decision-model.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AI 护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [全部 53 篇 → index.md](index.md)
+[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [更多 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -68,7 +61,7 @@
 **⌨️ AI Coding & App**
 > IDE 插件 · Agent 办公 · 桌面协作
 
-[Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [Claude Code](knowledge/anthropic/claude-code.md) · [Codex](knowledge/openai/codex.md) · [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) · [QoderWake](alibaba-ai-hub/ai-native-application/qoderwake.md) · [Claude Cowork](knowledge/anthropic/claude-cowork.md)
+[Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [Claude Code](knowledge/anthropic/claude-code.md) · [Codex](knowledge/openai/codex.md) · [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) · [QoderWake](alibaba-ai-hub/ai-native-application/qoderwake.md)
 
 </td>
 <td width="50%" valign="top">
@@ -76,7 +69,7 @@
 **📚 AI 通识**
 > Agent · Harness · Prompt · Benchmark
 
-[Agent](knowledge/ai-general-notes/agent-def.md) · [Harness](knowledge/ai-general-notes/harness.md) · [Prompt](knowledge/ai-general-notes/prompt-engineering.md) · [Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) · [记忆系统](knowledge/ai-general-notes/agent-memory.md) · [ReAct](knowledge/ai-general-notes/Memory-ReAct.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) · [推理服务栈](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [Prefill/Decode 瓶颈](knowledge/ai-general-notes/inference-serving-stack/prefill-decode-bottlenecks.md) · [存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) · [算子经济学](knowledge/ai-general-notes/operator-kernel-economics.md) · [Loop Transformer](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) · [全部 43 篇 → index.md](index.md)
+[Agent](knowledge/ai-general-notes/agent-def.md) · [Harness](knowledge/ai-general-notes/harness.md) · [Prompt](knowledge/ai-general-notes/prompt-engineering.md) · [Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) · [记忆系统](knowledge/ai-general-notes/agent-memory.md) · [推理服务栈](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) · [更多 → index.md](index.md)
 
 </td>
 </tr>
@@ -86,124 +79,53 @@
 
 ## ⭐ 精华速览
 
-> 新读者从这 30 篇开始，10 分钟建立 AI 技术全景认知。
+> 如果想先挑重点看，推荐这 12 篇。
 
-### 🟧 阿里云产品实战
+| 方向 | 文档 | 一句话价值 |
+|------|------|-----------|
+| 阿里云 | [QwenCloud](alibaba-ai-hub/maas/overview.md) | 百炼平台能力与限流机制总览，含多账号扩 TPM 实测 |
+| 阿里云 | [Qwen 系列](alibaba-ai-hub/maas/qwen.md) | Qwen 各档位模型定位、上下文与成本快速对照 |
+| 阿里云 | [HappyWan](alibaba-ai-hub/maas/happywan.md) | 新一代视频生成模型：45s 单次生成与多路参考输入 |
+| 阿里云 | [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) | Qoder 产品家族定位，及与 Claude Code / Trae 的差异 |
+| 阿里云 | [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) | 阿里云 GPU 产品矩阵对比与场景选型决策树 |
+| 竞品对比 | [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) | 国产算力两条路线：规格、软件生态与差异化分析 |
+| 行业方案 | [企业自建 AI 平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) | Higress AI 网关 + 灵骏 GPU + 百炼 Fallback 端到端方案 |
+| 通识 | [Agent 定义与框架](knowledge/ai-general-notes/agent-def.md) | 从 Model + Harness 视角理解 Agent 的本质与边界 |
+| 通识 | [Harness 治理层](knowledge/ai-general-notes/harness.md) | Agent 规模化落地的约束治理、容量与限流管理 |
+| 通识 | [推理服务栈：Mooncake](knowledge/ai-general-notes/inference-serving-stack/Mooncake.md) | 从推理架构看 KVCache 池化与调度设计 |
+| 他厂 | [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | DeepSeek V 系列架构演进、推理效率与定价策略 |
+| 他厂 | [Claude API](knowledge/anthropic/claude-api.md) | Claude 各档位模型定位与 API 选型参考 |
 
-| 文档 | 一句话价值 |
-|------|-----------|
-| [QwenCloud](alibaba-ai-hub/maas/overview.md) | UID 级限流、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测 |
-| [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) | SOC 2 / ISO 42001 / CMaaS / Geo-fencing，企业级安全应答 |
-| [Qwen 系列](alibaba-ai-hub/maas/qwen.md) | Qwen4-Max 🚩（2.4T/71B 激活旗舰，1M ctx，文本+图像+视频，任务成本较上代降约 60%）/ 35B-A3B（Qwen4-Open-Source 首款，1M ctx，最低成本档）/ 3.8-27B（开源 Dense 视觉语言）/ 3.8-Flash（Next 架构轻量） |
-| [HappyWan](alibaba-ai-hub/maas/happywan.md) | Wan + HappyHorse 团队合并后的新一代视频线（替代 Wan3.0）：45 秒单次生成 + 70 路参考输入 |
-| [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) | 实时交互开放式世界模型（Adventure 1.5）：RTC 实时流世界探索 + 自由文本实时改场景与角色，480p/720p、单次最长 10 分钟；与 HappyWan 离线成片互补 |
-| [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) | Qoder 家族（智能工作台 + Qoder IDE / CLI 等）：编程与通用办公一体，vs Claude Code / Trae 定位差异 |
-| [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) | 阿里云 GPU 全线产品对比 + 场景选型决策树 |
-| [平头哥真武 vs 华为昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) | 国产算力两条路线：大容量 HBM + 主流框架兼容 vs 自研片上内存 PR / DT 分档；含规格口径、超节点、软件生态、市场份额与 SA 打法 |
-| [企业自建 AI 平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) | Higress AI 网关 + 灵骏 GPU + QwenCloud Fallback 完整方案 |
-| [Qoder vs Trae](alibaba-ai-hub/competitive-analysis/qoder-vs-trae/overview.md) | 企业级 vs 个人开发者 AI Coding 定位差异 |
-| [HappyWan vs Seedance 2.6](alibaba-ai-hub/competitive-analysis/happywan-vs-seedance/overview.md) | 视频生成对比：时长（45s vs 30s）、参考输入（70 vs 50）、1080P 定价与 Seedance 2.6 能力升级点；附极速版 happywan-prime 一句话注记 |
-
-### 🟦 通识基石
-
-| 文档 | 一句话价值 |
-|------|-----------|
-| [Agent 定义与框架](knowledge/ai-general-notes/agent-def.md) | Agent 的 for 循环本质、Model+Harness 框架、平台战略拐点 |
-| [Harness 治理层](knowledge/ai-general-notes/harness.md) | 企业战略级资产、约束治理层、调用层容量与限流治理 |
-| [Prompt Engineering](knowledge/ai-general-notes/prompt-engineering.md) | 防幻觉四层机制、第一性原理、博弈论应用 |
-| [AI 能力边界](knowledge/ai-general-notes/ai-capability-and-deployment.md) | 锯齿状能力边界、迭代部署哲学、Personal AGI 终局 |
-| [模型自我进化](knowledge/ai-general-notes/agent-self-evolution.md) | MiniMax M2.7 实践：模型自主驱动训练，100+ 迭代 30% 提升 |
-| [AI Agent 记忆系统](knowledge/ai-general-notes/agent-memory.md) | ChatGPT Dreaming V3、人脑记忆工程同构、个性化护城河 |
-| [ReAct 范式](knowledge/ai-general-notes/Memory-ReAct.md) | Reasoning and Acting 范式，LLM Agent 最小可行范式，Memory 是最后一公里 |
-| [AI 公司增长飞轮](knowledge/ai-general-notes/ai-company-growth-flywheel.md) | Killer App × 企业信任 × 消费制收入，Anthropic 17 个月 47 倍 |
-| [AI Agent Benchmark](knowledge/ai-general-notes/benchmark-coding-agentic.md) | 三维度评估框架：操作执行力（SWE-bench/TB/OSWorld）+ 学术推理力（HLE）+ 知识工作力（GDPval-AA） |
-| [安全护栏粒度](knowledge/ai-general-notes/safety-guardrail-granularity.md) | 从「按领域封禁」到「按危害环节封禁」；危险能力是通用智能的副产物，护栏粒度直接决定可服务市场大小 |
-| [AI 存储超级周期](knowledge/ai-general-notes/ai-memory-supercycle.md) | HBM 产能虹吸机制、KV-cache 需求归因、上下文扩容受益链（算力拿基数/存储拿增速/压缩拿毛利/缓存层拿锁定） |
-| [算子与算子优化经济学](knowledge/ai-general-notes/operator-kernel-economics.md) | 「算法决定上限 × 算子决定兑换率」；开源与否是利润池位置的函数，算子是快速折旧资产 |
-| [Agent Native 存储](knowledge/ai-general-notes/agent-native-storage.md) | 用户形态从「人」变「百万级 Agent」打破四个假设；隔离单元从 bucket→目录→独立 inode 空间下沉 |
-| [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) | 参数量与有效计算深度解耦；从头训 vs 改造已训基座两条路径，loop 落地必配门控与 KV 远共享，代价是延迟随轮数线性上升 |
-
-### 🔵 他厂精选
-
-| 文档 | 一句话价值 |
-|------|-----------|
-| [MiniMax Agent Team](knowledge/minimax/agent-team.md) | Leader–Worker–Verifier 对抗制衡、多 Agent runtime 设计哲学 |
-| [DeepSeek V 系列](knowledge/deepseek/deepseek-v-series.md) | V4.1 Flash CED 非对称架构（输入 8B / 输出 16B 激活）、原生视觉、峰谷分时定价；1214 快照为英伟达 GPU 与昇腾 950DT 联合训练 |
-| [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) | 自研推理框架 DeepInfer + 六项昇腾组件，昇腾 950 上 FlashMLA 98.5% / 86.1% 峰值利用率，每卡收入约为英伟达 SM100 的 37% |
-| [GLM 系列](knowledge/zhipu/glm-series.md) | GLM-5.4 🚩（11-23 首个 Loop Transformer 旗舰，TB 4.1 44.24%，权重未开放）/ GLM-5.3（TB 4.1 41.21%）/ 5.3-Flash 开源轻量多模态，1M 上下文 |
-| [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) | K3.2 Flash（首个 Flash 高量执行档，1M / 原生多模态，权重计划开放）/ K3.1 Pro（后训练旗舰，权重已开放）/ K3（2.8T / 1M，权重已开放） |
-| [Claude API](knowledge/anthropic/claude-api.md) | Fable 5.2（最高能力档）/ Opus 5.6（AA v5.1=65，视觉空间与复杂工程跃升）/ Sonnet 5.6（高量 coding / Agent / 知识工作）/ Haiku 5.5（轻量分层定价）；高风险分类器可回退上一代 |
-| [GPT-6 系列](knowledge/openai/gpt-6-series.md) | 🚩 GPT-6.3 Astra（旗舰，AA v5.0.2=64 总榜第二，原生音视频感知 + persistent mode）/ GPT-6.2 Sol / 6.1 Terra（性价比档）/ Luna（272K 分段），1M+ 上下文 |
-
----
-
-## ☁️ 阿里云 AI 全栈速览
-
-> **53 篇深度文档，覆盖从底层算力到上层应用的完整 AI 产品矩阵（含行业方案）。**
-> 分区条目与一句话简介的唯一权威维护位在 [index.md · 阿里云分区](index.md)，本节不再重复维护；高频入口见上方快速导航卡与精华速览。
->
-> 💡 **重点推荐**：[企业自建 AI 平台方案](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) — Higress AI 网关 + 灵骏 GPU + QwenCloud Fallback 全栈方案
-
----
-
-## 📊 知识全景
+<details>
+<summary>🗺️ 点击展开：知识全景图</summary>
 
 ```mermaid
 mindmap
   root((AI Playbook 2026))
-    道:AI 通识 43 篇
-      Agent 定义与框架
-      Harness 治理层
-      Prompt Engineering
-      Benchmark 三维度
-      记忆系统 / ReAct
-      安全护栏 / 长程任务 / 存储超级周期 / Prefill-Decode 瓶颈
-      算子经济学 / Agent Native 存储
-    点:厂商与产品
-      阿里云 ☁️ 53 篇
-        MaaS: Qwen4-Max / HappyWan
-        AI Coding: Qoder
-        AI App: QwenWork / QoderWake / Claw
-        AI Infra: GPU 选型 / 真武系列 / AgenticFS / KVCacheStore
-        AI 安全: AI 护栏
-      Anthropic
-        Fable 5.2 / Opus 5.6 / Sonnet 5.6 / Haiku 5.5 · Claude Code
-      OpenAI
-        GPT-6.3 Astra / 6.2 Sol / Terra·Luna · Codex
-      Google
-        Gemini Helium·4 Neon·Carbon·Live（Hydrogen 转上一代，Argon 已弃用）/ Orchestrator · Vertex AI · TPU 8tx/8i Max
-      Microsoft AI
-        MAI-Thinking-1 / MAI-Code-1-Flash
-      Meta
-        Muse Wonder Full·Wonder·Ember · Muse Code
-      DeepSeek
-        V4.1 Flash（1214）/ V4-Pro GA / R1
-      智谱
-        GLM-5.4 Loop 旗舰 / 5.3 / 5.3-Flash 开源 SOTA
-      月之暗面
-        Kimi K3.2 Flash / K3.1 Pro / K3：2.8T / 1M
-      MiniMax
-        M4 旗舰 2.74T / M3.1-Flash / H3-Image / H3 视频 / Agent Team
-      字节跳动
-        Doubao-Seed-2.1 Pro 260915 / Evolving / Lite 260915 · Seedance 2.6
-      腾讯混元
-        Hy4 正式版 / Hy4 flash
-      小米 MiMo
-        V2.6 Flash / Pro
-      阶跃星辰
-        Step 5 / Step 3.7 Flash / AI+终端
-      蚂蚁百灵
-        Ling-3.1-flash：560B/25B / 1M
-      华为昇腾
-        昇腾 950PR / 950DT：自研 HiBL / HiZQ 内存
-    线:竞品对比
-      Qoder vs Trae
-      Qwen vs Hy4 / Doubao
-      真武 vs 昇腾 950
-    体:行业方案
-      企业自建 AI 平台
+    AI 通识
+      Agent 与 Harness
+      Prompt 与记忆
+      Benchmark
+      推理与算子
+    阿里云 AI 全栈
+      MaaS
+      AI Native Application
+      Agentic Cloud Infra
+      AI 安全护栏
+    厂商与模型
+      海外厂商
+      国产模型厂商
+      算力厂商
+    竞品对比
+      Coding 工具
+      模型能力
+      国产算力
+    行业方案
+      企业 AI 平台
       短剧出海 / IPC / 商业地产
 ```
+
+</details>
 
 ---
 
@@ -234,50 +156,21 @@ flowchart LR
 
 ---
 
-## 📂 目录结构
-
-> **色彩图例**：🟦 通识层 · 🟧 阿里云（主推） · 🔵 海外厂商 · 🟣 国产厂商 · 🟩 行业方案
+## 📂 仓库结构
 
 ```
 .
-├── alibaba-ai-hub/     ← 🟧 阿里云 AI 全栈（核心阵地·主推，53 篇）
-│   ├── maas/                  ← MaaS 模型服务（QwenCloud / Qwen / Qwen Embedding & Rerank / HappyWan / HappyOyster / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
-│   ├── ai-native-application/  ← Qoder 全家族（智能工作台/IDE/CLI）/ QwenWork / QoderWake（数字员工）/ Claw / 万镜一刻
-│   ├── ai-infra/              ← GPU 选型 / 平头哥真武系列（M890 / V900）/ AgenticFS（Agent 原生文件存储）/ KVCacheStore（推理 KVCache 存储）
-│   ├── ai-guardrails/         ← AI 安全护栏（产品文档 + 实测报告 + 架构图）
-│   ├── competitive-analysis/  ← 竞品对比（vs Trae / vs Hy4 / vs Doubao / 真武 vs 昇腾 / HappyWan vs Seedance）
-│   └── ai-industry-solutions/ ← 🟩 行业方案（企业AI平台 / 短剧出海 / IPC / 商业地产）
-├── inbox/              ← 📥 原始素材暂存（处理后自动归档）
-├── archive/            ← 🗄️ 已处理素材备份
-├── knowledge/          ← 🎯 结构化知识库（通识 + 他厂商，79 篇）
-│   ├── ai-general-notes/   ← 🟦 AI 通识（43 篇：Agent / Harness / Prompt / 记忆 / ReAct / 增长飞轮 / Benchmark / RL 算法选型 / 开源定价套利 / 算子经济学 / Agent Native 存储 / 推理服务栈（vLLM/SGLang/Mooncake/EPD/Prefill-Decode 瓶颈/Qwen3.8-27B 部署实测/Qwen4-35B-A3B 生产部署调研）/ 存储超级周期…）
-│   ├── google/             ← 🔵 Google（4 篇：MaaS / Platform / TPU）
-│   ├── anthropic/          ← 🔵 Anthropic（5 篇：MaaS / Coding / App）
-│   ├── openai/             ← 🔵 OpenAI（4 篇：公司分析 / GPT-6系列 / GPT-5系列 / Codex）
-│   ├── microsoft/          ← 🔵 Microsoft AI（1 篇：MAI 模型家族）
-│   ├── meta/               ← 🔵 Meta（1 篇：Muse 系列）
-│   ├── deepseek/           ← 🟣 DeepSeek（4 篇：公司分析 / V系列 / R系列 / 推理基础设施 + 知识地图 HTML）
-│   │   └── gpu-infra/       ← DeepInfer 推理框架与昇腾 950 适配
-│   ├── minimax/            ← 🟣 MiniMax（6 篇：公司分析 / M系列 / H系列 / MSA论文 / MFlashKV / Agent Team）
-│   ├── moonshot/           ← 🟣 月之暗面（2 篇：公司分析 / Kimi K系列）
-│   ├── bytedance/          ← 🟣 字节跳动（3 篇：公司分析 / Doubao-Seed-2.1 / Seedance 系列）
-│   ├── zhipu/              ← 🟣 智谱 AI（2 篇：公司分析 / GLM系列）
-│   ├── stepfun/            ← 🟣 阶跃星辰（2 篇：公司分析 / Step 系列）
-│   ├── tencent/            ← 🟣 腾讯混元（1 篇：混元系列 Hy4 / Hy4 flash）
-│   ├── xiaomi/             ← 🟣 小米 MiMo（1 篇：MiMo 系列）
-│   ├── ant/                ← 🟣 蚂蚁百灵（1 篇：Ling 系列）
-│   └── huawei/             ← 🟣 华为昇腾（1 篇：昇腾系列 950PR / 950DT）
-├── vibeCodingProject/  ← 🧪 实验代码（Demo 脚本、CHM 查看器）
-│   ├── Alibaba_presale_agent/ ← 售前问答 Agent：回答模型价格、能力选型与 Agent 产品问题；价格先取官方实时证据、无证据则拒答，回答落库并支持反馈闭环
-│   └── short_drama_pipeline/  ← 短剧批量生产流水线 Demo：剧本分镜 → 海报/角色图 → 质量验收 → HappyWan 整场一镜成片 → 字幕擦除与剪辑合成
-├── index.md            ← 📋 全局索引导航
+├── alibaba-ai-hub/           ← 阿里云 AI 全栈（核心阵地）
+│   ├── maas/                  ← MaaS 模型服务与平台能力
+│   ├── ai-native-application/ ← Qoder / QwenWork 等应用
+│   ├── ai-infra/              ← GPU / 真武 / Agentic Cloud Infra
+│   ├── ai-guardrails/         ← AI 安全护栏
+│   ├── competitive-analysis/  ← 竞品对比
+│   └── ai-industry-solutions/ ← 行业 AI 方案
+├── knowledge/                ← 跨厂商模型与 AI 通识
+├── vibeCodingProject/        ← 验证代码（售前问答 Agent、短剧流水线、压测脚本等）
+├── index.md                  ← 全局索引
 └── README.md
 ```
 
----
-
-> *AI Native 领域结构化知识库 — 三 Agent 协同，持续进化*
->
-> **ai-native-expert** 联网深度分析 AI 问题，产出原始素材；
-> **ai-knowledge-miner** 提炼 inbox/notes 为脱敏、结构化的知识文档，自动入库；
-> **knowledge-verifier** 定期校验 Benchmark/在售状态与内部链接（定价不纳入校验范围），保持知识库可信。
+更多细分文档请直接查看 [index.md 全局索引](index.md)。
