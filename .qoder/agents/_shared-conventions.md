@@ -33,7 +33,7 @@
 
 | 类型 | 厂商 | 归档根目录 | 品类子目录 |
 |------|------|-----------|-----------|
-| 阿里云（特例） | 阿里云全部内容 | `alibaba-ai-hub/` | 需要：`maas` / `ai-coding` / `ai-application` / `ai-infra` / `ai-industry-solutions` / `competitive-analysis` |
+| 阿里云（特例） | 阿里云全部内容 | `alibaba-ai-hub/` | 需要：`maas` / `ai-native-application`（含原 ai-coding 与 ai-application 全部产品）/ `ai-infra` / `ai-industry-solutions` / `competitive-analysis` |
 | 其他云厂商 | google / aws / gcp | `knowledge/{厂商}/` | 需要，如 `maas`、`ai-platform` |
 | 纯模型厂商 | anthropic / minimax / deepseek / openai / zhipu / moonshot / stepfun / tencent / bytedance / microsoft / xiaomi | `knowledge/{厂商}/` | **不需要**；Agent / Harness 属模型能力延伸，非独立产品线 |
 

@@ -62,7 +62,7 @@ BASE_URL = os.getenv("DASHSCOPE_API_KEY_CN_URL", "").strip() or \
 MODEL = os.getenv("TEST_MODEL", "kimi-k3.1-pro").strip()  # MaaS 专属端点上的模型 ID（无 kimi/ 前缀）
 
 REPO_ROOT = os.path.dirname(env_path)
-IMG_LOCAL = os.path.join(REPO_ROOT, "alibaba-ai-hub/ai-coding/images/ask-mode.png")
+IMG_LOCAL = os.path.join(REPO_ROOT, "alibaba-ai-hub/ai-native-application/images/ask-mode.png")
 VIDEO_LOCAL = "/tmp/kimi_test_clip.mp4"  # 矿山安全 demo 前 6 秒（ffmpeg 预截取）
 if not os.path.exists(VIDEO_LOCAL):
     VIDEO_LOCAL = os.path.join(REPO_ROOT, "alibaba-ai-hub/ai-industry-solutions/mining-safety-ai-demo-20260716.mp4")

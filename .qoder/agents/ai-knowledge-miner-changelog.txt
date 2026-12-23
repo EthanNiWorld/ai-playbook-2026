@@ -1,5 +1,9 @@
 # AI Knowledge Miner Changelog
 
+## 2026-12-23
+### 阿里云品类子目录收敛
+- 共享约定 §2 品类枚举由 `maas / ai-coding / ai-application / ...` 调整为 `ai-native-application` 承接原 `ai-coding` 与 `ai-application` 全部产品；对应 `alibaba-ai-hub/ai-coding/` 已并入 `alibaba-ai-hub/ai-native-application/`。
+
 ## 2026-12-22
 ### 对齐知识模板并移除失效分类入口
 - 同厂商产品分工默认并入产品正文；确需独立选型文档时，经用户确认后按共享约定归档，不套跨厂商竞品模板。

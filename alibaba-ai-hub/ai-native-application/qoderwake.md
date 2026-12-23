@@ -128,7 +128,7 @@ Qoder 官方文档首页列出的家族成员与分工：
 
 **为什么必须自带云电脑形态**：官方把 Qoder 系列的共同理念归纳为三条——增强上下文工程、Agent 自主性、目标导向闭环。QoderWake 实际是把「目标导向闭环」的时间轴拉长到跨天跨周：闭环里的「验证结果、持续迭代」在 IDE 场景里由人触发，在 QoderWake 场景里必须由**运行环境常驻 + 触发器 + 记忆**承担。**没有常驻工位就没有 24 小时数字员工**，这是产品形态的必然约束。
 
-**账号关系**：Qoder 家族共用同一套账号体系；QoderWake 实例首次授权的账号成为 daemon owner，多设备访问必须使用同一 Qoder 账号。Qoder 家族计费口径（Teams / Enterprise 席位与 Credits）详见 [qoder.md](../ai-coding/qoder.md)。
+**账号关系**：Qoder 家族共用同一套账号体系；QoderWake 实例首次授权的账号成为 daemon owner，多设备访问必须使用同一 Qoder 账号。Qoder 家族计费口径（Teams / Enterprise 席位与 Credits）详见 [qoder.md](qoder.md)。
 
 ### 演进时间线（二手来源）
 
@@ -208,7 +208,7 @@ Qoder 官方文档首页列出的家族成员与分工：
 | --- | --- | --- |
 | QoderWake 官方云电脑 | 标准版目录价 $15 / 月 / 台 | 官方文档口径 |
 | QoderWake 产品本身 | 未在 Qoder 个人方案页单列计费项 | [⚠️ 待官方验证] |
-| Qoder 订阅（个人 / 企业） | 席位与 Credits 规则 | 详见 [qoder.md 计费模式](../ai-coding/qoder.md) 与官方定价页 |
+| Qoder 订阅（个人 / 企业） | 席位与 Credits 规则 | 详见 [qoder.md 计费模式](qoder.md) 与官方定价页 |
 
 > 二手来源称 QoderWake 不单独收费、与 Qoder CN 系列共享订阅计划与 Credits 余额，该口径与全球站价格体系不同，**下单前需以官网实时价格为准**。
 

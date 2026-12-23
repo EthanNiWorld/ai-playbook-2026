@@ -176,7 +176,7 @@
 | 无影云电脑企业版（计算） | 4vCPU / 8GiB 不限时长 | 示例价 199 元 / 月 |
 | 无影云电脑企业版（存储） | 系统盘 80GiB + 数据盘 100GiB | 示例价约 0.25 元 / GiB / 月 → 约 45 元 / 月 |
 | 备选：QoderWake 官方云电脑 | 标准版 | 定价详见 [qoderwake.md 计费与获取](qoderwake.md) |
-| Qoder 订阅 | 个人 / 企业方案与 Credits 规则 | 详见 [qoder.md 计费模式](../ai-coding/qoder.md) |
+| Qoder 订阅 | 个人 / 企业方案与 Credits 规则 | 详见 [qoder.md 计费模式](qoder.md) |
 | QoderWake 本身 | 未在个人方案页单列 | [⚠️ 待官方验证] |
 
 > 说明：无影单价为官方计费文档中的**示例价格**（文档明确「仅供参考，实际以订单为准」）；QoderWake 是否单独计费需以官网实时价格核实。

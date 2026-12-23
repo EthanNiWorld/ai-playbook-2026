@@ -54,12 +54,12 @@
 | QwenCloud 权限 / RAM / 工作空间 / API Key 配置 | [QwenCloud 权限指南](alibaba-ai-hub/maas/model_studio_config/model-studio-workspace-permission-guide.md) |
 | QwenCloud API 网关 / 端点 DNS / NLB / istio-envoy / 连接重置 / 网关链路排障 | [QwenCloud API 网关技术链路](alibaba-ai-hub/maas/qwencloud-api-gateway-chain.md) |
 | Salebook / ROI 计算器 / 售前工具 | [sales-tools/](alibaba-ai-hub/maas/sales-tools/) |
-| Qoder / AI 编程 / IDE 插件 | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) |
-| QoderWake / Waker / 数字员工 / 个人分身 / 自动化任务 / 无人值守 | [QoderWake](alibaba-ai-hub/ai-application/qoderwake.md) |
-| 24 小时数字人分身 / 无影云电脑 / 常驻代答 / 思考中反馈 / 兜底话术 | [24 小时数字人分身方案](alibaba-ai-hub/ai-application/qoderwake-24h-avatar-solution.md) |
-| Qoder 架构 / Harness 逆向 / 执行日志分析 | [Qoder IDE 架构逆向分析](alibaba-ai-hub/ai-coding/qoder_survey_20260622.md) |
-| QwenWork / 千问办公 / Agent 办公平台 | [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) |
-| 万镜一刻 / WonderClip / AI视频创作 / 短剧 | [万镜一刻](alibaba-ai-hub/ai-application/wonderclip万镜一刻.md) |
+| Qoder / AI 编程 / IDE 插件 / Qoder 智能工作台 / Agent 办公 | [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) |
+| QoderWake / Waker / 数字员工 / 个人分身 / 自动化任务 / 无人值守 | [QoderWake](alibaba-ai-hub/ai-native-application/qoderwake.md) |
+| 24 小时数字人分身 / 无影云电脑 / 常驻代答 / 思考中反馈 / 兜底话术 | [24 小时数字人分身方案](alibaba-ai-hub/ai-native-application/qoderwake-24h-avatar-solution.md) |
+| Qoder 架构 / Harness 逆向 / 执行日志分析 | [Qoder IDE 架构逆向分析](alibaba-ai-hub/ai-native-application/qoder_survey_20260622.md) |
+| QwenWork / 千问办公 / Agent 办公平台 | [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) |
+| 万镜一刻 / WonderClip / AI视频创作 / 短剧 | [万镜一刻](alibaba-ai-hub/ai-native-application/wonderclip万镜一刻.md) |
 | GPU 选型 / A100 / H100 / H20 | [GPU 选型决策树](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ |
 | 平头哥 / 真武 / 真武 M890 / V900 / PPU / SAIL 软件栈 / 灵骏真武超节点实例 / GP9A | [平头哥真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) |
 | 昇腾 / Ascend / 950PR / 950DT / HiBL / HiZQ / 昇腾白皮书 / 国产 NPU / Atlas 350 | [昇腾系列](knowledge/huawei/ascend-series.md) · [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) |
@@ -179,17 +179,15 @@
 - [Token Plan 个人版 vs 团队版调研](alibaba-ai-hub/maas/sales-tools/token-plan-personal-vs-team-20261130.md) — 定位/定价/模型/数据安全/并发对比，单 Key 多人共用合规结论与 deepseek-v4.1-flash、qwen3.8-max 并发实测，流式 TTFT / 解码速度 / 吞吐阶梯及与按量付费端点对照（20261130）
 - [DeepSeek-V4.1 Flash 折扣报告](alibaba-ai-hub/maas/sales-tools/deepseek-v4.1-flash-discount-report-20260914.html) · [DeepSeek-V4.1 Flash 工作日折扣报告](alibaba-ai-hub/maas/sales-tools/deepseek-v4.1-flash-workday-discount-report-20260914.html)（HTML，20260914）
 
-**AI Coding**
-- [Qoder](alibaba-ai-hub/ai-coding/qoder.md) — 企业级 AI Coding IDE 插件
-- [Qoder IDE 架构逆向分析](alibaba-ai-hub/ai-coding/qoder_survey_20260622.md) — 基于执行日志逆向 Agent=Model+Harness 五子系统架构
-- [Qoder Credits 省钱指南](alibaba-ai-hub/ai-coding/qoder-credits-saving-tips.png) — 额度优化实战
-
-**AI App**
-- [万镜一刻](alibaba-ai-hub/ai-application/wonderclip万镜一刻.md) — 全链路AI视频创作平台，短漫剧+营销
-- [QwenWork](alibaba-ai-hub/ai-application/qwen-work.md) — 千问办公，一站式 Agent 办公平台（整合 QoderWork / 悟空 / MuleRun）
-- [QoderWake](alibaba-ai-hub/ai-application/qoderwake.md) — Qoder 家族唯一常驻岗位形态：Waker 数字员工（个人分身 / @Waker / 自主工作 / 记忆 / 云电脑与自建部署）
-- [24 小时数字人分身方案](alibaba-ai-hub/ai-application/qoderwake-24h-avatar-solution.md) — 无影云电脑 + QoderWake 常驻代答：底座选型、不休眠保障、思考中反馈、非 AI 兜底、巡检与成本
-- [龙虾家族](alibaba-ai-hub/ai-application/claw-family.md)
+**AI Native Application（Qoder 家族 / AI 编程与办公应用）**
+- [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) — Qoder 产品家族：全新 Qoder 智能工作台（编程+通用办公）、Qoder IDE / JetBrains / CLI / Agent SDK / Cloud Agents / QoderWake 等形态，含企业版计费与国际站下单路径
+- [Qoder IDE 架构逆向分析](alibaba-ai-hub/ai-native-application/qoder_survey_20260622.md) — 基于执行日志逆向 Agent=Model+Harness 五子系统架构
+- [Qoder Credits 省钱指南](alibaba-ai-hub/ai-native-application/qoder-credits-saving-tips.png) — 额度优化实战
+- [万镜一刻](alibaba-ai-hub/ai-native-application/wonderclip万镜一刻.md) — 全链路AI视频创作平台，短漫剧+营销
+- [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) — 千问办公，一站式 Agent 办公平台（整合 QoderWork / 悟空 / MuleRun）
+- [QoderWake](alibaba-ai-hub/ai-native-application/qoderwake.md) — Qoder 家族唯一常驻岗位形态：Waker 数字员工（个人分身 / @Waker / 自主工作 / 记忆 / 云电脑与自建部署）
+- [24 小时数字人分身方案](alibaba-ai-hub/ai-native-application/qoderwake-24h-avatar-solution.md) — 无影云电脑 + QoderWake 常驻代答：底座选型、不休眠保障、思考中反馈、非 AI 兜底、巡检与成本
+- [龙虾家族](alibaba-ai-hub/ai-native-application/claw-family.md)
 
 **AI Infra（GPU 算力 / AI 存储）**
 - [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ — A100/H100/H20 选型决策树
