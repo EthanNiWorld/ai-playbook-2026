@@ -1,6 +1,6 @@
 # HappyWan
 
-> 最后更新: 2026-12-21
+> 最后更新: 2026-12-24
 > 所属厂商: 阿里云
 > 产品类别: MaaS
 > 状态: Published
@@ -22,7 +22,7 @@
 | 🚩 **happywan** | 标准档，All-in-One | 2–45 秒，`duration: -1` 为智能时长 | GA | 2026-12-07（新加坡节点目录） |
 | **happywan-prime** | 加速档，能力对齐标准档 | 同上 | GA | 2026-12-07（新加坡节点目录） |
 
-> 📌 **与 Wan / HappyHorse 的关系**：HappyWan 是 Wan 与 HappyHorse 两个团队合并后推出的新一代视频生成线（目录 `GroupModel: HappyWan`，Provider `happywan`），**定位为替代版本而非并行支线**——时长从 Wan3.0 的 30 秒抬到 45 秒，参考输入与音视频联合生成延续 HappyHorse 路线。HappyHorse 已退役、Wan 系列进入退役流程，新项目直接选 HappyWan：HappyHorse 见 [happyhorse_retired.md](happyhorse_retired.md)，Wan 见 [wan-tobe-retired.md](wan-tobe-retired.md)（Wan3.0/2.7 在既有 30 fps 管线迁移期仍可作过渡对照）。`[来源: 用户口述 2026-12-08]`
+> 📌 **与 Wan / HappyHorse 的关系**：HappyWan 是 Wan 与 HappyHorse 两个团队合并后推出的新一代视频生成线（目录 `GroupModel: HappyWan`，Provider `happywan`），**定位为替代版本而非并行支线**——时长从 Wan3.0 的 30 秒抬到 45 秒，参考输入与音视频联合生成延续 HappyHorse 路线。HappyHorse 已退役、Wan 系列进入退役流程，新项目直接选 HappyWan：HappyHorse 见 [happyhorse_retired.md](../retired-archive/happyhorse_retired.md)，Wan 见 [wan-tobe-retired.md](../retired-archive/wan-tobe-retired.md)（Wan3.0/2.7 在既有 30 fps 管线迁移期仍可作过渡对照）。`[来源: 用户口述 2026-12-08]`
 
 ## 当前型号规格
 
@@ -66,14 +66,6 @@
 
 > 计费规则：输入视频与输出视频均按秒计费，单价按**输出分辨率**定档；无输入视频只收输出费；失败不收费。定价来源：[阿里云国际站模型定价](https://www.alibabacloud.com/help/en/model-studio/model-pricing) / [中国站模型定价](https://help.aliyun.com/zh/model-studio/model-pricing) / [QwenCloud HappyWan 模型页](https://www.qwencloud.com/models/happywan?region=ap-southeast-1)（2026-12-21 直取）。
 
-## 平台接入与生命周期
-
-| 模型 | 接入路径 | 可用性 | 弃用 / 退役时间 | 迁移注意事项 |
-|------|----------|--------|-----------------|--------------|
-| happywan / happywan-prime | 百炼 DashScope 异步接口 `/api/v1/services/aigc/video-generation/video-synthesis`（`X-DashScope-Async: enable` + 轮询 `GET /api/v1/tasks/{id}`） | 新加坡节点 GA | — | All-in-One 输入统一走 `input.media` + `type`（如 `first_frame`），沿用 wan2.x 的 `input.img_url` 字段会**静默退化为纯文生视频** |
-
-> 承接关系：HappyWan 为 Wan 与 HappyHorse 团队合并后的新一代视频线，**统一承接两条前代**——`happyhorse`（阿里淘天 ATH，2026-11-11 已退役）不再维护；Wan 系列已进入退役流程（见 [wan-tobe-retired.md](wan-tobe-retired.md)），30 fps 用例在迁移期以其为过渡对照，新项目默认选 HappyWan。
-
 ## 适用场景
 
 ### 适用
@@ -113,7 +105,7 @@
 
 - 团队：阿里淘天 ATH；架构：15B 单流 Transformer + 8 步蒸馏；音视频联合单次生成
 - 退役前口径：AA 盲测 T2V 带音频榜 #14（1050）、I2V #9（1061，v1.1）；1.0 T2V 带音频榜 #17（1034）
-- 新项目不推荐选用，详见 [happyhorse_retired.md](happyhorse_retired.md)
+- 新项目不推荐选用，详见 [happyhorse_retired.md](../retired-archive/happyhorse_retired.md)
 
 </details>
 
@@ -125,12 +117,12 @@
 - [QwenCloud HappyWan 模型页](https://www.qwencloud.com/models/happywan?region=ap-southeast-1)
 - [HappyWan vs Seedance 2.6 竞品对比](../competitive-analysis/happywan-vs-seedance/overview.md)
 - [中国站模型大全（图像与视频生成区收录 happywan / happywan-prime）](https://help.aliyun.com/zh/model-studio/models)
-- [Wan 系列文档（已进入退役流程）](wan-tobe-retired.md)
-- [HappyHorse（已退役）](happyhorse_retired.md)
+- [Wan 系列文档（已进入退役流程）](../retired-archive/wan-tobe-retired.md)
+- [HappyHorse（已退役）](../retired-archive/happyhorse_retired.md)
 
 ## Changelog
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-21 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261221.md — 定价回填（原 `[⚠️ 待补充]`）：新加坡 USD / 北京 CNY 全档位官方列表价 + 计费规则；型号规格补分辨率档位（标准 480P/720P/1080P，Prime 另 4K / 4K HDR） |
+| 2026-12-24 | 合并：定价回填与型号规格补全；同周精简：删除平台接入与生命周期汇总章节，型号和承接关系保留在专章 |
 | 2026-12-08 | 新建：承接校验报告「HappyWan 全库零覆盖」——记录 happywan / happywan-prime 双档规格（45 秒 / 70 参考输入 / 24 fps）与 HappyHorse 退役承接关系，定价未取得官方列表价标待补充；同日修正定位（用户口述）：由「与 Wan 并列的独立模型线、非换代」改为「Wan + HappyHorse 团队合并后的新一代、替代版本」，Wan 系列改注退役流程，帧率项据中英双份 API 参数表复核明确 24 fps 为默认输出且参数表无 fps 入参、[24, 60] 属参考视频输入约束，用户「可调 fps」反馈标待核实 |

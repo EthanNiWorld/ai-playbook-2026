@@ -49,7 +49,7 @@ Qoder 产品系列（/ˈkoʊdər/）是**面向真实工作的 AI 智能体产�
 | **移动端与网页版** | 远程跟进 Qoder / CLI 任务、处理审批，或使用云端任务 | [下载与说明](https://docs.qoder.com/zh/mobile/app/download) |
 | **企业版（Teams / Enterprise）** | 集中采购、成员/身份/策略/知识/模型/市场/审计治理 | [enterprise](https://docs.qoder.com/zh/account/enterprise/pricing) |
 
-> **QoderWork 承接关系修正（2026-12-23）**：此前记录「QoderWork 已下架（2026-09 用户口述）并由 QwenWork 承接」。官方文档与更新日志显示：全新 Qoder 支持**从 QoderWork 导入历史会话、记忆、技能和 MCP 等数据**（亦支持 Cursor、Codex、Kiro IDE、WorkBuddy 导入），Qoder 工作台已具备完整桌面通用 Agent 与 Office 能力。因此更准确的口径是：**原独立 QoderWork 的桌面通用 Agent 形态在 Qoder 产品体系内由「全新 Qoder 智能工作台」承接演进**；而 [QwenWork（千问办公）](qwen-work.md) 是阿里另一条面向办公市场的整合产品线（整合悟空/MuleRun 等，深度绑定钉钉生态与私有化部署），两者并行存在、定位与生态侧重不同。历史归档见 [qoder-work-retired-product.md](qoder-work-retired-product.md)。
+> **QoderWork 承接关系修正（2026-12-23）**：此前记录「QoderWork 已下架（2026-09 用户口述）并由 QwenWork 承接」。官方文档与更新日志显示：全新 Qoder 支持**从 QoderWork 导入历史会话、记忆、技能和 MCP 等数据**（亦支持 Cursor、Codex、Kiro IDE、WorkBuddy 导入），Qoder 工作台已具备完整桌面通用 Agent 与 Office 能力。因此更准确的口径是：**原独立 QoderWork 的桌面通用 Agent 形态在 Qoder 产品体系内由「全新 Qoder 智能工作台」承接演进**；而 [QwenWork（千问办公）](qwen-work.md) 是阿里另一条面向办公市场的整合产品线（整合悟空/MuleRun 等，深度绑定钉钉生态与私有化部署），两者并行存在、定位与生态侧重不同。历史归档见 [qoder-work-retired-product.md](../retired-archive/qoder-work-retired-product.md)。
 
 ### Qoder CLI 技术栈演进
 

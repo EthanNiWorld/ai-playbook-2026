@@ -78,7 +78,7 @@
 - 快速入门: https://help.aliyun.com/zh/document_detail/3047901.html
 - 常见问题: https://help.aliyun.com/zh/document_detail/3047945.html
 - 官方公告（阿里巴巴集团）: https://ali-home.alibaba.com/document-2021039099929952256
-- 关联文档: [QoderWork（已下架）](qoder-work-retired-product.md) · [MuleRun](mulerun-retired-product.md)
+- 关联文档: [QoderWork（已下架）](../retired-archive/qoder-work-retired-product.md) · [MuleRun](../retired-archive/mulerun-retired-product.md)
 
 ## Changelog
 
