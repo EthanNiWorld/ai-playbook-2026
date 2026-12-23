@@ -1,6 +1,6 @@
 # DeepSeek V 系列模型
 
-> 最后更新: 2026-12-22
+> 最后更新: 2026-12-24
 > 所属厂商: DeepSeek（深度求索）
 > 产品类别: MaaS
 > 状态: Published
@@ -15,8 +15,6 @@
 |---|---|---|
 | **DeepSeek-V4.1-Flash-1214** | 当前主力快照 | 工具密集的 Agentic Coding、图像理解、高并发日常推理 |
 | **DeepSeek-V4-Pro**（0813 GA） | 仍提供的上一代旗舰 | 已验证的重推理和 Responses API 工作流；新任务与 Flash 做同口径对照 |
-
-> 快照切换、旧 ID 与托管渠道差异见[平台接入与生命周期](#平台接入与生命周期)。
 
 ### DeepSeek-V4.1-Flash
 
@@ -59,7 +57,7 @@
 
 - **时间**：2026-12-14，官网 / App / API 三端同步切换（文档路径 `news261214`）
 - **官方标题**：英文「DeepSeek-V4.1-Flash-1214: More Autonomy, Less Effort」；中文「DeepSeek V4.1 Flash 进阶更新：自主执行，一步到位」
-- **API ID**：`deepseek-flash`；旧名的路由与计费见[平台接入与生命周期](#平台接入与生命周期)。
+- **API ID**：`deepseek-flash`
 - **规格**：1M 上下文 / 最大输出 384K；文本 + 图像输入、文本输出；thinking / non-thinking 双模式（默认 thinking）；Json Output / Tool Calls / Responses API / Anthropic API 均支持，Chat Prefix Completion（Beta）、FIM Completion（Beta，仅 non-thinking）；并发上限 2500
 - **开源**：Hugging Face `deepseek-ai/DeepSeek-V4.1-Flash-1214` + ModelScope 同名仓库
 - **训练算力**：官方中文页明示「通过**英伟达 GPU 和昇腾 950DT 联合训练**」——国产算力从推理侧适配走向训练侧参与（昇腾规格见 [昇腾系列](../huawei/ascend-series.md)）
@@ -138,24 +136,6 @@
 | V4-Pro（0813 GA） | 2026-08-13 | Preview → GA 扩大输出预算，并新增原生 Responses API |
 | V4.1 Flash → 1017 → 1214 | 2026-09／10／12 | CED 非对称 MoE → 同架构后训练与自反馈 RL → 并行工具调用和 CUA 强化；详细评测留在对应快照小节 |
 
-## 平台接入与生命周期
-
-| 模型 / ID | 渠道与状态 | 迁移注意事项 |
-|---|---|---|
-| `deepseek-flash` | DeepSeek 官方 API：2026-10-17 切到 1017；2026-12-14 由 1214 接任，ID 与定价不变 | 1017 能否通过官方 API 单独固定调用未公布；需严格复现时查对应已公开模型卡与权重 |
-| `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` | 官方 API：0731 的 V4-Flash 已于 2026-09-10 下线；两个旧名仍被接受，底层旧模型已退役，请求由 1214 承接并按 Flash 价计费 | 旧 ID 成功不代表仍运行旧权重；迁移时检查实际路由并回归任务行为 |
-| `deepseek-v4-pro` | 官方 API：0813 GA；官方定价页脚注确认 2026-09-14 后继续服务、计费方式不变（2026-09-17 核实） | 不受 Flash 旧别名退役影响 |
-| V3.2 / `deepseek-chat` | 官方侧：V3.2 于 2026-07-24 下线；据既有记录 `deepseek-chat` 路由到 Flash 系列 | 仅为官方侧退役与路由记录，不外推到第三方托管或自部署 |
-
-> 第三方托管的型号、端点与历史快照另见 [QwenCloud：DeepSeek 存量与迁移](../../alibaba-ai-hub/maas/overview.md#deepseek-存量与迁移)。厂商官方 API 更新不等于第三方同日切换。
-
-<details>
-<summary>V4-Flash 0731：复现用历史评测锚点</summary>
-
-DeepSWE 54.4、Cybergym 76.7、NL2Repo 54.2，均为旧版记录。Terminal-Bench 2.1 旧分已停用；4.0 未见官方榜单记录，Vals 为 18.69%，来源及 Harness 与官方榜单不可混用。
-
-</details>
-
 ## 核心能力与限制
 
 ### 核心能力
@@ -200,7 +180,7 @@ DeepSWE 54.4、Cybergym 76.7、NL2Repo 54.2，均为旧版记录。Terminal-Benc
 >
 > 📌 **计价币种双口径**：官方定价页中文版以人民币（CNY）计价、英文版以美元（USD）计价，两者按约 6.67 汇率一致（¥0.02 / ¥1.0 / ¥4.0 ↔ $0.003 / $0.15 / $0.60）。下文表格保留 CNY 主口径，USD 见下方英文页口径。
 >
-> 1017 与 1214 更新未调整官方 API 单价；旧名路由见[平台接入与生命周期](#平台接入与生命周期)。
+> 1017 与 1214 更新未调整官方 API 单价。
 >
 > 📌 **服务端搜索计费变更（2026-11-18 12:00）**：模型调用触发的 Search/Fetch 不再单独按次计费，而是计入模型 token 上下文；独立 Search/Fetch API 仍为 $0.75/千次。
 
@@ -218,7 +198,7 @@ DeepSWE 54.4、Cybergym 76.7、NL2Repo 54.2，均为旧版记录。Terminal-Benc
 
 ### DeepSeek-V4-Pro（在售，官方 API USD / 百万 tokens）
 
-> 仅列 DeepSeek 官方 API 列表价。V4-Pro 的可用性与 V4-Flash 0731 的退役不混用，见[平台接入与生命周期](#平台接入与生命周期)。
+> 仅列 DeepSeek 官方 API 列表价；V4-Pro 的可用性与 V4-Flash 0731 的退役不得混用。
 
 | 类别 | 空闲（非峰） | 高峰 |
 |------|-------------|------|
@@ -254,7 +234,7 @@ DeepSWE 54.4、Cybergym 76.7、NL2Repo 54.2，均为旧版记录。Terminal-Benc
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-22 | 校验修复：折叠早期建档记录，Changelog 保留近 10 条；按 MaaS 模板集中官方快照与旧 ID 的迁移信息，精简旧世代并将百炼接入移至平台文档 |
+| 2026-12-24 | 校验修复：折叠早期建档记录，精简旧世代并将百炼接入移至平台文档；同周精简：删除平台接入与生命周期汇总及旧路由表，保留快照专章与定价结论 |
 | 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 V4.1-Flash-1214 快照小节并接任主推（12-14；API ID 与定价未变；并行工具调用、CUA 强化、英伟达 GPU 与昇腾 950DT 联合训练、两个内部 RSI 评测集）；主推表/核心能力/适用场景/定价章/参考资料同步；忙时段补“不含中国法定节假日”、补官方英文页 USD 口径；1017 的 AA Index 39 与全库权威源 32 的冲突标为口径待统一；1214 的 AA 41（v5.0.2）标注跨版本不可比、不得与 1017 直接相减 |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；同周口径修订（全库 TB 4.1 规则）：V4-Pro GA 改引官方 4.1 榜，V4.1-Flash-1017 补官方 4.1 榜值（自报值保留并标注） |
 | 2026-11-24 | 校验修复：同步 2026-11-18 服务端 Search/Fetch 计费变更（模型触发计入 token 上下文，独立 API 仍按次计费）；补记 2026-11-13 App 侧完整应用 API |

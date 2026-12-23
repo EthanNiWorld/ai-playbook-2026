@@ -1,6 +1,6 @@
 # OpenAI GPT-6 系列模型
 
-> 最后更新: 2026-12-22
+> 最后更新: 2026-12-24
 > 所属厂商: OpenAI
 > 产品类别: MaaS
 > 状态: Published
@@ -20,7 +20,7 @@
 | **GPT-6.1 Terra** | 性价比档（Terra 回归） | 1.05M（媒体口径） | 官方称中等推理比 5.6 Terra +15pp、成本约 1/3；单价为 Sol 50% / Astra 10%；速度比 Astra/Sol 快约 3×；本次未更新 | 2026.10.26 |
 | **GPT-6 Luna** | 轻量/高并发 | 1.05M | 272K 分段定价 $0.10/$0.50；低延迟路由；ChatGPT Free/Go 桌面端可用；本次未更新 | 2026.09.22 |
 
-> 存量型号与接替关系见[平台接入与生命周期](#平台接入与生命周期)。
+> 存量型号见各历史专章。
 
 ## 型号深度笔记
 
@@ -160,7 +160,7 @@
 
 ### GPT-6.3 Astra（2026-12-11，旗舰换代，原生音视频 + persistent mode）
 
-> 来源：[OpenAI 官方博客](https://openai.com/index/introducing-gpt-6-3-astra/)（2026-12-11，一手）、[OpenAI 官方社区公告](https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732)（2026-12-11 20:30 UTC，一手）、[AA 评测文章](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)（2026-12-11）、[AA 模型页](https://artificialanalysis.ai/models/gpt-6-3-astra)、[AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/openai-gpt-6-3-astra-on-amazon-bedrock/)（2026-12-11）；2026-12-18 合并入库
+> 来源：[OpenAI 官方博客](https://openai.com/index/introducing-gpt-6-3-astra/)（2026-12-11，一手）、[OpenAI 官方社区公告](https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732)（2026-12-11 20:30 UTC，一手）、[Terminal-Bench 4.1 官方榜](https://www.tbench.ai/)（2026-12-24 复核）、[AA 评测文章](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)（2026-12-11）、[AA 模型页](https://artificialanalysis.ai/models/gpt-6-3-astra)、[AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/openai-gpt-6-3-astra-on-amazon-bedrock/)（2026-12-11）；2026-12-18 合并入库
 
 **基本事实**：
 
@@ -176,7 +176,8 @@
 
 | Benchmark | GPT-6.3 Astra | Claude Opus 5.5 | Claude Fable 5.2 | Gemini 4 Neon |
 |---|:---:|:---:|:---:|:---:|
-| Terminal-Bench 4.1 | **67.3%** / $4.40 | 65.8% / $14.30 | 65.8% / $49.98 | 61.2% / $5.82 |
+| Terminal-Bench 4.1（OpenAI 自报） | **67.3%** / $4.40 | 65.8% / $14.30 | 65.8% / $49.98 | 61.2% / $5.82 |
+| Terminal-Bench 4.1（官方 tbench 榜） | **68.2%**（Codex·max） | — | — | — |
 | Vals Index v2.3（专业工作） | **71.7%** / $15.94 | 68.6% / $24.93 | 70.4% / $17.93 | 69.8% / $7.36 |
 | FrontierCode-AA 2.0 | 48.4% / $7.78 | 46.9% / $13.46 | **48.8%** / $43.37 | 44.4% / $8.65 |
 | Vals Code Migration v1.1 | **89.6%** / $46.77 | 80.5% / $72.30 | 85.8% / $68.68 | 75.8% / $18.09 |
@@ -186,7 +187,7 @@
 | Data Science（内部） | **51.0%** / $13.83 | 38.9% / $15.74 | 43.5% / $42.31 | 45.7% / $5.24 |
 | AA Intelligence Index v5.0.2 | 64.0 / $6.13 | 59.1 / $10.04 | **64.8** / $26.54 | 61.5 / $6.44 |
 
-> ⚠️ **AA 版本口径**：本表 AA 行为 OpenAI 引用的 **v5.0.2**；本文 GPT-6.2 专章与全库 AA 座次表为 **v5.0.1（2026-12-08 live）**。**跨版本分数不可比**，两者不得混表。Terminal-Bench 4.1 的 67.3% 为厂商自报，须与官方 tbench 4.1 榜单值并列标注（[口径规则](../ai-general-notes/benchmark-coding-agentic.md)）。
+> ⚠️ **AA 与 TB 口径**：本表 AA 行为 OpenAI 引用的 **v5.0.2**；本文 GPT-6.2 专章与全库 AA 座次表为 **v5.0.1（2026-12-08 live）**，跨版本分数不可比。Terminal-Bench 的 67.3% 为 OpenAI 自报，官方 tbench 榜 68.2% 已单列，两者不得混用（[口径规则](../ai-general-notes/benchmark-coding-agentic.md)）。
 
 **第三方独立评测（Artificial Analysis，AA Intelligence Index v5.0.2，2026-12-11；下列指数为原值取整）**：
 
@@ -252,7 +253,7 @@
 ### 使用边界
 
 - **工具权限**：按官方说明，权限边界须由运行工具的 harness 强制执行，不能依赖模型自行遵守；对应评测见各型号专章。
-- **请求受护栏约束**：Astra 的部分请求可能被暂停或阻断，不能将这些响应视为普通推理失败。访问条件见[平台接入与生命周期](#平台接入与生命周期)。
+- **请求受护栏约束**：Astra 的部分请求可能被暂停或阻断，不能将这些响应视为普通推理失败；访问条件以官方平台说明为准。
 
 ## 定价概览
 
@@ -265,17 +266,6 @@
 | **GPT-6 Luna**（>272K） | $0.20 | $0.75 | 同上 | 分段定价 |
 
 > 定价来源：OpenAI 官方公告（2026-09-03 / 09-22 / 09-29 / 11-17 / 12-11）+ AA 模型页（2026-11-18、2026-12-11 查询）+ llm-stats / eigent / developers.openai.com 交叉，6.3 Astra 核实日期 2026-12-18、6.2 核实日期 2026-11-18（更早档为 2026-10-09）。
-
-## 平台接入与生命周期
-
-GPT-6 系列不提供自托管权重；地域访问限制见 GPT-6.2 专章「缺陷与制衡点」。部分受限能力另有访问条件，不等同于公开 API 上架。
-
-| 型号 | 接入与状态 | 迁移注意事项 |
-|------|------------|--------------|
-| GPT-6.3 Astra | OpenAI API／Codex；Amazon Bedrock 同日 GA | 原生音视频和 persistent mode 以各接口及访问条件为准 |
-| GPT-6.2 Sol／6.1 Terra／Luna | 当前主推；API 与客户端能力按型号核对 | 不能把旧 Sol 的 `none` 档默认套给 6.2 Sol |
-| GPT-6.2 Astra／GPT-6 Astra／GPT-6 Sol | 文档所载仍可调用，均已被接替；本轮未复核退役日期 | 新项目改选现役对应档；存量核对 Model ID、effort、输入模态及计费 |
-| GPT-6.1 Sol | 已由 GPT-6.2 Sol 接替；当前调用范围本轮未复核 | GPT-6.1 Sol 的缓存费率和回归基线按原型号核对 |
 
 ## 历史与限制访问模型
 
@@ -320,6 +310,7 @@ GPT-6 系列不提供自托管权重；地域访问限制见 GPT-6.2 专章「�
 - [AA 模型页 — GPT-6.2 Astra](https://artificialanalysis.ai/models/gpt-6-2-astra) · [GPT-6.2 Sol](https://artificialanalysis.ai/models/gpt-6-2-sol)（2026-11-18 查询）
 - [explainx.ai — GPT-6.2 Astra/Sol Use Cases & Demos](https://explainx.ai/blog/gpt-6-2-astra-sol-use-cases-demos-november-2026)（2026-11-17，官方发布页 demo/伙伴引述转述）
 - [OpenAI 官方博客 — Introducing GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/)（2026-12-11，一手）
+- [Terminal-Bench 4.1 官方榜](https://www.tbench.ai/)（2026-12-24 复核 GPT-6.3 Astra 条目）
 - [OpenAI 官方社区公告 — Introducing GPT-6.3 Astra](https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732)（2026-12-11 20:30 UTC，一手）
 - [Artificial Analysis — GPT-6.3 Astra: new number two in the Intelligence Index](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)（2026-12-11）
 - [AA 模型页 — GPT-6.3 Astra](https://artificialanalysis.ai/models/gpt-6-3-astra)（2026-12-11 查询；含 >272K 阶梯定价与 persistent mode 实测）
@@ -329,7 +320,7 @@ GPT-6 系列不提供自托管权重；地域访问限制见 GPT-6.2 专章「�
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-22 | 校验修复：第三方 AA 段落补版本与取整说明，Astra 总榜座次统一标为该版本发布时口径，避免与后续榜首混读；6.2 对照值同版本关系未直核，保留待核实标注、不改写数值；同周整理：拆分现役与存量型号，旧评测折叠，价表和场景回归当前选型 |
+| 2026-12-24 | 校验修复：补 GPT-6.3 Astra 官方 TB 榜值并隔离自报口径；同周整理现役与存量型号，旧评测折叠；同周精简：删除平台接入与生命周期汇总章节，接替关系保留在历史专章 |
 | 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 GPT-6.3 Astra 专章并接任旗舰，GPT-6.2 Astra 转上一代；主推表/核心能力/定价/场景/参考资料同步。AA 数据为 v5.0.2 口径（与全库 v5.0.1 座次表跨版本不可比，已加注）；6.3 Astra 上下文/最大输出/知识截止/参数规模官方未列，标待补充 |
 | 2026-12-08 | 校验修复：AA 座次补 Gemini 4 Neon 62（并列第二，竞争格局节）；Luna 独立实测的 38 分标注为 v4.3.2 旧口径并给出 MiMo 现行值 27 对照；全榜指向 benchmark 权威源 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：GPT-6 Astra / GPT-6.2 Astra 补 官方 4.1 榜值（自报 TB 4.0 值保留并标注）；清理：移除「竞争格局与售前启示（阿里云视角）」节中的我方打法与营销引导内容，小节精简为纯竞争格局，核心限制移除价格与独立指数项（分别见定价概览与专章评测数据），访问项并入部署形态 |

@@ -1,6 +1,6 @@
 # MAI 模型家族
 
-> 最后更新: 2026-11-03
+> 最后更新: 2026-12-24
 > 所属厂商: Microsoft AI (MAI)
 > 产品类别: AI 模型（推理 / 编码 / 图像 / 语音 / 转录）
 > 状态: Published
@@ -99,12 +99,6 @@
 | Chat Completions API 兼容 | 便于现有工作负载迁移 |
 | 企业安全合规 | Microsoft Foundry 企业级安全 |
 
-## 平台接入与生命周期
-
-- **MAI-Thinking-1**：Microsoft Foundry 公开预览（2026-11-03 官方模型页核实），GA 时间与公开定价尚未公布。
-- **MAI-Code-1-Flash**：本文记录的入口是 GitHub Copilot 滚动上线（VS Code 优先），不能据此承诺独立 API。
-- **Image-2.5／Voice-2／Transcribe-1.5**：微软官方博客记录 Foundry 与 OpenRouter／Fireworks／Baseten 分发（2026-09-17 复核）；官方标准价未取得，规格见各型号。
-
 ## 适用场景
 
 ### ✅ 适用
@@ -190,5 +184,6 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-24 | 精简：删除平台接入与生命周期汇总章节，预览和分发结论保留在型号专章 |
 | 2026-11-03 | 校验修复（knowledge-verification-2026-11-03）：MAI-Thinking-1 私有预览转公开预览（官方模型页核实，含 MAI Playground）；SUMMARY/限制/场景/竞品表同步；不延伸为 GA 或公开定价 |
 | 2026-09-17 | 合并：knowledge-verification-2026-09-17 报告 — 14 项待补充系统补研：Code-1-Flash 上下文回填 256K（ℹ️ 第三方转述官方模型卡）；Image-2.5/Transcribe-1.5/Voice-2 尺寸确认为官方未公开、可用性回填（Foundry + OpenRouter/Fireworks/Baseten 第三方分发，官方博客 2026-06-02）；竞品对照表 Opus 4.6 上下文 1M（2026-03-14 GA 标准价）/ GPT 5.4 256K-1M 回填、两者架构标未公开；解除僵尸文档标注 |

@@ -1,6 +1,6 @@
 # Genie 世界模型系列
 
-> 最后更新: 2026-12-23
+> 最后更新: 2026-12-24
 > 所属厂商: Google（Google DeepMind）
 > 产品类别: MaaS
 > 状态: Published
@@ -77,26 +77,6 @@
 > 定价来源：[Gemini API 官方定价页](https://ai.google.dev/gemini-api/docs/pricing) 与 [Genie 4 模型文档](https://ai.google.dev/gemini-api/docs/models/genie-4)，核实日期：2026-12-23。
 > 信源说明：官方定价页与 `ai.google.dev` 正文本次直连超时，上表价格与排除项由官方 `genie-4-live-world` SKILL.md 直接载明的单价，与两家完整转述官方定价页的第三方页面（mihata.jp、Data Studios）三方交叉核对一致；对客正式报价前建议再开官方定价页复核一次。
 
-## 平台接入与生命周期
-
-| 模型 | 平台 / 区域 / 接入路径 | 当前状态及可用条件 | 已确认的弃用 / 退役日期或路由 |
-|------|------------------------|--------------------|-------------------------------|
-| `genie-4` | Gemini API（Live Interactions API，`v1beta`）；付费档在 Gemini API 支持区域内可调用，专用服务集群位于美国、西欧、日本 | 在售 / 可用（2026-11-19 上线付费档）；需付费档 API Key；不支持 Free tier、Batch / Flex / Priority | 早期抢先体验 world-model ID 已由 `models/genie-4` 取代（官方 SKILL.md 迁移说明） |
-| `genie-4` | Google AI Studio（Live playground、交互画布与 starter apps） | 可用（官方提供交互试玩与起始应用；实际调用仍需付费档计费资格） | — |
-| Genie 4（消费侧） | Project Genie（`labs.google/projectgenie`） | Model Card 标注通过 Project Genie 分发，2026-11-18 官方文章发布支持会话中提示改世界；具体消费者订阅档位资格 `[⚠️ 待核实]` | — |
-| 模型权重 | 开源渠道 / 自托管 | 闭源，未开放模型权重，仅提供官方托管 API 与产品入口 | — |
-
-**限流配额（按计费层级，官方 SKILL.md 口径）**：
-
-| 计费层级 | 并发会话数 | 每日请求数（RPD） |
-|----------|------------|-------------------|
-| Free tier | 不支持（0） | 不支持 |
-| Tier 1 | 2 | 50 |
-| Tier 2 | 5 | 250 |
-| Tier 3 | 10 | 1,000 |
-
-> 浏览器安全接入规范：禁止把 `GEMINI_API_KEY` 下发到前端；由后端创建 interaction 并通过 `interactions.authTokens.create`（Python 为 `auth_tokens.create`）签发交互级临时令牌（`auth_tokens/...`），前端以该 `auth_token` 作为 `apiKey` 初始化客户端后调用 `connect()`。
-
 ## 适用场景
 
 ### 适用
@@ -120,7 +100,7 @@
 ### Genie 4
 - 来源：官方 Model Card（`deepmind.google/models/model-cards/genie-4/`）、blog.google 2026-11-19 发布文、官方 `genie-4-live-world` SKILL.md
 - 技术血统与分工：Model Card 明确其「built on top of Gemini Omni Flash and uses Gemini for reasoning and real-time steering」，硬件与软件栈继承 Gemini Omni Flash（Model Card 未单列参数与芯片配置）；整体为原生多模态 transformer，训练数据包含视频、音频、图像与文本。Frontier Safety 评估中官方将其归入 Gemini 3 系列评估框架（援引 Gemini 3.1 Pro 与 3.7 Flash 结果，判定未达到 Tracked / Critical Capability Level）。
-- 能力为什么更强：相比 Genie 3，新增原生同步音频与交互对话、会话中实时文本改世界（mid-session prompt steering），官方人评与自动评测结论为在照片真实感（photorealism）、运动流畅度（fluid movement）和实时操控/文本转向响应上「显著提升」。**注意**：官方仅公布定性对比结论，未公布数值型 Benchmark 分数，也未发布技术报告；Model Card 行文保留「preview / early research」表述，而 Gemini API 发布口径为 2026-11-19 付费档上线，接入状态以[平台接入与生命周期](#平台接入与生命周期)为准。
+- 能力为什么更强：相比 Genie 3，新增原生同步音频与交互对话、会话中实时文本改世界（mid-session prompt steering），官方人评与自动评测结论为在照片真实感、运动流畅度和实时操控/文本转向响应上「显著提升」。官方仅公布定性对比，未公布数值型 Benchmark 或技术报告；Model Card 保留早期研究表述，Gemini API 付费档上线状态以官方发布口径为准。
 - 成本归因：总成本主要由视频输出秒数驱动（折算秒价与满时长会话费用见[定价概览](#定价概览)），输入文本与提示词开销占比极低；因此账单由「单次会话时长 × 并发会话数 × 是否及时调用 `complete()`」决定，未显式结束的服务端孤儿会话是最大浪费源。底层推理算力成本结构未公开。
 
 ## 参考资料
@@ -138,4 +118,4 @@
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-23 | 新建：Genie 世界模型系列建档（当前 API 型号 Genie 4）；一手源为官方 Model Card 与官方 GitHub `genie-4-live-world` SKILL.md；`ai.google.dev` 正文直连超时，缓存/推理模式排除项与延迟细节经两家转述官方文档的第三方源交叉核实，待官方页可直访后复核首帧时延与消费侧订阅门槛 |
+| 2026-12-24 | 新建：Genie 世界模型系列建档；一手源为官方 Model Card 与官方 GitHub `genie-4-live-world` SKILL.md，部分官方文档直连超时已标注；同周精简：删除平台接入与生命周期汇总章节，API 约束保留在使用边界 |
