@@ -25,7 +25,7 @@
 **☁️ 阿里云 AI 全栈**
 > MaaS / AI Native Application / Agentic Cloud Infra / 行业方案
 
-[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [更多 → index.md](index.md)
+[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AgentCore](alibaba-ai-hub/ai-infra/agentcore.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [更多 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -58,7 +58,7 @@
 <tr>
 <td width="50%" valign="top">
 
-**⌨️ AI Coding & App**
+**⌨️ AI Native Application**
 > IDE 插件 · Agent 办公 · 桌面协作
 
 [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [Claude Code](knowledge/anthropic/claude-code.md) · [Codex](knowledge/openai/codex.md) · [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) · [QoderWake](alibaba-ai-hub/ai-native-application/qoderwake.md)
