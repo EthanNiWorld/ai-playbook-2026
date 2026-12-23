@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-22
+> 最后更新：2026-12-23
 
 ## 目录
 
@@ -43,6 +43,7 @@
 | Qwen / 通义千问 / Qwen4-Max / 35B-A3B / 3.8-Max / 3.8-27B / 3.8-Flash / 旗舰 | [Qwen](alibaba-ai-hub/maas/qwen.md) |
 | Qwen Embedding / Rerank / 向量化 / 重排序 / RAG 检索 / 精排 | [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) |
 | HappyWan / 长视频 / 45 秒 / 多参考输入 / 视频编辑与续写 | [HappyWan](alibaba-ai-hub/maas/happywan.md) |
+| HappyOyster / 世界模型 / Adventure / 实时交互 / RTC 世界探索 / 自由文本指令 | [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) |
 | Qwen-Audio-TTS / 语音合成 / TTS / 声音复刻 / 音频生成 / AudioGen / 多人播客 | [Qwen-Audio TTS](alibaba-ai-hub/maas/qwen-audio-tts.md) |
 | 语音识别 / ASR / 说话人分离 | [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) |
 | Qwen-Audio / Qwen-Audio-3.1-ASR / LLM 语音识别 / 即时热词 / 说话人分离 | [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) |
@@ -84,6 +85,7 @@
 | S-1 / 招股书 / 营收增速 / 毛利率 / NRR / 客户分层 / IPO | [Anthropic 公司分析](knowledge/anthropic/general_intro.md) ⭐ + [看板](knowledge/anthropic/general_intro.html) |
 | Claude Code / 竞品 | [Claude Code](knowledge/anthropic/claude-code.md) |
 | Gemini / Helium / Gemini 4 Neon / Carbon / Gemini 4 Live / 实时语音 / Orchestrator / 1M 输出上限 / Google / Computer Use | [Gemini](knowledge/google/maas/gemini.md) · [Argon／Hydrogen／旧 Flash 迁移](knowledge/google/maas/gemini.md#平台接入与生命周期) |
+| Genie 4 / Genie / 世界模型 / world model / 实时交互世界 / Project Genie | [Genie 世界模型](knowledge/google/maas/genie.md) |
 | TPU / 8tx / 8i Max / 机密计算 / 长上下文 / Google 自研芯片 | [TPU 第八代](knowledge/google/ai-platform/tpu.md) |
 | GPT-6 / GPT-6.1 / GPT-6.2 / GPT-6.3 / Astra / Sol / Terra / Luna / GPT-5 / ChatGPT / OpenAI / Codex | [GPT-6 系列](knowledge/openai/gpt-6-series.md) · [GPT-5 系列](knowledge/openai/gpt-5-series.md) · [Codex](knowledge/openai/codex.md) |
 | MAI / 微软自研 / Copilot 模型 | [MAI 模型家族](knowledge/microsoft/mai-models.md) |
@@ -166,6 +168,7 @@
 - [Qwen](alibaba-ai-hub/maas/qwen.md) — **Qwen4-Max 🚩（2026-11-16 GA 取代 3.8-Max：2.4T/71B 激活 + 328B N-gram，1M ctx，文本+图像+视频，Work360 52.69 / AA v5.0.1 43，任务成本降约 60%，本体闭源）** / 35B-A3B（Qwen4-Open-Source 首款，2026-12-04 SG 上架，1M ctx，AA 25）/ 3.8-27B（开源 Dense 视觉语言，GUI/视觉场景，可关思考）/ 3.8-Flash（Next 架构轻量，125B/6B 激活 + 51B N-gram，1M ctx）；3.8-Max 转存量（AA v5.0.1 重校准后 34，旧 v5=45 口径已修正）
 - [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) — qwen3.7-text-embedding（向量旗舰，256~2560 维）/ flash（1/4 价轻量）/ text-rerank（500 条候选精排），RAG 两阶段检索，含北京/新加坡定价与限流
 - [HappyWan](alibaba-ai-hub/maas/happywan.md) — Wan + HappyHorse 团队合并后的新一代视频线（**替代 Wan3.0**）：单次最长 45 秒、默认 24fps、70 路参考输入（50 图 + 10 视频 + 10 音频）；1080P 新加坡 $0.20/秒（输入/输出同价，北京 ¥1.2/秒）
+- [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) — 阿里 ATH 实时交互开放式世界模型（区别于离线视频生成）：当前主推 `happyoyster-1.5-adventure`（2026-12-22 百炼上架、在售），横屏首帧 + prompt 预制可复用世界，RTC 实时流探索 + 自由文本改场景/角色，480p/720p、单局上限 60–600s、不支持暂停回溯；含 Adventure / Directing / Acting 三模式分工与 1.0 历史型号说明
 - [Qwen-Audio TTS](alibaba-ai-hub/maas/qwen-audio-tts.md) — 语音合成主推：3.1 三档（flash 实时交互型 TTS / plus 精品音色 / next 音频生成 AudioGen，兼做 TTS + 多 voice 播客）北京 + 新加坡双节点，声音复刻 / 设计 / 指令控制 / 标签控制
 - [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) — Qwen-Audio-3.1-ASR 四变体（flash / filetrans / streaming / message），上下文理解 + 说话人分离 + 原生润色，按 Token 计费；另有 3.1-captioner（2026-11-23 北京上架，待补研）；含 3.0 代际中英混说实测幻觉案例
 - [Qwen-Audio Realtime](alibaba-ai-hub/maas/qwen-audio-realtime.md) — 端到端实时双工语音对话：3.1 flash（低延迟主力）/ plus（高表现力）北京 + 新加坡，语义轮次 smart_turn_v2、说话人增强、声音复刻；另有 3.1-live（2026-11-23 双节点上架，待补研）；含与 Qwen3.8-Omni-Flash-Realtime 的官方场景切分与逐项对比
@@ -214,6 +217,7 @@
 **MaaS**
 - [Gemini Enterprise Agent Platform](knowledge/google/maas/overview.md)
 - [Gemini](knowledge/google/maas/gemini.md) — **Helium（12/18，当前高量执行/parallel subagent，AA v5.1=55，Hydrogen 衍生）** / **4 Neon（11/18，深度与效率平衡，Carbon 衍生；AA v5.0.1 历史口径 62）** / **4 Carbon 🚩（10/28 发布、11/10 公开 API，最难任务档）** / **4 Live / Live Translate（12/02，实时音频线）**；4 Hydrogen 转上一代 workhorse；**4 Argon 已弃用（12/15 起生效）**；3.5 Flash-Lite / Omni Flash 在售；3.8 Flash 与 3.1 Pro 移入历史；3.5 Pro 确认搁置；Fairwind 仅限无护栏 cyber 版
+- [Genie 世界模型](knowledge/google/maas/genie.md) — **Genie 4 🚩**（`models/genie-4`，Live Interactions API `v1beta` 付费档可用；Gemini Omni Flash 基座 + Gemini 推理，720p24 流式世界 + 48 kHz 原生立体声，键盘操控 + 会话中自由文本改世界；单会话时长硬顶与仅付费档可用）；Genie 1–3 未开放公开 API，权重闭源；附 Genie 1–4 演进与 API 使用边界（含必须 `complete()` 停止计费等）
 
 **AI Platform**
 - [Vertex AI → Agent Platform](knowledge/google/ai-platform/vertex-ai.md) — 训练/部署/Agent

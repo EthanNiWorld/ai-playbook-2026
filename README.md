@@ -2,14 +2,14 @@
 
 > **AI 解决方案售前知识库** — 模型选型 · 竞品对比 · 行业方案 · 技术通识，一站式参考
 >
-> 最后更新：2026-12-22
+> 最后更新：2026-12-23
 
 <p align="center">
   <img src="https://img.shields.io/badge/覆盖厂商-16-blue?style=for-the-badge" alt="覆盖厂商 16 家：阿里云 + 15 家外部厂商">
   <img src="https://img.shields.io/badge/结构化文档-132-orange?style=for-the-badge" alt="结构化文档 132 篇">
   <img src="https://img.shields.io/badge/知识维度-4-green?style=for-the-badge" alt="知识维度 4 类：通识 · 产品 · 对比 · 方案">
   <img src="https://img.shields.io/badge/核心阵地-阿里云-purple?style=for-the-badge" alt="核心阵地：阿里云 MaaS · Coding · App · Infra">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--22-lightgrey?style=for-the-badge" alt="最后更新 2026-12-22">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--23-lightgrey?style=for-the-badge" alt="最后更新 2026-12-23">
 </p>
 
 <!-- 统计口径：结构化文档 = alibaba-ai-hub/ 与 knowledge/ 下 *.md（排除 _ 开头模板与 .venv）；HTML/PNG 交付件不计入。篇数为近似值，按月统一校准（约每月一次 find 实测），单次入库不随文档新增更新本数字；上次校准 2026-12-13（53 + 79 = 132）。校准前请用 find 重测，勿凭报告/印象自增 -->
@@ -32,7 +32,7 @@
 **☁️ 阿里云 AI 全栈**
 > 53 篇 · MaaS / AI Native 应用（编程+办公）/ Infra / 安全 / 行业方案 全链路
 
-[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [决策模型](alibaba-ai-hub/maas/decision-model.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AI 护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [全部 53 篇 → index.md](index.md)
+[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) · [决策模型](alibaba-ai-hub/maas/decision-model.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AI 护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [全部 53 篇 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -96,6 +96,7 @@
 | [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) | SOC 2 / ISO 42001 / CMaaS / Geo-fencing，企业级安全应答 |
 | [Qwen 系列](alibaba-ai-hub/maas/qwen.md) | Qwen4-Max 🚩（2.4T/71B 激活旗舰，1M ctx，文本+图像+视频，任务成本较上代降约 60%）/ 35B-A3B（Qwen4-Open-Source 首款，1M ctx，最低成本档）/ 3.8-27B（开源 Dense 视觉语言）/ 3.8-Flash（Next 架构轻量） |
 | [HappyWan](alibaba-ai-hub/maas/happywan.md) | Wan + HappyHorse 团队合并后的新一代视频线（替代 Wan3.0）：45 秒单次生成 + 70 路参考输入 |
+| [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) | 实时交互开放式世界模型（Adventure 1.5）：RTC 实时流世界探索 + 自由文本实时改场景与角色，480p/720p、单次最长 10 分钟；与 HappyWan 离线成片互补 |
 | [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) | Qoder 家族（智能工作台 + Qoder IDE / CLI 等）：编程与通用办公一体，vs Claude Code / Trae 定位差异 |
 | [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) | 阿里云 GPU 全线产品对比 + 场景选型决策树 |
 | [平头哥真武 vs 华为昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) | 国产算力两条路线：大容量 HBM + 主流框架兼容 vs 自研片上内存 PR / DT 分档；含规格口径、超节点、软件生态、市场份额与 SA 打法 |
@@ -240,7 +241,7 @@ flowchart LR
 ```
 .
 ├── alibaba-ai-hub/     ← 🟧 阿里云 AI 全栈（核心阵地·主推，53 篇）
-│   ├── maas/                  ← MaaS 模型服务（QwenCloud / Qwen / Qwen Embedding & Rerank / HappyWan / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
+│   ├── maas/                  ← MaaS 模型服务（QwenCloud / Qwen / Qwen Embedding & Rerank / HappyWan / HappyOyster / Qwen-Audio TTS / Qwen-Audio ASR / Qwen-Audio Realtime / sales-tools）
 │   ├── ai-native-application/  ← Qoder 全家族（智能工作台/IDE/CLI）/ QwenWork / QoderWake（数字员工）/ Claw / 万镜一刻
 │   ├── ai-infra/              ← GPU 选型 / 平头哥真武系列（M890 / V900）/ AgenticFS（Agent 原生文件存储）/ KVCacheStore（推理 KVCache 存储）
 │   ├── ai-guardrails/         ← AI 安全护栏（产品文档 + 实测报告 + 架构图）
