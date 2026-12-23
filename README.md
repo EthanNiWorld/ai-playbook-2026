@@ -104,25 +104,64 @@ mindmap
   root((AI Playbook 2026))
     AI 通识
       Agent 与 Harness
-      Prompt 与记忆
-      Benchmark
+        Agent 定义与框架
+        Harness 治理层
+        记忆系统 / ReAct / 长程任务
+      Prompt 与评估
+        Prompt Engineering
+        Benchmark 三维度
+        模型自我进化
       推理与算子
+        推理服务栈 vLLM / SGLang / Mooncake
+        Prefill / Decode 瓶颈
+        算子经济学
+      存储与增长
+        AI 存储超级周期
+        Agent Native 存储
+        AI 公司增长飞轮
     阿里云 AI 全栈
       MaaS
+        QwenCloud 平台与限流
+        Qwen 系列 / 决策模型
+        HappyWan 视频生成
+        HappyOyster 世界模型
+        Qwen-Audio 语音系列
       AI Native Application
+        Qoder 家族
+        QwenWork / QoderWake
+        Claw 龙虾家族 / 万镜一刻
       Agentic Cloud Infra
+        GPU 选型 / 真武系列
+        AgenticFS / KVCacheStore
+        AgentCore 智能体治理
       AI 安全护栏
+        产品文档与架构
+        拦截与延迟实测
     厂商与模型
       海外厂商
+        Anthropic · Claude / Claude Code
+        OpenAI · GPT-6 / Codex
+        Google · Gemini / Genie / TPU
+        Microsoft AI / Meta
       国产模型厂商
+        DeepSeek · V / R / 推理基础设施
+        智谱 GLM / 月之暗面 Kimi
+        MiniMax / 字节跳动
+        腾讯混元 / 小米 / 阶跃 / 蚂蚁百灵
       算力厂商
+        华为昇腾 950 系列
     竞品对比
       Coding 工具
+        Qoder vs Trae
       模型能力
+        Qwen vs Hy4 / Doubao
+        HappyWan vs Seedance 2.6
       国产算力
+        真武 vs 昇腾 950
     行业方案
       企业 AI 平台
-      短剧出海 / IPC / 商业地产
+        Higress 网关 + 灵骏 GPU + 百炼 Fallback
+      短剧出海 / IPC 安防 / 商业地产
 ```
 
 </details>
