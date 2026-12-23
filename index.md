@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-23
+> 最后更新：2026-12-24
 
 ## 目录
 
@@ -84,7 +84,7 @@
 | Claude / Opus 5.6 / Sonnet 5.6 / Haiku 5.5 / Fable 5.2 / 分层定价 / 高风险护栏 | [Claude API](knowledge/anthropic/claude-api.md) |
 | S-1 / 招股书 / 营收增速 / 毛利率 / NRR / 客户分层 / IPO | [Anthropic 公司分析](knowledge/anthropic/general_intro.md) ⭐ + [看板](knowledge/anthropic/general_intro.html) |
 | Claude Code / 竞品 | [Claude Code](knowledge/anthropic/claude-code.md) |
-| Gemini / Helium / Gemini 4 Neon / Carbon / Gemini 4 Live / 实时语音 / Orchestrator / 1M 输出上限 / Google / Computer Use | [Gemini](knowledge/google/maas/gemini.md) · [Argon／Hydrogen／旧 Flash 迁移](knowledge/google/maas/gemini.md#平台接入与生命周期) |
+| Gemini / Helium / Gemini 4 Neon / Carbon / Gemini 4 Live / 实时语音 / Orchestrator / 1M 输出上限 / Google / Computer Use | [Gemini](knowledge/google/maas/gemini.md) |
 | Genie 4 / Genie / 世界模型 / world model / 实时交互世界 / Project Genie | [Genie 世界模型](knowledge/google/maas/genie.md) |
 | TPU / 8tx / 8i Max / 机密计算 / 长上下文 / Google 自研芯片 | [TPU 第八代](knowledge/google/ai-platform/tpu.md) |
 | GPT-6 / GPT-6.1 / GPT-6.2 / GPT-6.3 / Astra / Sol / Terra / Luna / GPT-5 / ChatGPT / OpenAI / Codex | [GPT-6 系列](knowledge/openai/gpt-6-series.md) · [GPT-5 系列](knowledge/openai/gpt-5-series.md) · [Codex](knowledge/openai/codex.md) |
@@ -114,6 +114,7 @@
 | 企业自建推理 / Higress / AI 网关 | [企业自建 AI 推理平台](alibaba-ai-hub/ai-industry-solutions/enterprise-ai-platform/overview.md) ⭐ |
 | 算子 / Kernel / 算子优化 / 兑换率 / 算法 vs 算子 / 开源利润池 | [算子经济学](knowledge/ai-general-notes/operator-kernel-economics.md) ⭐ |
 | Agent 存储 / AgenticFS / AgenticSpace / Agent 工作区 / 多租户隔离 / OSS vs NAS | [Agent Native 存储](knowledge/ai-general-notes/agent-native-storage.md) ⭐ · [AgenticFS](alibaba-ai-hub/ai-infra/agenticfs.md) |
+| AgentCore / 智能体治理 / Workspace / 托管 Harness / 高代码 Agent / 纳管 Agent / AgentTeams 迁移 | [AgentCore](alibaba-ai-hub/ai-infra/agentcore.md) |
 
 ---
 
@@ -136,7 +137,7 @@
 
 - [AI 能力边界与迭代部署](knowledge/ai-general-notes/ai-capability-and-deployment.md) ⭐ — 锯齿状能力边界、迭代部署哲学、Personal AGI 终局
 - [模型自我进化](knowledge/ai-general-notes/agent-self-evolution.md) ⭐ — 模型自驱动训练、打破人工瓶颈、100+ 轮自主迭代带来 30% 效果提升；两条工程路径（Hy4 流程内嵌 vs MiMo RL 闭环）与真伪判断标尺
-- [长程任务](knowledge/ai-general-notes/long-horizon-task.md) ⭐ — METR 任务完成时间线、阶梯型策略切换、GLM-5.1 8 小时级 / Fable 5 天级 / K2.6 13 小时
+- [长程任务](knowledge/ai-general-notes/long-horizon-task.md) ⭐ — METR TH 1.1 与测量边界、阶梯型策略切换、反馈信号与自验证；旧厂商时间线仅作历史快照
 - [前沿模型定位](knowledge/ai-general-notes/frontier-model-positioning.md) — 三正交轴选型框架（时间尺度 × 模态融合 × 泛化广度）
 - [推测解码](knowledge/ai-general-notes/speculative-decoding.md) ⭐ — draft-and-verify 范式、DSpark/DFlash/Eagle3 方法对比、模型+系统联合优化趋势
 - [视频模型数据策略](knowledge/ai-general-notes/video-model-data-strategy.md) — 数据质量密度决定生成模型上限、不蒸馏的必然性、UNet→DiT scaling 切换（Seedance 2.0 样本）
@@ -165,7 +166,7 @@
 **MaaS（模型即服务）**
 - [QwenCloud](alibaba-ai-hub/maas/overview.md) — UID 级限流、AutoTPM 模式（亿级 TPM）、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测
 - [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) — 算力隔离、SOC 2、ISO 42001、CMaaS、Geo-fencing、SLA
-- [Qwen](alibaba-ai-hub/maas/qwen.md) — **Qwen4-Max 🚩（2026-11-16 GA 取代 3.8-Max：2.4T/71B 激活 + 328B N-gram，1M ctx，文本+图像+视频，Work360 52.69 / AA v5.0.1 43，任务成本降约 60%，本体闭源）** / 35B-A3B（Qwen4-Open-Source 首款，2026-12-04 SG 上架，1M ctx，AA 25）/ 3.8-27B（开源 Dense 视觉语言，GUI/视觉场景，可关思考）/ 3.8-Flash（Next 架构轻量，125B/6B 激活 + 51B N-gram，1M ctx）；3.8-Max 转存量（AA v5.0.1 重校准后 34，旧 v5=45 口径已修正）
+- [Qwen](alibaba-ai-hub/maas/qwen.md) — **Qwen4-Max 🚩（2026-11-16 GA 取代 3.8-Max：2.4T/71B 激活 + 328B N-gram，1M ctx，文本+图像+视频，Work360 52.69 / AA v5.0.1 43，任务成本降约 60%，本体闭源）** / 35B-A3B（Qwen4-Open-Source 首款，2026-12-04 SG/BJ 上架，1M ctx，AA 25）/ 3.8-27B（开源 Dense 视觉语言，GUI/视觉场景，可关思考）/ 3.8-Flash（Next 架构轻量，125B/6B 激活 + 51B N-gram，1M ctx）；3.8-Max 转存量（AA v5.0.1 重校准后 34，旧 v5=45 口径已修正）
 - [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) — qwen3.7-text-embedding（向量旗舰，256~2560 维）/ flash（1/4 价轻量）/ text-rerank（500 条候选精排），RAG 两阶段检索，含北京/新加坡定价与限流
 - [HappyWan](alibaba-ai-hub/maas/happywan.md) — Wan + HappyHorse 团队合并后的新一代视频线（**替代 Wan3.0**）：单次最长 45 秒、默认 24fps、70 路参考输入（50 图 + 10 视频 + 10 音频）；1080P 新加坡 $0.20/秒（输入/输出同价，北京 ¥1.2/秒）
 - [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) — 阿里 ATH 实时交互开放式世界模型（区别于离线视频生成）：当前主推 `happyoyster-1.5-adventure`（2026-12-22 百炼上架、在售），横屏首帧 + prompt 预制可复用世界，RTC 实时流探索 + 自由文本改场景/角色，480p/720p、单局上限 60–600s、不支持暂停回溯；含 Adventure / Directing / Acting 三模式分工与 1.0 历史型号说明
@@ -192,11 +193,12 @@
 - [24 小时数字人分身方案](alibaba-ai-hub/ai-native-application/qoderwake-24h-avatar-solution.md) — 无影云电脑 + QoderWake 常驻代答：底座选型、不休眠保障、思考中反馈、非 AI 兜底、巡检与成本
 - [龙虾家族](alibaba-ai-hub/ai-native-application/claw-family.md)
 
-**AI Infra（GPU 算力 / AI 存储）**
+**AI Infra（GPU 算力 / AI 存储 / Agent 基础设施）**
 - [GPU 产品线选型](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ — A100/H100/H20 选型决策树
 - [平头哥真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) — 真武 810E / M890（144GB HBM、片间 800GB/s、64 卡 Scale-up 域；灵骏超节点实例 2026-08 上线，已服务 Kimi K3 / Qwen3.8 Max 等 2 万亿参数级模型）/ V900（216GB、片间 1200GB/s、原生 FP8 / FP4，2027Q1 量产）/ J900 路标；T-Head SAIL 软件栈兼容 PyTorch / vLLM / SGLang 等主流框架
 - [AgenticFS](alibaba-ai-hub/ai-infra/agenticfs.md) — Agent 原生 Serverless 文件存储：per-AgenticSpace 独立 inode + QoS + 配额，单系统 50 万 Space，当前邀测
 - [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) — 推理 KVCache 存储（G3.5 层，EBOF 闪存池 + RDMA）：起步 300 TiB / 最大 100 PiB，以共享池放大容量·共享范围·存活时间提升前缀命中率，LRU 淘汰不可关闭，当前邀测
+- [AgentCore](alibaba-ai-hub/ai-infra/agentcore.md) — 智能体构建与治理控制面：Workspace 隔离 + 托管 Harness / 高代码 / 本地纳管三形态，Team 协作、凭证与权限治理、观测评估；CU + 内置模型独立计费，附 AgentTeams 迁移
 
 **AI 安全（AI Guardrails）**
 - [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [入华版 chatId 实测](alibaba-ai-hub/ai-guardrails/probe_pro_ec_chatid_results_20261202.md) — LLM 输入输出一 站式防护：内容合规/提示词攻击/敏感数据/幻觉/水印，双 SDK 接入、流式切片方案与计 费口径，含 2026-11-11 延迟与拦截实测；入华版 `*_guard_pro_ec` 仅在中国内地接入点有效、归属国际站商品，带 chatId + done 调用实测 200
@@ -248,7 +250,7 @@
 
 - 公司分析: [DeepSeek 公司分析](knowledge/deepseek/general_intro.md) ⭐ — MLA+MoE 架构创新、R1 纯 RL 推理、V4 开源 SOTA、557 万美元训练成本、"DeepSeek 时刻"、**Harness 团队组建（2026-05，对标 Claude Code）**
 - 模型系列:
-  - [V 系列](knowledge/deepseek/deepseek-v-series.md) — 官方 API 主力为 V4.1 Flash-1214；V4-Pro GA 仍提供。旧名与快照切换见[生命周期](knowledge/deepseek/deepseek-v-series.md#平台接入与生命周期)；托管接入另查 [QwenCloud 的 DeepSeek API 文档](https://www.alibabacloud.com/help/en/model-studio/deepseek-api)。
+  - [V 系列](knowledge/deepseek/deepseek-v-series.md) — 官方 API 主力为 V4.1 Flash-1214；V4-Pro GA 仍提供。托管接入另查 [QwenCloud 的 DeepSeek API 文档](https://www.alibabacloud.com/help/en/model-studio/deepseek-api)。
   - [R 系列](knowledge/deepseek/deepseek-r-series.md) — 历史演进与 MIT 权重自托管；R2 不作为选型。
 - 知识地图: [DeepSeek AI 知识全景图](knowledge/deepseek/deepseek-ai-knowledge-map-JD-202606.html) — 202606 全景图（HTML）
 - AI Infra: [DeepSeek 推理基础设施（DeepInfer + 昇腾适配）](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) — 自研推理框架 DeepInfer（10-20 开源 / 12-01 昇腾生产级代码）、六项昇腾组件（TileLang / DeepGEMM / DeepEP / TileKernels / FlashMLA / DeepSelect）作用与英伟达对应关系、FlashMLA 425 / 372 TFLOPS（98.5% / 86.1%）、每加速器小时收入 $17.6（950DT）vs $47.5（SM100）、仅适配昇腾 950 系列
