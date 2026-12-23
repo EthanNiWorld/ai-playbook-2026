@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HappyOyster 1.5 Adventure · Web SDK 最小 Demo</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>HappyOyster 1.5 Adventure</h1>
+          <span class="tag">Web SDK <span id="sdk-version">0.3.0</span> · @happy-oyster/js-sdk</span>
+        </div>
+        <div class="status-cluster">
+          <span id="connection-status" class="status-pill idle">idle</span>
+          <span id="elapsed-label" class="elapsed">未开始</span>
+          <button id="sound-btn" class="btn btn-ghost btn-sm" type="button" disabled>开启声音</button>
+          <button id="end-btn" class="btn btn-danger btn-sm" type="button" disabled>结束体验</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <!-- 左栏：建世界 / 已有世界 / 操控说明 -->
+        <aside class="sidebar">
+          <section class="card">
+            <div class="card-head">
+              <h2>1. 创建新世界</h2>
+              <span class="hint">Adventure 1.5</span>
+            </div>
+
+            <div id="preset-list" class="preset-list"></div>
+
+            <label class="field-label" for="prompt-input">世界 Prompt</label>
+            <textarea
+              id="prompt-input"
+              rows="3"
+              maxlength="2000"
+              placeholder="描述你想探索的世界与角色动作…"
+            ></textarea>
+
+            <div class="thumb-row">
+              <img id="first-frame-preview" class="thumb" alt="首帧预览" />
+              <div class="thumb-info">
+                <label class="field-label" for="image-url-input">首帧图（必填，横屏 1.5–2.0）</label>
+                <input id="image-url-input" type="url" placeholder="https://... 首帧图 URL" />
+                <label class="upload-link">
+                  <input id="image-file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+                  <span>上传本地图片（自动居中裁成 16:9）</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label class="field-label" for="perspective-select">视角</label>
+                <select id="perspective-select">
+                  <option value="third_person">第三人称</option>
+                  <option value="first_person">第一人称</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="resolution-select">分辨率</label>
+                <select id="resolution-select">
+                  <option value="480p">480p（便宜/快）</option>
+                  <option value="720p">720p（高清）</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="duration-select">体验时长上限</label>
+                <select id="duration-select">
+                  <option value="60">60 秒</option>
+                  <option value="120" selected>120 秒</option>
+                  <option value="300">300 秒</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="create-btn" class="btn btn-primary btn-block" type="button">
+              创建世界并进入体验
+            </button>
+            <p id="build-progress" class="build-progress hidden"></p>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>已有世界（复用免重建）</h2>
+              <button id="refresh-worlds-btn" class="btn btn-ghost btn-xs" type="button">刷新</button>
+            </div>
+            <div id="world-list" class="world-list"></div>
+          </section>
+        </aside>
+
+        <!-- 右栏：实时画面 + 操控 + 自由文本指令 + 日志 -->
+        <section class="stage-col">
+          <div class="player-card">
+            <div class="video-wrap">
+              <video id="player" autoplay playsinline muted></video>
+              <div id="stage-overlay" class="stage-overlay">
+                <div class="overlay-title">准备就绪，选择一个世界开始探索</div>
+                <div class="overlay-sub">
+                  可从下方「已有世界」直接点进入（免等构建），或在左侧输入 Prompt 新建世界
+                </div>
+              </div>
+            </div>
+            <div class="player-footer">
+              <span id="session-meta" class="session-meta">模型：happyoyster-1.5-adventure</span>
+              <div class="footer-actions">
+                <span class="hint">Adventure 模式不支持暂停/回退</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <section class="card control-card">
+              <div class="card-head">
+                <h2>2. 实时操控（sendCommand）</h2>
+                <span id="cmd-state-label" class="hint">未在会话中</span>
+              </div>
+              <div class="keyboard-pad">
+                <div class="pad-col">
+                  <div class="key-row">
+                    <button class="key-cap" data-key="w" type="button">W<small>前</small></button>
+                  </div>
+                  <div class="key-row">
+                    <button class="key-cap" data-key="a" type="button">A<small>左</small></button>
+                    <button class="key-cap" data-key="s" type="button">S<small>后</small></button>
+                    <button class="key-cap" data-key="d" type="button">D<small>右</small></button>
+                  </div>
+                </div>
+                <div class="pad-col">
+                  <div class="key-row">
+                    <button class="key-cap" data-key="arrowup" type="button">↑<small>抬头</small></button>
+                  </div>
+                  <div class="key-row">
+                    <button class="key-cap" data-key="arrowleft" type="button">←<small>左转</small></button>
+                    <button class="key-cap" data-key="arrowdown" type="button">↓<small>低头</small></button>
+                    <button class="key-cap" data-key="arrowright" type="button">→<small>右转</small></button>
+                  </div>
+                </div>
+                <div class="action-col">
+                  <button class="key-cap wide" data-key=" " type="button">Space · 跳跃</button>
+                  <div class="key-row">
+                    <button class="key-cap" data-key="j" type="button">J<small>攻击</small></button>
+                    <button class="key-cap" data-key="k" type="button">K<small>挥手</small></button>
+                    <button class="key-cap" data-key="shift" type="button">Shift<small>冲刺加速</small></button>
+                  </div>
+                </div>
+              </div>
+              <div class="extra-actions">
+                <span class="hint">更多 1.5 动作：</span>
+                <button class="chip extra-action-btn" data-action="CLAP" type="button">拍手 CLAP</button>
+                <button class="chip extra-action-btn" data-action="SIT_DOWN" type="button">坐下 SIT_DOWN</button>
+                <button class="chip extra-action-btn" data-action="STAND_UP" type="button">站起 STAND_UP</button>
+                <button class="chip extra-action-btn" data-action="THUMBS_UP" type="button">点赞 THUMBS_UP</button>
+              </div>
+              <p class="control-tip">按住持续移动（轻点只走一小步）；想加速前进请按住 <b>Shift（SPRINT 冲刺）</b> + <b>W</b>。动作值按 Adventure 1.5 规范发送全大写枚举。</p>
+            </section>
+
+            <section class="card instruct-card">
+              <div class="card-head">
+                <h2>3. 文本导演指令（sendInstruct）</h2>
+                <span id="instruct-state-label" class="hint">sendInstruct</span>
+              </div>
+              <form id="instruct-form" class="instruct-form">
+                <input
+                  id="instruct-input"
+                  type="text"
+                  placeholder="擅长改变天气/光线/氛围/事件，如：让海面洒下更强的金色光束…"
+                  maxlength="500"
+                  autocomplete="off"
+                />
+                <button id="instruct-send-btn" class="btn btn-primary" type="submit">发送</button>
+              </form>
+              <div class="quick-instructs">
+                <button class="chip" data-instruct="海面洒下更强烈、更璀璨的金色丁达尔光束" type="button">金色光束</button>
+                <button class="chip" data-instruct="远处缓缓游来一群散发着幽蓝荧光的水母" type="button">荧光水母群</button>
+                <button class="chip" data-instruct="海水突然变得深邃幽蓝，光影转为梦幻的夜晚荧光氛围" type="button">梦幻夜光海</button>
+              </div>
+              <div class="instruct-hint">说明：accepted=true 仅表示已受理；指令按顺序排队解析，下方实时展示服务端 userInstructions 状态与预期生效时间区间。</div>
+              <div id="instruct-queue" class="instruct-queue"></div>
+            </section>
+          </div>
+
+          <section class="card log-card">
+            <div class="card-head">
+              <h2>事件日志</h2>
+              <button id="clear-log-btn" class="btn btn-ghost btn-xs" type="button">清空</button>
+            </div>
+            <div id="log-box" class="log-box"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
