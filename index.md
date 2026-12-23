@@ -52,6 +52,7 @@
 | QwenCloud 安全 / SOC 2 / CMaaS / 数据主权 / 隔离 | [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) |
 | AI 安全护栏 / 内容合规 / 提示词攻击 / 敏感数据 / 自定义词库 / 流式审核 / 准召 benchmark / Qwen3Guard vs Jev | [AI 安全护栏](alibaba-ai-hub/ai-guardrails/ai-guardrails.md) · [准召与决策模型对比](alibaba-ai-hub/ai-guardrails/qa-accuracy-and-decision-model-comparison.md) |
 | QwenCloud 权限 / RAM / 工作空间 / API Key 配置 | [QwenCloud 权限指南](alibaba-ai-hub/maas/model_studio_config/model-studio-workspace-permission-guide.md) |
+| QwenCloud API 网关 / 端点 DNS / NLB / istio-envoy / 连接重置 / 网关链路排障 | [QwenCloud API 网关技术链路](alibaba-ai-hub/maas/qwencloud-api-gateway-chain.md) |
 | Salebook / ROI 计算器 / 售前工具 | [sales-tools/](alibaba-ai-hub/maas/sales-tools/) |
 | Qoder / AI 编程 / IDE 插件 | [Qoder](alibaba-ai-hub/ai-coding/qoder.md) |
 | QoderWake / Waker / 数字员工 / 个人分身 / 自动化任务 / 无人值守 | [QoderWake](alibaba-ai-hub/ai-application/qoderwake.md) |
@@ -170,6 +171,7 @@
 - [Qwen-Audio Realtime](alibaba-ai-hub/maas/qwen-audio-realtime.md) — 端到端实时双工语音对话：3.1 flash（低延迟主力）/ plus（高表现力）北京 + 新加坡，语义轮次 smart_turn_v2、说话人增强、声音复刻；另有 3.1-live（2026-11-23 双节点上架，待补研）；含与 Qwen3.8-Omni-Flash-Realtime 的官方场景切分与逐项对比
 - [QwenCloud 决策模型](alibaba-ai-hub/maas/decision-model.md) — decision-model（正式版，11-25 上架；System One 协议结构化决策：choice/noul/score 一次前向并行，文本+图像输入，实测 P50 144ms；含端点约束、概率校准实测与预览版 12-14 下线提示）
 - [QwenCloud 网络接入方案](alibaba-ai-hub/maas/maas-solution-and-api-sample/bailian-network-access-solutions.md) — 跨云/跨境调用 QwenCloud API 的网络层选型（公网直连 / PrivateLink / GA 全球加速）
+- [QwenCloud API 网关技术链路](alibaba-ai-hub/maas/qwencloud-api-gateway-chain.md) — 实测链路：DNS CNAME → NLB → TLS 1.3 多地域共享证书 → Envoy/Istio 网关（`server: istio-envoy`）；`ws-*` 工作空间直连 NLB、`llm-*`/trial 经 GSLB、公共端点独立 NLB/GTM；gzip 不解压与 ~10% TLS 握手重置快照、排障顺序
 - [QwenCloud 权限配置指南](alibaba-ai-hub/maas/model_studio_config/model-studio-workspace-permission-guide.md) — RAM 子账号、工作空间、API Key 全流程截图
 
 **售前工具（Sales Tools）**

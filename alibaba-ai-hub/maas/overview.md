@@ -31,6 +31,8 @@ QwenCloud（原百炼）是阿里云的 MaaS（Model-as-a-Service）平台，提
 
 各地域可用的模型（含第三方模型）以 [QwenCloud 模型广场](https://www.qwencloud.com/models)为准。
 
+> 端点背后的 DNS → NLB → TLS → Envoy 网关实测链路与排障方法见 [QwenCloud API 网关技术链路](qwencloud-api-gateway-chain.md)。
+
 ### 限流机制（核心限制）
 
 **限流颗粒度：阿里云账号（UID）级别**，覆盖该账号下所有的：
@@ -215,4 +217,4 @@ QwenCloud 多个 UID
 | 2026-11-24 | 校验修复：中文推理主推由 qwen3.8-max 更新为 qwen4-max（2026-11-16 GA，取代 3.8-Max） |
 | 2026-12-04 | 校验修复：图像生成选型更新为 qwen-image-2.1 系列并回填地域（百炼 上新页）；备用模型去掉过期快照名；修正 4 处错字 |
 | 2026-12-10 | 平台名称改为 QwenCloud（原百炼，历史记录保留原名），「常搭配」补 AI 内容安全围栏，吞吐口径修订（平台已上线 AutoTPM 模式，原先「超高吞吐不适用」的限制取消，「不适用」、限流机制与选型决策表同步调整，AutoTPM 口径为用户口述、官方文档链接待补充）；同周型号口径修正（定位、地域接入点表与适用场景中的视频线由 Wan 改为 HappyWan，Wan 系列已进入退役流程）；同周校验修复（qwen-image-3.0-pro 地域由「仅北京」改为北京+新加坡，QwenCloud SG 目录已列入 3.0-pro / 3.0）；同周索引补录（参考资料新增 kimi-k3.1-pro 双协议面接入实测报告链接，内容无改动） |
-| 2026-12-22 | 总览聚焦 Qwen、HappyWan 等自有模型；移除 DeepSeek 存量迁移、协议细节与历史费率，第三方模型可用性统一指向模型广场，保留平台限流实测 |
+| 2026-12-22 | 总览聚焦 Qwen、HappyWan 等自有模型；移除 DeepSeek 存量迁移、协议细节与历史费率，第三方模型可用性统一指向模型广场，保留平台限流实测；补 API 网关技术链路交叉链接（新建 `qwencloud-api-gateway-chain.md`） |
