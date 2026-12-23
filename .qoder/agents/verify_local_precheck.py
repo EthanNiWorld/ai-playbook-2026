@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""knowledge-verifier 本地维度批量预检（维度 4 / 5 / 6 / 7 的可计算部分）。
+"""knowledge-verifier 本地可计算维度批量预检。
 
 用法（在仓库根目录执行；只读，不写任何文件）：
     python3 .qoder/agents/verify_local_precheck.py          # 摘要 + 关注项
@@ -7,8 +7,8 @@
 
 产出：文档清单与计数、retired 跳过数、头部「最后更新」与 mtime 漂移、
 ⚠️ 待补充/待验证计数、Changelog 条数、已废弃内容行数占比、
-benchmark/型号状态关键词命中、内部链接断链、index 双向差集、
-门面实测计数（镜像 find 口径）、跨文档高频百分比数值候选。
+benchmark/型号状态关键词命中、内部文件与锚点断链、旧汇总章节回写候选、
+index 双向差集、门面实测计数（镜像 find 口径）、跨文档高频百分比数值候选。
 
 Agent 应据此只对关注项 `Read` 原文确认，不得为本地维度逐篇 `Read` 全部文档。
 阈值仅为预筛提示，最终判定以 Agent 阅读原文为准。
@@ -21,6 +21,7 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 SCAN_DIRS = ("alibaba-ai-hub", "knowledge")
@@ -28,12 +29,14 @@ FACADE = ("README.md", "index.md")
 SKIP_PARTS = {"archive", ".venv", "__pycache__", "node_modules", ".git", "output"}
 
 DATE_RE = re.compile(r"(?:最后更新|更新时间)[^\d\n]{0,12}(20\d\d)[-/年](\d{1,2})[-/月](\d{1,2})")
-LINK_RE = re.compile(r"\]\(([^)\s#]+\.md)\)")
+LINK_RE = re.compile(r"\]\(([^)\s]+)(?:\s+[^)]*)?\)")
 PENDING_RE = re.compile(r"⚠️\s*待(?:补充|验证|核实)")
 BENCH_RE = re.compile(r"(Terminal-Bench|SWE-?Bench|Intelligence Index|MMLU|Arena|benchmark|基准)", re.I)
 STALE_RE = re.compile(r"(已被.{0,12}取代|历史模型|已弃用|已下线|已退役|不再引用|已停用)")
 CHANGELOG_RE = re.compile(r"^\|\s*20\d\d-\d{2}-\d{2}\s*\|", re.M)
 PCT_RE = re.compile(r"(?<![\d.])(\d{1,3}\.\d{1,2})\s?%")
+HEADING_RE = re.compile(r"^ {0,3}#{1,6}[ \t]+(.+?)\s*#*\s*$")
+FORBIDDEN_SECTION_RE = re.compile(r"^##[ \t]+平台接入与生命周期[ \t]*$", re.M)
 
 TODAY = dt.date.today()
 
@@ -86,21 +89,78 @@ def analyze(p: Path) -> dict:
         "changelog": len(CHANGELOG_RE.findall(text)),
         "stale_ratio": (stale_lines / len(lines)) if lines else 0.0,
         "bench": bool(BENCH_RE.search(text)),
+        "legacy_section": bool(FORBIDDEN_SECTION_RE.search(text)),
         "lines": len(lines),
         "pcts": set(PCT_RE.findall(text)),
     }
 
 
-def link_check(files) -> tuple[int, list[tuple[str, str]]]:
-    total, broken = 0, []
+def split_target(target: str) -> tuple[str, str]:
+    path, sep, anchor = target.partition("#")
+    return unquote(path), unquote(anchor) if sep else ""
+
+
+def github_slug(title: str) -> str:
+    title = re.sub(r"!?\[([^]]*)\]\([^)]*\)", r"\1", title)
+    title = re.sub(r"<[^>]+>", "", title)
+    return "".join(
+        ch for ch in title.strip().lower() if ch.isalnum() or ch in " _-"
+    ).replace(" ", "-")
+
+
+def heading_anchors(text: str) -> set[str]:
+    anchors = set()
+    counts = defaultdict(int)
+    in_fence = False
+    for line in text.splitlines():
+        if re.match(r"^ {0,3}(```|~~~)", line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        match = HEADING_RE.match(line)
+        if not match:
+            continue
+        base = github_slug(match.group(1))
+        if not base:
+            continue
+        duplicate = counts[base]
+        counts[base] += 1
+        anchors.add(base if duplicate == 0 else f"{base}-{duplicate}")
+    return anchors
+
+
+def link_check(files) -> tuple[int, list[tuple[str, str]], list[tuple[str, str]]]:
+    total = 0
+    broken = []
+    broken_anchors = []
+    anchor_cache = {}
     for p in files:
         for target in LINK_RE.findall(read(p)):
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
+            path, anchor = split_target(target)
+            if not path:
+                if not anchor:
+                    continue
+                target_file = p
+            else:
+                if not path.lower().endswith(".md"):
+                    continue
+                target_file = p.parent / path
+                if not target_file.exists() and (ROOT / path).exists():
+                    target_file = ROOT / path
             total += 1
-            if not (p.parent / target).exists() and not (ROOT / target).exists():
+            if not target_file.exists():
                 broken.append((rel(p), target))
-    return total, broken
+                continue
+            if anchor:
+                resolved = target_file.resolve()
+                if resolved not in anchor_cache:
+                    anchor_cache[resolved] = heading_anchors(read(resolved))
+                if anchor not in anchor_cache[resolved]:
+                    broken_anchors.append((rel(p), target))
+    return total, broken, broken_anchors
 
 
 def facade_counts() -> dict:
@@ -128,19 +188,25 @@ def main() -> int:
 
     # 断链：门面 + 在扫文档（retired 文档内部链接不纳入，避免历史快照噪声）
     link_files = [ROOT / f for f in FACADE if (ROOT / f).exists()] + [r["abs"] for r in active]
-    link_total, broken = link_check(link_files)
+    link_total, broken, broken_anchors = link_check(link_files)
 
     # index 双向差集
     index_links = set()
     if (ROOT / "index.md").exists():
         for t in LINK_RE.findall(read(ROOT / "index.md")):
-            if not t.startswith(("http://", "https://")):
-                index_links.add((ROOT / t).resolve())
+            if t.startswith(("http://", "https://", "mailto:")):
+                continue
+            path, _ = split_target(t)
+            if path.lower().endswith(".md"):
+                index_links.add((ROOT / path).resolve())
     readme_links = set()
     if (ROOT / "README.md").exists():
         for t in LINK_RE.findall(read(ROOT / "README.md")):
-            if not t.startswith(("http://", "https://")):
-                readme_links.add((ROOT / t).resolve())
+            if t.startswith(("http://", "https://", "mailto:")):
+                continue
+            path, _ = split_target(t)
+            if path.lower().endswith(".md"):
+                readme_links.add((ROOT / path).resolve())
     scanned = {r["abs"] for r in active}
     missing_in_index = sorted(rel(p) for p in scanned - index_links)
     missing_also_not_in_readme = sorted(rel(p) for p in scanned - index_links - readme_links)
@@ -167,6 +233,7 @@ def main() -> int:
     zombie = [r for r in active if age(r) > 90 and r["pending"] >= 3]
     cl_bloat = [r for r in active if r["changelog"] > 10]
     stale_heavy = [r for r in active if r["stale_ratio"] > 0.30]
+    legacy_sections = [r for r in active if r["legacy_section"]]
 
     out = []
     w = out.append
@@ -193,6 +260,9 @@ def main() -> int:
     w(f"- [僵尸候选: >90 天 + ≥3 待补充] {len(zombie)} 篇")
     for r in zombie:
         w(f"    {r['path']}（{age(r)} 天，⚠️×{r['pending']}）")
+    w(f"- [旧汇总章节回写候选] {len(legacy_sections)} 篇")
+    for r in legacy_sections:
+        w(f"    {r['path']}")
     w(f"- [Changelog >10 条] {len(cl_bloat)} 篇")
     for r in cl_bloat:
         w(f"    {r['path']}（{r['changelog']} 条）")
@@ -200,12 +270,14 @@ def main() -> int:
     for r in stale_heavy:
         w(f"    {r['path']}（{r['stale_ratio']:.0%}）")
     w("")
-    w("## 内部链接（维度 6）")
-    w(f"链接 {link_total} 条 | 断链 {len(broken)} 条")
+    w("## 内部链接")
+    w(f"链接 {link_total} 条 | 文件断链 {len(broken)} 条 | 锚点断链 {len(broken_anchors)} 条")
     for src, tgt in broken:
-        w(f"    {src} -> {tgt}")
+        w(f"    文件: {src} -> {tgt}")
+    for src, tgt in broken_anchors:
+        w(f"    锚点: {src} -> {tgt}")
     w("")
-    w("## index 双向差集（维度 6）")
+    w("## index 双向差集")
     w(f"在扫文档未入 index.md: {len(missing_in_index)} 篇"
       f"（其中 README 也未引用: {len(missing_also_not_in_readme)} 篇）")
     w("    （原始测试结果、子目录 README 等可能为有意不入索引，须 Read 确认后再判定）")
@@ -221,7 +293,7 @@ def main() -> int:
       f"knowledge 下厂商目录 {len(fc['vendors'])} 个")
     w("    " + ", ".join(f"{k}:{v}" for k, v in fc["vendors"].items()))
     w("")
-    w("## 跨文档高频百分比数值候选（维度 5 预筛，≥3 篇）")
+    w("## 跨文档高频百分比数值候选（预筛，≥3 篇）")
     if cands:
         for n, val, files in cands:
             w(f"    {val}% ×{n} 篇: {', '.join(files[:4])}" + (" ..." if len(files) > 4 else ""))
