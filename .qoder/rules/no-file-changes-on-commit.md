@@ -1,3 +1,8 @@
+---
+trigger: always_on
+alwaysApply: true
+---
+
 # 提交 Git 时禁止新建或编辑文件规则
 
 ## 核心约束

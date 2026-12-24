@@ -39,6 +39,14 @@ alwaysApply: true
    - 需要取值时，在 Python 脚本内用 `dotenv_values()` 读取（见 `use-python-dotenv.md`）；确需确认状态时只输出布尔值、长度或脱敏后的主机名
    - 反向比对某个已知密钥是否出现在仓库或日志中时，先做值替换再输出，只报「变量名 + 文件:行号」
 
+6. **进程命令行（argv）与运行日志回显约束**（2026-12-24 新增）：
+   - **禁止直接输出完整进程参数**：不得裸跑 `docker top <c>`、`ps aux` / `ps -ef` / `ps -eo ...args`、`tr '\0' ' ' < /proc/<pid>/cmdline`、打印容器 `Config.Env`（`docker inspect`）等。进程启动脚本、`-c key=value`、容器内 exec 命令常含展开后的密钥或环境变量赋值。
+   - **禁止裸 tail/cat 运行期未过滤日志**：如 Harbor 的 `trial.log`、`mini-swe-agent.txt`、job 日志等可能含完整命令行或 `api_base`（workspace 专属域名），查看前必须过固定脱敏器。
+   - **禁止依赖「每次临场手写正则/记得调用 clean()」**：本次事故三次回显均发生在「代码里定义了 clean() 但某处 print 漏调用」或「直接打印 /proc cmdline」。排查远端进程/日志时：
+     1. **首选白名单字段输出**：用远端 Python 只提取数值/布尔/枚举字段（如 `reward`、`n_input_tokens`、消息条数、文件大小、退出码、容器状态字符串），不输出原始命令行与原始日志文本；
+     2. 确需看文本片段时，远端输出**必须统一管道到固定脱敏器**（如部署在远端的 `/usr/local/bin/redact`），不得在本地 shell 里「先 cat 出来再本地过滤」（数据一旦进入 ssh stdout 就已进入工具输出）。
+   - **评测/调试启动命令禁止把密钥拼进 argv**：例如 Harbor 的 `--api-key-name` 会使 `mini-swe-agent` 命令行出现 `-c model.model_kwargs.api_key=...`，bash 展开后明文留在容器内进程 `cmdline` 中（容器内模型执行 `ps` 即可窃取 Key，也会污染一切进程查看输出）。优先使用环境变量或挂载文件方式注入密钥。
+
 ## 脱敏格式示例
 
 ```
@@ -55,3 +63,4 @@ alwaysApply: true
 > **解决什么问题**：从 Agent 行为层面强制脱敏，杜绝在任何回复中暴露敏感信息的真实值。
 > **2026-12-04 补充（工具输出侧与 shell 管道）**：规则原文只约束「回复用户时」不回显，实际泄漏却多次发生在工具输出侧：`git grep` 反向比对打印命中行、`source .env` 报错回显整行，以及用 `grep .env | sed | awk` 多级管道「打码」查看变量时其中一级失效，4 个 DashScope Key 明文进入终端输出与对话记录。即使扫描结论是「未泄漏」，动作本身已造成回显。
 > **解决什么问题**：把约束范围从「回复」扩展到「任何会进入对话记录的输出」，并明确 shell 侧只允许输出变量名，杜绝「先读原文再打码」这类把真实密钥当测试数据的做法。
+> **2026-12-24 补充（进程 argv 与远端日志）**：跑 Harbor + mini-swe-agent 时，① Harbor 因 `--api-key-name` 把 key 以 `$VAR` 延迟展开拼入 `-c model.model_kwargs.api_key=`，展开后明文进入容器内进程 `cmdline`；② Agent 在 `docker top`、打印 `/proc/<pid>/cmdline`、tail `trial.log` 时三次把真实密钥或 workspace 域名带进工具输出（即使脚本里写了 `clean()` 函数，也发生漏调用）。**教训**：事后扫文件干净不等于对话记录干净；密钥一旦进入工具 stdout 就已泄露进对话存档，只能靠「源头不进 argv + 远端固定脱敏管道/白名单字段」在产生前阻断。

@@ -1,3 +1,8 @@
+---
+trigger: always_on
+alwaysApply: true
+---
+
 # 禁止自动修改 .env 文件规则
 
 ## 核心约束
