@@ -26,6 +26,8 @@ ENV_FILE = ROOT / ".env"
 STATE_FILE = HERE / ".server_state.json"
 KEY_PATH = Path.home() / ".ssh" / "model-api-hub-deploy"
 NAME = "model-api-hub"
+# 系统盘统一 500 GiB：40 GiB 在装 Docker 与拉取镜像后余量过小，不得以更小值开机
+SYSTEM_DISK_SIZE = "500"
 VPC_CIDR = "192.168.0.0/16"
 VSWITCH_CIDR = "192.168.1.0/24"
 
@@ -70,8 +72,8 @@ def show_price(cli, args, image_id):
     price = cli.call(
         "ecs", "DescribePrice", "--RegionId", args.region, "--ResourceType", "Instance",
         "--InstanceType", args.instance_type, "--ImageId", image_id, "--PriceUnit", "Hour",
-        "--InternetMaxBandwidthOut", "10", "--SystemDisk.Category", "cloud_essd",
-        "--SystemDisk.Size", "40", "--SystemDisk.PerformanceLevel", "PL0",
+        "--InternetMaxBandwidthOut", "95", "--SystemDisk.Category", "cloud_essd",
+        "--SystemDisk.Size", SYSTEM_DISK_SIZE, "--SystemDisk.PerformanceLevel", "PL0",
     )["PriceInfo"]["Price"]
     print(f"预估费用：原价 {price.get('OriginalPrice')}，折扣价 {price.get('TradePrice')}，币种 {price.get('Currency')}")
 
@@ -179,8 +181,8 @@ def create(args):
             created = cli.call(
                 "ecs", "RunInstances", *region, "--ZoneId", args.zone, "--InstanceType", args.instance_type,
                 "--ImageId", image_id, "--SecurityGroupId", state["security_group_id"], "--VSwitchId", state["vswitch_id"],
-                "--InstanceChargeType", "PostPaid", "--InternetChargeType", "PayByTraffic", "--InternetMaxBandwidthOut", "10",
-                "--SystemDisk.Category", "cloud_essd", "--SystemDisk.Size", "40", "--SystemDisk.PerformanceLevel", "PL0",
+                "--InstanceChargeType", "PostPaid", "--InternetChargeType", "PayByTraffic", "--InternetMaxBandwidthOut", "95",
+                "--SystemDisk.Category", "cloud_essd", "--SystemDisk.Size", SYSTEM_DISK_SIZE, "--SystemDisk.PerformanceLevel", "PL0",
                 "--IoOptimized", "optimized", "--KeyPairName", key_name,
                 "--InstanceName", NAME, "--HostName", NAME, "--Amount", "1", "--ClientToken", f"{NAME}-instance",
             )
