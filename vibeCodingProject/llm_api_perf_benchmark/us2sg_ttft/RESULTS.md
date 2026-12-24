@@ -1,6 +1,8 @@
 # US(Virginia) → 新加坡百炼 TTFT 实测：200k 输入 × 100 请求（含 SG 对照、冷/暖 2×2 矩阵与 GA 加速对照）
 
 > 测试日期：2026-11-18（四组基线）｜2026-11-25（GA 对照 + 同日直连对照）｜各 100/100 成功｜模型：deepseek-v4.1-flash｜端点：`https://dashscope-intl.aliyuncs.com/compatible-mode/v1`（公共 compatible-mode，SGP Key）
+>
+> 脱敏说明：文中 ECS / GA 实例 ID 均使用占位符；复测时请替换为当次实际资源 ID，历史真实值不随公开文档提供。
 
 ## 结论先行
 
@@ -50,7 +52,7 @@
 
 **目的**：量化"美国 IP → 新加坡百炼"链路上，网络波动对 TTFT 的影响（200k 长输入场景）。
 
-**环境**：临时按量 ECS `ecs.e-c1m1.large`（2C2G，us-east-1a 弗吉尼亚，Alibaba Cloud Linux 3，100Mbps PayByTraffic 公网），实例 `i-0xib010pubtvxm9a6lg4`，测后已释放。与 dashscope-us 端点同地域，代表真实美国客户出口。
+**环境**：临时按量 ECS `ecs.e-c1m1.large`（2C2G，us-east-1a 弗吉尼亚，Alibaba Cloud Linux 3，100Mbps PayByTraffic 公网），实例 `<ECS_INSTANCE_ID_1>`，测后已释放。与 dashscope-us 端点同地域，代表真实美国客户出口。
 
 **方法**（`bench_us2sg.py`，纯标准库 + curl 7.61）：
 - payload 经 probe 校准为 **200,610 prompt tokens**（±0.3%），body **1.26MB**，100 个请求**同一份 payload、串行、每请求新建 TCP+TLS 连接**（固定服务端变量，放大网络敏感度）；
@@ -74,7 +76,7 @@ TTFT 分布（500ms 桶）：6.5–7s ×33｜7–7.5s ×13｜7.5–8s ×47｜8�
 
 ## 3. SG→SG 同地域对照（补测）
 
-**环境**：同规格临时 ECS `ecs.e-c1m1.large`（ap-southeast-1a 新加坡，实例 `i-t4nhl10nf14mzvzecpct`，测后已释放）；**同一份 payload**（200,610 tokens / 1.26MB，缓存已被 US 组预热）、同脚本、同方法（串行、每请求新连接），100/100 成功。
+**环境**：同规格临时 ECS `ecs.e-c1m1.large`（ap-southeast-1a 新加坡，实例 `<ECS_INSTANCE_ID_2>`，测后已释放）；**同一份 payload**（200,610 tokens / 1.26MB，缓存已被 US 组预热）、同脚本、同方法（串行、每请求新连接），100/100 成功。
 
 | 指标 | US→SG | SG→SG | 跨洋代价 |
 |---|---|---|---|
@@ -174,12 +176,12 @@ TTFT 分布（500ms 桶）：6.5–7s ×33｜7–7.5s ×13｜7.5–8s ×47｜8�
 **背景**：既有“GA 预期压到 1.5~2.5s”为方案评估估算，先由 GA 组（公共域名）实测推翻；随后按用户提示追加 workspace 专属域名对照，排除“URL 不同导致带宽差异”的混淆变量——**该怀疑被证实：公共域名入口存在更强的单连接吞吐帽**；再追加 Anycast EIP 接入模式对照（用户要求），裁决 Anycast 与 UserDefine 的差异。①~④ 同日上午（北京峰时），⑤ 同日下午时段；⑤组与①~④同 payload（200,610 tokens / 1.26MB，缓存命中）、同客户端、同方法，各 100/100。
 
 **GA 配置**（`provision_ga.py`，官方《使用GA加速调用百炼上的大模型API》蓝本的 TCP 透传简化版）：
-- 标准型按量 GA 实例 `ga-bp17cug1inyilpfhq7uby`（POSTPAY + CDT 计费）
+- 标准型按量 GA 实例 `<GA_INSTANCE_ID_1>`（POSTPAY + CDT 计费）
 - 加速地域 us-east-1（2 个 EIP：<GA_EIP_1> / <GA_EIP_2>，100Mbps 帽，BGP；[已脱敏] 真实地址以占位符表示）
 - TCP 443 监听、无证书透传（SNI/Host 保持 dashscope-intl，TLS 证书校验通过）
 - 终端节点组 ap-southeast-1，Domain 终端节点 `dashscope-intl.aliyuncs.com`（GA 新加坡侧出口 47.236.x.x）
 - 客户端 curl `--resolve` 把域名钉到加速 IP <GA_EIP_1>，bench 其余口径与直连组完全一致
-- 四组（北京 10:14–11:13 峰时）：① `us2sg_direct` 公共域名直连；② `us2sg_ga` 公共域名+GA；③ `us2sg_ws` workspace 域名直连（`https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`）；④ `us2sg_ga_ws` workspace 域名+GA（终端节点组以 `--backend` 重建为 workspace 域名）；⑤ `us2sg_ac` workspace 域名+Anycast GA（独立实例 `ga-bp173kvdtwulet8ftmzk6`，`IpSetConfig.AccessMode=Anycast`、Bandwidth 200Mbps，任播 IP <GA_ANYCAST_IP_1>/<GA_ANYCAST_IP_2>，测后已释放；北京 17:27–17:33 时段）
+- 四组（北京 10:14–11:13 峰时）：① `us2sg_direct` 公共域名直连；② `us2sg_ga` 公共域名+GA；③ `us2sg_ws` workspace 域名直连（`https://llm-<workspace-id-sg-1>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`）；④ `us2sg_ga_ws` workspace 域名+GA（终端节点组以 `--backend` 重建为 workspace 域名）；⑤ `us2sg_ac` workspace 域名+Anycast GA（独立实例 `<GA_INSTANCE_ID_2>`，`IpSetConfig.AccessMode=Anycast`、Bandwidth 200Mbps，任播 IP <GA_ANYCAST_IP_1>/<GA_ANYCAST_IP_2>，测后已释放；北京 17:27–17:33 时段）
 
 **实测拓扑与验证证据**（证明流量确实走 GA 而非直连；详细版见 `GA.md`）：
 
@@ -229,4 +231,4 @@ us-east-1 ECS ──curl --resolve──> GA 加速IP <GA_EIP_1>（us-east-1 上
 5. 对照公平性：GA 仅用 2 个加速 IP 之一；加速地域 100Mbps 帽远未触及；①~④同日同时段，缓存态一致（cached_tokens≈200k）。
 6. **Anycast EIP 接入与 UserDefine 持平（实测裁决，验证了瓶颈位置分析）**：⑤ vs ④ P50 完全一致（2770ms），P90/P99/stddev 差异均在噪声内；client→任播边缘 TCP 2.1ms（与 UserDefine 的 2.0ms 相同）——美国客户端在两种模式下都从本地 POP 进入，第一跳本就非瓶颈，跨洋段/入口 pacing 两模式完全相同。Anycast 的价值是运维侧而非性能侧：全球 2 个固定 IP（免逐地域配置加速地域、便于白名单）、多地域客户端自动就近接入；实测还确认：任播模式在按量实例上可直接创建（未遇灰度拦截，`CreateAccelerator --IpSetConfig.AccessMode Anycast`，CLI 需 `--force` 透传该嵌套参数），任播 IP 经 `ListIpSets` 获取（18 个 POP 共享同一对 IP）。
 
-> 资源状态：主 GA 链路（UserDefine，终端节点=workspace 域名）与 US ECS 测后保留（用户指示）；Anycast 实例 `ga-bp173kvdtwulet8ftmzk6` 测后已释放（epg/监听/实例均确认删除）。复测公共域名路径需 `--backend dashscope-intl.aliyuncs.com` 重建终端节点组。
+> 资源状态：主 GA 链路（UserDefine，终端节点=workspace 域名）与 US ECS 测后保留（用户指示）；Anycast 实例 `<GA_INSTANCE_ID_2>` 测后已释放（epg/监听/实例均确认删除）。复测公共域名路径需 `--backend dashscope-intl.aliyuncs.com` 重建终端节点组。
