@@ -21,11 +21,11 @@ from dotenv import load_dotenv
 load_dotenv(os.path.join(os.path.dirname(__file__), "../../.env"))
 
 # ===== 配置 =====
-WORKSPACE_ID = "llm-kvw0aiysjfv4g6fh"
+WORKSPACE_ID = os.getenv("DASHSCOPE_WORKSPACE_ID_CN", "")
 
 dashscope.api_key = os.getenv("DASHSCOPE_API_KEY_CN")
-if not dashscope.api_key:
-    raise ValueError("请设置 DASHSCOPE_API_KEY_CN 环境变量")
+if not dashscope.api_key or not WORKSPACE_ID:
+    raise ValueError("请设置 DASHSCOPE_API_KEY_CN 与 DASHSCOPE_WORKSPACE_ID_CN 环境变量")
 
 dashscope.base_websocket_api_url = f"wss://{WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference"
 dashscope.base_http_api_url = f"https://{WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1"

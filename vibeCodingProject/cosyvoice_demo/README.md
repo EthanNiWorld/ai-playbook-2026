@@ -52,6 +52,8 @@ pip install -r requirements.txt
 ```env
 # DashScope API Key（北京节点）
 DASHSCOPE_API_KEY_CN=<your_api_key>
+# 北京节点 workspace ID（仅 ID，不包含域名）
+DASHSCOPE_WORKSPACE_ID_CN=<your_workspace_id>
 
 # OSS 配置（用于音频上传）
 oss_AccessKey_ID=<your_access_key_id>
