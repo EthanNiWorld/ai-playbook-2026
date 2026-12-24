@@ -1,0 +1,28 @@
+job_name: qwen4-max-deepswe-v1.1
+jobs_dir: results/runs
+n_attempts: 1
+# 16 concurrent trials: ECS has 8 vCPU / 32 GB; task containers are API-bound (~0.2-1.5 GB each),
+# and an ECS -> DashScope probe passed at 8/16/24 concurrent xhigh requests. Override with
+# run_benchmark.py --concurrency when needed.
+n_concurrent_trials: 16
+quiet: false
+retry:
+  max_retries: 0
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: mini-swe-agent
+    model_name: openai/qwen4-max
+    kwargs:
+      version: "2.2.6"
+      model_class: litellm
+      reasoning_effort: xhigh
+      model_kwargs:
+        max_tokens: 32768
+        timeout: 600
+    env:
+      MSWEA_SILENT_STARTUP: "1"
+      MSWEA_MODEL_RETRY_STOP_AFTER_ATTEMPT: "3"
+datasets:
+  - path: deep-swe/tasks

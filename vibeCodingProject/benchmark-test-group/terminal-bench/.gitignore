@@ -1,0 +1,4 @@
+# 原始运行现场仅保留本地；报告、汇总 JSON、meta.json 和 summary.json 入库
+results/runs/*/DONE
+results/runs/*/results/
+results/runs/*/traces/

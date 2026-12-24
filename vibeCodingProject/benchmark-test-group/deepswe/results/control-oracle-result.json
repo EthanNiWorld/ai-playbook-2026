@@ -1,0 +1,81 @@
+{
+    "id": "d4fd88e1-07f2-4544-b03c-c428e4328890",
+    "started_at": "2026-12-24T08:48:20.066745",
+    "updated_at": "2026-12-24T08:48:46.257823",
+    "finished_at": "2026-12-24T08:48:46.257823",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "f2p": 1.0,
+                        "f2p_passed": 60.0,
+                        "f2p_total": 60.0,
+                        "p2p": 1.0,
+                        "p2p_passed": 964.0,
+                        "p2p_total": 964.0,
+                        "partial": 1.0,
+                        "reward": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    },
+                    "f2p_total": {
+                        "60": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    },
+                    "f2p_passed": {
+                        "60": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    },
+                    "p2p_total": {
+                        "964": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    },
+                    "p2p_passed": {
+                        "964": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    },
+                    "f2p": {
+                        "1.0": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    },
+                    "p2p": {
+                        "1.0": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    },
+                    "partial": {
+                        "1.0": [
+                            "tomlkit-toml-table-converters__dsYzLNC"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

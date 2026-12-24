@@ -1,0 +1,18 @@
+{
+  "run_id": "20261223T172725Z",
+  "module": "tb_tasks",
+  "model": "qwen4-max",
+  "endpoint_region": "ap-southeast-1 (Alibaba Cloud Model Studio International, Singapore; paired URL from env)",
+  "key_env": "DASHSCOPE_API_KEY_INTL_SG_TEST",
+  "url_env": "DASHSCOPE_API_KEY_INTL_SG_TEST_URL",
+  "sandbox_root": "/tmp/tb41sim_20261223T172725Z_992a15hv",
+  "workers": 6,
+  "max_steps": 30,
+  "llm_params": {
+    "max_tokens": 32768,
+    "preserve_thinking": false,
+    "reasoning_effort": "default(high)"
+  },
+  "isolation": "Fresh /tmp sandbox per task, isolated HOME/TMPDIR, minimal env (no Qoder/AI-KB env vars), fresh conversation per task, no memory/knowledge-base context, verifier scripts outside sandbox.",
+  "started_at_utc": "2026-12-23T17:27:25.221554+00:00"
+}

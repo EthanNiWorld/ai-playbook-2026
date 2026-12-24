@@ -1,0 +1,7 @@
+.venv/
+deep-swe/
+__pycache__/
+results/runs/
+results/runner/
+results/cloud/
+*.log

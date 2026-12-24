@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-24T02:59:02.258966+00:00",
+  "benchmark": "DeepSWE v1.1",
+  "dataset_commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea",
+  "model": "qwen4-max",
+  "agent": "mini-swe-agent==2.2.6",
+  "pier": "0.3.1",
+  "reasoning_effort": "xhigh",
+  "concurrency": 1,
+  "clean_environment": true,
+  "qoder_context_injected": false,
+  "api_key_variable": "DASHSCOPE_API_KEY_CN_TEST",
+  "status": "complete",
+  "expected_tasks": 1,
+  "completed_tasks": 1,
+  "scored_tasks": 1,
+  "run_errors": 0,
+  "passed_tasks": 1,
+  "failed_tasks": 0,
+  "pass_rate_percent": 100.0,
+  "full_113_score_valid": false,
+  "score_formula": "100 * passed_tasks / scored_tasks; run errors excluded and reported separately",
+  "overall_wall_s": 1105.811,
+  "task_wall_s": {
+    "sum": 1103.577,
+    "mean": 1103.577,
+    "median": 1103.577,
+    "min": 1103.577,
+    "max": 1103.577
+  },
+  "agent_execution_s": {
+    "sum": 1071.64,
+    "mean": 1071.64,
+    "median": 1071.64,
+    "min": 1071.64,
+    "max": 1071.64
+  },
+  "verify_s": {
+    "sum": 14.9,
+    "mean": 14.9,
+    "median": 14.9,
+    "min": 14.9,
+    "max": 14.9
+  },
+  "tokens": {
+    "prompt": 5323624,
+    "cached": 5177600,
+    "completion": 82884,
+    "reasoning": 54908,
+    "total": 5406508,
+    "note": "Token totals cover recorded model responses only; rejected responses without persisted usage and preflight calls are excluded."
+  },
+  "tasks": [
+    {
+      "task_name": "datacurve/tomlkit-toml-table-converters",
+      "trial_name": "tomlkit-toml-table-converters__QTbMpFf",
+      "status": "passed",
+      "reward": 1,
+      "prompt_tokens": 5323624,
+      "cached_tokens": 5177600,
+      "completion_tokens": 82884,
+      "reasoning_tokens": 54908,
+      "total_tokens": 5406508,
+      "agent_steps": 61,
+      "wall_s": 1103.577,
+      "environment_setup_s": 3.427,
+      "agent_setup_s": 0.085,
+      "agent_execution_s": 1071.64,
+      "verify_s": 14.9,
+      "exception_type": null
+    }
+  ]
+}
