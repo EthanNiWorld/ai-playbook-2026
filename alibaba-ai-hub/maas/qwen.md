@@ -38,7 +38,7 @@
 | 亮点 | 分级 | 依据 |
 |------|------|------|
 | GDN + QSA 混合注意力（每 4 层 3 层 Gated DeltaNet + 1 层 QSA 块级稀疏全局注意力） | 🔧 组合创新 | GDN 学术原创：Songlin Yang / Jan Kautz / Ali Hatamizadeh（MIT+NVIDIA），ICLR 2025，arXiv:2412.06464；块级稀疏注意力先行者 DeepSeek NSA/MoBA、MiniMax MSA。vs 3.8-Max a95b 全局层为标准 Gated Attention，**全局层升级 QSA 是代际内真正架构 delta** |
-| N-gram Embedding 51B（Flash）→ 328B（Max） | 🔧 组合创新 | 官方自认受 Gemma 3n PLE / DeepSeek Engram 启发（非首创）；新颖点在尺度——"容量与计算解耦"路线目前公开最大规模实践，补世界知识/感知容量不增激活算力 |
+| N-gram Embedding 51B（Flash）→ 328B（Max） | 🔧 组合创新 | 官方自认受 Gemma 3n PLE / DeepSeek Engram 启发（非首创，概念谱系见 [Engram 与 N-gram 条件记忆](../../knowledge/ai-general-notes/engram-conditional-memory.md)）；新颖点在尺度——"容量与计算解耦"路线目前公开最大规模实践，补世界知识/感知容量不增激活算力 |
 | Gated Residual 4 分支残差 | ⚙️ 工程优化 | Hyper-Connection（字节论文路线）+ GatedNorm 融合，3.8-Flash 已首发，本次沿用 |
 | 激活 95B（a95b）→ 71B，总参维持 2.4T | ⚙️ 工程优化 | 激活占比约 3%，单 token 算力约 -25% |
 | Token 效率：同性能 Work360 xhigh/high 消耗 -24%/-35%，TB 4.0 -48%/-49% | ⚙️ 工程优化 | 官方只给结果，机制未公开 [⚠️ 待查证] |

@@ -1,12 +1,12 @@
 # AI Agent Benchmark 三维度评估框架
 
-> 最后更新: 2026-12-24
+> 最后更新: 2026-12-25
 > 领域: AI Engineering / AI Coding
 > 状态: Published
 
 <!-- SUMMARY_START -->
 **一句话说明**: 评估 AI Agent 需看三个正交维度：**操作执行力**（SWE-bench Pro / Terminal-Bench / OSWorld）、**学术推理力**（HLE）和**知识工作力**（GDPval-AA）
-**核心价值**: 编码产品看操作执行力；科研场景看学术推理力；企业专业脑力劳动（法律/财务/医疗）看知识工作力。三者正交，不会 HLE ≠ 不会思考
+**核心价值**: 编码产品看操作执行力；科研场景看学术推理力；企业专业脑力劳动（法律/财务/医疗）看知识工作力。三者正交，不会 HLE ≠ 不会思考。智能体编程看双基准：FrontierCode-AA 2.0 评代码改动质量（PR 可维护性），Terminal-Bench 4.1 评长链路执行力
 **相关产品**: [Claude API](../anthropic/claude-api.md), [Qwen](../../alibaba-ai-hub/maas/qwen.md), [Gemini](../google/maas/gemini.md), [GPT-5 系列](../openai/gpt-5-series.md)
 <!-- SUMMARY_END -->
 
@@ -19,7 +19,8 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 | 层级 | Benchmark | 交互方式 | 核心能力 | 典型场景 |
 |------|-----------|----------|----------|----------|
 | 代码层 | SWE-bench Pro | 纯 CLI（读 repo → 生成 patch） | 跨文件代码修改 | AI Coding 工具 |
-| 终端层 | Terminal-Bench 4.1（全库统一对比口径） | CLI 终端（多步命令执行） | 系统操作能力 | DevOps/SRE |
+| 代码层 | FrontierCode-AA 2.0 | 纯 CLI（读 repo → 提 PR） | **代码改动质量 / PR 可维护性** | 高质量 patch、可合并性评估 |
+| 终端层 | Terminal-Bench 4.1（全库统一对比口径） | CLI 终端（多步命令执行） | 系统操作能力 / **长链路执行力** | DevOps/SRE、多步工具链 Agent |
 | 图形层 | OSWorld-Verified | GUI 桌面（鼠标/键盘/屏幕理解） | 图形界面操作 | RPA/Computer Use |
 
 三层共享底层能力（长上下文理解 + 工具调用 + 多步规划），交互界面逐层升级。
@@ -91,6 +92,15 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 - 评分：Elo 评分制
 - 与 HLE 的本质区别：HLE 测“你能不能通过博士资格考试”（学术知识深度），GDPval-AA 测“你能不能胜任律师/分析师/咨询顾问的日常工作”（专业办公能力）
 
+### 6. FrontierCode-AA 2.0
+
+- 题目来源：Cognition 的 FrontierCode 2.0，**132 道私有软件工程任务**，取自真实开源仓库；私有题集使其成为抗污染能力最强的编码基准之一
+- 执行方：Artificial Analysis 用自家开源 harness **Stirrup** 统一跑（每题 3 次取平均，任务等权）；**“-AA”后缀即表示 AA 自有 harness 口径**，与 Cognition 官方发布的同题分数不一致，不可混用
+- 评分方式：**rubric 加权 + 阻断项（blocking criteria）**，判“这个 PR 是否可合并（mergeable）”——代码质量与可维护性占权重，**不是“测试通过就满分”**
+- 定位：代码层的**产出质量**基准，与 Terminal-Bench 的**过程执行力**互补（见核心洞察 5）
+- 分数量级：整体远低于 SWE-bench / TB（开源第一仅 30+、头部闭源 40+），天花板远，区分度充足
+- 已纳入 AA Intelligence Index v5 的九项评测之一
+
 ## 关键认知框架
 
 ### 核心洞察 1：三个维度对应五类真实场景
@@ -132,6 +142,25 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 ### 核心洞察 4：延迟类指标要区分「首声」与「首义」
 
 实时语音 / Agent 的「首包延迟」可被「先应答、后干活」策略优化：模型先吐一句填充语（如 "Let me…"），有效内容到得更晚。实例：Gemini 4 Live 官方称首音频延迟 0.39 秒，AA 发现其 95% 的响应以填充语开头——该数字量的是「第一声应答」而非「第一个有效陈述」。启示：① 跨厂商比延迟前，先对齐量的是首声还是首义；② 评测时同时记录两个口径，对外引用须注明。详见 [Gemini](../google/maas/gemini.md)。
+
+### 核心洞察 5：智能体编程双基准——FrontierCode 评改动质量，Terminal-Bench 评执行力
+
+两者同为 Agentic Coding 基准但不重叠：**FrontierCode-AA 2.0 评“产出质量”（PR 可维护性），Terminal-Bench 4.1 评“过程执行力”（长链路把活干完）**。
+
+| 维度 | FrontierCode-AA 2.0 | Terminal-Bench 4.1 |
+|------|---------------------|--------------------|
+| 评什么 | 代码改得好不好、PR 能否被 maintainer 合并 | 能否在终端里把一件真实工作从头干到尾 |
+| 任务分布 | 纯软件工程（改 bug / 实现特性），私有 132 题 | 跨领域终端任务（软件/ML/科学/运维/安全/硬件），公开 66 题 |
+| 评分 | rubric 加权 + 阻断项，质量与可维护性占权重 | 自动验证器判任务完成与否，不管过程是否优雅 |
+| harness | AA 统一 Stirrup，跨模型可比性强 | 各家自带 harness 提交，同模型不同 harness 差 2–8 分 |
+| 分数量级 | 普遍 20–50，天花板远 | 头部 65–70%，区分度在收窄 |
+
+**按场景分配权重**：
+
+- 写代码如果是“给一个明确 issue，产出高质量 patch”→ **FrontierCode 权重可以放大**
+- AI 更新知识库（联网检索 → 多步核实 → 读写多个文件 → 跑脚本生成产物）本质是**长链路终端/工具操作**，几乎没有“PR 可维护性”这一说 → **更应该看 Terminal-Bench**
+
+**判读规则**：两榜都高 = 全能型 Coding Agent；只在 FrontierCode 高的模型，放到 Agent 长跑任务里未必稳；只在 TB 高的模型，产出 patch 的可维护性需另行抽查。实例见下方 FrontierCode 分数表与 TB 4.1 榜的对照（MiniMax-M4 与 Kimi K3.1 Pro 在两个榜上的相对座次正好相反）。
 
 ## 各厂商实现对照
 
@@ -190,6 +219,21 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 
 > 上表「其他旧代际」含 GPT-5.5（原 TB 2.0）、Claude Opus 4.7（原 TB 2.1）、Kimi K2.6、Hunyuan Hy3、Qwen3.7-Max / Plus、Doubao-Seed-2.1-260628、GLM-5.1 / 5.2、Step 3.7 Flash —— 官方榜单与 Vals 均无其 4.1 记录，按规则③写「未公布」，不用旧版分数顶替。⚠️ 同一模型官方榜单与 Vals 常差 2–8 分（harness 不同），跨厂商对比优先取官方榜单值并注明 harness。
 > 数据源：[tbench 4.0 榜单（harbor）](https://hub.harborframework.com/datasets/terminal-bench/terminal-bench/latest?tab=leaderboard&leaderboard=4-0-0)、[Vals AI Terminal-Bench 4.0](https://www.vals.ai/benchmarks/terminal-bench-4)。TB 4.1 既有分数取自官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像；[4.1 发布说明](https://www.tbench.ai/news/terminal-bench-4-1)）；2026-12-24 新增三条来自 [tbench 官网](https://www.tbench.ai/)搜索摘要。
+
+**操作执行力（代码改动质量维度）——FrontierCode-AA 2.0（AA Stirrup harness 统一口径）**：
+
+| 模型 | FrontierCode-AA 2.0 |
+|------|:---:|
+| Claude Fable 5.2 | **48.8** |
+| Claude Opus 5.5 | 46.9 |
+| GPT-6.2 Sol | 44.4 |
+| Gemini 4 Neon | 44.4 |
+| **MiniMax-M4** | **33.0（开源权重第一）** |
+| DeepSeek-V4.1-Flash-1017 | 28.2 |
+| **Kimi K3.1 Pro** | **25.5** |
+| GLM-5.3 | 21.6 |
+
+> 数据源：转引自 [MiniMax-M4 技术报告](https://arxiv.org/html/2612.11484v1) Table 2（2026-12-07，报告注明该列为 Artificial Analysis 以 Stirrup 跑分）；AA 评测页本机直连超时，数值经 BenchLM 镜像口径交叉确认。⚠️ 该口径与 Cognition 官方 FrontierCode 2.0 榜单分数不同，不得混用；Qwen4-Max / GLM-5.4 / DeepSeek-V4.1-Flash-1214 暂未见该口径公开值，写「未公布」，不以其他编码榜分数推算。
 
 **学术推理力**：
 
@@ -312,7 +356,9 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 │
 ├── 操作执行力（Agent 干活）
 │   ├── 纯代码修改（读 repo → 生成 patch）→ 看 SWE-bench Pro
+│   ├── 高质量 patch / PR 可维护性        → 看 FrontierCode-AA 2.0
 │   ├── 终端命令执行（DevOps/ML 训练）    → 看 Terminal-Bench
+│   ├── 多步工具链知识整理（检索→核实→读写多文件→跑脚本）→ 看 Terminal-Bench
 │   └── GUI 桌面操作（登录/填表/RPA）      → 看 OSWorld-Verified
 │
 ├── 学术推理力（Agent 解学术题）
@@ -335,6 +381,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 | SWE-bench Verified 高分 = 强编码能力 | Verified 已被数据污染，>70% 分数区分度不足，OpenAI 2025 年已公开弃用 |
 | SWE-bench Pro 高分 = 什么都会 | Pro 只测代码修改（CLI），不测终端操作和 GUI 操作 |
 | Terminal-Bench 和 SWE-bench 是竞争关系 | 两者互补：Pro 测软件工程，TB 测系统操作，共享底层能力 |
+| FrontierCode 高 = Agent 执行力强 | 不一定：FrontierCode 评 PR 改动质量，不测长链路终端执行；TB 高也不代表 patch 可维护性好，两榜须同看 |
 | OSWorld 就是 Terminal-Bench 的图形版 | 不完全对：OSWorld 测通用桌面操作（浏览器、桌面应用），Terminal-Bench 测纯命令行系统操作，任务类型本质不同 |
 | HLE 高分 = 强 Agent | HLE 测的是学术知识推理，不测工具调用和多步执行；HLE 高但 SWE-bench/TB 低 = “学术强但干活一般” |
 | 不会 HLE = 不会思考 | HLE 只是推理能力光谱中的一个维度（学术知识推理）；工程推理、策略推理、规划推理等同样重要，HLE 不覆盖这些 |
@@ -359,11 +406,15 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 - [HLE Nature 发表] https://www.nature.com/articles/s41586-025-09962-4
 - [HLE 官网] https://agi.safe.ai/
 - [GDPval-AA 教育视角解读] https://fullstackeducator.substack.com/p/the-ai-benchmark-that-finally-matters
+- [AA FrontierCode-AA 2.0 评测页] https://artificialanalysis.ai/evaluations/frontiercode-2-0 （2026-12-25 本机直连超时，未直取）
+- [BenchLM FrontierCode 2.0 (AA) 镜像] https://benchlm.ai/benchmarks/aafrontiercode2
+- [AA FrontierCode 介绍文章] https://artificialanalysis.ai/articles/frontiercode
+- [MiniMax-M4 技术报告（Table 2 转引 FrontierCode-AA 2.0 分数）] https://arxiv.org/html/2612.11484v1
 
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-24 | 合并：追加 AA v5.1 局部数据点与 Claude 5.6 厂商自报 TB 旁证；Kimi AA 页面直连超时，保留搜索摘要信源标记；同周校验修复：补三款新模型官方 TB 榜记录并清除“无官方记录”过期表述，其余座次不全量重刷 |
+| 2026-12-25 | 合并：追加 AA v5.1 局部数据点与 Claude 5.6 自报 TB 旁证（Kimi AA 页直连超时，保留搜索摘要标记）；补三款新模型官方 TB 榜记录并清除过期表述，座次不全量重刷；新增 FrontierCode-AA 2.0 专章与核心洞察 5（双基准分工与场景权重举例），维度一表/决策树/误区/参考资料联动，分数转引 MiniMax-M4 报告，AA 页直连超时经 BenchLM 镜像核对口径 |
 | 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 AA Intelligence Index **v5.0.2** 独立注记块（GPT-6.3 Astra 64.0 / DeepSeek V4.1 Flash 1214 41 等 5 个数据点 + 九项评测构成），明确与 v5.0.1 座次表跨版本不可比、未取得全榜快照故不重刷；操作执行力表下方补 6.3 Astra 与 1214 的厂商自报 TB 4.1 值（无官方榜单记录，按规则③④仅作旁证） |
 | 2026-12-08 | 校验修复：AA 统一座次整段重刷为 2026-12-08 live 快照（28 个模型，含 Neon 62 / Astra 62 / Sonnet 55 / K3.1 Pro 47 / GLM-5.4 42 / Qwen4 35B A3B 25）；删除 2026-11-19 valyu 转述段（已被 live 值取代）；新增版本警告与「各模型文档只留本模型分」的瘦身约定 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像，其中 10 条经官方 4.1 发布说明交叉核对），操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值，移除 Gemini 4 Neon 例外条款；同周合并 Gemini 4 世代复核素材（新增核心洞察 4 延迟指标区分首声/首义与 Gemini 4 Live 实例，TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式，AA 统一座次补 Gemini 4 世代快照经 valyu 转述，HLE 表补 Gemini 4 Neon） |
