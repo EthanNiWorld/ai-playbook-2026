@@ -16,7 +16,7 @@ from dashscope.audio.tts_v2 import SpeechSynthesizer
 
 # 加载环境变量
 from dotenv import load_dotenv
-load_dotenv(os.path.join(os.path.dirname(__file__), "../../.env"))
+load_dotenv(os.path.join(os.path.dirname(__file__), "../../../.env"))
 
 # ===== 配置 =====
 WORKSPACE_ID = os.getenv("DASHSCOPE_WORKSPACE_ID_CN", "")

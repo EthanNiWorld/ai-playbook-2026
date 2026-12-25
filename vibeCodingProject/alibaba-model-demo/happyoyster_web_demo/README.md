@@ -27,11 +27,11 @@ HappyOyster Open Platform（新加坡 workspace 专属域名）
 - 仓库根目录 `.env` 已配置：
   - `DASHSCOPE_API_KEY_INTL_SG_TEST`（本 Demo 指定使用的新加坡测试 Key）
   - `DASHSCOPE_API_KEY_INTL_SG_TEST_URL`（与该 Key 配对的 workspace 专属域名，形如 `https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`，代码自动提取裸 host）
-- Python 依赖：`fastapi`、`uvicorn`、`httpx`、`python-dotenv`（见 `requirements.txt`）
+- Python 依赖：`fastapi`、`uvicorn`、`httpx`、`python-dotenv`（见 `requirements.txt`）；可直接复用兄弟目录的 venv：`../cosyvoice_demo/.venv/bin/python server.py`（该 venv 已装齐两组依赖），也可用 `python3.14 -m venv .venv` 自建后 `pip install -r requirements.txt`
 
 ## 启动（单端口，推荐）
 
-在本目录（`vibeCodingProject/happyoyster_web_demo/`）执行：
+在本目录（`vibeCodingProject/alibaba-model-demo/happyoyster_web_demo/`）执行：
 
 ```bash
 # 1. 安装前端依赖并构建静态产物到 dist/

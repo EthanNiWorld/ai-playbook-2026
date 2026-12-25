@@ -18,7 +18,7 @@ import gradio as gr
 from dotenv import load_dotenv
 
 # 加载 .env
-load_dotenv(os.path.join(os.path.dirname(__file__), "../../.env"))
+load_dotenv(os.path.join(os.path.dirname(__file__), "../../../.env"))
 
 # ===== 配置 =====
 WORKSPACE_ID = os.getenv("DASHSCOPE_WORKSPACE_ID_CN", "")

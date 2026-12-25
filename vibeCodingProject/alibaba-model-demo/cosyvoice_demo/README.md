@@ -39,8 +39,8 @@
 ### 1. 环境准备
 
 ```bash
-cd vibeCodingProject/cosyvoice_demo
-python3.12 -m venv .venv
+cd vibeCodingProject/alibaba-model-demo/cosyvoice_demo
+python3.14 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```

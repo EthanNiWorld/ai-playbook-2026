@@ -24,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
-ROOT_ENV_PATH = BASE_DIR.parents[1] / ".env"
+ROOT_ENV_PATH = BASE_DIR.parents[2] / ".env"
 DIST_DIR = BASE_DIR / "dist"
 
 MODEL_ID = "happyoyster-1.5-adventure"
