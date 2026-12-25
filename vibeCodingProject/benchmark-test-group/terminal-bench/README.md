@@ -168,10 +168,24 @@ $PY benchmark-test-group/terminal-bench/scripts/merge_and_report.py --blind-run-
 - 详细报告与数据：[`results/qwen4-max-tb41-official-batch1-15-report.md`](./results/qwen4-max-tb41-official-batch1-15-report.md) | [`results/tb41-official-batch1-15-summary.json`](./results/tb41-official-batch1-15-summary.json)
 - 配套新增脚本：`scripts/summarize_official_run.py`（多 job 合并汇总与脱敏断言）；`scripts/warm_verifier_images.py` 增加 `--https-proxy` 支持 PyPI 加速预热。
 
-### 9.2 Batch-2：63 道 CPU 题 k=3 全量（进行中，阶段性更新，`qwen4-max · xhigh`）
+### 9.2 Batch-2：63 道 CPU 题 k=3 全量（2026-12-24 ~ 12-25，`qwen4-max · xhigh`）
 
 - **范围与口径**：官方 66 题中的 63 道非 GPU 题全量，每题采样 3 次（共 189 个样本），汇总取每题 3 次均值（pass@1 均值，不取最好的一次）；3 道 GPU 题记 N/A（未执行），不进通过率分子分母。与官方榜 45.15%（66 题 × 5 次采样）并列时分母与采样次数均不同，不能直接作差。
 - **环境**：Harbor `0.31.0` + `mini-swe-agent 3.1.0` + `reasoning_effort=xhigh` + `timeout_multiplier=1.0`；5 台 32 vCPU / 128 GB ECS 分片并行，每台并发 6；63 题镜像开跑前全部预热。
-- **阶段性结果（2026-12-24 23:46 CST 快照，评测未结束）**：已出分 28/189 个样本，其中通过 13 个（46.4%，仅为已完成部分的读数，**不是最终通过率**）；累计输入 247.21M token（缓存命中 97.5%），API 估算费用 $39.53。评测结束后用最终结果替换。
-- **已知情况**：`cumulative-layout-shift` 因 Harbor 0.31.0 的 `mini-swe-agent` 不支持 skills 而在模型启动前被拒绝（记未执行），已用仅打开 skills 能力标志的 agent 子类单独补跑 3 个样本，结果与主口径分开汇报。
+- **结果**：62 道题拿到有效分数，每题 3 次均值再对题目取平均，**通过率 52.69%**；按单个样本计为 98/181 = 54.14%（子测试 2969/3219 = 92.2%）。有分样本 181/189，59 题凑满 3 次。累计输入 5.21B token（缓存命中 98.66%），输出 27.71M，模型纯执行均值 88.5 分钟/样本，API 估算费用 **$614.95**（另有 17 个被中断样本的无效消耗约 $25）。与官方榜 45.15% 不能直接比大小；若把未出分的题按 0 计，63 题口径为 51.85%。
+- **未出分情况**：`cumulative-layout-shift` 因 Harbor 0.31.0 的 `mini-swe-agent` 不支持 skills 而在模型启动前被拒绝，用仅打开 skills 能力标志的 agent 子类单独补跑 3 个样本（2 个通过、1 个验证器超时），不并入主结果；`retro-console-soc`、`vba-userform-port`、`takens-embedding-lean` 各缺 1~2 个样本（依赖安装超时、补跑清单遗漏、收尾时停止），均不计入分母。
+- **运行过程**：首轮因代理超时问题作废；干净重跑在 12-25 06:12–06:32 被一次非本流程发起的服务重启中断，34 个样本取消后于 10:45 起补跑。从 5 台机器创建到收尾约 22 小时（含镜像预热、中断后约 4 小时无法访问、约 7.4 小时补跑），ECS 约 108 实例小时。
+- **教训**（详见报告第 4、5 节与本次复盘）：评测运行期间不得重启评测服务，否则在跑样本全部作废；安全组按固定出口 IP 放行会在出口变化后失去访问，监控需同时检测连接失败并告警；Harbor 不支持给运行中的任务加并发，也不支持整任务续跑，并发与分片要在开跑前定好；长尾题（单样本 5~8 小时）决定总时长，应先跑长尾题或单独分片；补跑清单要由脚本按「3 减去有分样本数」生成并核对总数，避免人工遗漏。
 - 详细报告与数据：[`results/qwen4-max-tb41-official-cpu63-k3-report.md`](./results/qwen4-max-tb41-official-cpu63-k3-report.md) | [`results/tb41-official-cpu63-k3-summary.json`](./results/tb41-official-cpu63-k3-summary.json)
+
+### 9.3 运行配套脚本（2026-12-25 新增）
+
+针对 Batch-2 暴露的问题补了三个脚本。三者的归类与计数逻辑已用 Batch-2 的真实运行结果验证；预检脚本真正调用评测框架的部分还没有在机器上跑过，下次评测开跑前先用它过一遍。
+
+| 脚本 | 作用 | 用法要点 |
+|---|---|---|
+| `scripts/preflight_tb_official.py` | 开跑前逐题预检，把每题的结果归为正常、依赖安装超时、能力不支持、被中断等类别，有问题时退出码为 2 | 在评测机上运行，每题起 1 个样本。默认 `--mode setup` 把 agent 限制为 1 步，跑到第一次模型调用就停；`--mode score` 是正常的单样本评测，结果可当作覆盖全部题目的初步分数。用 `--wrapper-arg` 透传模型、推理档、代理等参数，例如 `--wrapper-arg reasoning-effort=xhigh` |
+| `scripts/plan_rerun.py` | 按题目全集算出每题还缺几个样本，核对缺口总数，并按缺口大小分组输出 | 在存放结果目录的机器上运行。以 `--tasks-dir` 的题目列表为准，有验证器分数的样本才算完成；被中断的样本只会列为需重跑，不会建议补评分 |
+| `scripts/tb_run_monitor.py` | 监控各分片并告警：连不上机器、评测服务被停但没有退出标记、新增未运行模型的失败、新增未出分样本 | 在操作机上运行，用 `--shard 名称=登录目标` 指定分片。远端只回传计数和异常类型名。全部结束且无严重告警时退出码为 0，否则为 2 |
+
+`run_tb_official.py` 相应新增 `--agent-step-limit`（预检用）和 `--extra-ha`（透传评测框架参数）。
