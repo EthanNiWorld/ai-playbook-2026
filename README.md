@@ -25,7 +25,7 @@
 **☁️ 阿里云 AI 全栈**
 > MaaS / AI Native Application / Agentic Cloud Infra / 行业方案
 
-[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AgentCore](alibaba-ai-hub/ai-infra/agentcore.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [更多 → index.md](index.md)
+[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [HappyShrimp](alibaba-ai-hub/maas/happyshrimp.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AgentCore](alibaba-ai-hub/ai-infra/agentcore.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [更多 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -125,6 +125,7 @@ mindmap
         Qwen 系列 / 决策模型
         HappyWan 视频生成
         HappyOyster 世界模型
+        HappyShrimp 音乐生成
         Qwen-Audio 语音系列
       AI Native Application
         Qoder 家族

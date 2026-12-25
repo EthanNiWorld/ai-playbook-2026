@@ -1,0 +1,197 @@
+{
+  "model": "happyshrimp-2.0",
+  "task_id": "083ce59b-14a1-4b95-9d71-3293f5ac5143",
+  "title": "南京啊",
+  "usage": {
+    "song_count": 1,
+    "ref_audio_count": 0,
+    "output_audio_duration": 89.99
+  },
+  "timed_lyrics": [
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Verse]",
+      "end_ms": 12560,
+      "start_ms": 12480
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "仙林的晨雾 江浦的晚风",
+      "end_ms": 15280,
+      "start_ms": 12560
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "1701 的木门 山阴路的夏天",
+      "end_ms": 18240,
+      "start_ms": 15440
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "老师放下粉笔说 你们迟早要散场",
+      "end_ms": 21520,
+      "start_ms": 18560
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "那年二十出头 以为青春不打烊",
+      "end_ms": 25440,
+      "start_ms": 21680
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Chorus]",
+      "end_ms": 27600,
+      "start_ms": 27520
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "南京啊 年少都留在你怀里",
+      "end_ms": 31120,
+      "start_ms": 27600
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "中山陵的台阶 玄武湖的涟漪",
+      "end_ms": 34000,
+      "start_ms": 31120
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "夫子庙的灯火 老门东的雨",
+      "end_ms": 37040,
+      "start_ms": 34320
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "走遍半个地球 最想回的 还是你",
+      "end_ms": 41520,
+      "start_ms": 37360
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Verse]",
+      "end_ms": 50000,
+      "start_ms": 49920
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "护照盖满褪色的章",
+      "end_ms": 51520,
+      "start_ms": 50000
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "布隆迪的雨 坦桑的烫",
+      "end_ms": 53440,
+      "start_ms": 51520
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "胡志明的夜 泰国湾的浪",
+      "end_ms": 55760,
+      "start_ms": 53520
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "喂饱了流浪 喂不饱想安定的心脏",
+      "end_ms": 59360,
+      "start_ms": 56080
+    },
+    {
+      "confidence": 0.923,
+      "estimated": false,
+      "text": "00后笑我是老登 我笑笑不声响",
+      "end_ms": 62240,
+      "start_ms": 59360
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Chorus]",
+      "end_ms": 62480,
+      "start_ms": 62400
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "孩子问海的那边",
+      "end_ms": 64480,
+      "start_ms": 62480
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "是爸爸年轻的战场",
+      "end_ms": 66800,
+      "start_ms": 65040
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "如今牵着他回南京",
+      "end_ms": 68800,
+      "start_ms": 67200
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "故事慢慢讲",
+      "end_ms": 70000,
+      "start_ms": 68800
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "南京啊 我带着他回到你怀里",
+      "end_ms": 75040,
+      "start_ms": 71520
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "世界还是当初的模样 你也是",
+      "end_ms": 79520,
+      "start_ms": 75360
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Outro]",
+      "end_ms": 80560,
+      "start_ms": 80480
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "鸭血粉丝汤 来两碗",
+      "end_ms": 82720,
+      "start_ms": 80560
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "一碗我的青春 一碗他的成长",
+      "end_ms": 86720,
+      "start_ms": 83680
+    }
+  ],
+  "submit_time": "2026-12-25 18:33:36.602",
+  "end_time": "2026-12-25 18:34:32.221",
+  "lyrics_returned": "[Verse]\n仙林的晨雾 江浦的晚风\n1701 的木门 山阴路的夏天\n老师放下粉笔说 你们迟早要散场\n那年二十出头 以为青春不打烊\n[Chorus]\n南京啊 年少都留在你怀里\n中山陵的台阶 玄武湖的涟漪\n夫子庙的灯火 老门东的雨\n走遍半个地球 最想回的 还是你\n[Verse]\n护照盖满褪色的章\n布隆迪的雨 坦桑的烫\n胡志明的夜 泰国湾的浪\n喂饱了流浪 喂不饱想安定的心脏\n00后笑我是老登 我笑笑不声响\n[Chorus]\n孩子问海的那边\n是爸爸年轻的战场\n如今牵着他回南京\n故事慢慢讲\n南京啊 我带着他回到你怀里\n世界还是当初的模样 你也是\n[Outro]\n鸭血粉丝汤 来两碗\n一碗我的青春 一碗他的成长"
+}

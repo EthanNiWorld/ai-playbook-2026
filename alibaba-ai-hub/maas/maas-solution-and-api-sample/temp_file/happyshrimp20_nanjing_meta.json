@@ -1,0 +1,183 @@
+{
+  "model": "happyshrimp-2.0",
+  "task_id": "2458116a-8d11-4955-86fd-e58682f3035e",
+  "title": "南京啊",
+  "usage": {
+    "song_count": 1,
+    "ref_audio_count": 0,
+    "output_audio_duration": 89.99
+  },
+  "timed_lyrics": [
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Verse]",
+      "end_ms": 7760,
+      "start_ms": 7680
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "仙林的晨雾 江浦的晚风",
+      "end_ms": 10880,
+      "start_ms": 7760
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "1701 的木门 山阴路的夏天",
+      "end_ms": 13680,
+      "start_ms": 10880
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "老师放下粉笔说 你们迟早要散场",
+      "end_ms": 17440,
+      "start_ms": 14160
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "那年二十出头 以为青春不打烊",
+      "end_ms": 25680,
+      "start_ms": 20080
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Chorus]",
+      "end_ms": 25920,
+      "start_ms": 25840
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "南京啊 年少都留在你怀里",
+      "end_ms": 29600,
+      "start_ms": 25920
+    },
+    {
+      "confidence": 0.917,
+      "estimated": false,
+      "text": "中山陵的台阶 玄武湖的涟漪",
+      "end_ms": 32560,
+      "start_ms": 30080
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "夫子庙的灯火 老门东的雨",
+      "end_ms": 35440,
+      "start_ms": 32640
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "走遍半个地球 最想回的 还是你",
+      "end_ms": 39680,
+      "start_ms": 35760
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Verse]",
+      "end_ms": 44000,
+      "start_ms": 43920
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "护照盖满褪色的章",
+      "end_ms": 45920,
+      "start_ms": 44000
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "布隆迪的雨 坦桑的烫",
+      "end_ms": 49040,
+      "start_ms": 46880
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "胡志明的夜 泰国湾的浪",
+      "end_ms": 52000,
+      "start_ms": 49520
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "喂饱了流浪 喂不饱想安定的心脏",
+      "end_ms": 55600,
+      "start_ms": 52240
+    },
+    {
+      "confidence": 0.923,
+      "estimated": false,
+      "text": "00后笑我是老登 我笑笑不声响",
+      "end_ms": 59600,
+      "start_ms": 55920
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Chorus]",
+      "end_ms": 62400,
+      "start_ms": 62320
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "孩子问海的那边 是爸爸年轻的战场",
+      "end_ms": 66560,
+      "start_ms": 62400
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "如今牵着他回南京 故事慢慢讲",
+      "end_ms": 74880,
+      "start_ms": 66960
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "南京啊 我带着他回到你怀里",
+      "end_ms": 78000,
+      "start_ms": 75040
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "世界还是当初的模样 你也是",
+      "end_ms": 81360,
+      "start_ms": 78240
+    },
+    {
+      "confidence": 0.0,
+      "estimated": true,
+      "text": "[Outro]",
+      "end_ms": 82320,
+      "start_ms": 82240
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "鸭血粉丝汤 来两碗",
+      "end_ms": 84480,
+      "start_ms": 82320
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "一碗我的青春 一碗他的成长",
+      "end_ms": 88160,
+      "start_ms": 85120
+    }
+  ],
+  "submit_time": "2026-12-25 18:23:21.089",
+  "end_time": "2026-12-25 18:24:21.406",
+  "lyrics_returned": "[Verse]\n仙林的晨雾 江浦的晚风\n1701 的木门 山阴路的夏天\n老师放下粉笔说 你们迟早要散场\n那年二十出头 以为青春不打烊\n[Chorus]\n南京啊 年少都留在你怀里\n中山陵的台阶 玄武湖的涟漪\n夫子庙的灯火 老门东的雨\n走遍半个地球 最想回的 还是你\n[Verse]\n护照盖满褪色的章\n布隆迪的雨 坦桑的烫\n胡志明的夜 泰国湾的浪\n喂饱了流浪 喂不饱想安定的心脏\n00后笑我是老登 我笑笑不声响\n[Chorus]\n孩子问海的那边 是爸爸年轻的战场\n如今牵着他回南京 故事慢慢讲\n南京啊 我带着他回到你怀里\n世界还是当初的模样 你也是\n[Outro]\n鸭血粉丝汤 来两碗\n一碗我的青春 一碗他的成长"
+}

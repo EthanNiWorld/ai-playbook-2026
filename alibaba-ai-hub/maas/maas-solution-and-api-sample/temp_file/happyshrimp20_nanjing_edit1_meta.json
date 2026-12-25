@@ -1,0 +1,157 @@
+{
+  "model": "happyshrimp-2.0",
+  "task_id": "991cfcf5-ad97-4b2f-b562-7dda347d7fa0",
+  "title": "南京啊",
+  "usage": {
+    "song_count": 1,
+    "ref_audio_count": 1,
+    "output_audio_duration": 89.99
+  },
+  "timed_lyrics": [
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "仙林的晨雾江浦的晚风",
+      "end_ms": 10880,
+      "start_ms": 7760
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "1701的木门山阴路的夏天",
+      "end_ms": 13680,
+      "start_ms": 10880
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "老师放下粉笔说你们迟早要散场",
+      "end_ms": 17440,
+      "start_ms": 14160
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "那年二十出头以为青春不打烊",
+      "end_ms": 25680,
+      "start_ms": 20080
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "南京啊年少都留在你怀里",
+      "end_ms": 29600,
+      "start_ms": 25920
+    },
+    {
+      "confidence": 0.917,
+      "estimated": false,
+      "text": "中山陵的台阶玄武湖的涟漪",
+      "end_ms": 32560,
+      "start_ms": 30080
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "夫子庙的灯火老门东的雨",
+      "end_ms": 35440,
+      "start_ms": 32640
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "走遍半个地球最想回的还是你",
+      "end_ms": 39920,
+      "start_ms": 35760
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "护照盖满褪色的章",
+      "end_ms": 45920,
+      "start_ms": 44000
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "布拉格的雨檀香的烫",
+      "end_ms": 49040,
+      "start_ms": 46880
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "胡志明的夜泰国湾的浪",
+      "end_ms": 52000,
+      "start_ms": 49520
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "喂饱了流浪喂不饱想安定的心脏",
+      "end_ms": 55600,
+      "start_ms": 52240
+    },
+    {
+      "confidence": 0.929,
+      "estimated": false,
+      "text": "零零后笑我是老登我笑笑不声响",
+      "end_ms": 59680,
+      "start_ms": 55920
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "孩子问海的那边是爸爸年轻的战场",
+      "end_ms": 68080,
+      "start_ms": 62400
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "孩子问海的那边是爸爸年轻的战场",
+      "end_ms": 71840,
+      "start_ms": 68080
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "军牵着他回南京故事慢慢讲",
+      "end_ms": 74880,
+      "start_ms": 71840
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "南京啊我带着他回到你怀里",
+      "end_ms": 78000,
+      "start_ms": 75040
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "世界还是当初的模样你也是",
+      "end_ms": 81360,
+      "start_ms": 78320
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "鸭血粉丝汤来两碗",
+      "end_ms": 84480,
+      "start_ms": 82320
+    },
+    {
+      "confidence": 1.0,
+      "estimated": false,
+      "text": "一碗我的青春一碗他的成长",
+      "end_ms": 88160,
+      "start_ms": 85120
+    }
+  ],
+  "submit_time": "2026-12-25 18:30:01.794",
+  "end_time": "2026-12-25 18:30:30.959",
+  "lyrics_returned": "仙林的晨雾江浦的晚风\n1701的木门山阴路的夏天\n老师放下粉笔说你们迟早要散场\n那年二十出头以为青春不打烊\n南京啊年少都留在你怀里\n中山陵的台阶玄武湖的涟漪\n夫子庙的灯火老门东的雨\n走遍半个地球最想回的还是你\n护照盖满褪色的章\n布拉格的雨檀香的烫\n胡志明的夜泰国湾的浪\n喂饱了流浪喂不饱想安定的心脏\n零零后笑我是老登我笑笑不声响\n孩子问海的那边是爸爸年轻的战场\n孩子问海的那边是爸爸年轻的战场\n军牵着他回南京故事慢慢讲\n南京啊我带着他回到你怀里\n世界还是当初的模样你也是\n鸭血粉丝汤来两碗\n一碗我的青春一碗他的成长",
+  "edit_of": "happyshrimp20_nanjing.mp3",
+  "edit_prompt": "音频1是我已生成的完整歌曲《南京啊》，总时长约90秒。请只修改最后一段副歌（约第62秒到第82秒，即“孩子问海的那边”到“世界还是当初的模样，你也是”这一段），改两点：1）“孩子问海的那边，是爸爸年轻的战场”这句在原曲里被重复唱了两遍，请只唱一遍，不要重复；2）紧接着的“如今牵着他回南京，故事慢慢讲”中，“如今”两个字要咬字清晰准确，唱成“如今”，不要唱成“军”。这一段的其他歌词“南京啊，我带着他回到你怀里”“世界还是当初的模样，你也是”保持原样。除这一处外，其他所有段落的歌词、顺序、旋律、声线、伴奏、歌曲结构和总时长都与音频1完全一致，不要新增或删除任何句子，最后“鸭血粉丝汤”的念白尾声也原样保留。"
+}

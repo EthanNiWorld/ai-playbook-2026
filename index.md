@@ -44,6 +44,7 @@
 | Qwen Embedding / Rerank / 向量化 / 重排序 / RAG 检索 / 精排 | [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) |
 | HappyWan / 长视频 / 45 秒 / 多参考输入 / 视频编辑与续写 | [HappyWan](alibaba-ai-hub/maas/happywan.md) |
 | HappyOyster / 世界模型 / Adventure / 实时交互 / RTC 世界探索 / 自由文本指令 | [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) |
+| HappyShrimp / 快乐虾米 / 音乐生成 / 歌曲创作 / 翻唱 / 音乐编辑 / 纯音乐配乐 | [HappyShrimp](alibaba-ai-hub/maas/happyshrimp.md) |
 | Qwen-Audio-TTS / 语音合成 / TTS / 声音复刻 / 音频生成 / AudioGen / 多人播客 | [Qwen-Audio TTS](alibaba-ai-hub/maas/qwen-audio-tts.md) |
 | 语音识别 / ASR / 说话人分离 | [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) |
 | Qwen-Audio / Qwen-Audio-3.1-ASR / LLM 语音识别 / 即时热词 / 说话人分离 | [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) |
@@ -168,10 +169,11 @@
 **MaaS（模型即服务）**
 - [QwenCloud](alibaba-ai-hub/maas/overview.md) — UID 级限流、AutoTPM 模式（亿级 TPM）、多账号扩 TPM（8.5× 实测）、deepseek-v4-flash 压测
 - [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) — 算力隔离、SOC 2、ISO 42001、CMaaS、Geo-fencing、SLA
-- [Qwen](alibaba-ai-hub/maas/qwen.md) — **Qwen4-Max 🚩（2026-11-16 GA 取代 3.8-Max：2.4T/71B 激活 + 328B N-gram，1M ctx，文本+图像+视频，Work360 52.69 / AA v5.0.1 43，任务成本降约 60%，本体闭源）** / 35B-A3B（Qwen4-Open-Source 首款，2026-12-04 SG/BJ 上架，1M ctx，AA 25）/ 3.8-27B（开源 Dense 视觉语言，GUI/视觉场景，可关思考）/ 3.8-Flash（Next 架构轻量，125B/6B 激活 + 51B N-gram，1M ctx）；3.8-Max 转存量（AA v5.0.1 重校准后 34，旧 v5=45 口径已修正）
+- [Qwen](alibaba-ai-hub/maas/qwen.md) — **Qwen4-Max 🚩（2026-11-16 GA 取代 3.8-Max：2.4T/71B 激活 + 328B N-gram，1M ctx，文本+图像+视频，Work360 52.69 / AA 39（2026-12-25 快照），任务成本降约 60%，本体闭源）** / 35B-A3B（Qwen4-Open-Source 首款，2026-12-04 SG/BJ 上架，1M ctx，AA 24）/ 3.8-27B（开源 Dense 视觉语言，GUI/视觉场景，可关思考）/ 3.8-Flash（Next 架构轻量，125B/6B 激活 + 51B N-gram，1M ctx）；3.8-Max 转存量（AA v5.0.1 重校准后 34，旧 v5=45 口径已修正）
 - [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) — qwen3.7-text-embedding（向量旗舰，256~2560 维）/ flash（1/4 价轻量）/ text-rerank（500 条候选精排），RAG 两阶段检索，含北京/新加坡定价与限流
 - [HappyWan](alibaba-ai-hub/maas/happywan.md) — Wan + HappyHorse 团队合并后的新一代视频线（**替代 Wan3.0**）：单次最长 45 秒、默认 24fps、70 路参考输入（50 图 + 10 视频 + 10 音频）；1080P 新加坡 $0.20/秒（输入/输出同价，北京 ¥1.2/秒）
 - [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) — 阿里 ATH 实时交互开放式世界模型（区别于离线视频生成）：当前主推 `happyoyster-1.5-adventure`（2026-12-22 百炼上架、在售），横屏首帧 + prompt 预制可复用世界，RTC 实时流探索 + 自由文本改场景/角色，480p/720p、单局上限 60–600s、不支持暂停回溯；含 Adventure / Directing / Acting 三模式分工与 1.0 历史型号说明
+- [HappyShrimp](alibaba-ai-hub/maas/happyshrimp.md) — 音乐生成线（接替 fun-music）：`happyshrimp-2.0` 同一异步接口覆盖文生 / 参考生 / 音乐编辑，1～3 条参考音频分工、双人对唱、10 分钟长时序、逐句时间戳；自定义歌词不改写，按首计费与时长无关；仅北京业务空间专属域名（不支持公共 dashscope 端点）；附开通实测、ASR 回验结论与接入排障顺序
 - [Qwen-Audio TTS](alibaba-ai-hub/maas/qwen-audio-tts.md) — 语音合成主推：3.1 三档（flash 实时交互型 TTS / plus 精品音色 / next 音频生成 AudioGen，兼做 TTS + 多 voice 播客）北京 + 新加坡双节点，声音复刻 / 设计 / 指令控制 / 标签控制
 - [Qwen-Audio ASR](alibaba-ai-hub/maas/qwen-audio-asr.md) — Qwen-Audio-3.1-ASR 四变体（flash / filetrans / streaming / message），上下文理解 + 说话人分离 + 原生润色，按 Token 计费；另有 3.1-captioner（2026-11-23 北京上架，待补研）；含 3.0 代际中英混说实测幻觉案例
 - [Qwen-Audio Realtime](alibaba-ai-hub/maas/qwen-audio-realtime.md) — 端到端实时双工语音对话：3.1 flash（低延迟主力）/ plus（高表现力）北京 + 新加坡，语义轮次 smart_turn_v2、说话人增强、声音复刻；另有 3.1-live（2026-11-23 双节点上架，待补研）；含与 Qwen3.8-Omni-Flash-Realtime 的官方场景切分与逐项对比
@@ -220,7 +222,7 @@
 
 **MaaS**
 - [Gemini Enterprise Agent Platform](knowledge/google/maas/overview.md)
-- [Gemini](knowledge/google/maas/gemini.md) — **Helium（12/18，当前高量执行/parallel subagent，AA v5.1=55，Hydrogen 衍生）** / **4 Neon（11/18，深度与效率平衡，Carbon 衍生；AA v5.0.1 历史口径 62）** / **4 Carbon 🚩（10/28 发布、11/10 公开 API，最难任务档）** / **4 Live / Live Translate（12/02，实时音频线）**；4 Hydrogen 转上一代 workhorse；**4 Argon 已弃用（12/15 起生效）**；3.5 Flash-Lite / Omni Flash 在售；3.8 Flash 与 3.1 Pro 移入历史；3.5 Pro 确认搁置；Fairwind 仅限无护栏 cyber 版
+- [Gemini](knowledge/google/maas/gemini.md) — **Helium（12/18，当前高量执行/parallel subagent，AA 55（2026-12-25 快照），Hydrogen 衍生）** / **4 Neon（11/18，深度与效率平衡，Carbon 衍生；AA 59（2026-12-25 快照），v5.0.1 历史口径 62）** / **4 Carbon 🚩（10/28 发布、11/10 公开 API，最难任务档）** / **4 Live / Live Translate（12/02，实时音频线）**；4 Hydrogen 转上一代 workhorse；**4 Argon 已弃用（12/15 起生效）**；3.5 Flash-Lite / Omni Flash 在售；3.8 Flash 与 3.1 Pro 移入历史；3.5 Pro 确认搁置；Fairwind 仅限无护栏 cyber 版
 - [Genie 世界模型](knowledge/google/maas/genie.md) — **Genie 4 🚩**（`models/genie-4`，Live Interactions API `v1beta` 付费档可用；Gemini Omni Flash 基座 + Gemini 推理，720p24 流式世界 + 48 kHz 原生立体声，键盘操控 + 会话中自由文本改世界；单会话时长硬顶与仅付费档可用）；Genie 1–3 未开放公开 API，权重闭源；附 Genie 1–4 演进与 API 使用边界（含必须 `complete()` 停止计费等）
 
 **AI Platform**
@@ -230,14 +232,14 @@
 ### Anthropic
 
 - 公司分析: [Anthropic 公司分析](knowledge/anthropic/general_intro.md) + [📊 增长与单位经济看板](knowledge/anthropic/general_intro.html) — S-1/A 口径（2026.11.02 修正，财报至 2026.09.30）：前三季营收 $332.4 亿、Q3 单季 $169.5 亿（YoY +1,127% / QoQ +47%）、毛利率约 85%、NRR ~900%、1.19 万家 $10 万+ 客户、算力承诺 $8,954 亿
-- MaaS: [Claude API](knowledge/anthropic/claude-api.md) — 🚩 Fable 5.2（最高能力档，官方最难技术工作）/ **⭐ Opus 5.6（12-21，AA v5.1=65 当前榜首，视觉空间与复杂工程跃升）** / **Sonnet 5.6（高量 coding / Agent / 知识工作，AA v5.1=59）** / **Haiku 5.5（轻量高并发，Claude 系首个分层定价）**；Opus / Sonnet 5.5 转上一代但仍保留
+- MaaS: [Claude API](knowledge/anthropic/claude-api.md) — 🚩 Fable 5.2（最高能力档，官方最难技术工作）/ **⭐ Opus 5.6（12-21，AA 65（2026-12-25 快照榜首），视觉空间与复杂工程跃升）** / **Sonnet 5.6（高量 coding / Agent / 知识工作，AA 59（2026-12-25 快照））** / **Haiku 5.5（轻量高并发，Claude 系首个分层定价）**；Opus / Sonnet 5.5 转上一代但仍保留
 - AI Coding: [Claude Code](knowledge/anthropic/claude-code.md) — 终端 AI 编程
 - AI App: [Claude Cowork](knowledge/anthropic/claude-cowork.md) — 桌面通用知识工作 Agent · [Claude Managed Agents](knowledge/anthropic/claude-managed-agents.md)
 
 ### OpenAI
 
 - 公司分析: [OpenAI 公司分析](knowledge/openai/general_intro.md) — GPT-6 系列、ChatGPT、Native Computer Use
-- 模型系列: [GPT-6 系列](knowledge/openai/gpt-6-series.md) — 🚩 **GPT-6.3 Astra（12-11 接任旗舰，AA v5.0.2=64（该版本口径总榜第二），原生音视频感知 + persistent mode；$8/$40 与 6.2 持平，>272K 输入按 $16/$60 阶梯价）** / **GPT-6.2 Sol（workhorse，AA 57，FrontierCode 2.0 近 Astra 成本 1/5）** / **Luna（轻量，272K 分段）** / **6.1 Terra（10-26 性价比档回归）**；GPT-6.2 Astra / GPT-6 Astra（🌟 前代模型监督训练 + 首个 Critical 级 cyber + Daybreak 门控）/ 6.1 Sol 均已被接替转上一代；[GPT-5 系列](knowledge/openai/gpt-5-series.md) — 历史世代（5.5 GA / 5.6 Sol·Terra·Luna 已被 GPT-6 取代）
+- 模型系列: [GPT-6 系列](knowledge/openai/gpt-6-series.md) — 🚩 **GPT-6.3 Astra（12-11 接任旗舰，AA 61（2026-12-25 快照；v5.0.2 旧口径 64），原生音视频感知 + persistent mode；$8/$40 与 6.2 持平，>272K 输入按 $16/$60 阶梯价）** / **GPT-6.2 Sol（workhorse，AA 54（2026-12-25 快照；v5.0.1 旧口径 57），FrontierCode 2.0 近 Astra 成本 1/5）** / **Luna（轻量，272K 分段）** / **6.1 Terra（10-26 性价比档回归）**；GPT-6.2 Astra / GPT-6 Astra（🌟 前代模型监督训练 + 首个 Critical 级 cyber + Daybreak 门控）/ 6.1 Sol 均已被接替转上一代；[GPT-5 系列](knowledge/openai/gpt-5-series.md) — 历史世代（5.5 GA / 5.6 Sol·Terra·Luna 已被 GPT-6 取代）
 - AI Coding: [Codex](knowledge/openai/codex.md) — 多形态 AI 编程 Agent 平台（CLI/IDE/Web/桌面），多 Agent 编排
 
 ### Microsoft AI (MAI)
@@ -246,7 +248,7 @@
 
 ### Meta
 
-- 模型系列: [Muse 系列](knowledge/meta/muse-series.md) — 🚩 Wonder Full（旗舰，Muse Code 独占，AA v5.0.1=50）/ Wonder（API 主力，AA 44）/ Ember（性价比，AA 36，≥36 分档中每任务成本最低）；1M 上下文、闭权重
+- 模型系列: [Muse 系列](knowledge/meta/muse-series.md) — 🚩 Wonder Full（旗舰，Muse Code 独占，AA 46（2026-12-25 快照））/ Wonder（API 主力，AA 40（2026-12-25 快照））/ Ember（性价比，AA v5.0.1=36，≥36 分档中每任务成本最低；Ember 1.1 新快照 37）；1M 上下文、闭权重
 
 ### DeepSeek（深度求索）
 
@@ -269,7 +271,7 @@
 ### 智谱 AI（Zhipu）
 
 - 公司分析: [智谱 AI 公司分析](knowledge/zhipu/general_intro.md) — 2026.01 港股 IPO（02513.HK，全球大模型第一股）、GLM-5 编程开源 SOTA、MaaS ARR 17 亿元
-- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.1 41.21%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；QwenCloud 新加坡 12/04 上架，Z.AI 已可按量调用，TB 4.1 44.24%、AA 42；权重 12-23 已开源（754B，MXFP8/BF16，GLM-5.4 License 非 MIT））**
+- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.1 41.21%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；QwenCloud 新加坡 12/04 上架，Z.AI 已可按量调用，TB 4.1 44.24%、AA 37（2026-12-25 快照）；权重 12-23 已开源（754B，MXFP8/BF16，GLM-5.4 License 非 MIT））**
 
 ### 月之暗面（Moonshot AI）
 
