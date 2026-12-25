@@ -372,7 +372,9 @@ def dub_final(run_dir, voice=None, native_audio=False):
     cw, ch, cfps = probe_video(dubbed[0])
     CANVAS = f"scale={cw}:{ch}:force_original_aspect_ratio=decrease,"
     CANVAS += f"pad={cw}:{ch}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={cfps}"
-    # 2026-12-09 起不再垫 BGM（移除 fun-music-v1）：转场拼接结果即最终成片
+    # 2026-12-09 起不再垫 BGM（当时移除的是 fun-music-v1）：转场拼接结果即最终成片
+    # 若日后恢复垫乐，音乐生成线已换代为 happyshrimp-2.0（fun-music-v1 官方标注即将下线），
+    # 仅支持北京业务空间专属域名、按首计费，接入见 alibaba-ai-hub/maas/happyshrimp.md
     merged = final = os.path.join(RUN, "final_dubbed.mp4")
     if len(dubbed) >= 2:
         fc_parts = []
