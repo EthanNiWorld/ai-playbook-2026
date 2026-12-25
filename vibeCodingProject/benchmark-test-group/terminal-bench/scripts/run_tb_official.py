@@ -74,6 +74,8 @@ def main() -> int:
     ap.add_argument("--pypi-index", default="https://mirrors.aliyun.com/pypi/simple/", help="UV_INDEX_URL for agent setup; set empty to disable")
     ap.add_argument("--extra-ae", action="append", default=[], help="Extra container env KEY=VALUE passed to --ae (repeatable)")
     ap.add_argument("--extra-ak", action="append", default=[], help="Extra agent kwarg KEY=VALUE passed to --ak (repeatable, e.g. version=3.1.0)")
+    ap.add_argument("--extra-ha", action="append", default=[], help="Extra raw harbor run argument (repeatable, passed through verbatim, e.g. --extra-docker-compose=/path.yaml)")
+    ap.add_argument("--agent-step-limit", type=int, default=None, help="Cap mini-swe-agent steps (merged into agent config); used by preflight probes only")
     args = ap.parse_args()
 
     dotenv_path = find_dotenv(args.dotenv)
@@ -91,7 +93,10 @@ def main() -> int:
 
     # num_retries=5 inside model_kwargs is forwarded to litellm.completion so transient
     # network errors retry inside the SDK instead of aborting mini-swe-agent (--exit-immediately).
-    cfg_json = json.dumps({"model": {"context_window": args.context_window, "model_kwargs": {"num_retries": 5}}})
+    cfg = {"model": {"context_window": args.context_window, "model_kwargs": {"num_retries": 5}}}
+    if args.agent_step_limit is not None:
+        cfg["step_limit"] = args.agent_step_limit
+    cfg_json = json.dumps(cfg)
     reg_json = json.dumps({args.model: {"max_input_tokens": args.context_window, "max_output_tokens": args.max_output_tokens}})
 
     cmd = [
@@ -128,6 +133,7 @@ def main() -> int:
         cmd += ["--ae", kv]
     for kv in args.extra_ak:
         cmd += ["--ak", kv]
+    cmd += args.extra_ha
 
     env = dict(os.environ)
     env["OPENAI_API_KEY"] = api_key
