@@ -102,7 +102,7 @@
 | Vals Index v2.2 | 61.7 | 60.9 | 59.7 | 58.4 | 70.1 | 68.7 |
 | Finance Agent v2 | 66.7 | 61.5 | 62.9 | 65.0 | 69.5 | 67.9 |
 
-- 官方对比表 30 项中 27 项领先所对比开源模型；独立评测：Vals Index 61.65%（45 模型中第 15、开源第 1，比 M3.1-Flash 高 9.9 分）、Agent Arena 1194 分（开源第一）
+- 官方对比表 30 项中 27 项领先所对比开源模型；独立评测：AA Intelligence Index **43**（2026-12-25 快照，max，与 Kimi K3.1 Pro 同分）、Vals Index 61.65%（45 模型中第 15、开源第 1，比 M3.1-Flash 高 9.9 分）、Agent Arena 1194 分（开源第一）
 - **官方自认与前沿闭源模型在 coding 上仍有差距**：SWE-Marathon 44.0 vs Fable 5.2 73.3（差距最大项）；Terminal Bench 4.1 落后 Kimi K3.1 Pro（68.2）
 
 #### 能力与成本归因
@@ -238,7 +238,7 @@ M4 官方博客点名的部署平台之一（另一为华为 950DT）：真武 M
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧模型 ID、上架、定价、限流与调用边界类内容 |
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧模型 ID、上架、定价、限流与调用边界类内容；M4 补 AA Intelligence Index（2026-12-25 快照）独立评测锚点 |
 | 2026-12-22 | 校验修复：折叠早期记录；按用户确认压缩超过 6 个月的历史型号，删除旧定价与 Token Plan；补 M3 订阅下线安排（用户口述，待官方验证），保留架构与能力锚点 |
 | 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 MOPD（多教师在线策略蒸馏）机制小节（全称与引用归属、log-prob gap 信号、batched prefill 打分、Muon β 0.95→0.80 及 0.466×/0.464× 验证、分阶段视野扩展算力数据、Delta 热切换 1%–10%、40+ 专家时分复用、Checkpoint Service）；技术亮点第 4 条算力口径修正为「mid-training 20% / RL 21%（论文口径）」并保留官方博客 50% 路线图；核心能力表与参考资料同步。HF forge-v2 与 GitHub 仓库本机抓取超时未直取，已标注 |
 | 2026-12-13 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261213.md - M4 技术亮点第 2 条补 MFlashKV 论文与独立文档交叉引用（机制与实测已另建 [MFlashKV](mflashkv.md) 收敛，本文不展开） |

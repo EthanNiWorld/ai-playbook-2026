@@ -1,6 +1,6 @@
 # Gemini
 
-> 最后更新: 2026-12-24
+> 最后更新: 2026-12-25
 > 所属厂商: GCP
 > 产品类别: MaaS
 > 状态: Published
@@ -138,7 +138,7 @@
 | 生命周期 | 当前高量执行档；Neon 规划协调、Helium 并行执行，最难任务仍由更大模型负责 |
 
 - **可用性**：Gemini API、AI Studio、Antigravity、Gemini for business、Gemini app；Search AI Mode 面向 AI Pro / Ultra；部分 Workspace 功能滚动开放。标准价与缓存读取价统一见[定价概览](#定价概览)，仅隐式缓存，不支持显式缓存。
-- **独立评测**：AA Intelligence Index **v5.1 = 55**（xhigh），较 Hydrogen xhigh 的 50 高 5 分，与 Opus 5.5 的 55 同分；总分相同不代表所有能力相同。
+- **独立评测**：AA Intelligence Index **55**（2026-12-25 快照，xhigh，与 v5.1 同值）；Hydrogen xhigh 50、Opus 5.5 55 均为 v5.1 口径且新快照未收录，不与新快照相减；总分相同不代表所有能力相同。
 - **官方效率口径**：默认思考档匹配 Hydrogen 最高智能分，同时输出 token 少 40% 以上；内部 live coding 中 medium 估算成本低 20%–30%，xhigh 编码轮次最高快 2×。这些均为 Google 内部测试，不能外推为所有 API 负载的统一保证。
 
 **官方关键结果**：
@@ -173,7 +173,7 @@
 
 - **模型**：Gemini 4 Neon，Google 七周内第四款模型（Argon → Carbon → Hydrogen → Neon）
 - **时间**：2026-11-18 发布，发布即公开 API + Gemini Enterprise Agent Platform + Antigravity（Pro/Ultra）
-- **Benchmark**：AA Intelligence Index v5.0.1（xhigh）= **62，与 GPT-6.2 Astra 并列总榜第二**（仅次 Fable 5.2 65，2026-12-08 live 查询）；比 Carbon（high 60）高 2 分；官方博客发布时口径 xhigh=61（历史值，勿与 live 值混引）；Coding Agent Index 59（Antigravity CLI，Carbon 55）；GDP.pdf 33.4%（+5pt）；AA-Briefcase 1700 Elo（Presentation Quality 1771 超 Sonnet 5.5 居首）
+- **Benchmark**：AA Intelligence Index **59**（2026-12-25 快照，xhigh）；历史口径 v5.0.1 = 62（2026-12-08 live，当时与 GPT-6.2 Astra 并列总榜第二）、官方发布时 xhigh=61，**跨版本不可比**；同快照 Carbon（high）= 55；Coding Agent Index 59（Antigravity CLI，Carbon 55）；GDP.pdf 33.4%（+5pt）；AA-Briefcase 1700 Elo（Presentation Quality 1771 超 Sonnet 5.5 居首）
 - **定价**：标准价与缓存命中价见[定价概览](#定价概览)；成本对比统一采用标准列表价
 - **上下文**：1M tokens
 - **输入模态**：文本 + 图像 + 视频 + 语音
@@ -426,7 +426,7 @@
 | 复杂推理/学术难题 | Carbon / Neon | 最难任务选 Carbon；需要兼顾深度和效率时选 Neon |
 | 实时音视频交互 | Gemini 4 Live / Omni Flash | Gemini 4 Live（2026-12-02）：单模型可调思考档、支持图像 / 视频输入与主动视频，Live API 开发者侧 preview；Omni Flash 为此前原生音视频模型 |
 | 代码辅助 | Helium | 目标编辑、代码库调查、bug 修复与并行执行；官方 coding 结果见专章 |
-| 前沿旗舰（公开可得） | 4 Carbon 🚩 / 4 Neon | AA v5.0.1 历史口径：Neon xhigh 62（2026-12-08 live）/ Carbon high 60；后续榜首已换代，当前座次见 [Benchmark 全库统一口径](../../ai-general-notes/benchmark-coding-agentic.md)；Carbon 11-10 API 开放；Argon 已弃用（12-15 起生效）；Fairwind 仅限无护栏 cyber 版 |
+| 前沿旗舰（公开可得） | 4 Carbon 🚩 / 4 Neon | AA 2026-12-25 快照：Neon xhigh 59 / Carbon high 55（v5.0.1 历史口径 62 / 60，跨版本不可比）；当前座次见 [Benchmark 全库统一口径](../../ai-general-notes/benchmark-coding-agentic.md)；Carbon 11-10 API 开放；Argon 已弃用（12-15 起生效）；Fairwind 仅限无护栏 cyber 版 |
 
 ## 参考资料
 
@@ -470,7 +470,7 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-24 | 合并：新增 Helium 当前高量执行档，刷新主推、定价、场景与 Neon 编排关系；Hydrogen 转上一代并折叠历史规格；同周校验修复：确认 Argon 路由口径；同周精简：删除平台接入与生命周期汇总章节，迁移结论留在型号专章 |
+| 2026-12-25 | 合并：新增 Helium 当前高量执行档，刷新主推、定价、场景与 Neon 编排关系；Hydrogen 转上一代并折叠历史规格；同周校验修复：确认 Argon 路由口径；同周精简：删除平台接入与生命周期汇总章节，迁移结论留在型号专章；Neon / Helium / Carbon AA 指数同步为 2026-12-25 快照，折叠区历史快照表保留原口径 |
 | 2026-12-08 | 校验修复：Neon AA 指数 61 → **62**（2026-12-08 live），座次改为「与 GPT-6.2 Astra 62 并列第二」，官方发布时口径 61 保留为历史值；同步专章/AA 表/交叉验证/场景表 4 处 |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；口径修订（全库 TB 4.1 规则）：3.8 Flash 改引官方 4.1 榜，移除 Neon「仅 4.1 不可并列」例外，补 Neon / Carbon 官方 4.1 榜值；合并 Gemini 4 世代复核素材：新增 Live 专章、更新 Neon 评测并修正 Argon 生命周期，同日完成可读性重构（摘要与主推表瘦身、新增统一定价概览、家族能力按型号限定、Argon 历史内容折叠），路由目标等待直核项保留 |
 | 2026-11-24 | 校验修复：清理 Carbon/3.7/3.8 Flash 入门价、促销期与免费试用表述，仅保留标准价口径，历史任务成本标注待复核；同周校验修复（knowledge-verification-2026-11-23）：新增 Gemini 4 Neon 专章（11-18 发布，AA v5.0.1 xhigh=61 总榜第 3，$3/$15，七周内第四款），主推表与头部同步收录 Neon，index.md / README.md mindmap 同步代号 |

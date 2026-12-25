@@ -42,7 +42,7 @@
 - **速度**：非高峰最高 200 token/s，高峰 70-80 token/s（官方口径；靠 KV 按距离拆分、索引复用与算子融合压缩循环开销）
 - **可用性**：GLM Coding Plan 全量开放（V2 / V3 / 团队版额度提升至 1.5 倍）；同步上线 ZCode、Trae、WorkBuddy、Qoder 等编码平台；**API 2026-12-02 上线**（支持 OpenAI Chat Completion / Response 与 Anthropic Message 协议，默认保留式思考 `thinking.clear_thinking=false`）；**Z.AI 已可按量调用**；**权重 2026-12-23 开源**（ModelScope 仓库创建于 12-22）
 - **定价**：**$1.4 输入 / $0.26 缓存命中 / $4.4 输出**（每 1M tokens，Z.AI 定价页 Latest Models 首行，2026-12-25 复核；与 GLM-5.3 同价；开源后价格未变）
-- **基准**：官方未发布完整基准表（开源 README 仅技术概览与部署说明，无 benchmark 表）；Terminal-Bench 4.1 **44.24%**（官方 tbench 4.1 榜，Claude Code·max harness，榜内第 31；benchlm 镜像 2026-12-06 快照）；AA Intelligence Index **42**（v5.0.1，2026-12-08 live）；社区评测为 UGC 口径，不作独立评测采信
+- **基准**：官方未发布完整基准表（开源 README 仅技术概览与部署说明，无 benchmark 表）；Terminal-Bench 4.1 **44.24%**（官方 tbench 4.1 榜，Claude Code·max harness，榜内第 31；benchlm 镜像 2026-12-06 快照）；AA Intelligence Index **37**（2026-12-25 快照，max；旧 v5.0.1 口径 42，2026-12-08 live，跨版本不可比）；社区评测为 UGC 口径，不作独立评测采信
 - **独创性分级**：Loop Transformer 本身为 📋 跟进对齐（学术 2018 Universal Transformer 起源，2025 年 Huginn / Ouro 规模化，2026-11 Inkling 2 Mini 同期工程化）；GLM-5.4 的 🔧 组合创新三点：①首次在数百 B 已训基座上改造而非从头预训练；②在 1M 稀疏注意力基座上做 KV「远共享 + 近重算」；③Loop 与视觉编码器同时落地。未发现 🌟 首创级技术点
 - **论文溯源**（详见 [Loop Transformer 与隐式推理](../ai-general-notes/loop-transformer-latent-reasoning.md)）：原创研究为 Universal Transformer（Dehghani et al.，ICLR 2019）、Huginn（Geiping et al., arXiv:2502.05171，v1 2025-02-07）、Ouro / LoopLM（Zhu et al., arXiv:2510.25741，v1 2025-10-29）；GLM-5.4 为工程实现
 - **短板**：开源协议不再是 MIT（GLM-5.4 License，见下）；官方未发布完整基准表；每 token 延迟随循环轮数线性上升；loop 收益集中在推理型任务，知识型提升有限；Loop 固定 2 轮、不做早退
@@ -205,7 +205,7 @@
 
 | 能力 | 说明 |
 |------|------|
-| **编程 SOTA** | GLM-5.4 Terminal-Bench 4.1 44.24%（官方 4.1 榜）、AA Intelligence Index 42；GLM-5.3-Flash AA Intelligence Index 57（同规模开源中位 29） |
+| **编程 SOTA** | GLM-5.4 Terminal-Bench 4.1 44.24%（官方 4.1 榜）、AA Intelligence Index 37（2026-12-25 快照）；GLM-5.3-Flash AA Intelligence Index 57（同规模开源中位 29） |
 | **长程任务** | 迭代主线：GLM-5.1 引入 8 小时级长程任务 → GLM-5.2 长程 RL → GLM-5.3 任务环境规模化 → GLM-5.4 Loop 深度 Scaling |
 | **本地化部署** | 2025 年本地化部署收入 5.34 亿元，同比 +102.3%，是核心商业模式 |
 | **政企合规** | 央企、政务、金融、能源等高合规要求行业渗透率高 |
@@ -287,7 +287,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-25 | 一刀切清理非主推存量：删除 GLM-5.3 基准分数表与「涌现的网络安全能力」节、GLM-5.1 基准分数表，并清掉 5.2/5.1/5/5.3 正文中残留的基准分数与对比；核心能力表、适用场景表、不适用注释改为以 GLM-5.4 / GLM-5.3-Flash 为推荐主推（仅安全攻防标注存量 5.3），移除孤立参考链接 |
+| 2026-12-25 | 一刀切清理非主推存量：删除 GLM-5.3 基准分数表与「涌现的网络安全能力」节、GLM-5.1 基准分数表，并清掉 5.2/5.1/5/5.3 正文中残留的基准分数与对比；核心能力表、适用场景表、不适用注释改为以 GLM-5.4 / GLM-5.3-Flash 为推荐主推（仅安全攻防标注存量 5.3），移除孤立参考链接；GLM-5.4 AA 指数同步为 2026-12-25 快照（旧 v5.0.1 值保留标注，跨版本不可比） |
 | 2026-12-25 | 结构收敛：主推表只保留 GLM-5.4 🚩 + GLM-5.3-Flash，GLM-5.3 / GLM-5.2 移为存量并迁移至「GLM 系列迭代主线」存档表（头部当前主推、存量模型注释同步）；删除非主推 GLM-5.2 的定价占位行与基准分数小节 |
 | 2026-12-25 | 合并（开源追平）：GLM-5.4 **权重 12-23 已开源**（zai-org/GLM-5.4，MXFP8 约 780 GB + GLM-5.4-BF16；总参 754B；config 确认 78 层 / 26-28-24×2 循环 / vocab 154880 / mxfp8）；新增「开源与许可」条（**GLM-5.4 License 非 MIT**，MaaS 业务连续 12 个月总收入超 10 亿美元需过 Z.AI 安全审查）与部署框架（SGLang/vLLM/TokenSpeed/Transformers）；模态与最大输出按官方文档口径确认（视频/图像/文本/文件，1M/128K，API 12-02 上线）；清掉「权重待开源/必须自部署不选 5.4/官方无 model card」过期表述；Z.AI 定价 12-25 复核同价 $1.4/$0.26/$4.4；主推表/头部/不适用/能力表/使用边界/场景/参考联动 |
 | 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧上架、定价、限流、模型 ID 与实测类内容 |

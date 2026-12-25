@@ -1,6 +1,6 @@
 # Anthropic Claude 模型
 
-> 最后更新: 2026-12-24
+> 最后更新: 2026-12-25
 > 所属厂商: Anthropic
 > 产品类别: MaaS
 > 状态: Published
@@ -34,7 +34,7 @@
 
 - **基本信息**：与 Mythos 5.2 同期发布；Model ID: `claude-fable-5-2`；1M 上下文、128K 最大输出、文本+图像输入、effort 五档（Max/Low/Medium/High/Xhigh）；知识截止 [⚠️ 待补充]
 - **定价**：$8 输入 / $40 输出（较 5.1 降 20%，AA 收录 + 媒体转述官方一致）、cache write $10 / cache read $0.20；完整价格见下方定价表
-- **独立评测**：AA Intelligence Index v5.0.1 = **65、#1/746**（发布日登顶，取代 Gemini 4 Carbon）
+- **独立评测**：AA Intelligence Index **62**（2026-12-25 快照，max）；发布时口径 v5.0.1 = 65、#1/746（发布日登顶，取代 Gemini 4 Carbon；历史值不与新快照相减）
 - **官方发布口径**（Mashable 转述 Anthropic 发布图，2026-11-11 核实）：Terminal-Bench-Science 0.1 **74.6%**（5.1 为 52.6%、GPT-6 Astra 68.1%）、HLE **74.2%**（5.1 为 65.6%，子集未明）、Terminal-Bench 4.1 官方榜 **65.76%**（Claude Code·max，2026-12-02 快照）；较 5.1 生成快 **30%**、表达更清晰；预发布测试曾从零设计 3 个可用电子设备、解决 2 个黑洞物理开放问题、30 小时形式化证明费马大定理。⚠️ TB-Science 0.1 与 TB 4.1 为不同评测，不混排；官方 benchmark 为自报口径，与 AA 独立评测并列参考。
 - **AA 独立实测**（2026-11-11 查询）：$26.54/task、44.4 min/task、103 tok/s、TTFA 230.35s、275M output tokens（极慢且冗长，中位 72.8M），blended $5.74（6 家 API 供应商）。
 - ⚠️ anthropic.com 发布页直取 404，官方细节经 AA（一手评测）+ Mashable（转述官方）双源交叉；官方发布页 URL / System Card 待补。
@@ -62,7 +62,7 @@
 - **官方定位**：Opus 5.6 更深入阅读来源、增加自检，视觉与空间感知显著提升，覆盖复杂工程、模拟、可视化、前端、密集图表、CAD 与 computer use；Sonnet 5.6 面向高量日常 coding、Agent 和知识工作，强调可靠性与清晰度。
 - **模态边界**：两款均可通过编写软件创建图片、3D、动画和视频，**不是原生图像或视频生成模型**。`Claude 3D Builds` 是可创建、细化并导出 3D 对象的新 artifact；媒体所称 “enhanced 3D skills” 不能替代官方的完整视觉/空间能力口径。
 
-**关键评测**：AA Intelligence Index **v5.1** 独立评测中，Opus 5.6 = **65**（Opus 5.5 = 55、Fable 5.2 = 62），Sonnet 5.6 = **59**（Sonnet 5.5 = 52）。下表将厂商自报与官方 tbench 榜分行列示，其余项目仍为 Anthropic 发布表口径：
+**关键评测**：AA Intelligence Index 2026-12-25 快照：Opus 5.6 = **65**（榜首）、Sonnet 5.6 = **59**、Fable 5.2 = 62（三者与 v5.1 同值）；Opus 5.5 / Sonnet 5.5 新快照未收录（v5.1 口径分别为 55 / 52，不与新快照相减）。下表将厂商自报与官方 tbench 榜分行列示，其余项目仍为 Anthropic 发布表口径：
 
 | 评测 | Opus 5.6 | Opus 5.5 | Sonnet 5.6 | Sonnet 5.5 |
 |---|---:|---:|---:|---:|
@@ -292,7 +292,7 @@
 
 ## 竞品对比
 
-> 📌 **最新对比**：Opus 5.6 / Sonnet 5.6 与 GPT-6、Gemini 的横向对比，AA 独立指数座次以 [Benchmark 全库统一口径](../ai-general-notes/benchmark-coding-agentic.md) 为准；Opus 5.6 在 v5.1 居首，Fable 产品线定位不因此改变。Haiku 5.5 vs GPT-6 Luna 小型档竞争分析待补。
+> 📌 **最新对比**：Opus 5.6 / Sonnet 5.6 与 GPT-6、Gemini 的横向对比，AA 独立指数座次以 [Benchmark 全库统一口径](../ai-general-notes/benchmark-coding-agentic.md) 为准；Opus 5.6 在 2026-12-25 快照居首，Fable 产品线定位不因此改变。Haiku 5.5 vs GPT-6 Luna 小型档竞争分析待补。
 >
 > 历史世代（Fable 5 / Opus 4.8 时期）的跨厂商对比已随各模型迭代失效，不再维护。
 
@@ -333,7 +333,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-24 | 合并：新增 Opus / Sonnet 5.6 当前专章，刷新主推、定价、场景、数据留存与高风险治理口径，5.5 转上一代但保留；同周校验修复：按官方模型目录回填既有型号 Model ID 与最大输出，补当前型号官方 TB 榜值并与厂商自报分行 |
+| 2026-12-25 | 合并：新增 Opus / Sonnet 5.6 当前专章，刷新主推、定价、场景、数据留存与高风险治理口径，5.5 转上一代但保留；同周校验修复：按官方模型目录回填既有型号 Model ID 与最大输出，补当前型号官方 TB 榜值并与厂商自报分行；AA 指数同步为 2026-12-25 快照（5.5 系列新快照未收录，保留 v5.1 口径） |
 | 2026-12-08 | 校验修复：Sonnet 5.5 AA Intelligence Index 由 56 改为 55（v5.0.1，2026-12-08 live，两处同步） |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；口径修订（全库 TB 4.1 规则）：统一对比口径改为官方 tbench 4.1 榜，Fable 5.2 补官方榜值，场景表与主推表 TB 值同步；结构优化：当前型号独立成节并前置于历史模型，修复上下文、长上下文计费与高并发适用边界的跨章节冲突，明确 Fable 上代同价指代（未新增外部事实），核心限制移除价格项，访问限制移至当前主推模型，不适用表原因改为指向权威章节 |
 | 2026-11-24 | 校验修复：回填 Fable 5.2 cache write $10 / read $0.20；修复 2 处指向不存在竞品文档的内部链接 |

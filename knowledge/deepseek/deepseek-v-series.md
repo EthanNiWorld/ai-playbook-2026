@@ -46,7 +46,7 @@
 - **新增 API**：独立 Search / Fetch API 各 **5 元（$0.75）/千次**；自 **2026-11-18 12:00** 起，模型调用触发的服务端搜索/网页读取不再单独计费，而是作为模型 token 上下文计费；自研搜索引擎索引千亿网页、日均数亿请求、过滤 SEO 作弊/GEO 操纵/低质 AIGC
 - **应用 API（2026-11-13）**：DeepSeek App 开放 web search、file input、URL reading、voice interaction、safety 等完整应用 API
 - **Harness 依赖（关键风险）**：官方要求 **DeepSeek Harness 0.2.1-rc.1 及以上**才拿到完整收益；官方 77.0 由 mini-swe-v2 取得，换 `[CC]` 仅 **69.8（-7.2）**，跨 6 框架家族 8 种配置 DeepSWE 波动 65.5~74.2
-- **AA 口径待统一**：旧素材记 Intelligence Index 39，未记录版本与日期；[全库 AA 口径](../ai-general-notes/benchmark-coding-agentic.md) 记为 32（v5.0.1，2026-12-08 live），均不能与 1214 的 v5.0.2 分数直接相减。
+- **AA 口径待统一**：旧素材记 Intelligence Index 39，未记录版本与日期；[全库 AA 口径](../ai-general-notes/benchmark-coding-agentic.md) 记为 32（v5.0.1 存档口径，2026-12-08 live；2026-12-25 快照未收录 1017），均不能与 1214 的分数（v5.0.2 = 41 / 2026-12-25 快照 = 40）直接相减。
 - **参数口径**：模型卡与官方发布稿记录为 **552B backbone**，非二手流传的 763B。
 
 </details>
@@ -86,13 +86,13 @@
 
 **第三方独立评测（Artificial Analysis，2026-12-16 口径）**：
 
-- **AA Intelligence Index 41（max）**，>150B 参数开源权重模型中排第 2（同档中位 25）
+- **AA Intelligence Index 40（max，2026-12-25 快照）**；旧口径 v5.0.2 = 41，当时列 >150B 参数开源权重模型第 2（同档中位 25）
 - **极啰嗦**：每 Intelligence Index 任务生成 **208k output token**，远高于同类中位 **82k**；input 43M token/任务
 - **慢于平均**：每任务 15.1 分钟（同档中位 13.2 分钟）；首答 token 26.25s；输出速度 229 tok/s
 - **成本**：每 Intelligence Index 任务 **$0.86**；AA 引用单价为 DeepSeek 忙时价（$0.30 输入 / $1.20 输出），cache 折扣 98%
 - **AA-PersonalityBench**：与 10 月版同构——高 Conviction、高 Organization、低 Warmth
 - **[⚠️ 待核实] AA 独立 TB 4.1**：数值为 **53%**（低于官方自报 61.1%，harness 不同）；该值位于 AA 模型页图表中、文本抽取未取到，入库前须回 AA 模型页确认
-- ⚠️ **版本口径**：41 为 **v5.0.2** 口径，与全库 AA 座次表的 **v5.0.1（2026-12-08 live）** 跨版本不可比，**不得与 1017 的 32 直接相减得出“+9”**；提升方向成立，幅度不可跨版本引用
+- ⚠️ **版本口径**：2026-12-25 快照为 **40**；旧值 **41 属 v5.0.2**、38 属 v5.1，与 1017 的 32（v5.0.1 存档口径）**跨版本不可比**，**不得直接相减得出提升幅度**；提升方向成立，幅度不可跨版本引用
 
 **成本测算警示**：**单价低 ≠ 任务总账低**。AA 实测输出 token 为同类中位约 2.5×、每任务耗时高于中位，按「输出 token 量 × 输出单价 + 耗时」测算，低单价可能被 token 膨胀抵消（与 [MiniMax M4](../minimax/minimax-series.md) 「默认 max effort、输出 token 膨胀」的警示同构）。定价与 1017 完全一致、无降价（见定价章节）。
 
@@ -227,14 +227,14 @@
 - [DeepSeek-V4.1-Flash-1214 发布公告（英文）](https://api-docs.deepseek.com/news/news261214/)（2026-12-14，"More Autonomy, Less Effort"；并行工具调用口径）
 - [DeepSeek-V4.1-Flash-1214 发布公告（中文）](https://api-docs.deepseek.com/zh-cn/news/news261214/)（2026-12-14；含英伟达 GPU 与昇腾 950DT 联合训练、CUA 框架与后端适配清单、RSI 内部评测集定义）
 - [Hugging Face - DeepSeek-V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) · [ModelScope 同名仓库](https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214)（开源权重）
-- [Artificial Analysis 模型页 — DeepSeek V4.1 Flash](https://artificialanalysis.ai/models/deepseek-v4-1-flash)（2026-12-16 口径；AA Index 41（v5.0.2）、208k output token/任务、15.1 min/任务、$0.86/任务、cache 折扣 98%）
+- [Artificial Analysis 模型页 — DeepSeek V4.1 Flash](https://artificialanalysis.ai/models/deepseek-v4-1-flash)（2026-12-16 口径：AA Index 41（v5.0.2）、208k output token/任务、15.1 min/任务、$0.86/任务、cache 折扣 98%；2026-12-25 快照 AA Index 40）
 - [DeepSeek 官网](https://www.deepseek.com)
 
 ## Changelog
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧定价与接入描述 |
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧定价与接入描述；1214 的 AA 指数同步为 2026-12-25 快照，旧 v5.0.2 / v5.1 值保留标注且不与 1017 存档值相减 |
 | 2026-12-24 | 校验修复：折叠早期建档记录，精简旧世代；同周精简：删除平台接入与生命周期汇总及旧路由表，保留快照专章与定价结论 |
 | 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 V4.1-Flash-1214 快照小节并接任主推（12-14；API ID 与定价未变；并行工具调用、CUA 强化、英伟达 GPU 与昇腾 950DT 联合训练、两个内部 RSI 评测集）；主推表/核心能力/适用场景/定价章/参考资料同步；忙时段补“不含中国法定节假日”、补官方英文页 USD 口径；1017 的 AA Index 39 与全库权威源 32 的冲突标为口径待统一；1214 的 AA 41（v5.0.2）标注跨版本不可比、不得与 1017 直接相减 |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；同周口径修订（全库 TB 4.1 规则）：V4-Pro GA 改引官方 4.1 榜，V4.1-Flash-1017 补官方 4.1 榜值（自报值保留并标注） |

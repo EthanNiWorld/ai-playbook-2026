@@ -140,7 +140,7 @@
 
 | Benchmark | K3.2 Flash | 同稿对照 | 来源与边界 |
 |---|---:|---|---|
-| Artificial Analysis Intelligence Index | **43** | K3.1 Pro **43**、MiniMax M4（max）**43**；DeepSeek V4.1 Flash 1214（max）**38** | AA 2026-12-22 官方文章搜索摘要；页面直连超时，不与旧版指数混排 |
+| Artificial Analysis Intelligence Index | 2026-12-25 快照**未收录**（v5.1 口径 43，2026-12-22） | 同快照：K3.1 Pro（max）**43**、MiniMax M4（max）**43**；DeepSeek V4.1 Flash 1214（max）**40** | [AA 指数页](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) 2026-12-25 快照；K3.2 Flash 旧值来自 AA 官方文章搜索摘要（页面直连超时），跨版本不与新快照相减 |
 
 > AA 暂无可 benchmark 的公开 API provider，未取得公开 API 的速度或每任务成本实测。综合指数同分不推翻官方“K3.1 Pro 在更难任务更强”的定位：综合指数、峰值难度与具体工程轨迹属于不同口径。官方性能图另有竞对对照，但正文未提供可抽取数值表，本库不转写未核实图中数字。
 
@@ -238,7 +238,7 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 
 | 日期 | 变更内容 |
 |------|---------|
-| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧上架、模型 ID、缓存实测与限流类内容 |
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧上架、模型 ID、缓存实测与限流类内容；AA 指数同步为 2026-12-25 快照（K3.2 Flash 新快照未收录，保留 v5.1 口径标注） |
 | 2026-12-22 | 合并：新增 K3.2 Flash 高量执行档与产品分层，保留 K3.1 Pro 旗舰地位；同步规格、未来 API 定价、可用性、独立评测与三项官方局限；AA 页面直连超时，数值来自其官方文章搜索摘要 |
 | 2026-12-04 | 校验修复：口径修订（全库 TB 4.1 规则）：K3.1 Pro / K3 改引官方 4.1 榜（自报值并列标注），K2.6 等无记录者同步 |
 | 2026-11-23 | 校验修复（knowledge-verification-2026-11-23）：K3.1 Pro 权重开放状态解除 [⚠️ 待确认]——HF 仓库 2026-11-02~11-05 上线，Kimi K3.1 Pro License（MIT-style），多源交叉确认 |

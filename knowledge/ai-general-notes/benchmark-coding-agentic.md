@@ -6,7 +6,7 @@
 
 <!-- SUMMARY_START -->
 **一句话说明**: 评估 AI Agent 需看三个正交维度：**操作执行力**（SWE-bench Pro / Terminal-Bench / OSWorld）、**学术推理力**（HLE）和**知识工作力**（GDPval-AA）
-**核心价值**: 编码产品看操作执行力；科研场景看学术推理力；企业专业脑力劳动（法律/财务/医疗）看知识工作力。三者正交，不会 HLE ≠ 不会思考。智能体编程看双基准：FrontierCode-AA 2.0 评代码改动质量（PR 可维护性），Terminal-Bench 4.1 评长链路执行力
+**核心价值**: 编码产品看操作执行力；科研场景看学术推理力；企业专业脑力劳动（法律/财务/医疗）看知识工作力。三者正交，不会 HLE ≠ 不会思考。智能体编程看双基准：FrontierCode-AA 2.0 评代码改动质量（PR 可维护性），Terminal-Bench 4.1 评长链路执行力。通用能力初筛看 AA Intelligence Index（九项综合，含编码/知识工作/科学），再回落到分维度榜单定位场景强弱
 **相关产品**: [Claude API](../anthropic/claude-api.md), [Qwen](../../alibaba-ai-hub/maas/qwen.md), [Gemini](../google/maas/gemini.md), [GPT-5 系列](../openai/gpt-5-series.md)
 <!-- SUMMARY_END -->
 
@@ -99,7 +99,14 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 - 评分方式：**rubric 加权 + 阻断项（blocking criteria）**，判“这个 PR 是否可合并（mergeable）”——代码质量与可维护性占权重，**不是“测试通过就满分”**
 - 定位：代码层的**产出质量**基准，与 Terminal-Bench 的**过程执行力**互补（见核心洞察 5）
 - 分数量级：整体远低于 SWE-bench / TB（开源第一仅 30+、头部闭源 40+），天花板远，区分度充足
-- 已纳入 AA Intelligence Index v5 的九项评测之一
+- 已纳入 AA Intelligence Index 的九项评测之一
+
+### 7. Artificial Analysis Intelligence Index（通用智能综合指数）
+
+- 定位：AA 独立实测的**通用能力综合分**，把知识工作、编码、科学、通用知识九项评测合成单一分数，用于跟踪模型整体智能进展；**不是纯编码榜**，不能替代 TB / FrontierCode 判断 Agentic Coding 能力
+- 当前九项构成（2026-12-25 页面口径）：AA-Briefcase v1.1、AutomationBench-AA v1.5、Terminal-Bench 4.1、FrontierCode-AA 2.0、AA-Omniscience v1.1、GDP.pdf v1.1、HLE-Diamond、FrontierPhysics、Terminal-Bench-Science 0.1
+- 跨维度价值：它把本文件三个维度（操作执行力 / 学术推理力 / 知识工作力）的多个底层基准打包，适合作为**通用能力初筛**，再由分维度榜单定位具体场景强弱
+- 使用约束：①指数逐版本重校准且会更换构成项（如 CritPt v2 Hard Subset → FrontierPhysics），**跨版本分数不可比**；②同一模型有 max / xhigh / high 等不同 reasoning effort 条目，分数不属同一工况；③各模型文档只引「本模型分 + 版本或快照日 + 查询日」，全榜座次仅在本文件维护
 
 ## 关键认知框架
 
@@ -246,7 +253,33 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 
 > 注：HLE 分数受测试条件影响（是否带工具、harness 配置、Full / Verified / Diamond 子集）。AA Intelligence Index v5.0 已纳入 HLE-Diamond；上代 HLE 分数（Opus 4.8 57.9% 等）见下方存档，不与本表混排。
 >
-> **AA Intelligence Index 当前座次（全库统一引用口径，v5.0.1，2026-12-08 live 查询）**：
+> **AA Intelligence Index 当前座次（全库统一引用口径，2026-12-25 live 快照，29 / 111 模型）**：
+>
+> | 模型 | AA 指数 | 模型 | AA 指数 |
+> |------|:---:|------|:---:|
+> | **Claude Opus 5.6（max）** | **65**（#1） | Muse Ember 1.1（max） | 37 |
+> | Claude Fable 5.2（max） | **62** | GLM-5.4（max） | 37 |
+> | GPT-6.3 Astra（max） | **61** | Mistral 5 Flash（max） | 37 |
+> | Gemini 4 Neon（xhigh） | 59 | Amazon Ergo | 35 |
+> | Claude Sonnet 5.6（max） | 59 | Grok 4.7（xhigh） | 34 |
+> | Gemini 4 Carbon（high） | 55 | Claude Haiku 5.5（max） | 34 |
+> | Gemini Helium（xhigh） | 55 | Tencent Hy4 | 32 |
+> | GPT-6.2 Sol（max） | 54 | Muse Glimmer 1.5（xhigh） | 31 |
+> | GPT-6.1 Terra（max） | 47 | Inkling 2 Small | 28 |
+> | Muse Wonder Full（max） | 46 | GPT-6 Luna（max） | 24 |
+> | **MiniMax-M4（max）** | **43** | Qwen4 35B A3B（xhigh） | 24 |
+> | **Kimi K3.1 Pro（max）** | **43** | Solar Mini 4.5 | 23 |
+> | Muse Wonder（max） | 40 | Beam 1.0 | 15 |
+> | **DeepSeek V4.1 Flash 1214（max）** | **40** | Nemotron 3.5 Super VL | 13 |
+> | Qwen4 Max | 39 | — | — |
+>
+> ⚠️ **口径警告**：①本快照九项评测构成见「核心原理 §7」，与 v5.0.x 构成不同（CritPt v2 Hard Subset 已换为 FrontierPhysics），且页面未标注指数版本号，**不与下方任何历史快照并表或比大小**；②括号内为 reasoning effort 档位，max / xhigh / high 不属同一工况；③各模型文档只保留「本模型分 + 快照日 + 查询日」，全榜座次仅在本文件维护（见瘦身约定）。
+> 数据源：[AA Intelligence Index](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index)（2026-12-25 页面截图，29 / 111 模型视图）。
+
+<details>
+<summary>📦 AA Intelligence Index 历史快照（v5.0.1 / v5.0.2 / v5.1，2026-12-08～22，勿与当前快照混排）</summary>
+
+> **v5.0.1（2026-12-08 live 查询）**：
 >
 > | 模型 | AA 指数 | 模型 | AA 指数 |
 > |------|:---:|------|:---:|
@@ -269,7 +302,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 >
 > 历史快照：2026-11-19 经 valyu 转述的 Gemini 4 世代值（Neon 61 / Argon 50）已被本次 live 值取代（Neon 62 / Argon 51），原文不再保留。
 
-> 🆕 **AA Intelligence Index v5.0.2（2026-12-11 起）新增数据点——与上表 v5.0.1 跨版本不可比，不得混表**：
+> **v5.0.2（2026-12-11 起）新增数据点——与上表 v5.0.1 跨版本不可比，不得混表**：
 >
 > | 模型 | AA 指数（v5.0.2） | 每任务成本 |
 > |------|:---:|:---:|
@@ -284,7 +317,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 > ⚠️ **v5.0.2 评测构成（九项）**：AA-Briefcase v1.1、AutomationBench-AA、Terminal-Bench 4.1、FrontierCode-AA 2.0、AA-Omniscience v1.1、GDP.pdf、HLE-Diamond、CritPt v2 Hard Subset、Terminal-Bench-Science 0.1。
 > ⚠️ **模型文档引用规则不变**：各模型文档只保留「本模型分 + 版本 + 查询日」，全榜座次仅在本文件维护。
 >
-> 🆕 **AA Intelligence Index v5.1（2026-12-18～22 新模型数据点——非全榜快照，跨版本不可比）**：
+> **v5.1（2026-12-18～22 新模型数据点——非全榜快照，跨版本不可比）**：
 >
 > | 模型 | AA 指数（v5.1） | 模型 | AA 指数（v5.1） |
 > |------|:---:|------|:---:|
@@ -296,6 +329,8 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 > | DeepSeek V4.1 Flash 1214 Max | 38 | — | — |
 >
 > ⚠️ 本轮仅取得上述数据点，来源为 Anthropic / Google / Moonshot 官方发布与 AA 对应分析，**不重刷 v5.0.1 / v5.0.2 历史表，也不推导未收录模型座次**。Opus 5.6 的当前榜首有 AA 官方账号交叉；Kimi 数值来自 AA 官方文章搜索摘要、页面直连超时。各模型文档继续只引用「本模型分 + 版本 + 查询日」。
+
+</details>
 
 **知识工作力**：
 
@@ -354,6 +389,8 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 ```
 你的 Agent 场景需要什么能力？
 │
+├── 通用能力初筛（跨编码/知识工作/科学）→ 看 AA Intelligence Index（九项综合），再按下述分维度定位
+│
 ├── 操作执行力（Agent 干活）
 │   ├── 纯代码修改（读 repo → 生成 patch）→ 看 SWE-bench Pro
 │   ├── 高质量 patch / PR 可维护性        → 看 FrontierCode-AA 2.0
@@ -382,6 +419,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 | SWE-bench Pro 高分 = 什么都会 | Pro 只测代码修改（CLI），不测终端操作和 GUI 操作 |
 | Terminal-Bench 和 SWE-bench 是竞争关系 | 两者互补：Pro 测软件工程，TB 测系统操作，共享底层能力 |
 | FrontierCode 高 = Agent 执行力强 | 不一定：FrontierCode 评 PR 改动质量，不测长链路终端执行；TB 高也不代表 patch 可维护性好，两榜须同看 |
+| AA Intelligence Index 高 = 编码强 | 不一定：它是九项综合分（含知识工作、科学、通用知识），编码只占其中两项；编码选型须回落到 TB 4.1 / FrontierCode-AA 2.0，且跨版本与不同 reasoning effort 档位分数不可比 |
 | OSWorld 就是 Terminal-Bench 的图形版 | 不完全对：OSWorld 测通用桌面操作（浏览器、桌面应用），Terminal-Bench 测纯命令行系统操作，任务类型本质不同 |
 | HLE 高分 = 强 Agent | HLE 测的是学术知识推理，不测工具调用和多步执行；HLE 高但 SWE-bench/TB 低 = “学术强但干活一般” |
 | 不会 HLE = 不会思考 | HLE 只是推理能力光谱中的一个维度（学术知识推理）；工程推理、策略推理、规划推理等同样重要，HLE 不覆盖这些 |
@@ -406,6 +444,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 - [HLE Nature 发表] https://www.nature.com/articles/s41586-025-09962-4
 - [HLE 官网] https://agi.safe.ai/
 - [GDPval-AA 教育视角解读] https://fullstackeducator.substack.com/p/the-ai-benchmark-that-finally-matters
+- [AA Intelligence Index（通用智能综合指数）] https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index
 - [AA FrontierCode-AA 2.0 评测页] https://artificialanalysis.ai/evaluations/frontiercode-2-0 （2026-12-25 本机直连超时，未直取）
 - [BenchLM FrontierCode 2.0 (AA) 镜像] https://benchlm.ai/benchmarks/aafrontiercode2
 - [AA FrontierCode 介绍文章] https://artificialanalysis.ai/articles/frontiercode
@@ -414,7 +453,7 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-25 | 合并：追加 AA v5.1 局部数据点与 Claude 5.6 自报 TB 旁证（Kimi AA 页直连超时，保留搜索摘要标记）；补三款新模型官方 TB 榜记录并清除过期表述，座次不全量重刷；新增 FrontierCode-AA 2.0 专章与核心洞察 5（双基准分工与场景权重举例），维度一表/决策树/误区/参考资料联动，分数转引 MiniMax-M4 报告，AA 页直连超时经 BenchLM 镜像核对口径 |
+| 2026-12-25 | 合并：追加 AA v5.1 局部数据点与 Claude 5.6 自报 TB 旁证（Kimi AA 页直连超时，保留搜索摘要标记）；补三款新模型官方 TB 榜记录并清除过期表述，座次不全量重刷；新增 FrontierCode-AA 2.0 专章与核心洞察 5（双基准分工与场景权重举例），维度一表/决策树/误区/参考资料联动，分数转引 MiniMax-M4 报告，AA 页直连超时经 BenchLM 镜像核对口径；新增核心原理 §7 AA Intelligence Index 专章，统一座次重刷为 2026-12-25 live 快照（页面未标版本号、构成项有更替，旧三段移入存档不混排），SUMMARY/决策树/误区同步 |
 | 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 AA Intelligence Index **v5.0.2** 独立注记块（GPT-6.3 Astra 64.0 / DeepSeek V4.1 Flash 1214 41 等 5 个数据点 + 九项评测构成），明确与 v5.0.1 座次表跨版本不可比、未取得全榜快照故不重刷；操作执行力表下方补 6.3 Astra 与 1214 的厂商自报 TB 4.1 值（无官方榜单记录，按规则③④仅作旁证） |
 | 2026-12-08 | 校验修复：AA 统一座次整段重刷为 2026-12-08 live 快照（28 个模型，含 Neon 62 / Astra 62 / Sonnet 55 / K3.1 Pro 47 / GLM-5.4 42 / Qwen4 35B A3B 25）；删除 2026-11-19 valyu 转述段（已被 live 值取代）；新增版本警告与「各模型文档只留本模型分」的瘦身约定 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像，其中 10 条经官方 4.1 发布说明交叉核对），操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值，移除 Gemini 4 Neon 例外条款；同周合并 Gemini 4 世代复核素材（新增核心洞察 4 延迟指标区分首声/首义与 Gemini 4 Live 实例，TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式，AA 统一座次补 Gemini 4 世代快照经 valyu 转述，HLE 表补 Gemini 4 Neon） |
