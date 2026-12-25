@@ -1,6 +1,6 @@
 # OSWorld-Verified 单步代理测试（方案 B）
 
-这是一个轻量级的 **OSWorld-Verified 代理能力代理测试**项目，放在 `vibeCodingProject/` 下作为独立子项目。
+这是一个轻量级的 **OSWorld-Verified 代理能力代理测试**项目，放在 `vibeCodingProject/benchmark-test-group/` 下作为独立子项目。
 
 ## 定位
 
@@ -32,7 +32,7 @@ osworld_verified_proxy/
 ### 1. 安装依赖
 
 ```bash
-cd vibeCodingProject/osworld_verified_proxy
+cd vibeCodingProject/benchmark-test-group/osworld_verified_proxy
 python3 -m venv .venv
 source .venv/bin/activate
 pip3 install -r requirements.txt
