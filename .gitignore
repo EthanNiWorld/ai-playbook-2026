@@ -30,6 +30,8 @@ node_modules/
 # 运行时产物（API 测试脚本生成的音频/中间产物，不入库）
 vibeCodingProject/**/output/
 alibaba-ai-hub/maas/maas-solution-and-api-sample/output/
+# API 测试临时目录（生成的音频体积大，不入库）
+alibaba-ai-hub/maas/maas-solution-and-api-sample/temp_file/
 
 # 原始素材目录（人脸参考图/音频/内部 prompt，任意层级均不入库）
 org_file/
