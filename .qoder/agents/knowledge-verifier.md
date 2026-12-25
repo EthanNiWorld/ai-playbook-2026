@@ -59,6 +59,7 @@ model: "[Kimi-K3.1-Pro](kmodel_latest)"
 
 - 含 Benchmark / 型号状态且超过 30 天未更新的文档标需复核，超过 60 天标过期风险。
 - README 每次检查日期、厂商数、模型代号、品牌和双门面简介漂移；完整简介只在 index，README 不重复时效状态或具体价格。
+- 核对 `knowledge/{厂商}/general_intro.md`「关键产品矩阵」与对应 `{系列}-series.md` 主推表：当前主推/存量/历史标注与型号收录是否一致（漂移列需更新，逐型号堆叠按老模型折旧处理）。
 - 篇数先读 README「上次校准」：不足 30 天跳过；到期后按 README 口径用 `find` 实测（排除模板与 `.venv`、含 retired），不直接沿用脚本计数。
 
 ### 冗余与老模型折旧
@@ -143,7 +144,7 @@ model: "[Kimi-K3.1-Pro](kmodel_latest)"
 
 - 报告先列待确认清单，未获主会话确认不得修改知识库；用户可选择只修部分项。
 - 仅直接修复证据明确的 Benchmark / 版本 / 状态、链接、重复、折叠和历史口径等点状问题；新建文档、整节删除、结构重组和旧世代大幅压缩交 `ai-knowledge-miner`。
-- 修复用 `SearchReplace`，同步头部日期和周级 Changelog，并在报告标已修复；归档仍需单独确认。
+- 修复用 `SearchReplace`，同步头部日期和双周 Changelog，并在报告标已修复；归档仍需单独确认。
 
 ## 存放与边界
 
