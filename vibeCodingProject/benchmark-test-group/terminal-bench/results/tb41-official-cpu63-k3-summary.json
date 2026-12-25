@@ -1,0 +1,448 @@
+{
+  "status": "interim_in_progress",
+  "snapshot_finished_at_utc": "2026-12-24T15:46:23.753044Z",
+  "benchmark": "Terminal-Bench 4.1 (harbor-framework/terminal-bench tag v4.1.0, commit 4070d6c)",
+  "model": "qwen4-max",
+  "reasoning_effort": "xhigh",
+  "agent": "mini-swe-agent 3.1.0",
+  "harbor": "0.31.0",
+  "timeout_multiplier": 1.0,
+  "n_samples_per_task": 3,
+  "target_tasks_non_gpu": 63,
+  "target_model_trials": 189,
+  "gpu_tasks_not_executed": [
+    "fp8-rmsnorm-gemm",
+    "jax-speedrun-gpu",
+    "math-eval-grader"
+  ],
+  "aggregation": "mean of per-task mean reward over k=3 (pass@1 mean); never best-of-k; not_executed trials excluded from denominator",
+  "official_reference": {
+    "score": 0.4515,
+    "note": "official leaderboard mini-swe-agent xhigh: 149/330 trials, 66 tasks x 5 samples"
+  },
+  "interim_totals": {
+    "tasks_with_any_scored_sample": 28,
+    "tasks_with_full_k3": 0,
+    "scored_trials": 28,
+    "passed_trials": 13,
+    "interim_pass_rate_of_scored_trials": 0.4643,
+    "in_tokens": 247205240,
+    "cache_tokens": 240991232,
+    "out_tokens": 2695481,
+    "estimated_api_cost_usd": 39.53
+  },
+  "not_executed_pre_model": [
+    {
+      "task": "cumulative-layout-shift",
+      "shard": 5,
+      "exception": "ValueError",
+      "status": "not_executed"
+    }
+  ],
+  "skills_ref_supplementary": {
+    "note": "cumulative-layout-shift is rejected before model start by Harbor 0.31.0 mini-swe-agent (capabilities.skills=False); supplementary samples run with a subclass overriding only skills=True, reported separately, not merged into the strict main figure",
+    "samples": [
+      {
+        "reward": null,
+        "exception": "VerifierTimeoutError",
+        "in_tokens": 25951694,
+        "n_output_tokens": 97705,
+        "n_cache_tokens": 25616640
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "task": "atrx-vep-crispr",
+      "shard": 2,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 10058321,
+      "cache_tokens": 9755392,
+      "out_tokens": 164647,
+      "estimated_api_cost_usd": 1.927
+    },
+    {
+      "task": "batched-eval-parity",
+      "shard": 3,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 8077216,
+      "cache_tokens": 7837952,
+      "out_tokens": 133440,
+      "estimated_api_cost_usd": 1.5472
+    },
+    {
+      "task": "bun-sourcemap-leak",
+      "shard": 5,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 2977549,
+      "cache_tokens": 2840320,
+      "out_tokens": 105157,
+      "estimated_api_cost_usd": 0.8921
+    },
+    {
+      "task": "cad-model",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 23759137,
+      "cache_tokens": 23398400,
+      "out_tokens": 140132,
+      "estimated_api_cost_usd": 2.9266
+    },
+    {
+      "task": "cargo-flight-dispatch",
+      "shard": 2,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 1831744,
+      "cache_tokens": 1720832,
+      "out_tokens": 73476,
+      "estimated_api_cost_usd": 0.6261
+    },
+    {
+      "task": "data-anonymization",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 8122475,
+      "cache_tokens": 7904768,
+      "out_tokens": 105724,
+      "estimated_api_cost_usd": 1.3952
+    },
+    {
+      "task": "embedding-drift-monitor",
+      "shard": 2,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 2896972,
+      "cache_tokens": 2766336,
+      "out_tokens": 84938,
+      "estimated_api_cost_usd": 0.7857
+    },
+    {
+      "task": "fin-saccr-rwa",
+      "shard": 3,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 10391280,
+      "cache_tokens": 10115840,
+      "out_tokens": 109925,
+      "estimated_api_cost_usd": 1.6665
+    },
+    {
+      "task": "foodstuff-beta-activity",
+      "shard": 4,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 3870240,
+      "cache_tokens": 3620352,
+      "out_tokens": 132385,
+      "estimated_api_cost_usd": 1.2421
+    },
+    {
+      "task": "formal-crypto",
+      "shard": 5,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 16142249,
+      "cache_tokens": 15856640,
+      "out_tokens": 95380,
+      "estimated_api_cost_usd": 2.0469
+    },
+    {
+      "task": "freecad-impeller",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 1963206,
+      "cache_tokens": 1833728,
+      "out_tokens": 73261,
+      "estimated_api_cost_usd": 0.6614
+    },
+    {
+      "task": "freecad-spring-clip",
+      "shard": 3,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 9191888,
+      "cache_tokens": 8954112,
+      "out_tokens": 129522,
+      "estimated_api_cost_usd": 1.6111
+    },
+    {
+      "task": "gsea-proteomics",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 711015,
+      "cache_tokens": 638208,
+      "out_tokens": 28103,
+      "estimated_api_cost_usd": 0.2835
+    },
+    {
+      "task": "heat-pump-warranty",
+      "shard": 2,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 5128007,
+      "cache_tokens": 4941056,
+      "out_tokens": 96863,
+      "estimated_api_cost_usd": 1.0869
+    },
+    {
+      "task": "hof-topology-interpenetration",
+      "shard": 3,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 17938410,
+      "cache_tokens": 17565440,
+      "out_tokens": 109393,
+      "estimated_api_cost_usd": 2.3691
+    },
+    {
+      "task": "intrastat-meldung",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 6673162,
+      "cache_tokens": 6472704,
+      "out_tokens": 58960,
+      "estimated_api_cost_usd": 1.0515
+    },
+    {
+      "task": "kv-live-surgery",
+      "shard": 3,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 30697467,
+      "cache_tokens": 30263552,
+      "out_tokens": 182827,
+      "estimated_api_cost_usd": 3.7434
+    },
+    {
+      "task": "lake-temp-glm",
+      "shard": 4,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 28875131,
+      "cache_tokens": 28467968,
+      "out_tokens": 115408,
+      "estimated_api_cost_usd": 3.2652
+    },
+    {
+      "task": "layout-config-recreation2",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 13738921,
+      "cache_tokens": 13457664,
+      "out_tokens": 97802,
+      "estimated_api_cost_usd": 1.8713
+    },
+    {
+      "task": "mp-checkpoint-consolidation",
+      "shard": 3,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 1719776,
+      "cache_tokens": 1601024,
+      "out_tokens": 41141,
+      "estimated_api_cost_usd": 0.4833
+    },
+    {
+      "task": "music-harmony",
+      "shard": 4,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 11706958,
+      "cache_tokens": 11442432,
+      "out_tokens": 96414,
+      "estimated_api_cost_usd": 1.6888
+    },
+    {
+      "task": "mvcc-lsm-compaction",
+      "shard": 5,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 1615083,
+      "cache_tokens": 1519360,
+      "out_tokens": 52215,
+      "estimated_api_cost_usd": 0.4925
+    },
+    {
+      "task": "nextjs-performance",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 9697435,
+      "cache_tokens": 9500672,
+      "out_tokens": 68496,
+      "estimated_api_cost_usd": 1.3159
+    },
+    {
+      "task": "production-planning",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 5350350,
+      "cache_tokens": 5083648,
+      "out_tokens": 98052,
+      "estimated_api_cost_usd": 1.2226
+    },
+    {
+      "task": "react-lead-form",
+      "shard": 3,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 1417004,
+      "cache_tokens": 1295104,
+      "out_tokens": 88696,
+      "estimated_api_cost_usd": 0.6791
+    },
+    {
+      "task": "risk-scorer-replay",
+      "shard": 5,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        1.0
+      ],
+      "mean_reward_k3": 1.0,
+      "in_tokens": 9448065,
+      "cache_tokens": 9124864,
+      "out_tokens": 146933,
+      "estimated_api_cost_usd": 1.8304
+    },
+    {
+      "task": "roy-polymorph-cn",
+      "shard": 1,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 1126598,
+      "cache_tokens": 1022976,
+      "out_tokens": 50870,
+      "estimated_api_cost_usd": 0.4611
+    },
+    {
+      "task": "sglang-qwen-burst",
+      "shard": 5,
+      "samples_scored": 1,
+      "samples_model_run": 1,
+      "rewards": [
+        0.0
+      ],
+      "mean_reward_k3": 0.0,
+      "in_tokens": 2079581,
+      "cache_tokens": 1989888,
+      "out_tokens": 15321,
+      "estimated_api_cost_usd": 0.3527
+    }
+  ]
+}

@@ -167,3 +167,11 @@ $PY benchmark-test-group/terminal-bench/scripts/merge_and_report.py --blind-run-
 - **合并 3 题冒烟累计**：覆盖 18 道不同官方原题，官方通过 **6/18（33.3%）**，子测试 214/257（83.3%），模型 API 估算费用约 $42.93。注意：子集 `pass@1`（`n_samples=1`）与官方榜 66 题 × 5 次采样的 45.15% 不直接混比。
 - 详细报告与数据：[`results/qwen4-max-tb41-official-batch1-15-report.md`](./results/qwen4-max-tb41-official-batch1-15-report.md) | [`results/tb41-official-batch1-15-summary.json`](./results/tb41-official-batch1-15-summary.json)
 - 配套新增脚本：`scripts/summarize_official_run.py`（多 job 合并汇总与脱敏断言）；`scripts/warm_verifier_images.py` 增加 `--https-proxy` 支持 PyPI 加速预热。
+
+### 9.2 Batch-2：63 道 CPU 题 k=3 全量（进行中，阶段性更新，`qwen4-max · xhigh`）
+
+- **范围与口径**：官方 66 题中的 63 道非 GPU 题全量，每题采样 3 次（共 189 个样本），汇总取每题 3 次均值（pass@1 均值，不取最好的一次）；3 道 GPU 题记 N/A（未执行），不进通过率分子分母。与官方榜 45.15%（66 题 × 5 次采样）并列时分母与采样次数均不同，不能直接作差。
+- **环境**：Harbor `0.31.0` + `mini-swe-agent 3.1.0` + `reasoning_effort=xhigh` + `timeout_multiplier=1.0`；5 台 32 vCPU / 128 GB ECS 分片并行，每台并发 6；63 题镜像开跑前全部预热。
+- **阶段性结果（2026-12-24 23:46 CST 快照，评测未结束）**：已出分 28/189 个样本，其中通过 13 个（46.4%，仅为已完成部分的读数，**不是最终通过率**）；累计输入 247.21M token（缓存命中 97.5%），API 估算费用 $39.53。评测结束后用最终结果替换。
+- **已知情况**：`cumulative-layout-shift` 因 Harbor 0.31.0 的 `mini-swe-agent` 不支持 skills 而在模型启动前被拒绝（记未执行），已用仅打开 skills 能力标志的 agent 子类单独补跑 3 个样本，结果与主口径分开汇报。
+- 详细报告与数据：[`results/qwen4-max-tb41-official-cpu63-k3-report.md`](./results/qwen4-max-tb41-official-cpu63-k3-report.md) | [`results/tb41-official-cpu63-k3-summary.json`](./results/tb41-official-cpu63-k3-summary.json)
