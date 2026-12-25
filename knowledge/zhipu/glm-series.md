@@ -1,32 +1,27 @@
 # 智谱 GLM 系列模型
 
-> 最后更新: 2026-12-24
+> 最后更新: 2026-12-25
 > 所属厂商: 智谱 AI（Zhipu AI）
 > 产品类别: MaaS
 > 状态: Published
 
 **定位**: 智谱自研 GLM 系列大模型，清华 KEG 实验室背景，强调中国本土化、合规部署与 ARC（Agent/Reasoning/Coding）能力体系
-**当前主推**: GLM-5.4（2026.11.23 向 GLM Coding Plan 全量开放，系列首个 Loop Transformer 旗舰，改造自 GLM-5 基座、中间 28 层循环 2 遍，旗舰首次原生视觉输入；Z.AI 已可按量调用（$1.4/$4.4，缓存 $0.26），百炼新加坡 2026-12-04 上架，权重待开源）+ GLM-5.3（2026.08.14 发布，同基座后训练 Scaling，API 已上线 / 权重已开源）+ GLM-5.3-Flash（2026.08.26 发布并开源，系列首个原生多模态，¥0.8/¥2.8；2026.09.18 推出同模型高速服务档 FlashX，最高 200 t/s，¥2/¥7）+ GLM-5.2（2026.06 上线并开源，Solid 1M 上下文，专为长程任务而生）；垂类衍生 GLM-Legal（2026.10.12，基于 GLM-5.3-Flash 的法律 Agent 模型，定价已公开）
+**当前主推**: GLM-5.4（2026.11.23 向 GLM Coding Plan 全量开放，系列首个 Loop Transformer 旗舰，改造自 GLM-5 基座、中间 28 层循环 2 遍，旗舰首次原生视觉输入；Z.AI 已可按量调用（$1.4/$4.4，缓存 $0.26），**权重已于 12-23 开源**（754B，MXFP8/BF16，GLM-5.4 License））+ GLM-5.3-Flash（2026.08.26 发布并开源，系列首个原生多模态，¥0.8/¥2.8；2026.09.18 推出同模型高速服务档 FlashX，最高 200 t/s，¥2/¥7）；垂类衍生 GLM-Legal（2026.10.12，基于 GLM-5.3-Flash 的法律 Agent 模型，定价已公开）；原主推 GLM-5.3 / GLM-5.2 已转为存量（见「GLM 系列迭代主线」）
 **适用**: 企业合规部署、政企客户、本地化推理、中文编程、长程任务、1M 项目级上下文、泛Coding（视觉 Coding / 3D / CAD / 游戏，GLM-5.4 Coding Plan）、法律专业工作流（合同审查/证据分析/跨境合规）
-**不适用**: GLM-5.3／5.2／5.1 不接收图像；图像输入、文本输出改选 GLM-5.4 或 GLM-5.3-Flash。必须自部署时不选 GLM-5.4，只选已确认开放权重的历史型号。
+**不适用**: GLM-5.3／5.2／5.1（存量）不接收图像；图像输入、文本输出改选 GLM-5.4 或 GLM-5.3-Flash。需要 Apache/MIT 类宽松开源协议无附加条款时，不选 GLM-5.4（其协议为 GLM-5.4 License，含 MaaS 安全审查条款），可选 GLM-5.3-Flash（MIT，原生多模态）或存量 GLM-5.3 / GLM-5.2（MIT，纯文本）。
 
 ## 当前主推模型
 
 | 模型 | 定位 | 上下文 | 特点 | 推出时间 |
 |------|------|--------|------|----------|
-| 🚩 **GLM-5.4** | 最新旗舰（Loop Transformer / 泛Coding） | 1M | 改造自 GLM-5 基座（约 750B 含视觉编码器），中间 28 层循环 2 遍；旗舰首次原生视觉输入；Terminal-Bench 4.1 44.24%（官方 4.1 榜）、AA 42；Z.AI 已可按量调用（$1.4/$4.4），百炼新加坡 12-04 上架；权重待开放 | 2026.11.23 |
-| **GLM-5.3** | API 在售旗舰（同基座后训练 Scaling） | 1M | 与 GLM-5.2 同基座（~743B MoE）；Terminal-Bench 4.1 41.21%（官方 tbench 4.1 榜）、CyberGym 84.5%；始终思考模式（low/high/max）；API 已上线（08-19，百炼价与 5.2 持平）、权重已开源（08-28）、Coding Plan 已全量 | 2026.08.14 |
-| **GLM-5.2** | 长程任务旗舰（在售） | 1M | Solid 1M 无损上下文，长程任务开源 SOTA，AA 综合榜 51 分前三，MIT 开源 | 2026.06 |
+| 🚩 **GLM-5.4** | 最新旗舰（Loop Transformer / 泛Coding） | 1M | 改造自 GLM-5 基座（总参 754B，含 24 层视觉编码器），中间 28 层循环 2 遍；原生视频/图像/文本/文件输入；Terminal-Bench 4.1 44.24%（官方 4.1 榜）、AA 42；Z.AI 已可按量调用（$1.4/$4.4）；**权重 12-23 已开源**（MXFP8/BF16，GLM-5.4 License） | 2026.11.23 |
 | **GLM-5.3-Flash** | 轻量多模态（在售） | 1M | 系列首个原生多模态，320B-A18B，稀疏+线性混合注意力，AA 57，MIT 开源，¥0.8/¥2.8 | 2026.08.26 |
 
 > 📌 **路线图**：官方在 GLM-5.4 博客结尾明示「下一个模型规模显著更大，将承载 Loop 路线学到的一切」；10 月公开演讲口径为下一代参数量万亿以上、预训练数据扩到几个 T，并集成部分 RSI（递归自我改进）能力组件，完整 RSI 指向更后代际 [⚠️ 待验证——官方未给出时间表]
 
-> 📌 **历史模型**：GLM-5.1（2026.04.07，200K，8 小时级长程任务，SWE-Bench Pro 58.4，MIT 开源，华为昇腾训练）、GLM-5（2026.02.11，128K+，SWE-bench Verified 开源 SOTA）仍可调用，但已被 GLM-5.2/5.3 取代，不建议新项目选用；GLM-4 / GLM-4.5 / GLM-4.6 / GLM-4.7 详见下方各小节。
+> 📌 **存量模型**：GLM-5.3（2026.08.14，同基座后训练 Scaling，API 在售 / 权重 08-28 已开源）、GLM-5.2（2026.06，Solid 1M 长程任务，MIT 开源）已退出主推表，存量信息见下方「GLM 系列迭代主线」；GLM-5.1（2026.04.07，200K，8 小时级长程任务，SWE-Bench Pro 58.4，MIT 开源，华为昇腾训练）、GLM-5（2026.02.11，128K+，SWE-bench Verified 开源 SOTA）已被 GLM-5.2/5.3 取代，不建议新项目选用；GLM-4 / GLM-4.5 / GLM-4.6 / GLM-4.7 详见下方各小节。
 
 > 📌 **服务档**：GLM-5.3-FlashX（2026.09.18）为同一 GLM-5.3-Flash 模型的高速服务档（扩容推理集群 + 调优推理栈，最高 200 t/s，¥2/¥7），非新模型，详见下方小节。
-
-> 📌 **百炼国际站新增（2026-11-11 定价页核实）**：`glm-5.3-prime` 与 `glm-5.2-fast-preview` 两个型号代码，均 $2.800/$8.800（flat-rate 统一费率，约为 GLM-5.3/5.2 标准价 $1.400/$4.400 的 2 倍）；具体定位/速度/规格定价页未展开 [⚠️ 待补充——待补研]。
-
 > 📌 **垂类衍生**：GLM-Legal（2026.10.12）为基于 GLM-5.3-Flash 的法律垂类 Agent 模型（领域中期训练 + 数万法律任务环境 RL），原 Beta 申请制、现定价已公开（2026-11-11），不是通用主推模型，详见下方小节。
 
 ### GLM-5.4
@@ -42,15 +37,21 @@
   3. **复用稀疏注意力索引**：第 2 轮直接复用第 1 轮索引器生成的索引，不增加索引器开销，实验显示与每轮重算几乎相当
 - **Loop 消融（30B 同参数量，官方唯一公开定量证据）**：总训练算力 +约 10%、200K 长文本 SFT、开启 thinking——AIME25 19.17 → 30.42、GPQA Diamond 47.58 → 56.26、AA-LCR 40.33 → 47.67、MMLU-Pro 71.65 → 75.05、IFBench 50.20 → 53.47；思维链平均缩短 10%-14%。两点发现：推理链越长 Loop 收益越大；部分推理从 token 流转移到循环深度中。**口径限制**：固定的是参数量而非算力，不能据此回答「同等算力下谁更划算」
 - **官方承认的开放问题**：如何实现自适应计算（不同难度 token 分配不同计算量）；循环轮数与模型规模继续增加后收益如何变化。模型易进入「雷霆大思考」模式（官方称这种长时间思考可持续提升效果）
-- **模态**：旗舰首次原生视觉输入（GLM-5.3 为纯文本，此前视觉仅在 GLM-5.3-Flash）；输出仅文本
-- **上下文**：1M（Coding Plan 模型名 `glm-5.4[1m]`，官方未书面写明）；最大输出 128K [⚠️ 待官方文档确认]
+- **模态**：原生多模态输入——**视频、图像、文本、文件**（官方模型文档 2026-12-02 API 上线口径）；输出仅文本。此前视觉仅在 GLM-5.3-Flash
+- **上下文**：1M；最大输出 128K（官方模型文档口径，解除待确认）
 - **速度**：非高峰最高 200 token/s，高峰 70-80 token/s（官方口径；靠 KV 按距离拆分、索引复用与算子融合压缩循环开销）
-- **可用性**：GLM Coding Plan 全量开放（V2 / V3 / 团队版额度提升至 1.5 倍）；同步上线 ZCode、Trae、WorkBuddy、Qoder 等编码平台；**Z.AI 已可按量调用（2026-12-08 核实，定价页 Latest Models 首行）**；百炼新加坡节点 **2026-12-04** 上架（1M 上下文，视觉+推理能力标识）；**权重计划「以负责任的方式」开源，无日期（未开放）**
-- **定价**：**$1.4 输入 / $0.26 缓存命中 / $4.4 输出**（每 1M tokens，Z.AI 定价页 Latest Models 首行，2026-12-08 核实；与 GLM-5.3 同价）；百炼国际站独立报价单未逐一核对 [⚠️ 待补充]
-- **基准**：官方未发布基准表与 model card；Terminal-Bench 4.1 **44.24%**（官方 tbench 4.1 榜，Claude Code·max harness，榜内第 31；benchlm 镜像 2026-12-06 快照）；AA Intelligence Index **42**（v5.0.1，2026-12-08 live）；社区评测为 UGC 口径，不作独立评测采信
+- **可用性**：GLM Coding Plan 全量开放（V2 / V3 / 团队版额度提升至 1.5 倍）；同步上线 ZCode、Trae、WorkBuddy、Qoder 等编码平台；**API 2026-12-02 上线**（支持 OpenAI Chat Completion / Response 与 Anthropic Message 协议，默认保留式思考 `thinking.clear_thinking=false`）；**Z.AI 已可按量调用**；**权重 2026-12-23 开源**（ModelScope 仓库创建于 12-22）
+- **定价**：**$1.4 输入 / $0.26 缓存命中 / $4.4 输出**（每 1M tokens，Z.AI 定价页 Latest Models 首行，2026-12-25 复核；与 GLM-5.3 同价；开源后价格未变）
+- **基准**：官方未发布完整基准表（开源 README 仅技术概览与部署说明，无 benchmark 表）；Terminal-Bench 4.1 **44.24%**（官方 tbench 4.1 榜，Claude Code·max harness，榜内第 31；benchlm 镜像 2026-12-06 快照）；AA Intelligence Index **42**（v5.0.1，2026-12-08 live）；社区评测为 UGC 口径，不作独立评测采信
 - **独创性分级**：Loop Transformer 本身为 📋 跟进对齐（学术 2018 Universal Transformer 起源，2025 年 Huginn / Ouro 规模化，2026-11 Inkling 2 Mini 同期工程化）；GLM-5.4 的 🔧 组合创新三点：①首次在数百 B 已训基座上改造而非从头预训练；②在 1M 稀疏注意力基座上做 KV「远共享 + 近重算」；③Loop 与视觉编码器同时落地。未发现 🌟 首创级技术点
 - **论文溯源**（详见 [Loop Transformer 与隐式推理](../ai-general-notes/loop-transformer-latent-reasoning.md)）：原创研究为 Universal Transformer（Dehghani et al.，ICLR 2019）、Huginn（Geiping et al., arXiv:2502.05171，v1 2025-02-07）、Ouro / LoopLM（Zhu et al., arXiv:2510.25741，v1 2025-10-29）；GLM-5.4 为工程实现
-- **短板**：权重仍未开源、官方未发布完整基准表；每 token 延迟随循环轮数线性上升；loop 收益集中在推理型任务，知识型提升有限；Loop 固定 2 轮、不做早退
+- **短板**：开源协议不再是 MIT（GLM-5.4 License，见下）；官方未发布完整基准表；每 token 延迟随循环轮数线性上升；loop 收益集中在推理型任务，知识型提升有限；Loop 固定 2 轮、不做早退
+- **开源与许可（2026-12-23）**：
+  - **权重**：Hugging Face `zai-org/GLM-5.4` / ModelScope `ZhipuAI/GLM-5.4`（**MXFP8**，仓库约 780 GB，config `quant_method=mxfp8`、`weight_block_size=[1,32]`）与 `ZhipuAI/GLM-5.4-BF16`（BF16，约 1.5 TB，媒体口径）；总参 **754B**（IT之家口径；官方博客口径“750B 规模”）
+  - **配置口径**（仓库 `config.json`）：`GlmLoopForConditionalGeneration` / `model_type=glm_loop`；78 层、hidden 6144、256 路由专家 top-8 + 1 共享、首 3 层 dense；vocab 154880；max_position 1,048,576；`loop_prelude_layers=26` / `loop_layers=28` / `loop_cycles=2` / `loop_coda_layers=24`；`loop_swa_window=128`、`index_topk=2048`；视觉编码器 24 层、hidden 1024、448 px、patch 14。与发布期第三方解读的层布局一致，正式确认视频/图像 token id
+  - **许可证**：**GLM-5.4 License**（Z.AI 自定义，非 MIT）：允许使用/复制/修改/分发/再许可/销售与微调部署，需保留版权声明；附加条款——若被许可方或关联方运营 MaaS 业务且任意连续 12 个月累计总收入超过 **10 亿美元**，商业使用前需通过 Z.AI 安全审查（与 5.3/5.2/5.1 的 MIT 不同，是本系列首次引入的附加条件）
+  - **部署框架**：SGLang、vLLM、TokenSpeed、Transformers（`glm_loop`）
+  - **口径提醒**：智谱研究页（research/164）仍保留发布时“计划以负责任的方式开源”的措辞，未另发开源博客；集采与自部署以仓库 LICENSE 与 model card 为准
 
 #### GLM 系列迭代主线（2026-02 → 2026-11）
 
@@ -64,6 +65,13 @@
 
 三条主线：**A 基座复用 × 后训练 Scaling**（5 → 5.3 四代不换基座）；**B 成本结构 × 速度分层**（Flash 系）；**C 深度 Scaling**（5.4，参数量不扩张、用循环深度换智能上限）。官方口径：「不是在扩展深度与扩展模型大小之间二选一，而是两者并进」。
 
+存量型号存档（2026-12-25 自主推表迁移；非主推型号不再维护定价与 benchmark 小节）：
+
+| 存量型号 | 定位 | 推出时间 | 备注 |
+|------|------|------|------|
+| **GLM-5.3** | API 在售旗舰（同基座后训练 Scaling） | 2026.08.14 | 与 GLM-5.2 同基座（~743B MoE）；始终思考模式（low/high/max）；API 08-19 上线、权重 08-28 已开源 |
+| **GLM-5.2** | 长程任务旗舰（存量） | 2026.06 | Solid 1M 无损上下文；MIT 开源 |
+
 ### GLM-5.3
 
 - **模型**：GLM-5.3
@@ -71,37 +79,10 @@
 - **架构**：总参数 ~743B MoE，与 GLM-5.2 共享同一基座（GLM-5/5.1/5.2/5.3 四代同基座）
 - **上下文**：1M tokens，最大输出 128K
 - **思考模式**：始终启用思考（不支持禁用），支持 low / high / max 三级
-- **工具调用（tool_choice）实测**：嵌套格式 `{"type":"function","function":{"name":...}}` 与 `"auto"` / `"required"` / `"none"` 字符串均被接受（2026-09-24 实测，新加坡 workspace / 国际站北京 workspace / 美西 dashscope-us 三链路一致）；平铺格式 `{"type":"function","name":...}` 报 400 `Expected field function in tool_choice`。**百炼部署层两处兼容性缺陷（跨 glm-5.3/5.2/qwen3.8-max，非模型专属）**：①对象形式强制指定语义未生效（指定 get_weather 仍调了两个工具），且 finish_reason 错误返回 `stop`（OpenAI 标准应为 `tool_calls`）；auto/required 模式 finish_reason 正常——客户 Agent 循环应判 `message.tool_calls` 非空而非仅依赖 finish_reason，或以 `required` 替代强制对象；②qwen3.8-max 在思考模式下不支持 tool_choice 为 required/对象（关思考后可用），glm-5.3 无此限制。测试脚本：[test_glm53_tool_choice.py](../../alibaba-ai-hub/maas/maas-solution-and-api-sample/test_glm53_tool_choice.py) / [test_glm53_finish_reason.py](../../alibaba-ai-hub/maas/maas-solution-and-api-sample/test_glm53_finish_reason.py)
-- **可用性**：API 已于 2026-08-19 上线（百炼国际站定价与 GLM-5.2 持平：$1.400/$4.400，2026-09-02 核实）；Coding Plan 已全量上线 GLM-5.3
+- **可用性**：API 已于 2026-08-19 上线；Coding Plan 已全量上线 GLM-5.3
 - **开源**：已于 2026-08-28 开放权重（发布两周后兑现承诺），解除待验证
 - **核心理念**："基座模型没变，但通过极致的后训练 Scaling 大大提高了模型的智能上界" [来源: docs.bigmodel.cn]
 - **生产推理栈**：SGLang 基座自研引擎 + EPD 分离 + DeepEP（EP 通信）+ [Mooncake Transfer](../ai-general-notes/inference-serving-stack/Mooncake.md)（KV cache 跨节点传输）+ 10 万张国产芯片。2026-09 智谱 RSI 长文披露工程细节：DeepEP v2.1 的 intranode_dispatch/intranode_combine 两处 C++ 调用未显式释放 GIL，阻塞同进程内 Mooncake Transfer 的 Python 线程，KV Transfer 与后续计算的 overlap 被压缩；释放 GIL 后 Prefill+KV Transfer 吞吐大幅提升（10 万卡集群端到端 3 倍优化的一部分）。SGLang 基座与 EPD 分离的官方口径详见 GLM-5.3-Flash 小节 [来源: InfoQ 2026-09-18 智谱 RSI 长文]
-
-#### GLM-5.3 基准分数（vs GLM-5.2）
-
-[来源: 智谱官方技术博客 z.ai/blog/glm-5.3 + zhipuai.cn/zh/research/162]
-
-| 基准 | GLM-5.2 | GLM-5.3 | 提升 | 备注 |
-|------|---------|---------|------|------|
-| Terminal-Bench 4.1（官方榜单） | 未公布 | **41.21%** | 跨版本不可比 | GLM-5.2 无 4.1 记录；旧 TB 3.0 分数已停用 |
-| DeepSWE v1.1 | 46.2 | **66.9** | +45% | — |
-| Agents' Last Exam (CLI) | 23.8 | **28.5** | +20% | 开源第一 |
-| Z.ai Code Bench (max) | 23.4% | **34.5%** | +47% | 内部基准，接近 Fable 5 (39.5%) |
-| Z.ai Code Bench (high) | — | **31.4%** | — | 超 Opus 4.8 (29.5%)，且 token 效率更高 |
-| CyberGym | 77.2% | **84.5%** | +7.3 | 超越 Mythos 5 (83.8%) 和 GPT-5.6 (83.6%) |
-| ExploitBench | 24.4% | **54.4%** | +123% | 仍低于 Mythos 5 (78.0%) |
-| ExploitGym (2h/6h) | 29/39 | **105/130** | +261%/+233% | — |
-| GDPval-AA v2 | — | **1769** | — | 44 种职业知识工作 |
-
-> ⚠️ Terminal-Bench 跨版本不可直接对比（3.0 与 2.x / 4.0 题集不同尺度）。全库统一用 **TB 4.1**：GLM-5.3 取官方 tbench 4.1 榜 41.21%（Claude Code·max；Vals 独立 harness 38.89% 为旁证）；旧 TB 3.0 28.3 仅为发布时口径，已不再引用。
-
-#### 涌现的网络安全能力 [来源: zhipuai.cn/zh/research/162]
-
-- 在漏洞利用链上展现跨阶段推理能力，官方称为训练中未预期到的涌现行为
-- 联合清华、南开及多家安全团队发现 **2,436 个漏洞**（含 1,097 个中高危），覆盖 269 个项目
-- 最长潜伏漏洞达**约 45 年**（DNS 协议级漏洞，影响全球 90%+ 主流 DNS 系统）
-- 参考 Zerodium 等市场报价，这些漏洞经济价值约 3,000 万元
-- 建立 Z.ai 安全漏洞披露台账（https://cvd.z.ai/），启动"开源的盾"计划
 
 #### 后训练 Scaling 技术路线
 
@@ -110,7 +91,7 @@
 - **SAO + 上下文压缩**：延续 GLM-5.2 引入的策略，使能力增益在长程任务中持续体现
 - **IndexShare + Slime 框架**：支撑同一基座上的高效 RL 推进
 
-> **Why 同基座路线值得关注**：GLM-5/5.1/5.2/5.3 四代共享同一基座、每次升级仅改后训练——5.2→5.3 单代终端任务能力即出现数量级跃升（发布时按 TB 3.0 口径公布；当前统一口径见 TB 4.1 41.21%），大于多数厂商跨代提升，证明后训练 Scaling 远未见顶。
+> **Why 同基座路线值得关注**：GLM-5/5.1/5.2/5.3 四代共享同一基座、每次升级仅改后训练——5.2→5.3 单代终端任务能力出现大幅跃升，大于多数厂商跨代提升，证明后训练 Scaling 远未见顶。
 
 ### GLM-5.3-Flash
 
@@ -122,8 +103,8 @@
 - **架构**：总参数 320B、激活 18B（MoE，激活比 5.6%）、45 层（较 GLM-5.3 的 92 层近减半）；30T token 多模态语料预训练 [来源: zhipuai.cn/zh/research/163]
 - **上下文**：1M / 最大输出 128K；thinking 仅支持 enabled（不可关闭）
 - **注意力机制**：官方称**首个采用稀疏注意力与线性注意力混合架构的开源前沿模型**；较 GLM-5.3 注意力计算量降 3.01 倍、KV 缓存降 4.44 倍（按每 Head 每层归一化口径）；引入 IndexPool（索引器缓存向量加权池化，降低 1M 上下文下索引器时延/内存）与 mHC（流形约束超连接，提升 Scaling 能力）。官方自认短板：KV 缓存仍略高于 Kimi-K3 与 DeepSeek-V4-Flash [来源: 官方博客]
-- **能力**：AA Intelligence Index **57**（同规模开源模型中位 29）；官方称与 Claude Opus 4.8 持平、高于 GLM-5.2 的 53 与 DeepSeek V4 Pro 的 53；Z.ai Code Bench 编程与 Opus 4.8 相当为官方自报口径，独立锚点应看 AA 分数 [来源: artificialanalysis.ai + 科创板日报]
-- **定价**：每百万 token 输入 ¥0.8 / 输出 ¥2.8 / 缓存命中 ¥0.23（bigmodel 列表价，定价页无“限时折扣”标签，2026-11-11 核实；**百炼国际站定价页未收录 Flash/FlashX 的 USD 价**，故以 bigmodel ¥ 价为口径）；官方宣称"GLM-5.3 的 1/10、Opus 4.8 的 1/40"（1/40 为官方混合口径营销数，按 AA 收录国际价 $0.15/$0.50 对 Opus $5/$25 逐项计算为输入 ~33 倍、输出 ~50 倍差）[来源: 科创板日报 + AA + 官方博客]
+- **能力**：AA Intelligence Index **57**（同规模开源模型中位 29）；官方称与 Claude Opus 4.8 持平、高于上一代 GLM-5.2 与 DeepSeek V4 Pro；Z.ai Code Bench 编程与 Opus 4.8 相当为官方自报口径，独立锚点应看 AA 分数 [来源: artificialanalysis.ai + 科创板日报]
+- **定价**：每百万 token 输入 ¥0.8 / 输出 ¥2.8 / 缓存命中 ¥0.23（bigmodel 列表价，定价页无“限时折扣”标签，2026-11-11 核实，以 bigmodel ¥ 价为口径）；官方宣称"GLM-5.3 的 1/10、Opus 4.8 的 1/40"（1/40 为官方混合口径营销数，按 AA 收录国际价 $0.15/$0.50 对 Opus $5/$25 逐项计算为输入 ~33 倍、输出 ~50 倍差）[来源: 科创板日报 + AA + 官方博客]
 - **开源**：MIT 许可证，Hugging Face zai-org/GLM-5.3-Flash 与 -BF16 双仓库（HF 页面未直接核验，MIT 以 AA + 官方博客双源佐证）
 - **营销打法**：发布前以匿名模型 **Ox-Alpha**（8/20 上线 OpenRouter，首日登顶创单日纪录、终结 DeepSeek 在 OpenCode 56 天霸榜、单日 62T tokens）在 OpenCode/OpenRouter 盲测；独立研究员经分词器指纹分析（25 组提示词与 GLM-5.3 计数完全一致、11 项探针全匹配）提前指向智谱，后被官方证实 [来源: 科创板日报]
 - **算力与推理**：测试期与上线后流量由 **10 万张国产芯片**承载（自研高带宽互联；科创板日报援引相关人士称或为华为/海光/摩尔线程，未获官方确认）；SGLang 基座自研推理引擎 + EPD 分离 + W8A8/INT8/FP8/BF16 混合量化 + ReplaySSM + Layer Split，端到端较基线提升 3 倍，官方称单 token 成本已达主流 NVIDIA GPU 相当水平 [来源: 官方博客 + 科创板日报]
@@ -137,7 +118,7 @@
 ### GLM-5.3-FlashX
 
 - **模型**：GLM-5.3-FlashX（官方模型代码 `glm-5.3-flashx`，与 `glm-5.3-flash` 同页共存）
-- **时间**：2026 年 9 月 18 日发布，API 同步全面开放 [来源: docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash + stcn.com/article/detail/4190668.html]；**2026-09-21 上架百炼**（国际/全球节点）[来源: 百炼上新页]
+- **时间**：2026 年 9 月 18 日发布，API 同步全面开放 [来源: docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash + stcn.com/article/detail/4190668.html]
 - **定位**：**不是新模型**，而是同一 GLM-5.3-Flash（320B-A18B、45 层、稀疏+线性混合注意力、1M 上下文、原生多模态全部不变）跑在**扩容后推理集群 + 进一步调优的推理栈**上的高速服务档；第三方复核（MyClaw）称其为 "speed-oriented twin... not a separate flagship"。官方原话："为满足快速增长的需求，我们持续加大 Infra 投入与推理优化。现推出 GLM-5.3-FlashX，推理速度达 200 tokens/s"；证券时报（引官方）：10 万张国产芯片推理集群"上线即被用户用满"，此次"再次扩大算力规模"
 - **速度口径**：官方最高 200 tokens/s、较 Flash 提升 5 倍；独立锚点为 AA 实测 Flash 输出 41.7 t/s（200/41.7≈4.8，与官方口径自洽）。注意 200 为"最高可达"峰值 vs AA 均值口径，第三方用户实测 Flash 速度散布 40~100 t/s，真实体感提升更可能 2~4 倍
 - **为什么能快（机制）**：①Flash 架构本身"为快而生"（18B 激活、45 层、混合注意力，单 token 计算量在对比基线中最低），AA 仅 41.7 t/s 的瓶颈在服务端不在模型端——官方自认国产芯片"主要瓶颈在于内存容量与带宽"，"Flash"指低成本而非快；②decode 是 memory-bandwidth-bound 负载，集群扩容使单卡 batch 可下调、每请求分到更多带宽份额，是"买速度"最直接的物理路径；③推理栈底座已含 SGLang 基座自研引擎 + 生产级 EPD 分离（Encode/Prefill/Decode 三池独立扩缩容，扩容可精准砸在 decode 池）+ 混合量化 + ReplaySSM + Layer Split。**反推**：定价 2.5 倍 < 速度 5 倍——若纯靠砍 batch 换速度，单 token 成本会同比例上升、5 倍速度需约 5 倍硬件才打平；售价仅涨 2.5 倍仍维持盈利叙事，说明叠加了真实服务端效率优化（官方未披露明细，属合理推断）
@@ -170,28 +151,13 @@
 - **时间**：2026 年 6 月（6.13 宣布全面开放，6.16 上线 OpenRouter）
 - **架构**：744B 总参数 MoE，256 experts，每 token 激活 8 个（有效计算约 40B），与 GLM-5/5.1 同架构
 - **许可证**：MIT（权重完全开放，可商用，HuggingFace: zai-org/GLM-5.2）
-- **定价**：百炼国际站（新加坡）$1.400 / $4.400 per 1M tokens（2026-09-02 核实）
 - **上下文**：Solid 1M 无损上下文——官方强调非单纯扩窗，花数月扩展 1M Coding Agent 训练环境（大规模实现/自动化研究/性能优化），实测长上下文表现有时超过 Opus
 - **场景**：长程任务（Long Horizon Task）、项目级 Coding、大型重构工程、知识工作者长链路任务
 - **特点**：
-  1. **长程任务开源 SOTA**：FrontierSWE 仅低 Claude Opus 4.8 约 1%，超 GPT-5.5 和 Opus 4.7；官方 demo 单次长程任务处理 88 万+ tokens 交付多端应用
+  1. **长程任务路线**：官方 demo 单次长程任务处理 88 万+ tokens 交付多端应用（长程 RL 路线沿袭至 GLM-5.3 / 5.4）
   2. **Infra 协同设计**：IndexShare（每 4 层稀疏注意力复用同一 indexer，1M 下单 token FLOPs 降 2.9 倍）；MTP 层优化使投机解码接受长度最多提升 20%；Day 0 适配华为昇腾/平头哥/摩尔线程/寒武纪等国产算力平台
   3. **effort level（思考档位）**：可在能力/速度/成本间平衡
   4. **RL 训练路线切换**：长程 Agentic RL 阶段从 GRPO 切换回 critic-based PPO（自研 Slime 框架支撑），详见 [RL 算法选型](../ai-general-notes/rl-algorithm-selection-grpo-vs-ppo.md)
-- **官方承认短板**：SWE-Marathon（超长周期自主工程）低于 Opus 4.8 约 13%
-
-#### GLM-5.2 基准分数
-
-| 基准 | 表现 | 说明 |
-|------|------|------|
-| Artificial Analysis 综合榜 | 51 分 | 与 Anthropic、OpenAI 同列前三，开源 SOTA |
-| Code Arena（前端盲测） | 全球可用模型第一 | 百万用户参与盲测 |
-| FrontierSWE | 低 Opus 4.8 约 1% | 超 GPT-5.5 和 Opus 4.7，开源最高 |
-| SWE-Marathon | 低 Opus 4.8 约 13% | 官方承认待提升 |
-| Terminal-Bench 4.1 | 未公布 | 官方 4.1 榜单未收录 GLM-5.2；旧 TB 2.1 相对量已停用 |
-| MCP-Atlas（工具使用） | 低 Opus 4.8 约 0.8% | — |
-
-> 来源：[智谱官方博客](https://www.zhipuai.cn/zh/research/161)、[GLM-5.2 技术博客](https://z.ai/blog/glm-5.2)
 
 ### GLM-5.1
 
@@ -206,24 +172,9 @@
 - **场景**：Agentic Engineering（工程代理）、长程 Coding Agent、Autonomous Agent
 - **特点**：
   1. **8 小时级长程任务**：全球唯一达到 8 小时级持续工作的开源模型，可在单次任务中完成规划、执行、测试、修复、交付完整闭环。技术原理：Progressive Alignment（渐进对齐）纯后训练优化 + 阶梯型策略切换能力（在优化路径碰壁时主动识别瓶颈、切换到结构性不同的方案）。详见 [长程任务](../ai-general-notes/long-horizon-task.md)
-  2. **SWE-Bench Pro 58.4**：发布时全球第一，超越 GPT-5.4、Claude Opus 4.6 和 Gemini 3.1 Pro（后被 Claude Opus 4.8 的 69.2 超越，但仍略高于 GPT-5.5 的 58.6）
+  2. **SWE-Bench Pro**：发布时全球第一，超越 GPT-5.4、Claude Opus 4.6 和 Gemini 3.1 Pro（后被 Claude Opus 4.8 超越）
   3. **工程交付能力**：8 小时从零构建 Linux 桌面系统（1200+ 步骤），655 轮迭代将向量数据库 QPS 提升 6.9 倍，KernelBench Level 3 优化 3.6 倍几何平均加速比
-  4. **与 GLM-5 关系**：同架构，纯后训练优化（progressive alignment），编程评分从 35.4 提升至 45.3（+28%）
-
-#### GLM-5.1 基准分数
-
-| 基准 | 分数 | 说明 |
-|------|------|------|
-| SWE-Bench Pro | 58.4% | 发布时全球第一，目前被 Claude Opus 4.8 (69.2) 超越 |
-| SWE-Bench Verified | 77.8% | 接近 Claude Opus 4.6 (80.8%) 和 GPT-5.2 (80.0%) |
-| Terminal-Bench 4.1 | 未公布 | 命令行操作与系统管理；旧 TB 2.0 分数已停用 |
-| NL2Repo | 42.7% | 从零构建完整代码仓库 |
-| Coding Score | 45.3 | 达 Claude Opus 4.6 (47.9) 的 94.6% |
-| AIME 2026 | 95.3% | 数学竞赛推理 |
-| GPQA Diamond | 86.0% | 研究生级科学推理（GLM-5 数据，5.1 未独立公布） |
-| 三大代码基准综合 | 全球第三 | 仅次于 Claude Opus 4.6 和 GPT-5.4；国产第一、开源第一 |
-
-> 来源：[智谱官方文档](https://docs.bigmodel.cn/cn/guide/models/text/glm-5.1)、[智谱研究文档](https://www.zhipuai.cn/zh/research/157)、[WaveSpeed AI 对比](https://wavespeed.ai/blog/posts/glm-5-1-vs-claude-gpt-gemini-deepseek-llm-comparison/)、[Lushbinary](https://lushbinary.com/blog/glm-5-1-benchmarks-breakdown-swe-bench-pro-nl2repo-cybergym/)
+  4. **与 GLM-5 关系**：同架构，纯后训练优化（progressive alignment）
 
 > 📌 **定价与对比**：GLM-5.1 已非主推，其分段定价（中国站 0-32K / 32K+、国际站渠道差）与 2026-06 同期旗舰对比（Opus 4.8 / GPT-5.5 / Qwen3.7-Max）已随各模型迭代而过时，不再维护；存量核算请查 [智谱定价页](https://bigmodel.cn/pricing)。
 
@@ -235,7 +186,7 @@
 - **上下文**：128K+ tokens
 - **场景**：Agentic Coding、企业级推理、复杂任务
 - **特点**：
-  1. **编程开源 SOTA**：SWE-bench Verified 等榜单达开源 SOTA，比肩 Claude Opus 4.5（Terminal-Bench 旧版 2.0 分数已按全库规则停用，4.1 未公布）
+  1. **编程开源 SOTA**：发布时 SWE-bench Verified 等榜单达开源 SOTA，比肩 Claude Opus 4.5
   2. **ARC 能力体系**：Agent / Reasoning / Coding 三大能力体系完整
   3. **清华 KEG 血统**：源自清华大学知识工程实验室，学术与技术双重背书
   4. **首次集成 DeepSeek Sparse Attention**：在维持长文本效果无损的同时提升 Token Efficiency
@@ -254,20 +205,20 @@
 
 | 能力 | 说明 |
 |------|------|
-| **编程 SOTA** | GLM-5.3 Terminal-Bench 4.1 41.21%（官方 4.1 榜）、DeepSWE 66.9；GLM-5.2 AA 综合榜 51 前三、Code Arena 全球第一 |
-| **长程任务** | 全球唯一开源 8 小时级持续工作，自主规划→执行→测试→修复→交付完整闭环 |
+| **编程 SOTA** | GLM-5.4 Terminal-Bench 4.1 44.24%（官方 4.1 榜）、AA Intelligence Index 42；GLM-5.3-Flash AA Intelligence Index 57（同规模开源中位 29） |
+| **长程任务** | 迭代主线：GLM-5.1 引入 8 小时级长程任务 → GLM-5.2 长程 RL → GLM-5.3 任务环境规模化 → GLM-5.4 Loop 深度 Scaling |
 | **本地化部署** | 2025 年本地化部署收入 5.34 亿元，同比 +102.3%，是核心商业模式 |
 | **政企合规** | 央企、政务、金融、能源等高合规要求行业渗透率高 |
 | **华为昇腾训练** | 100,000 块 Ascend 910B 训练，完全脱离 NVIDIA 依赖，中国 AI 自主可控里程碑 |
-| **安全攻防（GLM-5.3 涌现）** | CyberGym 84.5% 超越 Mythos 5 / GPT-5.6，发现 2,436 个真实漏洞（含 45 年潜伏 DNS 漏洞） |
-| **开源 MIT 协议** | GLM-5.2 / GLM-5.1 / GLM-5.3（08-28 已开放）权重完全开放，支持商业部署 |
+| **开源协议** | 主推 GLM-5.3-Flash 为 MIT；**GLM-5.4 为 GLM-5.4 License**（非 MIT，权重 12-23 已开放 MXFP8/BF16；MaaS 业务连续 12 个月总收入超 10 亿美元需先过 Z.AI 安全审查）；存量 GLM-5.3 / 5.2 / 5.1 为 MIT |
 | **中文优化** | 清华大学 KEG 实验室背景，中文理解能力强 |
 | **法律垂类（GLM-Legal）** | Harvey LAB 全通过率 19.2%（Vals AI 口径，开放权重第一）、LegalBench 86.23%；输出端到端交付物而非法条问答 |
 
 ### API 使用边界
 
-- **输入与输出**：GLM-5.3／5.2／5.1 只接受文本输入，不接受图像、视频或音频。图像输入可选 GLM-5.4 或 GLM-5.3-Flash，两者均只输出文本。
-- **思考控制**：GLM-5.3 始终开启思考，只能切换 `low`／`high`／`max`，不能关闭。
+- **输入与输出**：GLM-5.3／5.2／5.1 只接受文本输入，不接受图像、视频或音频。GLM-5.4（API 2026-12-02 上线）原生支持**视频、图像、文本、文件**输入，输出仅文本；GLM-5.3-Flash 为原生多模态输入（文本/图像/视频/文件），输出仅文本。
+- **思考控制**：GLM-5.3 始终开启思考，只能切换 `low`／`high`／`max`，不能关闭。GLM-5.4 `thinking.type` 也仅支持 `enabled`（不可关闭），默认保留式思考（`clear_thinking` 默认 `false`）；推荐设置 `reasoning_effort: max`、`temperature: 1`、`top_p: 0.95`
+- **自部署硬件门槛**：GLM-5.4 总参 754B——MXFP8 仓库约 780 GB、BF16 约 1.5 TB，需多卡集群；轻量自部署选 GLM-5.3-Flash（320B-A18B，MIT）
 
 ## 适用场景
 
@@ -275,14 +226,14 @@
 
 | 场景 | 推荐模型 | 说明 |
 |------|----------|------|
-| 泛Coding（视觉 Coding / 3D / CAD / 游戏 / 视频） | GLM-5.4 | Loop 深度 Scaling + 原生视觉输入；API 已可按量（Z.AI $1.4/$4.4），权重待开放 |
-| 企业合规部署 | GLM-5.1 / GLM-5 | 本地化部署 + 华为昇腾适配，合规无忧 |
-| 政企客户 | GLM-5.1 / GLM-4 全系列 | 高合规要求行业首选 |
-| 长程编程任务 | GLM-5.3（Coding Plan）/ GLM-5.2 | GLM-5.3 TB 4.1 41.21%（官方 4.1 榜）；GLM-5.2 单次任务 88 万+ tokens 交付 |
-| 项目级 1M 上下文 | GLM-5.3 / GLM-5.2 | 完整工程放进同一条推理链路 |
-| 安全攻防 / 漏洞研究 | GLM-5.3 | CyberGym 84.5%，真实漏洞挖掘能力验证（2,436 个） |
-| 中文编程 | GLM-5.3 / GLM-5.2 | 主流编程基准开源 SOTA |
-| 开源 + 商业可用 | GLM-5.2 / GLM-5.1 / GLM-5.3 | MIT 协议，可自部署（GLM-5.3 已于 08-28 开放） |
+| 泛Coding（视觉 Coding / 3D / CAD / 游戏 / 视频） | GLM-5.4 | Loop 深度 Scaling + 原生视频/图像/文件输入；Z.AI $1.4/$4.4；权重 12-23 已开源（MXFP8/BF16） |
+| 企业合规部署 | GLM-5.4（开源权重自部署）/ 存量 GLM-5.1、GLM-5 | GLM-5.4 权重 12-23 已开放（GLM-5.4 License，商用留意 MaaS 条款）；存量 GLM-5.1 / GLM-5 为 MIT 且经华为昇腾训练/适配 |
+| 政企客户 | GLM-5.4 / 存量 GLM-5.1、GLM-4 全系列 | 高合规要求行业首选 |
+| 长程编程任务 | GLM-5.4（Coding Plan）/ GLM-5.3-Flash | Loop 深度 Scaling（泛Coding 旗舰）；长程后训练路线见迭代主线 |
+| 项目级 1M 上下文 | GLM-5.4 / GLM-5.3-Flash | 均 1M 上下文，完整工程放进同一条推理链路 |
+| 安全攻防 / 漏洞研究 | 存量 GLM-5.3（主推未公布替代） | GLM-5.3 代曾涌现网络安全能力；主推 GLM-5.4 未公布独立安全基准 |
+| 中文编程 | GLM-5.4 / GLM-5.3-Flash | 清华 KEG 背景，中文理解与编程为系列强项 |
+| 开源 + 商业可用 | GLM-5.3-Flash（MIT）/ GLM-5.4（GLM-5.4 License） | 5.3-Flash 为 MIT；5.4 为 GLM-5.4 License（非 MIT，MaaS 营收超 $10 亿需先过 Z.AI 安全审查），12-23 已开放权重（MXFP8 约 780 GB / BF16 约 1.5 TB） |
 | 原生多模态输入 + 极致性价比 | GLM-5.3-Flash | 系列首个原生多模态（输出仅文本），¥0.8/¥2.8，AA 57 |
 | 延迟敏感场景（Coding Agent / 交互产品） | GLM-5.3-FlashX | 同模型高速服务档：耗时 ÷5、token 花费 ×2.5，等待时间即人力成本，总拥有成本可能反降；批处理继续用 Flash |
 | 法律专业工作流（合同审查/证据分析/跨境合规） | GLM-Legal（定价已公开） | 领域中期训练 + 数万法律任务环境 RL；输出可审阅交付物，非通用模型替代品 |
@@ -296,11 +247,15 @@
 
 ## 参考资料
 
-- [智谱 GLM-5.4 官方研究博客](https://www.zhipuai.cn/zh/research/164)（2026-11-23）
+- [智谱 GLM-5.4 官方研究博客](https://www.zhipuai.cn/zh/research/164)（2026-11-23，发布期正文；开源信息未入该页）
+- [GLM-5.4 官方模型文档](https://docs.bigmodel.cn/cn/guide/models/glm-5.4)（视频/图像/文本/文件输入、最大输出 128K、推荐参数）
+- [智谱模型与产品发布记录](https://docs.bigmodel.cn/cn/update/new-releases)（2026-12-02 GLM-5.4 API 上线）
+- [GLM-5.4 ModelScope 模型卡](https://modelscope.cn/models/ZhipuAI/GLM-5.4)（2026-12-23 开源，含 config.json 与 LICENSE）· [GLM-5.4-BF16](https://modelscope.cn/models/ZhipuAI/GLM-5.4-BF16)
+- [GLM-5.4 Hugging Face](https://huggingface.co/zai-org/GLM-5.4) · [GLM-5.4 License](https://modelscope.cn/models/ZhipuAI/GLM-5.4/file/view/master/LICENSE)
+- [IT之家：智谱开源 GLM-5.4 AI 模型，总参数 754B](https://www.ithome.com/1/046/592.htm)（2026-12-23，开源报道）
 - [智谱 GLM-5.3 官方研究博客](https://www.zhipuai.cn/zh/research/162)（2026-08-14）
 - [GLM-5.3 官方技术博客](https://z.ai/blog/glm-5.3)
 - [GLM-5.3 官方文档](https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3)
-- [Z.ai 安全漏洞披露台账](https://cvd.z.ai/)
 - [智谱 AI 官网](https://www.zhipuai.cn)
 - [智谱 MaaS 平台](https://open.bigmodel.cn)
 - [智谱官方博客 - GLM-5.2 上线并开源](https://www.zhipuai.cn/zh/research/161)
@@ -311,8 +266,6 @@
 - [智谱新品发布公告](https://docs.bigmodel.cn/cn/update/new-releases)
 - [GLM-5.1 GitHub](https://github.com/zai-org/GLM-5)
 - [GLM-5.1 Hugging Face](https://huggingface.co/zai-org/GLM-5.1)
-- [WaveSpeed AI - GLM-5.1 vs Claude/GPT/Gemini 对比](https://wavespeed.ai/blog/posts/glm-5-1-vs-claude-gpt-gemini-deepseek-llm-comparison/)
-- [Vellum AI - Claude Opus 4.8 Benchmarks](https://www.vellum.ai/blog/claude-opus-4-8-benchmarks-explained)
 - [GLM-5.3-Flash 官方研究博客](https://www.zhipuai.cn/zh/research/163)（2026-08-26）
 - [GLM-5.3-Flash 官方文档](https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash)
 - [GLM-5.3-Flash 英文技术博客](https://z.ai/blog/glm-5.3-flash)
@@ -334,12 +287,16 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-25 | 一刀切清理非主推存量：删除 GLM-5.3 基准分数表与「涌现的网络安全能力」节、GLM-5.1 基准分数表，并清掉 5.2/5.1/5/5.3 正文中残留的基准分数与对比；核心能力表、适用场景表、不适用注释改为以 GLM-5.4 / GLM-5.3-Flash 为推荐主推（仅安全攻防标注存量 5.3），移除孤立参考链接 |
+| 2026-12-25 | 结构收敛：主推表只保留 GLM-5.4 🚩 + GLM-5.3-Flash，GLM-5.3 / GLM-5.2 移为存量并迁移至「GLM 系列迭代主线」存档表（头部当前主推、存量模型注释同步）；删除非主推 GLM-5.2 的定价占位行与基准分数小节 |
+| 2026-12-25 | 合并（开源追平）：GLM-5.4 **权重 12-23 已开源**（zai-org/GLM-5.4，MXFP8 约 780 GB + GLM-5.4-BF16；总参 754B；config 确认 78 层 / 26-28-24×2 循环 / vocab 154880 / mxfp8）；新增「开源与许可」条（**GLM-5.4 License 非 MIT**，MaaS 业务连续 12 个月总收入超 10 亿美元需过 Z.AI 安全审查）与部署框架（SGLang/vLLM/TokenSpeed/Transformers）；模态与最大输出按官方文档口径确认（视频/图像/文本/文件，1M/128K，API 12-02 上线）；清掉「权重待开源/必须自部署不选 5.4/官方无 model card」过期表述；Z.AI 定价 12-25 复核同价 $1.4/$0.26/$4.4；主推表/头部/不适用/能力表/使用边界/场景/参考联动 |
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧上架、定价、限流、模型 ID 与实测类内容 |
 | 2026-12-24 | 精简：删除平台接入与生命周期汇总章节，自部署条件保留在摘要和型号专章 |
-| 2026-12-08 | 状态翻转：GLM-5.4 从「定价未公布/不可按量交付」改为 Z.AI 已可按量调用 $1.4/$0.26/$4.4（与 GLM-5.3 同价），百炼新加坡 12-04 上架、权重未开放；补 TB 4.1 44.24%（榜内第 31）与 AA 42；短板/限制表/场景表同步 |
-| 2026-12-04 | 规范修正：移除 GLM-5.4 的百炼上架 / 转售表述（厂商文档不写百 炼接入内容；未上架型号的问价口径由问答站应用层统一处理，不在本文件维护）；精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；校验修复：GLM-5.4 可用性更新——百炼北京节点 2026-12-02 上架（上新页），清除「API 待开放」过期表述，权重/定价仍待补充，GLM-Legal 残留的「Beta 申请制」统一为「定价已公开」；口径修订（全库 TB 4.1 规则）：GLM-5.3 改引官方 4.1 榜，派生位置（主推表/能力表/场景表）同步；合并 inbox/ai-knowledge-by-qoder-ai-native-agent-20261130.md——新增 GLM-5.4 小节（2026-11-23 Coding Plan 全量：首个 Loop Transformer 旗舰，改造自 GLM-5 基座、28 层循环 2 遍、门控渐进更新 + KV 远共享近滑窗 + 索引复用；30B 消融；旗舰原生视觉；API / 权重 / 定价 / 基准均待开放）+ GLM 系列迭代主线表（A 后训练 Scaling / B 成本速度分层 / C 深度 Scaling），路线图备注下一代更大规模 + 部分 RSI，主推表 / 头部 / 核心限制 / 适用场景 / 参考资料同步 |
+| 2026-12-08 | 状态翻转：GLM-5.4 从「定价未公布/不可按量交付」改为 Z.AI 已可按量调用 $1.4/$0.26/$4.4（与 GLM-5.3 同价），权重未开放；补 TB 4.1 44.24%（榜内第 31）与 AA 42；短板/限制表/场景表同步 |
+| 2026-12-04 | 规范修正：移除平台接入类表述；精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；校验修复：清除 GLM-5.4「API 待开放」过期表述，权重/定价仍待补充，GLM-Legal 残留的「Beta 申请制」统一为「定价已公开」；口径修订（全库 TB 4.1 规则）：GLM-5.3 改引官方 4.1 榜，派生位置（主推表/能力表/场景表）同步；合并 inbox/ai-knowledge-by-qoder-ai-native-agent-20261130.md——新增 GLM-5.4 小节（2026-11-23 Coding Plan 全量：首个 Loop Transformer 旗舰，改造自 GLM-5 基座、28 层循环 2 遍、门控渐进更新 + KV 远共享近滑窗 + 索引复用；30B 消融；旗舰原生视觉；API / 权重 / 定价 / 基准均待开放）+ GLM 系列迭代主线表（A 后训练 Scaling / B 成本速度分层 / C 深度 Scaling），路线图备注下一代更大规模 + 部分 RSI，主推表 / 头部 / 核心限制 / 适用场景 / 参考资料同步 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：GLM-5.3 改引官方 tbench 榜单 TB 4.0，GLM-5.2 / 5.1 / 5 旧版 TB 分数停用并标「未公布」，派生位置（主推表/能力表/场景表）同步；校验修复：清理限时促销/免费额度等营销性信息，定价保留官方标准列表价口径 |
-| 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：补百炼国际站新增 glm-5.3-prime / glm-5.2-fast-preview 型号代码（定价见正文、定位待补研）；GLM-Legal 公开定价已上架 bigmodel 定价页，原“Beta 无公开价格表”表述更新；Flash 列表价口径澄清 + 国际站未收录 USD 注；Changelog 折叠最早 1 条 |
-| 2026-10-19 | 校验修复（knowledge-verification-2026-10-19）：FlashX 小节补记 2026-09-21 上架百炼（国际/全球节点）；Changelog 主表折叠最早 4 条至 <details>（保留近 10 条） |
+| 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：GLM-Legal 公开定价已上架 bigmodel 定价页，原“Beta 无公开价格表”表述更新；Flash 列表价口径澄清；Changelog 折叠最早 1 条 |
+| 2026-10-19 | 校验修复（knowledge-verification-2026-10-19）：Changelog 主表折叠最早 4 条至 <details>（保留近 10 条） |
 | 2026-10-19 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261019.md - 新增 GLM-Legal 小节（2026-10-12 发布：首个自有品牌法律 Agent 模型，GLM-5.3-Flash 底座 + 领域中期训练 + 数万任务环境 RL + harness 协同；Harvey LAB 19.2% / LegalBench 86.23%，开放权重第一；Beta 申请制、计划接入 AutoClaw；并修正「首款法律模型」为「首个自有品牌」——2023 年已有 PowerLawGLM 合作）；头部主推/适用、主推表垂类标注、核心能力表、适用场景表、参考资料同步 |
 | 2026-10-19 | 历史模型瘦身：GLM-5.1 保留能力定义（八小时级长程任务原理、基准表），删除分段定价表与 2026-06 同期旗舰对比表（对比对象 Opus 4.8 / GPT-5.5 / Qwen3.7-Max 均已迭代 1-2 代），改为一句指引 + 智谱定价页链接 |
 <details>
@@ -348,9 +305,8 @@
 | 日期 | 变更内容 |
 |------|-------|
 | 2026-10-09 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20260921.md - 新增 GLM-5.3-FlashX 小节（2026-09-18 发布：同一 Flash 模型的高速服务档而非新模型，扩容推理集群 + EPD 分离精准扩 decode 池，官方最高 200 t/s（峰值口径，体感 2~4 倍），¥2/¥7/¥0.57 = Flash 2.5 倍，"速度从配置参数变成商品 SKU"分档逻辑与行业信号）；主推表新增服务档标注；适用场景表新增延迟敏感行；头部当前主推同步 |
-| 2026-09-24 | 新增：GLM-5.3 tool_choice 兼容性实测（百炼国际站三链路）——嵌套/字符串格式均被接受，平铺格式报 400（客户侧发送链路拍平所致，逐字节重放原始 JSON 三端点均 200）；深挖发现部署层缺陷：对象形式强制指定语义未生效且 finish_reason 错误返回 stop（auto/required 正常，跨 glm-5.3/5.2/qwen3.8-max 一致）；另确认 qwen3.8-max 思考模式不支持 tool_choice 对象/required，glm-5.3 无此限制 |
 | 2026-09-20 | 合并：inbox 2026-09-20 素材 - GLM-5.3 小节新增生产推理栈（SGLang 基座 + EPD 分离 + DeepEP + Mooncake Transfer + 10 万张国产芯片，源自智谱 RSI 长文），交叉链接 inference-serving-stack/Mooncake.md |
-| 2026-09-02 | 校验修复（knowledge-verifier 2026-09-02 报告）：解除 GLM-5.3 待验证——API 已于 08-19 上线（定价与 5.2 持平）、权重已于 08-28 开源；补 GLM-5.2 百炼国际站定价 $1.400/$4.400（新加坡）；主推表 / 头部 / 能力表 / 场景表同步 |
+| 2026-09-02 | 校验修复（knowledge-verifier 2026-09-02 报告）：解除 GLM-5.3 待验证——API 已于 08-19 上线、权重已于 08-28 开源；主推表 / 头部 / 能力表 / 场景表同步 |
 | 2026-09-02 | GLM-5.3-Flash 小节新增"原生多模态"定义澄清（单模型多模态输入/预训练即多模态/视觉内生 Agent 循环；输出仅文本）与"非 5.3/5.2 同基座轻量版"说明（全新架构 320B-A18B，官方对标 GLM-4.5 量级） |
 | 2026-09-02 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20260902.md - 新增 GLM-5.3-Flash 小节（2026-08-26 发布并开源：320B-A18B、系列首个原生多模态、稀疏+线性混合注意力、AA 57、¥0.8/¥2.8、MIT、10 万张国产芯片、Ox-Alpha 盲测营销）；主推表加入 Flash 行；头部"不适用"与核心限制/场景表按模型区分修正；交叉链接 [开源权重下的 API 定价下限](../ai-general-notes/open-weights-api-pricing-floor.md) |
 

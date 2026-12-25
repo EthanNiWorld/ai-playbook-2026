@@ -1,6 +1,6 @@
 # Kimi K 系列模型
 
-> 最后更新: 2026-12-22
+> 最后更新: 2026-12-25
 > 所属厂商: 月之暗面（Moonshot AI）
 > 产品类别: MaaS
 > 状态: Published
@@ -17,7 +17,7 @@
 | 模型 | 定位 | 上下文 | 特点 | 推出时间 |
 |------|------|--------|------|----------|
 | **Kimi K3.2 Flash** | 高量执行 / 高性价比档 | 1M | 首个 Flash 模型，原生图像/视频输入；产品端已发布，API 与权重未来数周开放 | 2026-12-22 |
-| 🚩 **Kimi K3.1 Pro** | 当前旗舰（K3 后训练版） | 1M | 沿用 K3 架构（2.8T MoE），长程编码/知识工作强化；$2/$10（低于 K3）；思考 low/high/max；权重 2026-11-04 前按期开放（官方/百炼口径 3T 级 open-weight） | 2026-10-24 |
+| 🚩 **Kimi K3.1 Pro** | 当前旗舰（K3 后训练版） | 1M | 沿用 K3 架构（2.8T MoE），长程编码/知识工作强化；$2/$10（低于 K3）；思考 low/high/max；权重 2026-11-04 前按期开放（官方口径 3T 级 open-weight） | 2026-10-24 |
 | **Kimi K3** | 旗舰（权重已开放） | 1M | 2.8T MoE（896 专家/激活 16）、KDA 线性注意力、原生多模态、始终 max 思考 | 2026-07-17 |
 | **Kimi K2.7-Code** | 编码专精 | 256K | 基于 K2.6 的编码专精模型，推理 token 减少 30%，长程软件工程优化 | 2026-06-12 |
 | **Kimi K2.6** | 长程 Agent | 256K | 原生多模态、13 小时长周期编码、Agent Swarm（300 子 Agent），价位低于 K3 | 2026-04-20 |
@@ -44,14 +44,13 @@
 
 ### Kimi K3.1 Pro（2026 年 10 月，当前旗舰）
 
-- **发布**：2026-10-24（官网研究索引口径；10-23 UTC 网页 / Kimi Work / Kimi Code / API 已开放）；官方 API ID `kimi-k3.1-pro`，高速版 `kimi-k3.1-pro-highspeed`；百炼另有 `kimi-k3.1-pro-prime`（2026-11-19 上架北京 + 新加坡，官方描述为 K3.1-Pro 的 Prime 模式版本，模型能力与使用限制同原版，面向对输出速度敏感的场景）[来源: 百炼模型上架与更新页，2026-12-04 查询]
+- **发布**：2026-10-24（官网研究索引口径；10-23 UTC 网页 / Kimi Work / Kimi Code / API 已开放）；官方 API ID `kimi-k3.1-pro`，高速版 `kimi-k3.1-pro-highspeed`
 - **与 K3 关系**：K3 后训练版本——主要增加强化学习算力，改进长上下文推理、沙箱、任务调度与环境质量检查；**官方未公布架构变化**，沿用 K3 规格（2.8T 总参 / 104B 激活 MoE；AA 登记同为 2.8T）[来源: kimi.com/en/blog/kimi-k3-1-pro + datalearner 汇总]
-  - ⚠️ **参数量双口径**：官方博客与百炼上新页宣传口径为 **"3T-class / 3T-parameter"**（与 K3 当年"3 万亿级"宣传同款），精确值沿用 K3 架构 **2.8T**；对外引用按场景选口径，勿混用
+  - ⚠️ **参数量双口径**：官方博客宣传口径为 **"3T-class / 3T-parameter"**（与 K3 当年"3 万亿级"宣传同款），精确值沿用 K3 架构 **2.8T**；对外引用按场景选口径，勿混用
 - **上下文 / 输出**：1M（1,048,576）；max_completion_tokens 默认 131,072、最大可设 1,048,576（受总上下文预算限制）
 - **多模态**：文本 + 图片 + 视频输入 → 文本输出；3D 成果通过生成并执行 Blender / CAD / 游戏引擎代码完成，非原生 3D 模态
 - **思考**：始终开启，推理强度 low / high / max（默认 max）；支持工具调用与结构化输出
 - **定价**（官方，datalearner 转述）：标准版 $2 输入 / $10 输出（¥13/¥68）；缓存读取 $0.20（¥1.30）；缓存写入 5 分钟 $2（¥13）/ 1 小时 $4（¥26）；高速版 $4/$20（¥26/¥136），官方称同等智能、速度约 2–3×，缓存读取同价。人民币与美元为两区域实际标价而非汇率换算
-- **百炼缓存用量透出**（compatible-mode 非流式实测，北京 workspace 端点，2026-11-30）：命中量在 `usage.prompt_tokens_details.cached_tokens` 与响应头 `x-dashscope-usage-cached-tokens` / `x-msh-usage-cached-tokens` 两处可见。不传参数走隐式缓存，前缀 ≥2048 token、间隔 ≥10s 才命中（实测约 2471 token 输入命中 2048）。传 `prompt_cache_options: {"mode":"implicit","ttl":"5m"}` 后额外返回写入量（`cache_write_tokens`、`cache_creation_input_tokens`、`cache_creation.ephemeral_5m_input_tokens`，同前缀重放命中 2460）；`ttl` 改 `1h` 则计入 `ephemeral_1h_input_tokens` 并重新写入。注意：带/不带 `prompt_cache_options` 是两套独立缓存、互不共享；`mode: explicit` 被静默接受但无写入字段，行为同不传。2026-11-13 实测时写入字段与 `x-msh-*` 头均未透出，属近期网关变更。缓存写入在百炼侧的计费口径未核实，以官方定价页为准 [来源: 本库实测脚本 test_kimi_k3_cache_stream_protocol.py]
 - **开放权重**：官方承诺 2026-11-04 前发布完整权重，已按期兑现。**HF 仓库 `moonshotai/Kimi-K3.1-Pro` 2026-11-02~11-05 上线**，Safetensors 格式含 8-bit 量化版本；许可证为 **Kimi K3.1 Pro License**（MIT-style，非 K3 的 Modified MIT）；模型卡描述 "open-weight, natively multimodal agentic model, 3T-class"。**Artificial Analysis 当前仍标 Proprietary，确认为收录滞后**（2026-11-23 多源交叉验证）
 - **评测**：官方与 AA 独立双口径数据（TB 4.1、HLE、GDPval 等）统一收录于下方「Benchmark 对比」节，此处不重复
 
@@ -78,15 +77,15 @@
 
 - **架构**：开源 MoE，1T 总参 / 32B 激活参数（基于 K2.6 架构）[来源: totalum.app / OpenRouter]
 - **上下文**：256K tokens
-- **定位**：以编码为中心的智能体模型，专为长程软件工程任务优化 [来源: help.aliyun.com]
+- **定位**：以编码为中心的智能体模型，专为长程软件工程任务优化
 - **核心改进**（vs K2.6）：
   - 推理 token 用量减少约 30%（效率显著提升）[来源: MarkTechPost]
   - Kimi Code Bench v2 得分 +21.8% [来源: MarkTechPost / Instagram]
   - SWE-bench Verified 60.4%（开源模型最高）[来源: OpenRouter]
-  - 擅长跨多文件重构、功能实现、长会话调试等复杂工作流 [来源: help.aliyun.com]
+  - 擅长跨多文件重构、功能实现、长会话调试等复杂工作流
 - **变体**：
-  - `kimi/kimi-k2.7-code`（2026-06-15 百炼上线）：**仅支持思考模式**（不支持非思考模式，关闭思考会报错），temperature 固定 1.0
-  - `kimi/kimi-k2.7-code-highspeed`（2026-06-18 百炼上线）：功能完全一致，速度提升 5-6 倍，输出约 180 Token/s [来源: help.aliyun.com / platform.kimi.com]
+  - `kimi-k2.7-code`：**仅支持思考模式**（不支持非思考模式，关闭思考会报错），temperature 固定 1.0
+  - `kimi-k2.7-code-highspeed`：功能完全一致，速度提升 5-6 倍，输出约 180 Token/s [来源: platform.kimi.com]
 - **开源**：HuggingFace（moonshotai/Kimi-K2.7-Code），open-weight
 - **场景差异 vs K2.6**：K2.7-Code 专注编码 Agent，**支持多模态视觉**（图片 + 视频理解，格式支持 png/jpeg/webp/gif/mp4 等）；K2.6 仍为通用旗舰（含视觉 + Agent Swarm）。两者均支持视觉，但 K2.7-Code 仅支持思考模式 [来源: platform.kimi.com]
 
@@ -239,8 +238,9 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 
 | 日期 | 变更内容 |
 |------|---------|
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧上架、模型 ID、缓存实测与限流类内容 |
 | 2026-12-22 | 合并：新增 K3.2 Flash 高量执行档与产品分层，保留 K3.1 Pro 旗舰地位；同步规格、未来 API 定价、可用性、独立评测与三项官方局限；AA 页面直连超时，数值来自其官方文章搜索摘要 |
-| 2026-12-04 | 校验修复：补录百炼 `kimi-k3.1-pro-prime` 上架（北京 + 新加坡，2026-11-19，Prime 模式版）；口径修订（全库 TB 4.1 规则）：K3.1 Pro / K3 改引官方 4.1 榜（自报值并列标注），K2.6 等无记录者同步；实测补充：K3.1 Pro 百炼 compatible-mode 缓存用量透出——写入字段与 `x-msh-*` 响应头已开始返回，清除 11-13“写入字段不透出”口径，带/不带 `prompt_cache_options` 为两套独立缓存，`mode: explicit` 静默接受未生效，计费口径待核实 [来源: test_kimi_k3_cache_stream_protocol.py] |
+| 2026-12-04 | 校验修复：口径修订（全库 TB 4.1 规则）：K3.1 Pro / K3 改引官方 4.1 榜（自报值并列标注），K2.6 等无记录者同步 |
 | 2026-11-23 | 校验修复（knowledge-verification-2026-11-23）：K3.1 Pro 权重开放状态解除 [⚠️ 待确认]——HF 仓库 2026-11-02~11-05 上线，Kimi K3.1 Pro License（MIT-style），多源交叉确认 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：K3.1 Pro TB 补官方榜单值（自报值并列保留）；K3 改引 TB 4.0并删除 TB 2.1 双口径行；K2.6 等无 4.0 数据者标未公布 |
 | 2026-11-13 | 补充 Kimi 官方 API 约束：指定函数 tool_choice 与思考开启不兼容（返回 400），K3 系列始终思考故官方 API 不可用该形态，强制调用用 `"required"` [来源: platform.kimi.com/docs/guide/use-tool-choice] |
@@ -249,13 +249,12 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 
 | 日期 | 变更内容 |
 |------|---------|
-| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：K3.1 Pro 权重状态由「承诺 11-04 前发布、尚未发布」改为已按期开放（百炼上新页 11-05 条目描述为 open-weight）；参数量补双口径（官方 3T 级 vs 精确 2.8T）；AA 仍标 Proprietary 注记为收录滞后，HF 发布日/许可证标待确认；同周校验修复+补研（knowledge-verification-2026-11-03）：新增 Kimi K3.1 Pro 并切为当前旗舰（2026-10-24，K3 后训练版；定价 $2/$10；官方/AA 双口径评测见正文；权重承诺 11-04 前发布、截至 11-03 未发布，AA 暂标闭源），解除 109 天未更新状态 |
-| 2026-09-07 | 调研补充：区分 K3 官方托管 API 与开源权重的模态边界——开源权重（HF checkpoint）官方口径 Modality 仅 Text + Image、不支持视频输入（GitHub README Model Summary 表格 + vLLM day-0 "multimodal preprocessing (image-only)" + HF 仓库 py 源码级验证三重佐证），视频输入仅官方 API 可用（files API 上传 + `video_url` `ms://` 示例）；preprocessor_config.json 残留视频参数（sample_fps=8.0 等）+ vision tower 预留 4 帧时序 pos emb（init_pos_emb_time=4/sd2_tpool）确认架构留有视频口子但 processor 未开放；与百炼实测 k3 视频 400 结论一致 |
+| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：K3.1 Pro 权重状态由「承诺 11-04 前发布、尚未发布」改为已按期开放；参数量补双口径（官方 3T 级 vs 精确 2.8T）；AA 仍标 Proprietary 注记为收录滞后，HF 发布日/许可证标待确认；同周校验修复+补研（knowledge-verification-2026-11-03）：新增 Kimi K3.1 Pro 并切为当前旗舰（2026-10-24，K3 后训练版；定价 $2/$10；官方/AA 双口径评测见正文；权重承诺 11-04 前发布、截至 11-03 未发布，AA 暂标闭源），解除 109 天未更新状态 |
+| 2026-09-07 | 调研补充：区分 K3 官方托管 API 与开源权重的模态边界——开源权重（HF checkpoint）官方口径 Modality 仅 Text + Image、不支持视频输入（GitHub README Model Summary 表格 + vLLM day-0 "multimodal preprocessing (image-only)" + HF 仓库 py 源码级验证三重佐证），视频输入仅官方 API 可用（files API 上传 + `video_url` `ms://` 示例）；preprocessor_config.json 残留视频参数（sample_fps=8.0 等）+ vision tower 预留 4 帧时序 pos emb（init_pos_emb_time=4/sd2_tpool）确认架构留有视频口子但 processor 未开放 |
 | 2026-09-01 | 路径修复：`api-sample` 目录已重命名为 `maas-solution-and-api-sample`，更新实测脚本引用路径 |
-| 2026-08-24 | 实测补全：K3 百炼 MaaS 端点多模态实测（北京 workspace×2 + 新加坡节点三端点交叉验证）——k3 图片 base64/URL 均可用、视频不支持（400 报错）；同端点 kimi-k2.6 / kimi-k2.7-code 视频正常，确认系 k3 专属限制；补全 K3/K2.6 百炼接入信息；新增测试脚本 test_kimi_k3_multimodal.py |
 | 2026-07-17 | 合并：inbox K3 调研素材 — 新增 Kimi K3 章节（2.8T/1M/KDA/AttnRes），主推更新为 K3，新增 K3 Benchmark 表（AA 独立评测与官方口径分列），K2.6 定位调整为长程 Agent，K2.7-Code 调整为编码专精 |
 | 2026-06-29 | 修正：K2.7-Code 支持多模态视觉（图片+视频），明确仅支持思考模式（不支持关闭）；模型演进调整为时间倒序（K2.7-Code → K2.6 → K2.5 → K2）[来源: platform.kimi.com] |
-| 2026-06-22 | 合并：百炼上新架与外部报道 — 新增 Kimi K2.7-Code 编码旗舰（2026-06-12 发布，百炼 06-15 上架），含 Benchmark、架构、Highspeed 变体 |
+| 2026-06-22 | 合并：外部报道 — 新增 Kimi K2.7-Code 编码旗舰（2026-06-12 发布），含 Benchmark、架构、Highspeed 变体 |
 | 2026-06-07 | 新建：覆盖 K2/K2.5/K2.6 全系列模型知识 |
 
 </details>
@@ -273,5 +272,4 @@ Kimi K2 系列模型权重开源（block-fp8 格式），推荐推理引擎：
 - [GitHub: moonshotai/kimi-k2](https://github.com/moonshotai/kimi-k2)
 - [Kimi API 平台模型列表](https://platform.kimi.ai/docs/models)
 - [Kimi K2.7 Code 快速开始（官方文档）](https://platform.kimi.com/docs/guide/kimi-k2-7-code-quickstart)
-- [阿里云百炼 Kimi 文档](https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai)
 - [ModelScope: Kimi-K2.6](https://www.modelscope.cn/models/moonshotai/Kimi-K2.6)

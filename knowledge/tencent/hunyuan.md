@@ -1,14 +1,15 @@
 # 混元（腾讯 Hunyuan）模型系列
 
-> 最后更新: 2026-12-24
+> 最后更新: 2026-12-25
 > 所属厂商: 腾讯（Tencent Hunyuan）
 > 产品类别: MaaS
 > 状态: Published
 
 <!-- SUMMARY_START -->
 **定位**: 腾讯混元 MoE 系列，聚焦专业软件操作、长程任务与日常高并发执行。
-**当前主推**: Hy4（复杂视觉理解、Computer Use 与长程任务）／Hy4 flash（日常多模态与高并发处理）。
-**适用**: 带图分析 / 复杂图表与文档、长文档与跨文件长程 Agent（Hy4）、高并发日常办公 / PPT / 深度搜索 / 文档处理（Hy4 flash）、办公协作与金融研究（WorkBuddy 83.18、金融众测开源第一）、专业软件操作（Blender / CAD）
+**当前主推**: Hy4（复杂视觉理解、Computer Use 与长程任务）／Hy4.1 flash（2026-12-24 接替 Hy4 flash，日常多模态与高并发处理）。
+**开源**: Hy4（11-20）、Hy4 flash（11-18）、Hy4.1 flash（12-24）权重均已开放，协议为 Tencent Hy License（基于 Apache 2.0 附加 MaaS 商业条款，非 Apache 2.0）。
+**适用**: 带图分析 / 复杂图表与文档、长文档与跨文件长程 Agent（Hy4）、高并发日常办公 / PPT / 深度搜索 / 文档处理（Hy4.1 flash）、办公协作与金融研究（WorkBuddy 83.18、金融众测开源第一）、专业软件操作（Blender / CAD）
 <!-- SUMMARY_END -->
 
 ## 当前主推模型
@@ -16,9 +17,9 @@
 | 模型 | 定位 | 优先选用场景 |
 |------|------|--------------|
 | **Hy4** | 旗舰（正式版） | 复杂视觉理解、专业软件操作与长程任务 |
-| **Hy4 flash** | 轻量（正式版） | 日常办公、高并发多模态处理 |
+| **Hy4.1 flash** | 轻量（2026-12-24，接替 Hy4 flash） | 日常办公、高并发多模态处理、前端原型、Computer Use |
 
-> 存量及自部署型号不与现役 API 主推混列。
+> 存量及自部署型号不与现役 API 主推混列。Hy4 flash（2026-11-16）已由同价、更强的 Hy4.1 flash 接替，见下方专章；Hy4 / Hy4 flash / Hy4.1 flash 权重均已开放（Tencent Hy License）。
 
 ## Hy4（正式版）
 
@@ -27,15 +28,15 @@
 | 项 | 值 |
 |---|---|
 | 发布时间 | 2026-11-04（距 Hy4 preview 2026-08-28 约 68 天） |
-| 参数 | 官方发布稿未单列；腾讯系渠道沿用 preview 的 770B 总参 / 49B 激活 |
+| 参数 | 770B 总参 / 49B 激活（文本 49B + 视觉 1.23B）；78 层（1 层 dense + 77 层 MoE）、256 路由专家 + 1 共享专家（每 token 激活 top-8 + 共享）、ViT 1.23B、DFly2 drafter 3.3B（开源 README 口径） |
 | 上下文 | 1M（TokenHub 侧最大输入 960K / 最大输出 64K） |
 | 新增模态 | **视觉理解（首次）**：细粒度图像处理、复杂图表分析、多模态数学推理 |
 | 新增能力 | **Computer Use（首次）**：命令行 + 图形界面双通道 |
-| 权重状态 | ⚠️ **尚未放出**：官方称"计划开源模型权重"、system card"近期发布"；Agent Arena 标注 Currently proprietary |
+| 权重状态 | **已开放**：2026-11-20 起 Hy4 / Hy4-FP8 / Hy4-base 上线 Hugging Face / ModelScope / AtomGit；协议 **Tencent Hy License**（基于 Apache 2.0 附加 MaaS 商业条款）；同步发布 Hy4 System Card |
 | 获取渠道 | 腾讯云 TokenHub（OpenAI 兼容）、OpenRouter / Hermes / OpenCode、WorkBuddy / CodeBuddy、元宝、ima、企业微信"大圆" |
-| 后续规划 | Hy4 flash 已于 2026-11-16 发布（见下方专章）；QQ、王者荣耀、和平精英、微信读书、腾讯新闻陆续接入 |
+| 后续迭代 | Hy4 flash（11-16）→ Hy4.1 flash（12-24）接续轻量档；12-24 随 Hy4.1 flash 发布同步推送 Hy4 更新（降低过度思考、提升 token 效率，未改名）；QQ、王者荣耀、和平精英、微信读书、腾讯新闻陆续接入 |
 
-> ⚠️ **一个高频误读**：11-04 发生的是"发新模型 + 上 API"，**不是放权重**。preview 阶段 Apache 2.0 已开源，正式版权重仍在"计划"状态；传播口径里的"开源模型第一"属能力定位与市场分类，不是法律意义上的授权状态。
+> ⚠️ **权重时间线（易混）**：11-04 发生的是"发新模型 + 上 API"，当时**没有放权重**；正式版权重于 2026-11-20 才开放，且协议是 **Tencent Hy License**（非 preview 阶段的 Apache 2.0）——IT之家 11-20 报道称"Apache 2.0"，与官方仓库 LICENSE 不一致，以仓库 LICENSE 为准。Tencent Hy License 第 10 条：运营 MaaS 业务且任意连续 12 个月全球总收入超 5,000 万美元，或产品单月月活超 1 亿，须先取得腾讯书面授权；纯内部使用不适用。
 
 ### 两项"第一次"
 
@@ -87,7 +88,42 @@
 - 同步开源单细胞表征模型 **HyCell** 与物理场模型 **HyPDE**（这两个是开源资产，与 Hy4 权重无关）。
 - 第三方 Agent Arena（11-04）：总榜 #14、8.5K+ 会话、净提升 +4.7%、进入 Pareto 前沿，任务成本 $0.55/task，并注明"权重放出后"才与 Kimi K3.1 Pro 并列为开源第一。
 
-## Hy4 flash（轻量性价比档，2026-11-16）
+## Hy4.1 flash（轻量性价比档升级，2026-12-24）
+
+### 基本信息
+
+| 项 | 值 |
+|---|---|
+| 发布时间 | 2026-12-24（距 Hy4 flash 2026-11-16 约 38 天），发布并同步开源 |
+| 定位 | Hy4 flash 的迭代升级版，官方主打「更快、更强、价格不变」；与 Hy4 flash 同架构，靠扩大后训练提升 |
+| 总参 / 激活 | **220B / 12B**（155.5B 主干 + 63.5B Engram + 0.43B ViT + 0.85B DFly2.1；文本激活 11.3B + 视觉激活 0.43B） |
+| 上下文 | 1M（1,048,576 tokens） |
+| 多模态 | 文本 + 图像输入，文本输出 |
+| 权重状态 | **已开放**：Hy4.1 flash 与 Hy4.1 flash-INT4 同步上线 Hugging Face / ModelScope / AtomGit；Tencent Hy License |
+| 推理强度 | `reasoning_effort` 支持 `high`（默认，开启思考）与 `no_think`；推荐 `temperature=0.9`、`top_p=1.0` |
+| 部署 | 官方预构建镜像 `vllm/vllm-openai:hy41-flash`、`lmsysorg/sglang:hy4.1-flash`（多架构 x86 / Arm）；官方示例用 INT4 + TP8 + DFly2.1 投机解码（7 draft tokens）；Transformers 支持待合入主干（PR #50903） |
+
+### 架构与提升来源（官方 README）
+
+架构与 Hy4 flash 一致：42 层（1 层 dense + 41 层 MoE）、hidden 3072、iHC 4 路残差；注意力为 Sparse（IndexPool）+ SWA 1:3 混合（12 稀疏 / 30 SWA 层，MLA）、LatentMoE（512 路由专家激活 16 + 1 共享）；Engram bigram/trigram（63.4B 嵌入表，概念谱系见 [Engram 与 N-gram 条件记忆](../ai-general-notes/engram-conditional-memory.md)）；ViT 为 SigLIP2-So400m-Patch16-Res512（27 层、0.43B）；内置 5 层 DFly2.1 drafter（0.85B，复用目标模型 KV 与稀疏索引，长上下文投机解码恒定成本）。
+
+提升来自**扩大后训练规模**：把 WorkBuddy Harness 纳入 RL 循环 + 扩展常见工作任务训练数据。
+
+### 能力提升（官方口径）
+
+- **日常知识工作**：PPT 编辑、Word 文档处理、表格处理显著强于 Hy4 flash
+- **前端开发**：单 prompt 生成可用前端；SVG、2D 动画、Code2Img、视觉设计等任务超过 Hy4
+- **Computer Use**：上线 WorkBuddy；OSWorld 2.1 任务成功率 **74.9%**（较 Hy4 flash +6.8 个百分点）；官方自认跨应用协作与精细化专业工作流仍有提升空间
+- **效率**：在用户自愿反馈案例中相对 Hy4 flash **提速 25%、总 token 消耗减少 30% 以上**（官方口径，非公开基准）
+
+### 评测与口径
+
+- **Base 模型 few-shot 预训练评测**：MMLU 88.7 / MMLU-Pro 71.1 / SimpleQA 37.5 / MMMU-Pro 52.0 / TextVQA 73.4——多数知识类低于 Hy4 Base（91.6 / 73.9 / 57.2 / 59.6 / 78.2）；官方注明 base 因中期训练混入大量合成指令数据，few-shot 可能不遵循答案格式而影响分数
+- **第三方独立榜单**（AA / Terminal-Bench 4.1）收录情况 [⚠️ 待核实]；官方未发布指令版完整 benchmark 表，公开分数以 OSWorld 2.1 74.9% 为主
+- **定价**：与 Hy4 flash 相同（Hy4 定价不变，见定价概览）
+- **官方自认短板**：跨应用协作、精细化专业任务仍待提升；长程软件工程等复杂任务仍推荐 Hy4
+
+## Hy4 flash（轻量性价比档，2026-11-16；已被 Hy4.1 flash 接替）
 
 ### 基本信息
 
@@ -97,7 +133,7 @@
 | 总参数 / 激活 | **224B（含 64B Engram 参数）/ 12B** |
 | 上下文 | 1M |
 | 多模态 | 支持多模态输入（含视觉理解） |
-| 权重状态 | ⚠️ **尚未放出**：官方称"计划开源"并承诺高频迭代 |
+| 权重状态 | 已开放：2026-11-18 起 Hy4 flash / Hy4 flash-FP8 / Hy4 flash-base 上线 Hugging Face / ModelScope / AtomGit（Tencent Hy License）；2026-12-24 起同价档由 Hy4.1 flash 接替 |
 | 获取渠道 | 腾讯云 TokenHub、WorkBuddy、元宝、企业微信、QQ、ima、Marvis；OpenRouter 即将接入 |
 | 官方选型建议 | 大部分日常任务（深度搜索、文档处理、PPT 生成、简单前端展示、Computer Use）推荐 flash；长程软件工程等复杂任务推荐 Hy4 |
 
@@ -113,8 +149,8 @@
 ### 效果与成本（厂商口径）
 
 - **综合效果略优于 Hy4 preview（770B/49B）**——注意是"略优"，卖点在成本与速度而非能力代际跃升。
-- **WorkIndex**（8 个内部评测集：PPT 制作 / PPT 编辑与人机共写 / Markdown 人机共写 / 文档编辑 / 表格修复 / 音视频处理 / 视觉理解）：单任务成本为 Hy4 preview 的 **1/13**、Hy4 的 **1/20**、DeepSeek-V4.1-Flash-1017（Max 档、高峰时段价）的 **1/8**。
-- **盲测**：85 位 WorkBuddy 内部用户 × 27 类 259 个日常任务，用户满意度**接近 Claude Haiku 5.5**（未超越），单任务成本为参评模型中最低、任务耗时最短。
+- **WorkIndex**（8 个内部评测集：PPT 制作 / PPT 编辑与人机共写 / Markdown 人机共写 / 文档编辑 / 表格修复 / 音视频处理 / 视觉理解）：得分 **42.1**（Hy4 preview 39.7、Hy4 51.4），单任务成本为 Hy4 preview 的 **1/13**、Hy4 的 **1/20**、DeepSeek-V4.1-Flash-1017（Max 档、高峰时段价）的 **1/8**。
+- **盲测**：85 位 WorkBuddy 内部用户 × 27 类 259 个日常任务，用户满意度**接近 Claude Haiku 5.5**（未超越；2.79/4 vs 2.81/4，中位端到端完成时间 6.7 分钟、单任务成本 ¥0.26，均为开源 README 口径），单任务成本为参评模型中最低、任务耗时最短。
 - ⚠️ **口径隔离**：官方另附 7 个公开 agent 评测集（DeepSWE、ProgramBench、Terminal-Bench 4.0、APEX-Agents、AutomationBench、HLE、OSWorld 2.1），但分数为图片形式、本文未逐项转录；WorkIndex 与盲测均为**内部闭集，不可外部复现、不可跨模型直比**。发布时未见 AA 等第三方收录。
 - **2026-12-08 复核（第三方已收录）**：官方 TB 4.1 榜已收录 Hy4 flash **11.82%**（2026-12-06 快照；榜内靠后，与官方自报的公开集分数不可混比）；AA Intelligence Index **24**（v5.0.1，2026-12-08 live），与 WorkIndex「日常任务性价比档」定位一致，非智能上限型号
 
@@ -122,9 +158,10 @@
 
 | 限制 | 说明 |
 |---|---|
-| 权重未放出 | 仅 API，不能自部署；许可证未知 |
-| 内部评测为主 | WorkIndex + 内部盲测不可外部复现；公开 bench 分数未转录，选型须自行压测 |
+| 已被接替 | 2026-12-24 Hy4.1 flash 同价发布并开源（官方称提速 25%、token 消耗 -30%+）；新项目改选 Hy4.1 flash，存量调用按平台升级节奏 |
+| 内部评测为主 | WorkIndex + 内部盲测不可外部复现；公开 bench 分数为图片形式未逐项转录，选型须自行压测 |
 | 能力上限 | 官方定位日常任务档；长程软件工程等复杂任务仍需 Hy4；盲测满意度仅"接近"Haiku 5.5 |
+| 开源协议非 Apache | Tencent Hy License 第 10 条：运营 MaaS 业务且年营收 > $50M 或产品月活 > 1 亿需另行书面授权 |
 
 ## 历史与限制访问模型
 
@@ -260,19 +297,19 @@ Hy3 仍有 Apache 2.0 权重，可作为自部署备选；其纯文本与旧接�
 
 ## 模型演进与迭代方向
 
-| 维度 | Hy3 | Hy4 preview | Hy4（正式版） | Hy4 flash（轻量档） |
-|---|---|---|---|---|
-| 总参 / 激活 | 295B / 21B | 770B / 49B | 官方未单列，渠道沿用 770B / 49B | 224B（含 64B Engram）/ 12B |
-| 上下文 | 256K | 1M | 1M（输入 960K / 输出 64K） | 1M |
-| 注意力 | GQA（64 查询头 / 8 KV 头） | Gated DSA + IndexCache | 官方未重申，沿用 preview 架构 | 混合注意力 + LatentMoE + Engram |
-| 多模态 | 纯文本 | 纯文本 | **首次支持图像输入** | 支持多模态输入 |
-| 电脑操作 | 无 | 无 | **首次支持 Computer Use** | 支持（官方推荐日常场景） |
-| 默认推理强度 | no_think | high（思维链） | high（思维链） | 官方未披露 |
-| 研发闭环 | 无 | 参与推理栈优化，吞吐 +31.8% | Hyra 2.0 + Jev / HyCell / HyPDE | 自蒸馏 Hy4 + RL（输出 token -50%） |
-| 权重开放 | Apache 2.0 | Apache 2.0（已开源） | ⚠️ 未放出，官方称"计划开源" | ⚠️ 未放出，官方称"计划开源" |
-| 主评测 | TB 4.1 未公布 / DeepSWE 28.0 | TB 4.0 26.3（自报）/ 官方 4.1 榜 19.09% / DeepSWE 64.3 | 见上方 Benchmark 节（自报与官方 4.1 榜并列） | WorkIndex（内部闭集）+ 官方 TB 4.1 榜 11.82%（AA 24） |
+| 维度 | Hy3 | Hy4 preview | Hy4（正式版） | Hy4 flash（轻量档） | Hy4.1 flash（轻量升级） |
+|---|---|---|---|---|---|
+| 总参 / 激活 | 295B / 21B | 770B / 49B | 770B / 49B（文本 49B + 视觉 1.23B） | 224B（含 64B Engram）/ 12B | 220B（155.5B 主干 + 63.5B Engram + ViT/DFly）/ 12B |
+| 上下文 | 256K | 1M | 1M（输入 960K / 输出 64K） | 1M | 1M |
+| 注意力 | GQA（64 查询头 / 8 KV 头） | Gated DSA + IndexCache | Gated DSA + IndexCache（78 层、256 专家 top-8） | 混合注意力 + LatentMoE + Engram | 同 Hy4 flash |
+| 多模态 | 纯文本 | 纯文本 | **首次支持图像输入** | 支持多模态输入 | 文本 + 图像输入 |
+| 电脑操作 | 无 | 无 | **首次支持 Computer Use** | 支持 | 支持（WorkBuddy，OSWorld 2.1 74.9%） |
+| 默认推理强度 | no_think | high（思维链） | high（思维链） | 官方未披露 | high（可 no_think） |
+| 研发闭环 | 无 | 参与推理栈优化，吞吐 +31.8% | Hyra 2.0 + Jev / HyCell / HyPDE | 自蒸馏 Hy4 + RL（输出 token -50%） | 扩大后训练 + WorkBuddy Harness 进 RL 循环 |
+| 权重开放 | Apache 2.0 | Apache 2.0（已开源） | Tencent Hy License（11-20 已开源） | Tencent Hy License（11-18 已开源） | Tencent Hy License（12-24 已开源） |
+| 主评测 | TB 4.1 未公布 / DeepSWE 28.0 | TB 4.0 26.3（自报）/ 官方 4.1 榜 19.09% / DeepSWE 64.3 | 见上方 Benchmark 节（自报与官方 4.1 榜并列） | WorkIndex 42.1 + 官方 TB 4.1 榜 11.82%（AA 24） | OSWorld 2.1 74.9%（+6.8）；base few-shot 表；第三方待核实 |
 
-> 演进逻辑：Hy3 走"小激活 + 极致性价比"，Hy4 转向"大容量 + 长上下文 + 生产力上限"，价格带整体上移；正式版在价格不变的前提下补上视觉与 Computer Use，但把"权重开放"从既成事实退回为计划项。Hy4 flash 则以 12B 激活 + Engram 补回轻量高并发档，把 API 价格下限拉到 ¥0.5/¥2（低于 Hy3），形成"flash 日常档 + Hy4 上限档"双档格局。
+> 演进逻辑：Hy3 走"小激活 + 极致性价比"，Hy4 转向"大容量 + 长上下文 + 生产力上限"，价格带整体上移；Hy4 flash 以 12B 激活 + Engram 补回轻量高并发档，把 API 价格下限拉到 ¥0.5/¥2（低于 Hy3），形成"flash 日常档 + Hy4 上限档"双档格局。11-18/11-20 两份权重相继以 Tencent Hy License 开放（补上 11-04 发布时的开源欠账，但不再是 preview 的 Apache 2.0）；12-24 Hy4.1 flash 在不改价前提下以扩大后训练接替 Hy4 flash，并把 Hy4 同步更新（降低过度思考、提升 token 效率）。
 
 ## 核心能力
 
@@ -282,20 +319,21 @@ Hy3 仍有 Apache 2.0 权重，可作为自部署备选；其纯文本与旧接�
 | Computer Use | 命令行 + GUI 双通道，针对 Blender / CAD 等专业软件专项训练 |
 | 长程 coding / 终端任务 | 1M 上下文支撑跨文件长程开发与多轮工具调用，DeepSWE / SWE-Marathon 均为 10 分以上量级提升 |
 | 生产力 Co-design | CodeBuddy / WorkBuddy 真实任务数据回流，办公 / 游戏 / 金融 / 安全专家共建语料 |
-| Agent 工具调用 | APEX-Agents 等工作型 Agent 基准为量级提升；Hy4 flash 为轻量高并发档 |
-| 轻量高并发日常档 | Hy4 flash：12B 激活 + KV cache 压缩 + 解码 >150 tok/s，单任务成本为 Hy4 的 1/20（WorkIndex 内部口径） |
+| Agent 工具调用 | APEX-Agents 等工作型 Agent 基准为量级提升；Hy4.1 flash 为轻量高并发档 |
+| 轻量高并发日常档 | Hy4.1 flash：同 Hy4 flash 架构（12B 激活 + KV cache 压缩 + 解码 >150 tok/s），扩大后训练后在 PPT 编辑 / Word / 表格、单 prompt 前端、Computer Use（OSWorld 2.1 74.9%）上提升；单任务成本为 Hy4 的 1/20（WorkIndex 内部口径，上一代 Hy4 flash） |
 | 研发流程自我优化 | Hy4 结合 Hyra 2.0 优化同架构小模型预训练，产出 Jev 与 HyCell / HyPDE |
 
 ## 定价概览
 
 | 模型 | 输入（/1M） | 输出（/1M） | 缓存命中（/1M） | 备注 |
 |------|------------|-------------|----------------|------|
-| **Hy4**（国内刊例） | ¥6 | ¥18 | ¥0.3 | 腾讯云 TokenHub |
+| **Hy4**（国内刊例） | ¥6 | ¥18 | ¥0.3 | 腾讯云 TokenHub；12-24 更新后定价不变 |
 | **Hy4**（海外刊例） | ≈$0.90 | ≈$2.70 | ≈$0.045 | 官方英文稿 approx 口径 |
-| **Hy4 flash**（国内刊例） | ¥0.5 | ¥2 | ¥0.02 | 系列最低价档 |
-| **Hy4 flash**（海外刊例） | ≈$0.070 | ≈$0.281 | ≈$0.003 | 官方英文稿 approx 口径 |
+| **Hy4.1 flash**（国内刊例） | ¥0.5 | ¥2 | ¥0.02 | 与 Hy4 flash 同价，系列最低价档 |
+| **Hy4.1 flash**（海外刊例） | ≈$0.070 | ≈$0.281 | ≈$0.003 | 官方 README「priced the same as Hy4 flash」，海外沿用 Hy4 flash approx 口径 |
+| Hy4 flash（上一代，已被接替） | ¥0.5 | ¥2 | ¥0.02 | 2026-12-24 起同价档由 Hy4.1 flash 接替 |
 
-> 定价来源：[Hy4 官方英文新闻稿](https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/)（海外刊例）+ 官方中文发布页（国内），核实日期 2026-11-06；Hy4 flash 来自 [官方英文新闻稿](https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/) + 新浪/快科技报道 + [TokenHub 模型价格页](https://cloud.tencent.com/document/product/1823/130055)，核实日期 2026-11-18。⚠️ 第三方平台实际挂价可能低于刊例，对外报价前必须回查官方页当期值。
+> 定价来源：[Hy4 官方英文新闻稿](https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/)（海外刊例）+ 官方中文发布页（国内），核实日期 2026-11-06；Hy4 flash 来自 [官方英文新闻稿](https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/) + 新浪/快科技报道 + [TokenHub 模型价格页](https://cloud.tencent.com/document/product/1823/130055)，核实日期 2026-11-18；Hy4.1 flash 与 Hy4 定价不变来自 [Hy4.1 flash 官方 README](https://modelscope.cn/models/Tencent-Hunyuan/Hy4.1-flash) + [IT之家 12-24 报道](https://www.ithome.com/1/046/799.htm)（¥0.5/¥2/缓存 ¥0.02），核实日期 2026-12-25。⚠️ 第三方平台实际挂价可能低于刊例，对外报价前必须回查官方页当期值。
 
 ## 适用场景
 
@@ -308,9 +346,11 @@ Hy3 仍有 Apache 2.0 权重，可作为自部署备选；其纯文本与旧接�
 | 长文档 / 跨文件长程 coding | Hy4 | 1M 上下文（输入 960K），Hy3 仅 256K |
 | 办公协作与金融研究 | Hy4 | WorkBuddy 83.18、金融众测开源第一，且有外部 iRaB 交叉 |
 | 游戏 / 前端原型 | Hy4 | GameDev +19.1%、GameLogic +9.8%，已适配 UE / Unity / Godot |
-| 高并发日常任务（摘要/抽取/分类/办公） | Hy4 flash | ¥0.5/¥2、解码 >150 tok/s、12B 激活，单任务成本为 Hy4 的 1/20（内部口径） |
-| 深度搜索 / 文档处理 / PPT 生成 / 简单前端 | Hy4 flash | 官方推荐日常档；复杂长程任务再升级 Hy4 |
-| 自部署纯文本模型 | Hy3（上一代备选） | 上一代开放权重备选；不等同于 Hy4 正式版能力 |
+| 高并发日常任务（摘要/抽取/分类/办公） | Hy4.1 flash | 与 Hy4 flash 同价（¥0.5/¥2），12B 激活；官方称较 Hy4 flash 提速 25%、token 消耗 -30%+ |
+| 深度搜索 / 文档处理 / PPT 编辑 / 简单前端 / Computer Use | Hy4.1 flash | 官方推荐日常档（PPT 编辑 / Word / 表格增强、单 prompt 前端、OSWorld 2.1 74.9%）；复杂长程任务再升级 Hy4 |
+| 自部署综合旗舰 | Hy4（2026-11-20 开放权重） | 770B 需大集群，Tencent Hy License（年营收 > $50M 的 MaaS 需另行授权） |
+| 自部署轻量多模态 | Hy4.1 flash（2026-12-24 开放权重） | 官方示例 INT4 + 8 卡；Tencent Hy License 同前 |
+| 自部署纯文本模型 | Hy3（上一代备选） | 上一代 Apache 2.0 开放权重备选；不等同于 Hy4 正式版能力 |
 
 ## Co-design 方法论
 
@@ -345,16 +385,23 @@ Hy3 仍有 Apache 2.0 权重，可作为自部署备选；其纯文本与旧接�
 
 ## 关键技术论文
 
-[⚠️ 待补充]——Hy4 正式版与 Hy4 flash 的模型权重均未放出（官方称计划开源），暂无技术报告；preview 阶段亦无公开技术报告；Hy3 的架构与训练细节以官方发布页与 GitHub README 为准。
+[⚠️ 待补充]——Hy4 / Hy4 flash / Hy4.1 flash 权重已开放，但仍无独立技术报告；官方以 GitHub / ModelScope README 披露架构规格（Hy4 README 引用的 Gated DSA arXiv:2512.02556、IndexCache arXiv:2603.12201 为方法来源，非本系列技术报告）；Hy3 的架构与训练细节以官方发布页与 GitHub README 为准。
 
 ## 参考资料
 
+- [Hy4.1 flash 官方 README（ModelScope）](https://modelscope.cn/models/Tencent-Hunyuan/Hy4.1-flash)（架构规格 / 能力口径 / 部署 / Tencent Hy License，2026-12-25 核验）· [GitHub](https://github.com/Tencent-Hunyuan/Hy4.1-flash) · [HuggingFace](https://huggingface.co/tencent/Hy4.1-flash)
+- [IT之家：腾讯混元发布 Hy4.1 flash（提速 25%、价格不变）](https://www.ithome.com/1/046/799.htm)（2026-12-24，国内定价与产品接入）
+- [证券时报：腾讯混元发布并开源 Hy4.1 flash](https://www.stcn.com/article/detail/4394275.html)（2026-12-24）
+- [Hy4 官方 README（ModelScope）](https://modelscope.cn/models/Tencent-Hunyuan/Hy4)（770B/49B 完整规格、权重开放清单；Tencent Hy License）· [LICENSE](https://modelscope.cn/models/Tencent-Hunyuan/Hy4/file/view/master/LICENSE)
+- [Hy4 flash 官方 README（ModelScope）](https://modelscope.cn/models/Tencent-Hunyuan/Hy4-flash)（同架构规格、WorkIndex 42.1 / 盲测 2.79 等数值）
+- [IT之家：腾讯 Hy4 正式开源，混元 LLM 系列实现全量开放](https://www.ithome.com/1/029/841.htm)（2026-11-20；注：该报道写 Apache 2.0，与仓库 LICENSE 不一致）
+- [沐曦股份：曦云C系列 GPU 完成 Hy4 flash Day 0 适配](https://www.metax-tech.com/ndetail/12697.html)（2026-11-18，提及腾讯混元当日宣布开放 Hy4 flash 权重）
 - [Hy4 flash 官方英文新闻稿](https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/)（2026-11-16，规格 / 海外定价 / WorkIndex 与盲测 / 开源计划）
 - [Hy4 flash 官方发布页](https://hy.tencent.ai/research/hy4-flash)（JS 渲染，正文经英文稿交叉）
 - [新浪科技：Hy4 flash 正式发布报道](https://finance.sina.com.cn/tech/roll/2026-11-16/doc-iniyxcif2487771.shtml)（快科技，发布日期与国内定价）
 - [腾讯云 TokenHub 模型价格](https://cloud.tencent.com/document/product/1823/130055)
 - [Hy4 官方发布页](https://hunyuan.tencent.com/research/hy4)（2026-11-04，视觉 / Computer Use / 定价 / Bench 附录；JS 渲染，正文经搜索快照与英文稿交叉）
-- [Hy4 官方英文新闻稿](https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/)（海外定价、权重"计划开源"、安全边界与场景数据）
+- [Hy4 官方英文新闻稿](https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/)（发布时口径：海外定价、安全边界与场景数据；“计划开源”已于 11-20 兑现）
 - [OpenRouter: tencent/hy4](https://openrouter.ai/tencent/hy4)（第三方平台挂价与上下文）
 - [Hy4 正式版 Bench 附录逐项转录与口径拆解](https://www.cnblogs.com/foxcharon/p/23557908)（第三方；含星号/† 脚注、harness 分配与开源口径对比）
 - [腾讯云开发者社区：Hy4 正式版解读](https://developer.cloud.tencent.com/article/2776227)（场景细节与接入方式，腾讯系转载）
@@ -376,6 +423,7 @@ Hy3 仍有 Apache 2.0 权重，可作为自部署备选；其纯文本与旧接�
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-25 | 合并：**Hy4.1 flash 开源（2026-12-24 发布）** 新增专章（220B/12B 同架构、扩大后训练、OSWorld 2.1 74.9%、提速 25%/token -30%+、同价、Tencent Hy License；Hy4.1 flash / INT4 已开源），主推表切换；同周开源纠偏：Hy4（11-20，Hy4/Hy4-FP8/Hy4-base）、Hy4 flash（11-18，flash/FP8/base）权重已开放且协议为 Tencent Hy License（非 Apache 2.0，第 10 条 MaaS 附加条款），清除"权重未放出/计划开源"过期表述；Hy4 参数改为官方 README 口径 770B/49B；Hy4 flash 降为上一代并补 WorkIndex 42.1 / 盲测 2.79 数值；代际演进/核心能力/定价/场景/论文/参考联动 |
 | 2026-12-24 | 结构整理：现役、存量自部署和历史预览分层，保留代际评测锚点并折叠旧市场快照；同周精简：删除平台接入与生命周期汇总章节 |
 | 2026-12-08 | 校验修复：Hy4 flash 新增「第三方已收录」复核条（官方 TB 4.1 11.82% / AA v5.0.1 24），与官方自报公开集分数口径隔离；代际表主评测行同步 |
 | 2026-12-03 | 口径修订（全库 TB 4.1 规则）：Hy4 preview / 正式版改引官方 4.1 榜（腾讯自报 TB 4.0 值并列标注）；Hy3 未公布口径同步 |

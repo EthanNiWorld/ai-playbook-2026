@@ -1,6 +1,6 @@
 # DeepSeek（深度求索）公司分析报告
 
-> 最后更新: 2026-12-02
+> 最后更新: 2026-12-25
 > **数据时效说明**：以下数据综合截至 2026 年 5 月的最新公开披露（模型矩阵已同步 deepseek-v-series.md 2026-10-19 / deepseek-r-series.md 2026-11-05 口径，含 V4.1-Flash-1017 与 R 系列下架）。DeepSeek 截至发稿仍为未上市公司，且历史上从未接受外部融资（首轮融资正在进行中），因此财务数据极度有限，主要基于媒体估算与第三方推测，**使用前请务必交叉验证**。文中已标注可信度分级。
 
 ## 一、公司概况
@@ -104,7 +104,7 @@ DeepSeek（全称：杭州深度求索人工智能基础技术研究有限公司
 | **DeepSeek-R1-0528** | 2025.05.28 | 上下文 128K，幻觉率降低 45–50%，接近 o3 / Gemini 2.5 Pro |
 | **R2**（传闻中）| 2026 年 | 下一代推理模型 [⚠️ 待验证] |
 
-> 📌 **R 系列已退出商用托管**：按百炼上线公告，deepseek-v3 / r1 全系列已于 **2026-10-10 下架**，仅开源权重（MIT）自托管可用；商用推理改选 V4.1-Flash-1017 / V4-Pro GA，见 [R 系列](deepseek-r-series.md)。
+> 📌 **R 系列已退出商用托管**：deepseek-v3 / r1 全系列已于 **2026-10-10 下架**，仅开源权重（MIT）自托管可用；商用推理改选 V4.1-Flash-1017 / V4-Pro GA，见 [R 系列](deepseek-r-series.md)。
 
 **其他模型线**
 
@@ -126,7 +126,7 @@ DeepSeek（全称：杭州深度求索人工智能基础技术研究有限公司
 
 - 面向开发者与企业的 API 服务
 - **定价极具竞争力**（被称为"价格屠夫"），当前为峰谷分时定价；V4.1-Flash 缓存命中价极低、并发额度 2500（V4-Pro 为 500）；具体价格与折扣以官方定价页为准，见 [V 系列定价章节](deepseek-v-series.md)
-- 被第三方大量接入（阿里百炼、火山引擎、AWS Bedrock 等均上架 DeepSeek 模型）
+- 被第三方大量接入（火山引擎、AWS Bedrock 等均上架 DeepSeek 模型）
 
 ---
 
@@ -147,7 +147,7 @@ DeepSeek（全称：杭州深度求索人工智能基础技术研究有限公司
 |------|------|------|
 | DAU（高峰）| 约 **2000 万** | 2025.01 R1 发布后爆发[reference:6] |
 | App Store 排名 | 全球 #1（Free）| 2025.01.27，超越 ChatGPT[reference:1] |
-| 第三方接入 | 阿里百炼、火山引擎、AWS Bedrock 等 | API 被全球主流平台上架 |
+| 第三方接入 | 火山引擎、AWS Bedrock 等 | API 被全球主流平台上架 |
 
 ### 6.3 成本与投入
 
@@ -191,7 +191,6 @@ DeepSeek（全称：杭州深度求索人工智能基础技术研究有限公司
 ### 7.3 战略合作关系
 
 - **华为**：V4 明确与华为芯片合作[reference:13]
-- **阿里云百炼**：DeepSeek 系列模型上架百炼 API 平台
 - **火山引擎**：DeepSeek 系列模型上架火山方舟
 - **AWS Bedrock**：DeepSeek R1 上架
 - **幻方量化**：母体公司，提供初始资金与 GPU 资源
@@ -231,7 +230,7 @@ DeepSeek 已开源面向 V4.1 Flash 的自研生产级推理框架 **DeepInfer**
 
 - **首轮融资即将落地**：估值 100–500 亿美元，拟筹 3 亿+ 美元，标志从"纯研究机构"向"有资本平台支撑的研究机构"转变[reference:3][reference:20]
 - **V4 发布与 GA**：1.6T 参数旗舰 + 284B 轻量版双线发布（2026.04），1M 上下文成为标配；V4-Pro 于 2026.08.13 GA[reference:14]
-- **V4.1 架构换代**：V4.1-Flash（2026.09.10，CED 非对称 MoE + 原生视觉）与 1017 快照（2026.10.17，后训练重做 + effort 连续可调）接棒当前旗舰；V4-Flash 旧版下线，R 系列百炼下架（2026.10.10）
+- **V4.1 架构换代**：V4.1-Flash（2026.09.10，CED 非对称 MoE + 原生视觉）与 1017 快照（2026.10.17，后训练重做 + effort 连续可调）接棒当前旗舰；V4-Flash 旧版下线，R 系列下架（2026.10.10）
 - **明确与华为合作**：推进国产芯片路线，降低对 Nvidia H800 的依赖[reference:13]
 - **沉默期结束**：从 V3.2（2025.12）到 V4（2026.04）间隔近 5 个月，是公司最长沉默期[reference:23]
 - **Agentic 能力跃迁**：V4-Pro Agentic Coding 达到开源 SOTA，从"语言模型"走向"Agent 基座"[reference:13]
@@ -389,7 +388,7 @@ DeepSeek 的研究主线为 **"架构创新 → 效率革命 → 推理能力涌
 | **2026.06.27** | 联合北大开源 **DSpark** 推测解码框架 + **DeepSpec** 代码库 | V4-Flash/Pro 推理吞吐 +51%–52%，MIT 许可 |
 | **2026.08.13** | **V4-Pro GA** | 官方确认 9-14 后继续提供 API、计费不变 |
 | **2026.09.10** | 发布 **V4.1-Flash**（CED 非对称 MoE + 原生视觉） | V4-Flash 旧版同日下线，旧名路由至 V4.1 |
-| **2026.10.10** | deepseek-v3 / r1 全系列百炼下架 | R 系列仅开源权重自托管可用 |
+| **2026.10.10** | deepseek-v3 / r1 全系列下架 | R 系列仅开源权重自托管可用 |
 | **2026.10.17** | **V4.1-Flash-1017** 快照三端切换 | 架构继承 + 后训练重做，effort 连续 1~100，当前旗舰 |
 | **2026.10.20** | 开源自研推理框架 **DeepInfer**（Apache 2.0） | 仅支持 V4.1-Flash；英伟达 SM100 与昇腾 950 双平台 |
 | **2026.12.01** | 开源 **DeepInfer 昇腾 950 生产级推理代码** | 昇腾 950DT 承接 V4.1 Flash 线上流量，详见 7.4 |
@@ -406,8 +405,9 @@ DeepSeek 的研究主线为 **"架构创新 → 效率革命 → 推理能力涌
 | 2026-05-27 | 合并 ai-native-expert 沉淀：新增 9.4「V4-Flash：V3.2 的官方继任者与 TPM 迁移注意事项」，含官方路由切换证据、thinking mode TPM 陷阱、迁移建议；新增 reference 30-31 |
 | 2026-06-09 | 新增：§4.1 PM 文化转变注释、§9.1 Harness 团队组建、§9.2 Agent 产品化能力短板挑战、里程碑表追加 2026.05 Harness 团队条目；新增 reference 32-33 |
 | 2026-06-30 | 新增 §9.5「DSpark：V4 推理加速模块」：半自回归 + 置信度调度，V4-Flash/Pro 吞吐 +51%–52%，DeepSpec 开源；里程碑表追加 2026.06.27 DSpark 条目 |
-| 2026-11-18 | 同步+回填：产品矩阵补 V4-Pro GA / V4.1-Flash / 1017（当前旗舰），V3.2/V4-Flash 下线与 R 系列百炼下架注记；API 定价改指向系列文档（去除过期促销价）；第十一章按新模板回填两子节并更名；里程碑补 4 条；校验修复：收敛 V3.2/V4-Flash 历史迁移内容，现行选型切换至 V4.1 系列并保留 TPM 口径提醒 |
+| 2026-11-18 | 同步+回填：产品矩阵补 V4-Pro GA / V4.1-Flash / 1017（当前旗舰），V3.2/V4-Flash 下线与 R 系列下架注记；API 定价改指向系列文档（去除过期促销价）；第十一章按新模板回填两子节并更名；里程碑补 4 条；校验修复：收敛 V3.2/V4-Flash 历史迁移内容，现行选型切换至 V4.1 系列并保留 TPM 口径提醒 |
 | 2026-12-02 | 新增 §7.4「推理基础设施与昇腾适配」：DeepInfer 与六项昇腾组件概述，指向 gpu-infra/deepseek-inference-infra.md；里程碑补 2026.10.20 DeepInfer 开源、2026.12.01 昇腾生产级推理代码 |
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧下架记录与限流引用 |
 
 ## 参考来源
 
@@ -441,7 +441,6 @@ DeepSeek 的研究主线为 **"架构创新 → 效率革命 → 推理能力涌
 - [reference:27] 超智咨询 — "迫使全球重新评估 AI 必须依赖美国顶级算力"
 - [reference:28] DeepSeek 官方发布页 — V4 与 Claude Code / OpenClaw / OpenCode 集成；`deepseek-chat` 将于 2026.07.24 下线，已路由到 V4-Flash（https://api-docs.deepseek.com/news/news260424）
 - [reference:29] HuggingFace 官方博客 — DeepSeek-V4: a million-token context that agents can actually use（https://huggingface.co/blog/deepseekv4）
-- [reference:30] 阿里云百炼限流文档 — deepseek-v4-flash / deepseek-v3.2 默认 TPM 均为 1,200,000（https://help.aliyun.com/zh/model-studio/rate-limit）
 - [reference:31] DeepSeek 官方定价页 — V4-Flash 默认 thinking mode、并发限制 2500（https://api-docs.deepseek.com/quick_start/pricing）
 - [reference:32] 36氪 — DeepSeek 智能体产品要来了：组建 Harness 团队，对标 Claude Code（https://eu.36kr.com/en/p/3818407956366208）
 - [reference:33] Verdent AI — DeepSeek's Coding Plan: V4, Harness Team, and 2026 Roadmap（https://www.verdent.ai/zh-CN/guides/deepseek-coding-plan-2026）

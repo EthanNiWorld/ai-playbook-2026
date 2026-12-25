@@ -1,6 +1,6 @@
 # 月之暗面（Moonshot AI）公司分析报告
 
-> 最后更新: 2026-12-22
+> 最后更新: 2026-12-25
 > **数据时效说明**：财务与运营数据综合截至 2026 年 7 月公开披露；产品矩阵已同步 kimi-k-series.md 2026-12-22 口径，含 K3.2 Flash。由于公司为私营非上市企业，财务与运营数据可能存在估算偏差，**使用前请务必交叉验证**。
 
 ## 一、公司概况
@@ -62,7 +62,7 @@
 
 ### 3.2 API 与企业产品
 
-- **开发者 API**：通过 platform.kimi.ai 和阿里云百炼提供，OpenAI 兼容接口
+- **开发者 API**：通过 platform.kimi.ai 提供，OpenAI 兼容接口
 - **模型开源**：K2 系列（已下线）至 K3 / K3.1 Pro 权重均在 HuggingFace 开放（K3 为 Modified MIT License；K3.1 Pro 为 Kimi K3.1 Pro License）；K3.2 Flash 权重计划未来数周开放，不列入当前已开源范围
 - **推理部署**：支持 vLLM、SGLang、KTransformers、TensorRT-LLM
 
@@ -167,6 +167,7 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧接入与文档引用 |
 | 2026-12-22 | 同步：产品矩阵新增 K3.2 Flash 高量执行档并保留 K3.1 Pro 旗舰，补 Pro 编排 + Flash 执行主线；API/权重开放状态与完整规格统一引用 kimi-k-series.md |
 | 2026-11-18 | 同步+回填：产品矩阵补 K2.7-Code / K3.1 Pro（当前旗舰），K2 下线/K2.5 被取代注记，开源行更新（详情见 kimi-k-series.md）；新增第九章「技术演进与研究影响力」含新模板两必备子节 |
 
@@ -178,7 +179,6 @@
 - [reference:2] 36 氪 — 融资 5 亿美元，月之暗面距离真正的"安全区"还有多远
 - [reference:3] Kimi 官方博客 — Kimi K2.6: Advancing Open-Source Coding（2026-04-20）
 - [reference:4] GitHub — moonshotai/kimi-k2 官方仓库
-- [reference:5] 阿里云百炼文档 — Kimi、月之暗面、kimi-k2.5 模型文档
 - [reference:6] DataLearner — 重磅！Kimi K2.5 发布，依然免费开源（2026-01-27）
 - [reference:7] 新浪财经 — 清华出身，估值 200 亿：月之暗面科技的崛起之路（2024-07-20）
 - [reference:8] 创业邦 — 2.8万亿参数，Kimi K3凌晨发布，正面硬刚Claude和GPT（2026-07-17）

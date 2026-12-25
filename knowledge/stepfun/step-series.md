@@ -1,6 +1,6 @@
 # Step 系列（StepFun）
 
-> 最后更新: 2026-12-03
+> 最后更新: 2026-12-25
 > 所属厂商: StepFun（阶跃星辰）
 > 产品类别: MaaS
 > 状态: Published
@@ -26,7 +26,7 @@
 
 - 模型：step-5
 - 公司：StepFun（阶跃星辰）
-- 时间：2026 年 12 月 1 日正式发布（IT之家署名日期；官方发布页本次 403 未能直抓）；百炼已收录（`stepfun/step-5`，北京节点，上架日期以官方「模型上架与更新」表为准）
+- 时间：2026 年 12 月 1 日正式发布（IT之家署名日期；官方发布页本次 403 未能直抓）
 - 架构：官方口径"延续 Step 5 Preview 架构"（稀疏 MoE 600B/27B 激活；正式版参数量未在官方文档单独公布，为媒体转述沿用）
 - 上下文 / 输出：1M / 64K tokens
 - 多模态：原生文本 + 图片 + 视频输入（图片单次 ≤60 张；视频 MP4/QuickTime/Matroska，URL 单文件 <128MB、建议 <5 分钟），文本输出
@@ -35,7 +35,7 @@
 - 相对 Preview 提升（官方口径，媒体转述）：AA Intelligence Index 29 → 40；单任务输出 Token -53%、单任务 API 成本 -36%；Terminal-Bench 4.1 33.8% → 44.4% [来源: IT之家 / unite.ai 转述官方发布，2026-12-03 核实]
 - 定价（官方开放平台，人民币）：输入 ¥7 / 输出 ¥20 / 缓存命中 ¥0.70（每百万 tokens，与 Preview 持平）
 - 开源：正式版权重开放状态未公布 [⚠️ 待验证]（HF 页面本次直连超时）
-- 渠道：阶跃开放平台、阿里云百炼（北京）、腾讯云 TokenHub、OpenRouter、Qoder、TRAE、Step Code 等
+- 渠道：阶跃开放平台、腾讯云 TokenHub、OpenRouter、Qoder、TRAE、Step Code 等
 
 ### Step 3.7 Flash
 
@@ -94,7 +94,7 @@
 
 | 模型 | 输入价格 | 输出价格 | 缓存价格 | 备注 |
 |------|---------|---------|---------|------|
-| step-5 | ¥7 /1M tokens | ¥20 /1M tokens | ¥0.70 /1M tokens（输入缓存命中） | 官方开放平台人民币口径；百炼北京节点同价，新加坡节点未上架 |
+| step-5 | ¥7 /1M tokens | ¥20 /1M tokens | ¥0.70 /1M tokens（输入缓存命中） | 官方开放平台人民币口径 |
 | step-3.7-flash | $0.20 /1M tokens | $1.15 /1M tokens | $0.04 /1M tokens（输入缓存命中） | 国际平台美元口径 |
 
 > 定价来源：Step 5 — https://platform.stepfun.com/docs/zh/guides/pricing/details （2026-12-03 核实；定价页同时保留前代 step-5-preview 行，同价）；Step 5 国际平台美元口径 $1.00 / $2.70 / $0.10（缓存命中）[来源: unite.ai 转述官方定价，2026-12-03，国际站定价页待核实]；Step 3.7 Flash — https://platform.stepfun.ai/docs/en/guides/models/step-3.7-flash （2026-07-27 核实）
@@ -116,7 +116,7 @@
 ## 部署与生态
 
 - **托管**：StepFun 开放平台（platform.stepfun.ai 全球 / platform.stepfun.com 中国）、OpenRouter、NVIDIA NIM
-- **Step 5 渠道**：阶跃开放平台、阿里云百炼（北京）、腾讯云 TokenHub、OpenRouter、Qoder、TRAE、Step Code、WorkBuddy 等 [来源: IT之家，2026-12-01]
+- **Step 5 渠道**：阶跃开放平台、腾讯云 TokenHub、OpenRouter、Qoder、TRAE、Step Code、WorkBuddy 等 [来源: IT之家，2026-12-01]
 - **推理框架**：vLLM、SGLang、Hugging Face Transformers、llama.cpp
 - **训练/定制**：NVIDIA NeMo 生态（AutoModel、Megatron Core、Megatron Bridge）
 
@@ -124,11 +124,9 @@
 
 - https://www.stepfun.com/step-5 （Step 5 官方发布页，2026-12-01；本次抓取 403，内容经媒体转述）
 - https://platform.stepfun.com/docs/zh/guides/models/step-5 （Step 5 官方模型文档：规格/输入输出/功能配置，2026-12-03 核实）
-- https://help.aliyun.com/zh/model-studio/step-5 （百炼模型页，stepfun/step-5，北京节点，2026-12-03 核实）
 - https://www.ithome.com/1/034/836.htm （IT之家发布报道：AA 指数、Token 与成本降幅、渠道，2026-12-01）
 - https://www.stepfun.com/news/step-5-preview （前代 Step 5 Preview 官方发布页，2026-09-20，仅作版本演进溯源）
 - https://huggingface.co/stepfun-ai/Step-5-Preview （前代 HF 开放权重仓库，2026-10-15 上线，StepFun Model License 1.0）
-- https://help.aliyun.com/zh/model-studio/step-5-preview （前代百炼模型页，stepfun/step-5-preview，仍可调用）
 - https://platform.stepfun.ai/docs/en/guides/models/step-3.7-flash （官方文档：参数/上下文/定价/reasoning effort）
 - https://static.stepfun.com/blog/step-3.7-flash/ （官方博客：benchmark/Advisor Mode/生态）
 - https://github.com/stepfun-ai/Step-3.7-Flash （开源仓库）
@@ -136,7 +134,8 @@
 ## Changelog
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-03 | 旗舰切换：Step 5 Preview → Step 5（2026-12-01 正式发布，模型 ID step-5，延续 Preview 架构，推理强度扩为五档，新增 Responses API），定价与 Preview 持平，百炼北京节点收录；新增 Step 5 vs Preview benchmark 表与开放式研究能力限制，Preview 小节按 preview 规范降为历史注释（开源协议补为 StepFun Model License 1.0）；口径修订（全库 TB 4.1 规则）：Step 5 对比表 TB 行恢复为厂商自报 TB 4.1 原标签（不再归入 4.0），Step 3.7 Flash 未公布口径同步；正式版参数量与权重开放状态待验证 |
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧上架、定价、渠道与模型页链接 |
+| 2026-12-03 | 旗舰切换：Step 5 Preview → Step 5（2026-12-01 正式发布，模型 ID step-5，延续 Preview 架构，推理强度扩为五档，新增 Responses API），定价与 Preview 持平；新增 Step 5 vs Preview benchmark 表与开放式研究能力限制，Preview 小节按 preview 规范降为历史注释（开源协议补为 StepFun Model License 1.0）；口径修订（全库 TB 4.1 规则）：Step 5 对比表 TB 行恢复为厂商自报 TB 4.1 原标签（不再归入 4.0），Step 3.7 Flash 未公布口径同步；正式版参数量与权重开放状态待验证 |
 | 2026-11-20 | 口径修订（全库 TB 4.0 规则）：3.7 Flash 与 GPT 5.5 的 TB 2.1 对比行改为 4.0 口径（均无记录，标未公布），核心限制表同步 |
-| 2026-11-03 | 校验修复+补研（knowledge-verification-2026-11-03）：新增 Step 5 Preview 小节并切为当前旗舰（2026-09-20，600B/27B、1M；定价 ¥7/¥20 见正文；HF 开放权重、百炼收录）；3.7 Flash 降为效率型；Step 4 路线图标记已兑现；标题与文件名泛化为 Step 系列；规格定价以 StepFun 官方文档站一手核实 |
+| 2026-11-03 | 校验修复+补研（knowledge-verification-2026-11-03）：新增 Step 5 Preview 小节并切为当前旗舰（2026-09-20，600B/27B、1M；定价 ¥7/¥20 见正文；HF 开放权重）；3.7 Flash 降为效率型；Step 4 路线图标记已兑现；标题与文件名泛化为 Step 系列；规格定价以 StepFun 官方文档站一手核实 |
 | 2026-07-27 | 创建：基于 inbox/ai-knowledge-by-qoder-ai-native-agent-20260727.md 提炼，收录 Step 3.7 Flash 详情与版本代际 |

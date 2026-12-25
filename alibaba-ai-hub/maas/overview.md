@@ -203,7 +203,6 @@ QwenCloud 多个 UID
 - [QwenCloud 限流官方文档](https://www.alibabacloud.com/help/en/model-studio/rate-limit)
 - [Harness 调用层治理模式](../../knowledge/ai-general-notes/harness.md#调用层-harness容量与限流治理)
 - 2026-05-22 双 UID deepseek-v4-flash 压测实践（1.84M TPM 验证）
-- 评测/实测报告：[第三方模型双协议面接入实测：kimi-k3.1-pro Responses / Anthropic Messages（2026-11-19）](maas-solution-and-api-sample/test_kimi_k31_protocol_support_results_20261119.md) — MaaS 专属端点下同一个模型 ID 是否能走两套协议面的实测结论
 
 ## Changelog
 | 日期 | 变更内容 |

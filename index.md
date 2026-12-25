@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-24
+> 最后更新：2026-12-25
 
 ## 目录
 
@@ -92,7 +92,7 @@
 | Meta / Muse / Wonder / Ember / Muse Code | [Muse 系列](knowledge/meta/muse-series.md) |
 | DeepSeek / R1 / V4 / V4.1 Flash / 1017 / 1214 / 昇腾 950DT 联合训练 / 开源 | [DeepSeek](knowledge/deepseek/general_intro.md) ⭐ · [V 系列](knowledge/deepseek/deepseek-v-series.md) |
 | DeepInfer / DeepSeek 推理框架 / 昇腾 950 / TileLang / DeepGEMM / FlashMLA / DeepEP / 国产算力适配 / DeepSeek 昇腾每卡吞吐 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) |
-| Hy4 / Hy4 flash / 腾讯混元 / Hunyuan | [混元系列](knowledge/tencent/hunyuan.md) |
+| Hy4 / Hy4.1 flash / 腾讯混元 / Hunyuan | [混元系列](knowledge/tencent/hunyuan.md) |
 | MiMo / 小米 / V2.6 / 全模态 | [MiMo 系列](knowledge/xiaomi/mimo-series.md) |
 | StepFun / 阶跃星辰 / Step 5 / Step 3.7 Flash / AI+终端 | [StepFun](knowledge/stepfun/general_intro.md) · [Step 系列](knowledge/stepfun/step-series.md) |
 | Qwen vs Hy4 / 混元竞争分析 | [Qwen4-Max / 3.8-27B vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) |
@@ -104,6 +104,7 @@
 | Kimi / 月之暗面 / Moonshot / K3 / K3.1 Pro / K3.2 Flash | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) |
 | GLM / 智谱 / GLM-5.4 / GLM-5.3 / GLM-5.3-Flash / FlashX / GLM-5.2 / Loop Transformer / 1M 上下文 / 长程任务 | [GLM 系列](knowledge/zhipu/glm-series.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) |
 | Loop Transformer / 循环深度 / 隐式推理 / latent reasoning / 共享权重 / Huginn / Ouro | [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ |
+| Engram / N-gram Embedding / 条件记忆 / 查表记忆 / 哈希嵌入 / PLE | [Engram 与 N-gram 条件记忆](knowledge/ai-general-notes/engram-conditional-memory.md) |
 | Seedance / Seedance 2.6 / Seedance 2.5 Flash / 字节视频生成 / AI 短剧 / 火山方舟 | [Seedance 系列](knowledge/bytedance/seedance-series.md) |
 | 字节跳动 / ByteDance / 豆包大模型 / 火山引擎 / 梁汝波 / 张一鸣 / 日均调用量 / 大模型 ARR / 飞书 ARR | [字节跳动公司分析](knowledge/bytedance/general_intro.md) |
 | 蚂蚁 / 百灵 / Ling-3.1-flash / antdigital | [Ling 系列](knowledge/ant/ling-series.md) |
@@ -143,6 +144,7 @@
 - [视频模型数据策略](knowledge/ai-general-notes/video-model-data-strategy.md) — 数据质量密度决定生成模型上限、不蒸馏的必然性、UNet→DiT scaling 切换（Seedance 2.0 样本）
 - [RL 算法选型：GRPO vs PPO](knowledge/ai-general-notes/rl-algorithm-selection-grpo-vs-ppo.md) — f(rollout 成本, 任务时程) 选型框架、长程 Agentic RL 重新拥 抱 critic（GLM-5.2 样本）
 - [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ — 参数量与有效计算深度解耦、从头训 vs 改造已训基座两条路径、loop 落地三项工程配套（门控 / KV 远共享 / 索引复用）与延迟代价、Huginn / Ouro / GLM-5.4 论文溯源
+- [Engram 与 N-gram 条件记忆](knowledge/ai-general-notes/engram-conditional-memory.md) — MoE 之外的第二条稀疏轴：2/3-gram 多头哈希查表 + 上下文门控；DeepSeek 原创（arXiv:2601.07372，2026-01）→ Qwen 51B/328B → 混元 63.5B；U 型容量分配律与各家参数口径误区
 - [模型蒸馏](knowledge/ai-general-notes/model-distillation.md) — 三条路线（数据蒸馏 / logit KD / on-policy）、R1 800k 样本案例、数据配比实践、蒸馏 API 请求样本识别标尺（kimi-k3.1-pro 真实样本）、多教师变体 MOPD（MiniMax-M4 3T 级落地）
 - [AI Agent 记忆系统](knowledge/ai-general-notes/agent-memory.md) ⭐ — ChatGPT Dreaming V3、人脑记忆工程同构、个性化护城河
 - [ReAct 范式](knowledge/ai-general-notes/Memory-ReAct.md) ⭐ — Reasoning and Acting 范式、Thought-Action-Observation 循环、Memory 是最后一公里
@@ -267,7 +269,7 @@
 ### 智谱 AI（Zhipu）
 
 - 公司分析: [智谱 AI 公司分析](knowledge/zhipu/general_intro.md) — 2026.01 港股 IPO（02513.HK，全球大模型第一股）、GLM-5 编程开源 SOTA、MaaS ARR 17 亿元
-- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.1 41.21%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；QwenCloud 新加坡 12/04 上架，Z.AI 已可按量调用，TB 4.1 44.24%、AA 42；权重未开放）**
+- 模型系列: [GLM 系列](knowledge/zhipu/glm-series.md) — GLM-4 / 4.5 / 4.6 / 5 / 5.1 / 5.2 / 5.3（8/14 发布，同基座后训练 Scaling，TB 4.1 41.21%，安全攻防涌现能力）/ 5.3-Flash（8/26 发布并开源，系列首个原生多模态，320B-A18B，AA 57）+ FlashX 高速服务档（9/18，同模型扩容集群 200 t/s），GLM-5.2 Solid 1M 上下文 + 长程任务开源 SOTA；GLM-Legal（10/12，首个自有品牌法律 Agent 模型，Harvey LAB 19.2% 开放权重第一，定价已公开·原 Beta 申请制）；**5.4 🚩（11/23 Coding Plan 全量，首个 Loop Transformer 旗舰：改造自 GLM-5 基座、28 层循环 2 遍、旗舰原生视觉；QwenCloud 新加坡 12/04 上架，Z.AI 已可按量调用，TB 4.1 44.24%、AA 42；权重 12-23 已开源（754B，MXFP8/BF16，GLM-5.4 License 非 MIT））**
 
 ### 月之暗面（Moonshot AI）
 
@@ -282,7 +284,7 @@
 
 ### 腾讯混元（Tencent Hunyuan）
 
-- 模型: [混元系列](knowledge/tencent/hunyuan.md) — 🚩 **Hy4（2026-11-04 正式版，首次视觉理解 + Computer Use，权重未放出）** / **Hy4 flash（2026-11-16，224B/12B，多模态 + 1M，系列最低 API 价档）**
+- 模型: [混元系列](knowledge/tencent/hunyuan.md) — 🚩 **Hy4（2026-11-04 正式版，首次视觉理解 + Computer Use；权重 11-20 已开源，Tencent Hy License）** / **Hy4.1 flash（2026-12-24 发布并开源，220B/12B，接替 Hy4 flash，同价 ¥0.5/¥2，OSWorld 2.1 74.9%）**
 
 ### 小米 MiMo（Xiaomi MiMo）
 

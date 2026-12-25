@@ -5,7 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/核心阵地-阿里云_AI_全栈-orange?style=for-the-badge" alt="核心阵地：阿里云 AI 全栈">
   <img src="https://img.shields.io/badge/横向对标-16_家厂商-blue?style=for-the-badge" alt="横向对标 16 家厂商：阿里云 + 15 家外部厂商">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--24-lightgrey?style=for-the-badge" alt="最后更新 2026-12-24">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--25-lightgrey?style=for-the-badge" alt="最后更新 2026-12-25">
 </p>
 
 <p align="center">

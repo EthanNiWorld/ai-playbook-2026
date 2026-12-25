@@ -1,6 +1,6 @@
 # MiMo 系列（小米）
 
-> 最后更新: 2026-12-08
+> 最后更新: 2026-12-25
 > 所属厂商: 小米（Xiaomi MiMo）
 > 产品类别: MaaS
 > 状态: Published
@@ -103,7 +103,7 @@
 | MiMo-V2.6-Pro-UltraSpeed（海外） | $4.35 / 1M | $8.7 / 1M | $0.036 / 1M | 为 Pro 的 10×；RPM/TPM 预置配额（扩容需联系官方） |
 
 > 定价来源：[Flash 官方模型页](https://mimo.mi.com/models/zh-CN/mimo-v2.6-flash)（2026-10-19 核实）、[Pro 官方模型页](https://mimo.mi.com/models/zh-CN/mimo-v2.6-pro)、[UltraSpeed 官方模型页](https://mimo.mi.com/models/zh-CN/mimo-v2.6-pro-ultraspeed)（后两者 2026-11-03 核实）。Token Plan 覆盖 Pro / Flash 及 V2.5 全系。
-> ⚠️ **倍率口径**：V2.6 UltraSpeed 当前官方口径为「最高 20× 输出速度、定价为 Pro 的 10×」；早期 V2.5-Pro-UltraSpeed（2026-06）及百炼第三方页面流传的「10× 提速 / 3× 定价」为历史口径，勿混用。
+> ⚠️ **倍率口径**：V2.6 UltraSpeed 当前官方口径为「最高 20× 输出速度、定价为 Pro 的 10×」；早期 V2.5-Pro-UltraSpeed（2026-06）及第三方页面流传的「10× 提速 / 3× 定价」为历史口径，勿混用。
 
 ## 适用场景
 
@@ -153,7 +153,8 @@
 
 | 日期 | 变更内容 |
 |------|----------|
+| 2026-12-25 | 口径修正：knowledge 目录仅保留厂商自身信息，移除平台侧口径引用 |
 | 2026-12-08 | 口径修复：补 TB 4.1（Flash 16.06% / Pro 26.97%）；AA 38 分标为 v4.3.2 历史快照并给出 v5.0.1 现行值（Flash 27 / Pro 30）；原「Step 5 Preview AA 44」更正为 Step 5 正式版 40、Preview 口径 29；对比表标题加历史快照标识 |
 | 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明） |
-| 2026-11-03 | 文档名与标题泛化为 MiMo 系列（mimo-series.md），保留 V2.6 当前主推与 V2.5 历史模型口径；校验修复（knowledge-verification-2026-11-03）：Pro 定价与配额回填、UltraSpeed 规格回填（20× 速度 / 10× 价格，数值见正文），区分 V2.5/百炼「10× 提速」历史口径；补 Pro 官方 AA 指数 46.32（官方称）；适用场景新增强实时交互行；均官方模型页核实 |
+| 2026-11-03 | 文档名与标题泛化为 MiMo 系列（mimo-series.md），保留 V2.6 当前主推与 V2.5 历史模型口径；校验修复（knowledge-verification-2026-11-03）：Pro 定价与配额回填、UltraSpeed 规格回填（20× 速度 / 10× 价格，数值见正文），区分 V2.5「10× 提速」历史口径；补 Pro 官方 AA 指数 46.32（官方称）；适用场景新增强实时交互行；均官方模型页核实 |
 | 2026-10-19 | 新建文档：从小米 MiMo-V2.6 素材提炼系列知识。覆盖 Pro / Flash / Pro-Ultraspeed 定位、Flash 全量规格（309B/15B、48 层、1M、原生全模态、MIT、$0.14/$0.28）、AA v4.3.2 独立评测（Index 38、$0.06/task、AA-Omniscience −13）、与 GPT-6 Luna / Step 5 的横向对比、RL 方法论（You Only RL Once / GRS / GAR / MOPD2 / 异步 GRPO）与训练成本（Flash 85 万美元 / Pro 262 万美元、6 天、75 万条轨迹）。Pro 定价与 Ultraspeed 规格标注待补充 |
