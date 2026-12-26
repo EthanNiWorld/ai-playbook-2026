@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-25
+> 最后更新：2026-12-26
 
 ## 目录
 
@@ -16,6 +16,7 @@
     - [Google](#google)
     - [Anthropic](#anthropic)
     - [OpenAI](#openai)
+    - [xAI](#xai)
     - [Microsoft AI (MAI)](#microsoft-ai-mai)
     - [Meta](#meta)
     - [DeepSeek（深度求索）](#deepseek深度求索)
@@ -89,11 +90,12 @@
 | Genie 4 / Genie / 世界模型 / world model / 实时交互世界 / Project Genie | [Genie 世界模型](knowledge/google/maas/genie.md) |
 | TPU / 8tx / 8i Max / 机密计算 / 长上下文 / Google 自研芯片 | [TPU 第八代](knowledge/google/ai-platform/tpu.md) |
 | GPT-6 / GPT-6.1 / GPT-6.2 / GPT-6.3 / Astra / Sol / Terra / Luna / GPT-5 / ChatGPT / OpenAI / Codex | [GPT-6 系列](knowledge/openai/gpt-6-series.md) · [GPT-5 系列](knowledge/openai/gpt-5-series.md) · [Codex](knowledge/openai/codex.md) |
+| Grok / xAI / SpaceX / SpaceXSI / Grok 4.7 / Grok 4.8 / 1.8T / 3.6T / Colossus / looped / k=2 | [Grok 系列](knowledge/xai/grok-series.md) · [xAI 公司分析](knowledge/xai/general_intro.md) |
 | MAI / 微软自研 / Copilot 模型 | [MAI 模型家族](knowledge/microsoft/mai-models.md) |
 | Meta / Muse / Wonder / Ember / Muse Code | [Muse 系列](knowledge/meta/muse-series.md) |
 | DeepSeek / R1 / V4 / V4.1 Flash / 1017 / 1214 / 昇腾 950DT 联合训练 / 开源 | [DeepSeek](knowledge/deepseek/general_intro.md) ⭐ · [V 系列](knowledge/deepseek/deepseek-v-series.md) |
 | DeepInfer / DeepSeek 推理框架 / 昇腾 950 / TileLang / DeepGEMM / FlashMLA / DeepEP / 国产算力适配 / DeepSeek 昇腾每卡吞吐 | [DeepSeek 推理基础设施](knowledge/deepseek/gpu-infra/deepseek-inference-infra.md) |
-| Hy4 / Hy4.1 flash / 腾讯混元 / Hunyuan | [混元系列](knowledge/tencent/hunyuan.md) |
+| Hy4 / Hy4.1 flash / 腾讯混元 / Hunyuan / 腾讯 AI Lab / 优图 / 姚顺雨 | [混元系列](knowledge/tencent/hunyuan.md) · [AI 组织与公司分析](knowledge/tencent/general_intro.md) |
 | MiMo / 小米 / V2.6 / 全模态 | [MiMo 系列](knowledge/xiaomi/mimo-series.md) |
 | StepFun / 阶跃星辰 / Step 5 / Step 3.7 Flash / AI+终端 | [StepFun](knowledge/stepfun/general_intro.md) · [Step 系列](knowledge/stepfun/step-series.md) |
 | Qwen vs Hy4 / 混元竞争分析 | [Qwen4-Max / 3.8-27B vs Hy4](alibaba-ai-hub/competitive-analysis/qwen-vs-hy/overview.md) |
@@ -104,7 +106,7 @@
 | H3-Image / 图像生成 / 4K / 开源图像 / MiniMax H 系列 | [H 系列](knowledge/minimax/h3-series.md) |
 | Kimi / 月之暗面 / Moonshot / K3 / K3.1 Pro / K3.2 Flash | [Kimi K 系列](knowledge/moonshot/kimi-k-series.md) |
 | GLM / 智谱 / GLM-5.4 / GLM-5.3 / GLM-5.3-Flash / FlashX / GLM-5.2 / Loop Transformer / 1M 上下文 / 长程任务 | [GLM 系列](knowledge/zhipu/glm-series.md) · [长程任务](knowledge/ai-general-notes/long-horizon-task.md) |
-| Loop Transformer / 循环深度 / 隐式推理 / latent reasoning / 共享权重 / Huginn / Ouro | [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ |
+| Loop Transformer / 循环深度 / 隐式推理 / latent reasoning / 共享权重 / Relaxed Recursive / Huginn / Ouro / Dory / Grok | [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ |
 | Engram / N-gram Embedding / 条件记忆 / 查表记忆 / 哈希嵌入 / PLE | [Engram 与 N-gram 条件记忆](knowledge/ai-general-notes/engram-conditional-memory.md) |
 | Seedance / Seedance 2.6 / Seedance 2.5 Flash / 字节视频生成 / AI 短剧 / 火山方舟 | [Seedance 系列](knowledge/bytedance/seedance-series.md) |
 | 字节跳动 / ByteDance / 豆包大模型 / 火山引擎 / 梁汝波 / 张一鸣 / 日均调用量 / 大模型 ARR / 飞书 ARR | [字节跳动公司分析](knowledge/bytedance/general_intro.md) |
@@ -144,7 +146,7 @@
 - [推测解码](knowledge/ai-general-notes/speculative-decoding.md) ⭐ — draft-and-verify 范式、DSpark/DFlash/Eagle3 方法对比、模型+系统联合优化趋势
 - [视频模型数据策略](knowledge/ai-general-notes/video-model-data-strategy.md) — 数据质量密度决定生成模型上限、不蒸馏的必然性、UNet→DiT scaling 切换（Seedance 2.0 样本）
 - [RL 算法选型：GRPO vs PPO](knowledge/ai-general-notes/rl-algorithm-selection-grpo-vs-ppo.md) — f(rollout 成本, 任务时程) 选型框架、长程 Agentic RL 重新拥 抱 critic（GLM-5.2 样本）
-- [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ — 参数量与有效计算深度解耦、从头训 vs 改造已训基座两条路径、loop 落地三项工程配套（门控 / KV 远共享 / 索引复用）与延迟代价、Huginn / Ouro / GLM-5.4 论文溯源
+- [Loop Transformer 与隐式推理](knowledge/ai-general-notes/loop-transformer-latent-reasoning.md) ⭐ — 参数量与有效计算深度解耦、从头训 vs 改造已训基座两条路径、门控 / KV 复用 / 混合循环数等工程配套与延迟代价、Universal Transformer → Relaxed Recursive → Huginn / Ouro / Dory / GLM-5.4 / Grok 谱系
 - [Engram 与 N-gram 条件记忆](knowledge/ai-general-notes/engram-conditional-memory.md) — MoE 之外的第二条稀疏轴：2/3-gram 多头哈希查表 + 上下文门控；DeepSeek 原创（arXiv:2601.07372，2026-01）→ Qwen 51B/328B → 混元 63.5B；U 型容量分配律与各家参数口径误区
 - [模型蒸馏](knowledge/ai-general-notes/model-distillation.md) — 三条路线（数据蒸馏 / logit KD / on-policy）、R1 800k 样本案例、数据配比实践、蒸馏 API 请求样本识别标尺（kimi-k3.1-pro 真实样本）、多教师变体 MOPD（MiniMax-M4 3T 级落地）
 - [AI Agent 记忆系统](knowledge/ai-general-notes/agent-memory.md) ⭐ — ChatGPT Dreaming V3、人脑记忆工程同构、个性化护城河
@@ -242,6 +244,11 @@
 - 模型系列: [GPT-6 系列](knowledge/openai/gpt-6-series.md) — 🚩 **GPT-6.3 Astra（12-11 接任旗舰，AA 61（2026-12-25 快照；v5.0.2 旧口径 64），原生音视频感知 + persistent mode；$8/$40 与 6.2 持平，>272K 输入按 $16/$60 阶梯价）** / **GPT-6.2 Sol（workhorse，AA 54（2026-12-25 快照；v5.0.1 旧口径 57），FrontierCode 2.0 近 Astra 成本 1/5）** / **Luna（轻量，272K 分段）** / **6.1 Terra（10-26 性价比档回归）**；GPT-6.2 Astra / GPT-6 Astra（🌟 前代模型监督训练 + 首个 Critical 级 cyber + Daybreak 门控）/ 6.1 Sol 均已被接替转上一代；[GPT-5 系列](knowledge/openai/gpt-5-series.md) — 历史世代（5.5 GA / 5.6 Sol·Terra·Luna 已被 GPT-6 取代）
 - AI Coding: [Codex](knowledge/openai/codex.md) — 多形态 AI 编程 Agent 平台（CLI/IDE/Web/桌面），多 Agent 编排
 
+### xAI
+
+- 公司分析: [xAI（SpaceX Super Intelligence）](knowledge/xai/general_intro.md) — **2026-02-02 起已被 SpaceX 收购**；Grok、X、Colossus 与 SpaceX 工程体系垂直整合；覆盖创始 / 现任团队、融资交易、算力、组织文化与发展里程碑
+- 模型系列: [Grok 系列](knowledge/xai/grok-series.md) — 🚩 **Grok 4.7**（2026-09-21 发布，长时 coding / Agent / 知识工作，文本 + 图像输入）；路线图另含 Grok 4.8 / 1.8T looped 与未命名 3.6T looped（从头训练、k=2，约 20 天为目标预测），不得按已发布处理
+
 ### Microsoft AI (MAI)
 
 - 模型家族: [MAI 模型家族](knowledge/microsoft/mai-models.md) — Build 2026 首发 7 款自研模型：🚩 MAI-Thinking-1（推理旗舰，35B 激活/~1T 总参，AIME 2026 94.5%）/ MAI-Code-1-Flash（5B 激活，GitHub Copilot 原生集成）/ Image-2.5 / Transcribe-1.5 / Voice-2
@@ -286,6 +293,7 @@
 
 ### 腾讯混元（Tencent Hunyuan）
 
+- 公司 / AI 组织: [腾讯混元与 AI 研发体系](knowledge/tencent/general_intro.md) — 聚焦 TEG 基础模型与 AI Infra、CSIG 应用及 WXG 边界；2026-03 AI Lab 撤销后仅部分人员进入混元，2026-07 大语言模型与多模态部门合并为基础模型部；优图融入 CSIG 其他部门而非混元
 - 模型: [混元系列](knowledge/tencent/hunyuan.md) — 🚩 **Hy4（2026-11-04 正式版，首次视觉理解 + Computer Use；权重 11-20 已开源，Tencent Hy License）** / **Hy4.1 flash（2026-12-24 发布并开源，220B/12B，接替 Hy4 flash，同价 ¥0.5/¥2，OSWorld 2.1 74.9%）**
 
 ### 小米 MiMo（Xiaomi MiMo）

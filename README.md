@@ -1,11 +1,11 @@
 # 🌐 AI Playbook 2026
 
-> **以阿里云 AI 全栈为核心（MaaS / AI Native Application / Agentic Cloud Infra / 行业 AI 方案），横向对标 15 家主流厂商的模型选型与竞品参考，由 AI 流水线持续维护。**
+> **以阿里云 AI 全栈为核心（MaaS / AI Native Application / Agentic Cloud Infra / 行业 AI 方案），横向对标 16 家主流厂商的模型选型与竞品参考，由 AI 流水线持续维护。**
 
 <p align="center">
   <img src="https://img.shields.io/badge/核心阵地-阿里云_AI_全栈-orange?style=for-the-badge" alt="核心阵地：阿里云 AI 全栈">
-  <img src="https://img.shields.io/badge/横向对标-16_家厂商-blue?style=for-the-badge" alt="横向对标 16 家厂商：阿里云 + 15 家外部厂商">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--25-lightgrey?style=for-the-badge" alt="最后更新 2026-12-25">
+  <img src="https://img.shields.io/badge/横向对标-17_家厂商-blue?style=for-the-badge" alt="横向对标 17 家厂商：阿里云 + 16 家外部厂商">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--26-lightgrey?style=for-the-badge" alt="最后更新 2026-12-26">
 </p>
 
 <p align="center">
@@ -41,9 +41,9 @@
 <td width="50%" valign="top">
 
 **🏷️ 模型选型与定价**
-> 16 家厂商模型能力 / 定价 / 定位
+> 17 家厂商模型能力 / 定价 / 定位
 
-[Qwen](alibaba-ai-hub/maas/qwen.md) · [Claude](knowledge/anthropic/claude-api.md) · [GPT-6](knowledge/openai/gpt-6-series.md) · [Gemini](knowledge/google/maas/gemini.md) · [DeepSeek](knowledge/deepseek/deepseek-v-series.md) · [GLM](knowledge/zhipu/glm-series.md) · [Kimi](knowledge/moonshot/kimi-k-series.md) · [全部厂商 → index.md](index.md)
+[Qwen](alibaba-ai-hub/maas/qwen.md) · [Claude](knowledge/anthropic/claude-api.md) · [GPT-6](knowledge/openai/gpt-6-series.md) · [Grok](knowledge/xai/grok-series.md) · [xAI 公司](knowledge/xai/general_intro.md) · [Gemini](knowledge/google/maas/gemini.md) · [DeepSeek](knowledge/deepseek/deepseek-v-series.md) · [GLM](knowledge/zhipu/glm-series.md) · [Kimi](knowledge/moonshot/kimi-k-series.md) · [全部厂商 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -142,6 +142,7 @@ mindmap
       海外厂商
         Anthropic · Claude / Claude Code
         OpenAI · GPT-6 / Codex
+        xAI / SpaceXSI · Grok
         Google · Gemini / Genie / TPU
         Microsoft AI / Meta
       国产模型厂商
