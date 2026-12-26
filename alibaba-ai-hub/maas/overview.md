@@ -8,7 +8,6 @@
 <!-- SUMMARY_START -->
 **定位**: 阿里云模型服务平台，提供 Qwen、HappyWan 等自有模型的 API 接入，同时支持第三方模型
 **适用**: 需要快速接入多模型、按量计费、免赔额外 GPU 资源的场景
-**不适用**: 严格数据主权隔离场景。超高吞吐已不再是硬约束：平台已上线 AutoTPM 模式，支持亿级 TPM
 **竞品**: AWS Bedrock / GCP Vertex AI / Azure AI Foundry
 **常搭配**: Higress AI 网关（多模型路由与 Fallback）、AI 内容安全围栏（[AI 安全护栏](../ai-guardrails/ai-guardrails.md)，输入输出一站式防护）、PAI（后续调优与部署）
 <!-- SUMMARY_END -->

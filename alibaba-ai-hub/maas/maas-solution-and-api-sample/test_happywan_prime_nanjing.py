@@ -52,14 +52,16 @@ SEGMENTS = {
     ),
     2: (
         "南京城市叙事MV第二段，从旅行漂泊回到故乡与亲情。" + STYLE +
+        "人物以背影、远景或侧面为主，不出现面部特写。"
         "按时间顺序安排镜头："
-        "45-50秒间奏：一本护照被翻开，褪色出入境章特写，旅途照片快速闪过；"
-        "50-53秒：非洲布隆迪的雨天，旅人撑伞走在红土路上；53-56秒：坦桑尼亚烈日下的草原与热浪；"
-        "56-60秒：胡志明市夜晚摩托车流与霓虹，随后切到泰国湾海浪拍打沙滩；"
-        "60-62秒：中年旅人坐在异乡路边，被一群年轻人笑着叫老登，他只是微笑不语；"
-        "62-67秒：孩子仰头问父亲海的那边是什么，父亲蹲下轻声回答；"
-        "67-75秒：父亲牵着孩子的手走回南京，沿着梧桐街慢慢讲过去的故事；"
-        "75-80秒：父子站在南京老城区，城市风貌依旧，画面温暖安定；"
+        "45-50秒间奏：桌面上一本护照被翻开，褪色出入境章特写，旅途明信片快速闪过；"
+        "50-53秒：非洲雨季，红土路上旅人撑伞的背影；"
+        "53-56秒：热带草原烈日与热浪，旅人远眺；"
+        "56-60秒：东南亚城市夜晚车流与霓虹，随后切到海湾海浪拍打沙滩；"
+        "60-62秒：中年旅人坐在异乡路边长椅上，神情平和，淡淡微笑；"
+        "62-67秒：远景中孩子仰头问父亲问题，父亲蹲下轻声回答；"
+        "67-75秒：父亲牵着孩子的手走回南京，沿梧桐街慢慢走，背影；"
+        "75-80秒：父子并肩站在南京老城区，城市风貌依旧，画面温暖安定；"
         "80-90秒念白尾声：南京小吃店里，两碗鸭血粉丝汤被端上桌，"
         "一碗放在父亲面前，一碗放在孩子面前，热气升起，画面渐渐变暗收尾。"
     ),
@@ -154,7 +156,12 @@ def main() -> None:
         for seg, task_id in list(tasks.items()):
             if seg in done:
                 continue
-            r = requests.get(base + TASK_PATH.format(task_id=task_id), headers=auth, timeout=60)
+            try:
+                r = requests.get(base + TASK_PATH.format(task_id=task_id), headers=auth, timeout=60)
+            except requests.RequestException as exc:
+                # DNS 抖动 / 临时断网不视为任务失败，下轮继续查
+                print(f"段{seg}: 查询网络异常（{type(exc).__name__}），30s 后重试")
+                continue
             if r.status_code != 200:
                 print(f"段{seg}: 查询 HTTP {r.status_code}")
                 continue
@@ -164,7 +171,12 @@ def main() -> None:
             print(f"  [{time.strftime('%H:%M:%S')}] 段{seg}: {status}")
             if status == "SUCCEEDED":
                 video_url = out.get("video_url")
-                video = requests.get(video_url, timeout=600)
+                try:
+                    video = requests.get(video_url, timeout=600)
+                    video.raise_for_status()
+                except requests.RequestException as exc:
+                    print(f"段{seg}: 下载异常（{type(exc).__name__}），下轮重试")
+                    continue
                 target = OUT_DIR / f"happywan_nanjing_seg{seg}.mp4"
                 target.write_bytes(video.content)
                 mp = meta_path(seg)

@@ -3,5 +3,17 @@
   "model": "happywan-prime",
   "duration": 45,
   "resolution": "1080P",
-  "downloaded": false
+  "downloaded": true,
+  "usage": {
+    "duration": 45.0,
+    "SR": 1080,
+    "dynamic_range": "sdr",
+    "video_count": 1,
+    "output_video_duration": 45.0,
+    "input_video_duration": 0.0,
+    "fps": 24,
+    "ratio": "16:9"
+  },
+  "submit_time": "2026-12-25 18:37:59.714",
+  "end_time": "2026-12-25 18:48:21.728"
 }
