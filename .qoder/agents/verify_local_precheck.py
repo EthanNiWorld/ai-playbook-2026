@@ -8,7 +8,7 @@
 产出：文档清单与计数、retired 跳过数、头部「最后更新」与 mtime 漂移、
 ⚠️ 待补充/待验证计数、Changelog 条数、已废弃内容行数占比、
 benchmark/型号状态关键词命中、内部文件与锚点断链、旧汇总章节回写候选、
-index 双向差集、门面实测计数（镜像 find 口径）、跨文档高频百分比数值候选。
+老模型段落候选、index 双向差集、门面实测计数（镜像 find 口径）、跨文档高频百分比数值候选。
 
 Agent 应据此只对关注项 `Read` 原文确认，不得为本地维度逐篇 `Read` 全部文档。
 阈值仅为预筛提示，最终判定以 Agent 阅读原文为准。
@@ -37,6 +37,10 @@ CHANGELOG_RE = re.compile(r"^\|\s*20\d\d-\d{2}-\d{2}\s*\|", re.M)
 PCT_RE = re.compile(r"(?<![\d.])(\d{1,3}\.\d{1,2})\s?%")
 HEADING_RE = re.compile(r"^ {0,3}#{1,6}[ \t]+(.+?)\s*#*\s*$")
 FORBIDDEN_SECTION_RE = re.compile(r"^##[ \t]+平台接入与生命周期[ \t]*$", re.M)
+SUMMARY_RE = re.compile(r"^\s*<summary>(.*?)</summary>\s*$")
+LEGACY_MODEL_RE = re.compile(r"历史|存量|上代|上一代|已被.{0,16}(?:取代|接任)|已退役|deprecated", re.I)
+MODEL_DATE_RE = re.compile(r"(20\d\d)[-./年](\d{1,2})[-./月](\d{1,2})")
+CONTEXT_RE = re.compile(r"上下文|context window", re.I)
 
 TODAY = dt.date.today()
 
@@ -67,6 +71,66 @@ def read(p: Path) -> str:
     return p.read_text(encoding="utf-8", errors="replace")
 
 
+def legacy_model_candidates(p: Path, text: str) -> list[dict]:
+    """从历史/存量标题提取满 120 天候选；只供人工复核，不作删除判据。"""
+    lines = text.splitlines()
+    candidates = []
+    changelog_start = next(
+        (i for i, line in enumerate(lines) if re.match(r"^ {0,3}##[ \t]+Changelog[ \t]*$", line)),
+        len(lines),
+    )
+    for start, line in enumerate(lines):
+        if start >= changelog_start:
+            break
+        heading = HEADING_RE.match(line)
+        summary = SUMMARY_RE.match(line)
+        if heading:
+            title = heading.group(1)
+            level = len(re.match(r"^ {0,3}(#{1,6})", line).group(1))
+        elif summary:
+            title = summary.group(1)
+            level = None
+        else:
+            continue
+        if not LEGACY_MODEL_RE.search(title) or re.search(r"历史(?:早期)?记录|变更记录", title):
+            continue
+
+        end = len(lines)
+        for pos in range(start + 1, len(lines)):
+            if level is not None:
+                next_heading = HEADING_RE.match(lines[pos])
+                if next_heading:
+                    next_level = len(re.match(r"^ {0,3}(#{1,6})", lines[pos]).group(1))
+                    if next_level <= level:
+                        end = pos
+                        break
+            elif lines[pos].strip() == "</details>":
+                end = pos
+                break
+
+        block = lines[start:end]
+        date_match = MODEL_DATE_RE.search("\n".join(block[:8]))
+        if not date_match:
+            continue
+        try:
+            ref_date = dt.date(*(int(value) for value in date_match.groups()))
+        except ValueError:
+            continue
+        age_days = (TODAY - ref_date).days
+        if age_days < 120 or len(block) < 8:
+            continue
+        candidates.append({
+            "path": rel(p),
+            "title": title,
+            "date": ref_date,
+            "age": age_days,
+            "lines": len(block),
+            "bench_lines": sum(1 for ln in block if BENCH_RE.search(ln)),
+            "context_lines": sum(1 for ln in block if CONTEXT_RE.search(ln)),
+        })
+    return candidates
+
+
 def analyze(p: Path) -> dict:
     text = read(p)
     lines = text.splitlines()
@@ -90,6 +154,7 @@ def analyze(p: Path) -> dict:
         "stale_ratio": (stale_lines / len(lines)) if lines else 0.0,
         "bench": bool(BENCH_RE.search(text)),
         "legacy_section": bool(FORBIDDEN_SECTION_RE.search(text)),
+        "legacy_models": legacy_model_candidates(p, text),
         "lines": len(lines),
         "pcts": set(PCT_RE.findall(text)),
     }
@@ -234,6 +299,7 @@ def main() -> int:
     cl_bloat = [r for r in active if r["changelog"] > 10]
     stale_heavy = [r for r in active if r["stale_ratio"] > 0.30]
     legacy_sections = [r for r in active if r["legacy_section"]]
+    legacy_models = [candidate for r in active for candidate in r["legacy_models"]]
 
     out = []
     w = out.append
@@ -263,6 +329,10 @@ def main() -> int:
     w(f"- [旧汇总章节回写候选] {len(legacy_sections)} 篇")
     for r in legacy_sections:
         w(f"    {r['path']}")
+    w(f"- [老模型段落候选: 历史/存量 + 参考日期满 120 天] {len(legacy_models)} 段")
+    for candidate in sorted(legacy_models, key=lambda item: item["age"], reverse=True):
+        w(f"    {candidate['path']}｜{candidate['title']}｜参考 {candidate['date']}（{candidate['age']} 天）｜"
+          f"{candidate['lines']} 行｜benchmark 行 {candidate['bench_lines']}｜上下文行 {candidate['context_lines']}")
     w(f"- [Changelog >10 条] {len(cl_bloat)} 篇")
     for r in cl_bloat:
         w(f"    {r['path']}（{r['changelog']} 条）")
