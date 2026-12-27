@@ -1,6 +1,6 @@
 # Anthropic Claude 模型
 
-> 最后更新: 2026-12-25
+> 最后更新: 2026-12-27
 > 所属厂商: Anthropic
 > 产品类别: MaaS
 > 状态: Published
@@ -173,9 +173,8 @@
 
 ### Claude Opus 5（历史，2026.07.24）
 
-- **模型 ID**：`claude-opus-5`；**1M 上下文 / 128K 输出**；定价 **$5/$25**（Fast mode $10/$50，约 2.5× 速度）；Claude Max 默认模型
+- **模型 ID**：`claude-opus-5`；定价 **$5/$25**（Fast mode $10/$50，约 2.5× 速度）；Claude Max 默认模型
 - **定位**：接近 Fable 5 的前沿智能、价格腰斩、无数据留存要求（Fable 5 强制 30 天且不可 ZDR）
-- **关键表现（官方仅给相对表述，未公布绝对分数）**：Frontier-Bench 超 Opus 4.8 翻倍以上且单任务成本更低；CursorBench 3.2 距 Fable 5 峰值 0.5% 内、成本一半；ARC-AGI 3 约为次优模型 3 倍；OSWorld 2.0 以约 1/3 成本超过 Fable 5
 - **行为特征**：核心改进是「自我验证 + 反复迭代直到成功」——会自建工具与测试 harness 校验结果（如自写视觉流水线从图纸像素重建零件），而非单纯分数提升
 - **护栏**：从「按领域封禁」改为「按任务阶段切分」（源码漏洞发现✅ / 二进制扫描、渗透、exploit 生成❌），分类器触发率较 Fable 5 低约 85%；详见 [安全护栏粒度](../ai-general-notes/safety-guardrail-granularity.md)
 - **状态**：已被 **Opus 5.5**（2026.09.22，$4/$20，再降 20%）取代
@@ -184,9 +183,8 @@
 
 ### Claude Fable 5（历史，2026.06.09）
 
-- **模型 ID**：`claude-fable-5`；**1M 上下文 / 128K 输出**；定价 **$10/$50**（cache write $12.50 / read $1.00）
+- **模型 ID**：`claude-fable-5`；定价 **$10/$50**（cache write $12.50 / read $1.00）
 - **定位**：Mythos-class 首个公开版本，介于 Opus 4.8 与限制级 Mythos 5 之间
-- **关键基准**：SWE-Bench Pro **80.3%**（+11.1pp vs Opus 4.8 69.2%）、FrontierCode Diamond 29.3%、GDP.pdf 29.8%
 - **核心能力**：长程 Agent 可连续工作数天（Stripe 用 1 天完成原本需 2 个月的 50M 行 Ruby 迁移）；主动自验证（写测试校验自己代码、用 Vision 比对设计稿、进展汇报前强制审计工具结果）；可靠派遣并行子 Agent；视觉 SOTA（截图重建 web app、仅凭原始截图通关 Pokémon FireRed）
 - **代价**：约 <5% 会话因 cyber / 生物 / 蒸馏查询被自动降级到 Opus 4.8 代答——此类公开分数等于 Opus 4.8
 - **状态**：Fable 线已迭代至 **Fable 5.2**（当前最高能力档，$8/$40，2026.11.09）
@@ -195,34 +193,26 @@
 
 ### Claude Mythos 5（限制访问，2026.06.09）
 
-- **模型 ID**：`claude-mythos-5`；**1M 上下文 / 128K 输出**；定价 **$10/$50**（与 Fable 5 相同）
+- **模型 ID**：`claude-mythos-5`；定价 **$10/$50**（与 Fable 5 相同）
 - **定位**：Fable 5 同底座但**去除网络安全限制**；仅通过 Project Glasswing 向美国政府网络防御者与关键基础设施提供商开放，非参与组织请用 Fable 线
 - **合规**：Mythos-class 流量须 30 天数据留存 + 人工访问日志 + 自动删除；不用于训练
 - **后继 Mythos 5.2**（2026.11.09，与 Fable 5.2 同期）：延续限制访问，仅向网络安全 / 生物医学研究的验证机构开放（Fable 5.2 则面向全体 Claude 用户、带强 cyber/生物护栏）；规格/定价官方未直取 [⚠️ 待补充]（来源：Mashable 转述官方）
-- **关键基准（竞争情报价值）**：
-
-| 基准 | Mythos 5 | Fable 5（降级后） | Opus 4.8 |
-|------|----------|-----------------|----------|
-| ExploitBench | **78.0%** | 40.0% | 40.0% |
-| BioMysteryBench | **46.1%** | 40.0% | 40.0% |
-| SWE-Bench Pro | **80.3%** | 80.3% | 69.2% |
-
-> 意义：ExploitBench 78% vs 公开模型 40% 的双倍差距，说明「漏洞发现」与「武器化 exploit 开发」是两种能力，公开模型的护栏卡在后者；详见 [安全护栏粒度](../ai-general-notes/safety-guardrail-granularity.md)。
+- **安全结论**：「漏洞发现」与「武器化 exploit 开发」是两种能力，公开模型的护栏主要限制后者；详见 [安全护栏粒度](../ai-general-notes/safety-guardrail-granularity.md)。
 
 ---
 
 ### Claude Opus 4.x 世系（历史：4.7 / 4.8）
 
-| 版本 | 时间 | 定价 | 关键基准 | 一句话定位 |
-|------|------|------|----------|-----------|
-| **Opus 4.8** | 2026.05.28 | $5/$25（Fast $10/$50） | SWE-Bench Pro 69.2%、SWE-Bench Verified 88.6%、Terminal-Bench 4.1 23.64%（官方 4.1 榜）、HLE w/tools 57.9%、OSWorld-Verified 83.4%、GDPval-AA 1,890 | 诚实度 4× 提升（漏报缺陷率降至 1/4）、动态工作流与 parallel subagents |
-| **Opus 4.7** | 2026.04.16 | 同价 | SWE-Bench Pro 64.3%、Terminal-Bench 4.1 未公布 | 视觉能力 3×，引入 xhigh 推理档与 Task Budgets |
+| 版本 | 时间 | 定价 | 一句话定位 |
+|------|------|------|-----------|
+| **Opus 4.8** | 2026.05.28 | $5/$25（Fast $10/$50） | 诚实度提升、动态工作流与 parallel subagents |
+| **Opus 4.7** | 2026.04.16 | 同价 | 视觉能力提升，引入 xhigh 推理档与 Task Budgets |
 
 > 📌 **版本节奏观察**：Opus 4.8 距 4.7 仅 **42 天**，为 Anthropic 史上最短 Opus 迭代间隔（此前约 70-75 天），动因是修复 4.7 的 comment-verbosity / tool-calling 一致性、以及用诚实度提升支撑 Agent 规模化。发布策略：Opus 先行 → Sonnet 1-4 周跟进 → Haiku 跳跃式更新。
 
 ### Claude Sonnet 5（历史，2026.06.30）
 
-- **模型 ID**：`claude-sonnet-5`；**1M 上下文 / 128K 输出**；定价 **$2/$10**（introductory，至 2026-08-31）→ **$3/$15** 标准价
+- **模型 ID**：`claude-sonnet-5`；定价 **$2/$10**（introductory，至 2026-08-31）→ **$3/$15** 标准价
 - **定位**：当时最 agentic 的 Sonnet——可制定计划、用浏览器与终端工具、自主运行；性能接近 Opus 4.8 而价格更低，Free / Pro 默认模型
 - **能力**：agentic search（BrowseComp）与 computer use（OSWorld-Verified）对 Sonnet 4.6 为严格改进；medium effort 成本效率显著，高 effort 可追平 Opus 4.8
 - **⚠️ tokenizer 陷阱**：新 tokenizer 使同一输入映射为 **1.0–1.35× token**；官方称 introductory 定价是为迁移「大致成本中立」，转标准价后单价 +50% 叠加 token 量上浮，**实际账单涨幅高于单价涨幅**——这条认知对当前 5.5 家族同样适用
@@ -333,34 +323,9 @@
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-12-25 | 合并：新增 Opus / Sonnet 5.6 当前专章，刷新主推、定价、场景、数据留存与高风险治理口径，5.5 转上一代但保留；同周校验修复：按官方模型目录回填既有型号 Model ID 与最大输出，补当前型号官方 TB 榜值并与厂商自报分行；AA 指数同步为 2026-12-25 快照（5.5 系列新快照未收录，保留 v5.1 口径） |
-| 2026-12-08 | 校验修复：Sonnet 5.5 AA Intelligence Index 由 56 改为 55（v5.0.1，2026-12-08 live，两处同步） |
-| 2026-12-04 | 精简：删除型号小节冗余「公司」字段（厂商专档头部已标明）；口径修订（全库 TB 4.1 规则）：统一对比口径改为官方 tbench 4.1 榜，Fable 5.2 补官方榜值，场景表与主推表 TB 值同步；结构优化：当前型号独立成节并前置于历史模型，修复上下文、长上下文计费与高并发适用边界的跨章节冲突，明确 Fable 上代同价指代（未新增外部事实），核心限制移除价格项，访问限制移至当前主推模型，不适用表原因改为指向权威章节 |
-| 2026-11-24 | 校验修复：回填 Fable 5.2 cache write $10 / read $0.20；修复 2 处指向不存在竞品文档的内部链接 |
-| 2026-11-20 | 口径修订（全库 TB 4.0 规则）：Opus 4.8 改引官方榜单 4.0、Opus 4.7 标未公布，旧 TB 2.1 分数停用；统一对比口径改为官方 tbench 4.0 快照 |
-| 2026-11-11 | 补研（knowledge-verification-2026-11-11 B 组）：Fable 5.2 官方发布细节入库（发布日、官方 TB-Science/HLE 口径、快 30%、预发布成果），定价由 AA 口径升为官方公布（AA+媒体双源）；新增 Mythos 5.2 同期限制访问模型；anthropic.com 发布页 404、System Card 待补；校验修复（knowledge-verification-2026-11-11）：补记 Fable 5.2 并切为最高能力档（AA 口径，官方发布页未直取、细节待补研），Fable 5.1 移入历史；TB 4.1 已发布注记（榜单数值待复核）；竞品对比注 AA 座次残留改指向 benchmark 全库统一口径 |
-| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：AA Intelligence Index 刷新（Opus 5.5 58→59，全文 4 处同步，标查询日期）；**TB 4.0 定为统一对比口径**——跨模型对比取 tbench.ai 榜单值，厂商自报值仅单产品宣传，TB 2.x 时代模型（Opus 4.7/4.8）不追溯更新；同周校验修复（knowledge-verification-2026-11-03）：Opus 5.5「AA 当前独立榜第一」改为带版本/日期的历史口径（v5，2026-10 登顶；10-28 起 Gemini 4 Carbon 接棒），共 5 处同步；Carbon 分数价格未预填 |
-<details>
-<summary>历史记录（2026-10-19 及更早）</summary>
-
-| 日期 | 变更内容 |
-|------|-------|
-| 2026-10-19 | 校验修复（knowledge-verification-2026-10-19）：定价表 cache 价格回填（官方定价页核实）——Fable 5.1 write $12.50 / read $0.25、Opus 5.5 write $5 / read $0.20、Sonnet 5.5 write $2.50；补注 Opus 5.5 fast mode（2.5× 速度、2× 定价） |
-| 2026-10-19 | 历史世代瘦身（用户确认无存量客户使用 Opus 4.x / Sonnet 4.6）：Opus 5 86→6 行、Fable 5 31→5 行、Mythos 5 27→8 行、Opus 4.7/4.8 合并为历史表、Sonnet 5 48→5 行、Sonnet 4.6 与 Haiku 4.5 小节删除；定价表只保留当前 5 款在售型号；删除 Fable 5 / Opus 4.8 时期两节跨厂商对比；核心能力/限制/适用场景表全部改为当前世代口径；保留 tokenizer ×1.0–1.35 等不随版本失效的认知 |
-| 2026-10-09 | 合并 ai-native-expert 四模型调研素材：**新增 Claude 5.5 家族刷新章节**（Opus 5.5 09-22 $4/$20 / Sonnet 5.5 09-28 $2/$10 + cache 读减半 / 家族级 Max/Team API credits）与 **Haiku 5.5 专章**（1M/128K、首个按上下文长度分层定价 $0.10/$0.50、effort 五档、tokenizer ~1.25× 隐性回补、能力/安全/成本归因全量）；**补录 Fable 5.1**（$10/$50 同价，AA 65.7）；主推表刷新为 5.5 家族（Fable 5 / Opus 5 / Sonnet 5 / Haiku 4.5 移入历史标注）；定价表新增 6 行；适用场景与核心限制表同步；竞品对比新增 2026-10 更新指引 |
-| 2026-08-01 | 合并 ai-native-expert 素材：**新增 Claude Opus 5（2026.07.24）**完整章节（$5/$25 同价 Opus 4.8 / Fable 5 半价、1M、无数据留存、512 cache 最小块、独立限流池、thinking disabled 仅 effort≤high、护栏从领域级下沉到任务阶段级 + OSS-Fuzz 双轴依据、CVP、两项 beta）；**新增 Claude Sonnet 5（2026.06.30）**完整章节（$2/$10 introductory→$3/$15、tokenizer ×1.0–1.35、Free/Pro 默认模型、Firefox 147 exploit 评测 0.0%、护栏同 Opus 4.7/4.8）；**版本代际校正**：“当前最强=Fable 5”改为“Fable 5 为最高能力档、Opus 5 为 coding/knowledge work SOTA”，主推表重构为 4 款并将 Opus 4.8/4.7/4.6/Sonnet 4.6 移入历史模型；**修正 Sonnet 4.6 上下文 200K→1M**、模型 ID 纠错、Haiku 4→Haiku 4.5；补记 Opus 4.1 于 2026-08-05 退役；修复核心能力表格式错误；记录定价信源踩坑（搜索摘要不可采信） |
-| 2026-06-15 | 合并 ai-native-expert 素材：Fable 5 新增「days-long 自主执行」和「主动自验证（Proactive Self-Verification）」详细行为描述（来自官方 Prompting Guide）；补充并行子 Agent 委托能力 |
-| 2026-06-14 | 新增 Claude Fable 5（2026.06.09）与 Claude Mythos 5 完整信息：定价 $10/$50、Mythos-class 架构、自动降级机制、SWE-Bench Pro 80.3%、关键 benchmarks；更新 Haiku 为 4.5；定价表补全 Prompt Caching；更新竞品对比 |
-| 2026-06-03 | 合并 ai-native-expert 素材：新增 Agentic 基准（Online-Mind2Web 84%）、Legal Agent Benchmark、Tool calling 改进、Messages API 系统条目、42 天迭代策略分析 |
-
-</details>
-
-<details>
-<summary>历史早期记录（2026-05 建档阶段）</summary>
-
-| 日期 | 变更内容 |
-|------|----------|
-| 2026-05-31 | 更新 Opus 4.8（2026.05.28 发布），包含关键基准（SWE-Bench Pro 69.2%等）、诚实度4×提升、fast mode降价、与Gemini 3.1 Pro竞品对比 |
-| 2026-05-28 | 新建文档，首次提炼 Claude Opus 4.7 系列信息 |
-
-</details>
+| 2026-12-27 | 月度归并：新增 Opus / Sonnet 5.6 当前专章并刷新主推、定价、场景和治理口径；按官方目录回填 Model ID 与输出边界，统一 TB / AA，修复跨章节冲突；历史型号仅保留迁移与安全结论，未收录的新 AA 快照保留旧口径 |
+| 2026-11-24 | 月度归并：新增 Fable 5.2 与 Mythos 5.2 限制访问信息，统一 TB 口径并回填缓存价、修复内部链接；官方发布页 404 与 System Card 待补状态保留标注 |
+| 2026-10-19 | 月度归并：新增 Claude 5.5 家族、Haiku 5.5 与 Fable 5.1，刷新主推和场景；回填缓存与 fast mode 口径，大幅压缩旧世代并保留长期有效的成本认知 |
+| 2026-08-01 | 月度归并：新增 Opus 5 / Sonnet 5，校正 Fable 5 与 Opus 5 的档位分工、旧型号上下文和 Model ID；补退役记录并标注定价搜索摘要不可采信 |
+| 2026-06-15 | 月度归并：新增 Fable 5 / Mythos 5 及 Agentic、Legal、工具调用与 Messages API 信息；补自主执行、主动自验证和并行子 Agent 能力 |
+| 2026-05-31 | 月度归并：新建 Claude 系列文档并更新 Opus 4.8 基准、诚实度、fast mode 与竞品对比 |

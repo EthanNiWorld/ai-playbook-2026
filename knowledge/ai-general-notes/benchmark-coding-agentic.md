@@ -451,29 +451,13 @@ AI Agent Benchmark 是评估 AI 模型/Agent 自主完成任务能力的标准�
 - [MiniMax-M4 技术报告（Table 2 转引 FrontierCode-AA 2.0 分数）] https://arxiv.org/html/2612.11484v1
 
 ## Changelog
-| 日期 | 变更内容 |
-|------|----------|
-| 2026-12-25 | 合并：追加 AA v5.1 局部数据点与 Claude 5.6 自报 TB 旁证（Kimi AA 页直连超时，保留搜索摘要标记）；补三款新模型官方 TB 榜记录并清除过期表述，座次不全量重刷；新增 FrontierCode-AA 2.0 专章与核心洞察 5（双基准分工与场景权重举例），维度一表/决策树/误区/参考资料联动，分数转引 MiniMax-M4 报告，AA 页直连超时经 BenchLM 镜像核对口径；新增核心原理 §7 AA Intelligence Index 专章，统一座次重刷为 2026-12-25 live 快照（页面未标版本号、构成项有更替，旧三段移入存档不混排），SUMMARY/决策树/误区同步 |
-| 2026-12-18 | 合并：inbox/ai-knowledge-by-qoder-ai-native-agent-20261218.md - 新增 AA Intelligence Index **v5.0.2** 独立注记块（GPT-6.3 Astra 64.0 / DeepSeek V4.1 Flash 1214 41 等 5 个数据点 + 九项评测构成），明确与 v5.0.1 座次表跨版本不可比、未取得全榜快照故不重刷；操作执行力表下方补 6.3 Astra 与 1214 的厂商自报 TB 4.1 值（无官方榜单记录，按规则③④仅作旁证） |
-| 2026-12-08 | 校验修复：AA 统一座次整段重刷为 2026-12-08 live 快照（28 个模型，含 Neon 62 / Astra 62 / Sonnet 55 / K3.1 Pro 47 / GLM-5.4 42 / Qwen4 35B A3B 25）；删除 2026-11-19 valyu 转述段（已被 live 值取代）；新增版本警告与「各模型文档只留本模型分」的瘦身约定 |
-| 2026-12-03 | 口径修订（全库 TB 4.1 规则）：统一对比口径由 TB 4.0 改为官方 4.1 榜（2026-12-02 快照，经 benchlm 镜像，其中 10 条经官方 4.1 发布说明交叉核对），操作执行力表首列改官方 4.1 榜并补当前代模型，旧代际座次表改 4.1 值，移除 Gemini 4 Neon 例外条款；同周合并 Gemini 4 世代复核素材（新增核心洞察 4 延迟指标区分首声/首义与 Gemini 4 Live 实例，TB 口径规则③补 Gemini 4 Neon 仅公布 TB 4.1 的处理方式，AA 统一座次补 Gemini 4 世代快照经 valyu 转述，HLE 表补 Gemini 4 Neon） |
-| 2026-11-24 | 校验修复：Qwen3.8 Max 的 AA Intelligence Index 由旧 v5.0 的 45 统一为 v5.0.1 的 34，与 qwen.md 主文档对齐 |
-| 2026-11-20 | 口径修订：TB 4.0 之前上市的老模型一律改引 TB 4.0（官方 tbench 榜单已收录旧代际实测），新增「旧代际模型 TB 4.0 座次表」；仍无 4.0 数据的模型写「未公布」，禁用旧版分数顶替；存档表移除 TB 旧版列。数据源为官方榜单 + Vals AI 镜像（AA 页本机超时未直取） |
-| 2026-11-11 | 校验修复（knowledge-verification-2026-11-11）：TB 4.1 已发布注记（版本号核实、榜单数值 JS 空表待复核，统一对比仍用 4.0）；AA 统一座次补 Fable 5.2 登顶（v5.0.1，其余总分待全量复核）；Changelog 折叠最早 1 条 |
-| 2026-11-08 | 校验修复（knowledge-verification-2026-11-08）：**确立 TB 4.0 统一对比口径规则**（适用范围 2026-09 起前沿模型，TB 4.0 之前的模型不追溯更新），TB 表补 tbench.ai 榜单值并明确 harness 并列原则，新增 AA Intelligence Index v5 live 座次行（6 模型，全库统一引用口径），Changelog 最早 2 条折叠；同周重刷（knowledge-verification-2026-11-03 B 组，三维度表按 TB 4.0 / 新官方口径统一重刷为当前世代模型，SWE-bench Pro 列移除因 Scale 403，GDPval 表新增 K3.1 Pro 1846 v2.1，上代表整体移入 details 存档不混排）；同周校验修复（TB 当前版本改为 4.0 官网首页口径，补 AA Intelligence Index v5.0 切换 2026-10-27 纳入 TB 4.0 / FrontierCode 2.0 / HLE-Diamond 等 9 项、GDPval-AA 当前 v2.1，三维度分数表保留 TB 2.1 / 旧版 AA 口径并加「待统一重刷、勿混排」提醒，未擅自重刷分数） |
-| 2026-09-17 | 校验修复（knowledge-verification-2026-09-17）：DeepSeek-V4-Pro Terminal-Bench 2.1 待确认项回填 87.9%（厂商自报 GA 0813 口径，非 AA 统一 harness，与表内 AA harness 分数不完全可比） |
-| 2026-07-20 | 校验修复：Qwen3.7-Max TB 69.7[v2.0] → 74.5（AA harness v2.1）；GLM-5.1 TB 63.5[v2.0] → 58.7（Claude Code harness v2.1）；DeepSeek-V4-Pro 移除 v2.0 数值待确认 v2.1 |
-<details>
-<summary>历史早期记录（2026-06-14 建档阶段）</summary>
 
 | 日期 | 变更内容 |
 |------|----------|
-| 2026-06-14 | 初始创建：SWE-bench 三代演进 + Terminal-Bench 2.1 + OSWorld-Verified 三层能力光谱；含用户口述 OSWorld-Verified 发布时间与 GUI 登录场景判断 [ 来源: 用户口述] |
-| 2026-06-14 | 新增 HLE：四层能力光谱完整化；补充 HLE 基本信息、各模型得分 |
-| 2026-06-14 | 架构重构：“四层光谱”→“双维度评估框架”（操作执行力 + 学术推理力），因 HLE 与前三层不在同一维度，正交而非递进 |
-| 2026-06-14 | 修正 HLE 定位：“深度推理力”→“学术推理力”，HLE 测博士级学科知识推理而非通用思考能力，不会 HLE ≠ 不会思考 |
-| 2026-06-14 | 新增维度三知识工作力（GDPval-AA）：三维度评估框架完整化；补充 GDPval-AA 基本信息、各模型 Elo 得分、与 HLE 的区别 [来源: 用户口述] |
-| 2026-06-14 | GDPval-AA 分数修正与补充（AA 独立评测交叉验证）：MiniMax M3 从 1,495 修正为 1,668（原误用 M2.7 分数）；新增 DeepSeek-V4-Pro 1,558 / Qwen3.7-Max 1,541 / GLM-5.1 1,535 / Qwen3.7-Plus 1,517（均来自 artificialanalysis.ai） |
-| 2026-06-14 | 三维度对照表补全 9 模型：操作执行力新增 GPT-5.5 / Gemini 3.1 Pro / MiniMax M3 / GLM-5.1 / DeepSeek-V4-Pro；学术推理力新增 Gemini 3.1 Pro，补充 AA text-only HLE 对比；知识工作力统一按 AA 独立评测 Elo 排序 |
-
-</details>
+| 2026-12-25 | 双周归并：新增 FrontierCode-AA 与 AA Intelligence Index 专章，重刷统一座次并补当前模型官方 TB 记录和厂商旁证；明确跨版本不可比、非全榜快照不重刷；AA 页面超时经镜像或搜索摘要核对并保留标记 |
+| 2026-12-08 | 双周归并：统一对比口径切换官方 TB 4.1，重刷 AA live 座次并补 Gemini 4 世代、Live 延迟指标与 HLE 记录；旧口径移入存档，各模型文档只保留自身分数 |
+| 2026-11-24 | 双周归并：修正 Qwen3.8 Max AA 版本口径；旧代际模型统一改引官方 TB 4.0，无记录者不沿用旧分，数据源为官方榜单与镜像 |
+| 2026-11-11 | 双周归并：确立 TB 4.0 与 AA v5 统一口径，重刷三维度当前世代表并存档旧表；补 TB 4.1 已发布注记，榜单 JS 空表与部分 AA 总分保留待复核 |
+| 2026-09-17 | 回填 DeepSeek-V4-Pro 厂商自报 TB 数据，明确与统一 harness 分数不完全可比 |
+| 2026-07-20 | 校验修复：更新 Qwen / GLM 的 TB harness 口径，DeepSeek 旧版数值移除并待确认新版 |
+| 2026-06-14 | 建档期归并：从能力光谱重构为操作执行力、学术推理力、知识工作力三维框架；补 HLE / GDPval-AA、模型对照与 AA 交叉验证，用户口述信息保留来源标注 |
