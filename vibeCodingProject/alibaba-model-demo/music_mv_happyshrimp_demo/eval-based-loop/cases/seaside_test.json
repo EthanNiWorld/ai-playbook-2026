@@ -1,0 +1,22 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "seaside_test",
+  "title": "第一次看见海",
+  "scope": "song_asr_and_storyboard",
+  "execution": "real_api_historical",
+  "run_dir": "output/seaside_test",
+  "artifacts": {
+    "lyrics": "lyrics.json",
+    "audio": "song_v1.mp3",
+    "asr": "asr_verify_v1.json",
+    "storyboard": "shots.json"
+  },
+  "expect": {
+    "audio_max_sec": 90,
+    "asr_pass": true,
+    "asr_avg_min": 0.99,
+    "asr_lines_ge_090": 21,
+    "storyboard_count": 3
+  },
+  "limitations": ["只实测到歌曲、ASR与三段导演分镜，未生成视频"]
+}

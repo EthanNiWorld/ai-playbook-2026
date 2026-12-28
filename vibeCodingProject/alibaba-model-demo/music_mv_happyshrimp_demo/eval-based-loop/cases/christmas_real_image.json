@@ -1,0 +1,26 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "christmas_real_image",
+  "title": "雪夜的小红鹿·实景首帧短镜重做版",
+  "scope": "partial_visual_repair_and_full_mv",
+  "execution": "real_api_historical",
+  "run_dir": "output/christmas_nanjing",
+  "artifacts": {
+    "audio": "song_v1.mp3",
+    "asr": "asr_verify_v1.json",
+    "shorts": "shorts_real_image.json",
+    "sources": "real_image_sources.json",
+    "final": "final_real_image.mp4"
+  },
+  "expect": {
+    "audio_max_sec": 90,
+    "asr_pass": true,
+    "asr_avg_min": 0.99,
+    "asr_lines_ge_090": 18,
+    "shorts_count": 3,
+    "short_duration_range": [8, 15],
+    "final": {"max_sec": 91, "width": 1920, "height": 1080, "fps": 24}
+  },
+  "manual_review_required": true,
+  "limitations": ["只重做第一段，后两段复用长段版素材", "来源记录显示两个镜头回退纯文生", "仍需逐镜视觉复核与外部图片商用授权审核"]
+}

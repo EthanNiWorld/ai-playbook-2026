@@ -1,0 +1,33 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "new_year_no_problem_happy_opening_mv",
+  "title": "问题不大·双照片欢快开场版MV",
+  "scope": "photo_opening_existing_mv_lyrics_and_producer",
+  "execution": "local_ffmpeg_no_generation_api",
+  "run_dir": "output/new_year_no_problem_happy_opening_mv",
+  "based_on_case": "new_year_no_problem_rap",
+  "editorial_source_case": "new_year_no_problem_youth_mv",
+  "artifacts": {
+    "opening": "opening_report.json",
+    "opening_video": "opening.mp4",
+    "clean": "final_clean.mp4",
+    "final": "final_credited.mp4",
+    "delivery": "delivery_report.json",
+    "assembly": "assembly_report.json",
+    "postprocess": "postprocess_report.json"
+  },
+  "expect": {
+    "source_audio_hash_match": true,
+    "source_asr_pass": true,
+    "delivery_overall_pass": true,
+    "producer": "制作人：费可 Ethan",
+    "postprocess_lyrics": 22,
+    "postprocess_audio_streams": 1,
+    "postprocess_visibility": true,
+    "final": {"max_sec": 91, "width": 1920, "height": 1080, "fps": 24}
+  },
+  "limitations": [
+    "开场两张照片、叠化、左侧片头及6秒接回点已人工抽帧复核；主体沿用既有四段版",
+    "完整播放节奏与听感仍以用户观看为准，原始照片仅保留本地 org_file，不进入公开仓库"
+  ]
+}

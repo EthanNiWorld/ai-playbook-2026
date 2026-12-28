@@ -1,0 +1,33 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "new_year_no_problem_fresh_cast_mv",
+  "title": "问题不大·2男2女人物参考长段版MV",
+  "scope": "reference_cast_consistency_recipe_full_mv",
+  "execution": "real_api_current",
+  "run_dir": "output/new_year_no_problem_fresh_cast_mv",
+  "based_on_case": "new_year_no_problem_rap",
+  "artifacts": {
+    "recipe": "agent_recipe.json",
+    "selection": "selection_report.json",
+    "clean": "final_clean.mp4",
+    "final": "final_credited.mp4",
+    "delivery": "delivery_report.json",
+    "assembly": "assembly_report.json",
+    "postprocess": "postprocess_report.json"
+  },
+  "expect": {
+    "source_audio_hash_match": true,
+    "source_asr_pass": true,
+    "delivery_overall_pass": true,
+    "producer": "制作人：费可 Ethan",
+    "postprocess_lyrics": 22,
+    "postprocess_audio_streams": 1,
+    "postprocess_visibility": true,
+    "final": {"max_sec": 91, "width": 1920, "height": 1080, "fps": 24}
+  },
+  "limitations": [
+    "主体为45秒+36秒参考生视频，共用经人工确认的2男2女阵容图；结尾及多时间点人数、性别、身份均通过专项QA与抽帧复核",
+    "第一版酒吧运动构图存在短暂边缘裁切，已补看18/24/30秒并接受为minor；带乱码的返修版仅作失败证据未进入成片",
+    "完整播放节奏与听感仍以用户观看为准"
+  ]
+}

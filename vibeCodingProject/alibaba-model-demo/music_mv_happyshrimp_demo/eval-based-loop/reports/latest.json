@@ -1,0 +1,1041 @@
+{
+  "schema_version": "mv-eval-report/v1",
+  "generated_at": "2026-12-28T04:26:07.558808+00:00",
+  "mode": "offline_replay_no_api",
+  "summary": {
+    "total": 10,
+    "pass": 8,
+    "needs_review": 2,
+    "fail": 0
+  },
+  "cases": [
+    {
+      "id": "christmas_nanjing",
+      "title": "雪夜的小红鹿·长段文生版",
+      "scope": "full_mv_with_known_visual_defects",
+      "execution": "real_api_historical",
+      "verdict": "needs_review",
+      "technical_pass": true,
+      "run_dir": "output/christmas_nanjing",
+      "checks": [
+        {
+          "name": "audio_max_sec",
+          "pass": true,
+          "observed": 89.99,
+          "expected": 90
+        },
+        {
+          "name": "asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "asr_avg_min",
+          "pass": true,
+          "observed": 0.9944,
+          "expected": 0.99
+        },
+        {
+          "name": "asr_lines_ge_090",
+          "pass": true,
+          "observed": 18,
+          "expected": 18
+        },
+        {
+          "name": "storyboard_count",
+          "pass": true,
+          "observed": 3,
+          "expected": 3
+        },
+        {
+          "name": "final_max_sec",
+          "pass": true,
+          "observed": 89.99,
+          "expected": 91
+        },
+        {
+          "name": "final_width",
+          "pass": true,
+          "observed": 1920,
+          "expected": 1920
+        },
+        {
+          "name": "final_height",
+          "pass": true,
+          "observed": 1080,
+          "expected": 1080
+        },
+        {
+          "name": "final_fps",
+          "pass": true,
+          "observed": 24.0,
+          "expected": 24
+        }
+      ],
+      "observed": {
+        "audio_duration": 89.99,
+        "asr": {
+          "pass": true,
+          "avg_ratio": 0.9944,
+          "lines_ge_090": 18,
+          "lines_total": 18
+        },
+        "storyboard": {
+          "count": 3
+        },
+        "final": {
+          "duration": 89.99,
+          "width": 1920,
+          "height": 1080,
+          "frame_rate": "24/1"
+        }
+      },
+      "known_defects": [
+        "长段多镜头出现重复构图",
+        "部分店名与招牌被虚化",
+        "个别零钱被画成外币"
+      ],
+      "historical_defects": {},
+      "limitations": [
+        "技术规格与ASR通过不等于视觉验收通过",
+        "保留为长段生成负面回归案例"
+      ]
+    },
+    {
+      "id": "christmas_real_image",
+      "title": "雪夜的小红鹿·实景首帧短镜重做版",
+      "scope": "partial_visual_repair_and_full_mv",
+      "execution": "real_api_historical",
+      "verdict": "needs_review",
+      "technical_pass": true,
+      "run_dir": "output/christmas_nanjing",
+      "checks": [
+        {
+          "name": "audio_max_sec",
+          "pass": true,
+          "observed": 89.99,
+          "expected": 90
+        },
+        {
+          "name": "asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "asr_avg_min",
+          "pass": true,
+          "observed": 0.9944,
+          "expected": 0.99
+        },
+        {
+          "name": "asr_lines_ge_090",
+          "pass": true,
+          "observed": 18,
+          "expected": 18
+        },
+        {
+          "name": "shorts_count",
+          "pass": true,
+          "observed": 3,
+          "expected": 3
+        },
+        {
+          "name": "short_duration_range",
+          "pass": true,
+          "observed": [
+            12.0,
+            10.0,
+            10.0
+          ],
+          "expected": [
+            8,
+            15
+          ]
+        },
+        {
+          "name": "final_max_sec",
+          "pass": true,
+          "observed": 88.625,
+          "expected": 91
+        },
+        {
+          "name": "final_width",
+          "pass": true,
+          "observed": 1920,
+          "expected": 1920
+        },
+        {
+          "name": "final_height",
+          "pass": true,
+          "observed": 1080,
+          "expected": 1080
+        },
+        {
+          "name": "final_fps",
+          "pass": true,
+          "observed": 24.0,
+          "expected": 24
+        }
+      ],
+      "observed": {
+        "audio_duration": 89.99,
+        "asr": {
+          "pass": true,
+          "avg_ratio": 0.9944,
+          "lines_ge_090": 18,
+          "lines_total": 18
+        },
+        "shorts": {
+          "count": 3,
+          "durations": [
+            12.0,
+            10.0,
+            10.0
+          ]
+        },
+        "final": {
+          "duration": 88.625,
+          "width": 1920,
+          "height": 1080,
+          "frame_rate": "24/1"
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "只重做第一段，后两段复用长段版素材",
+        "来源记录显示两个镜头回退纯文生",
+        "仍需逐镜视觉复核与外部图片商用授权审核"
+      ]
+    },
+    {
+      "id": "nanjing_regeneration",
+      "title": "南京歌曲纠错与两段叙事 MV",
+      "scope": "music_regression_and_full_mv",
+      "execution": "real_api_historical",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "../../../alibaba-ai-hub/maas/maas-solution-and-api-sample/temp_file",
+      "checks": [
+        {
+          "name": "audio_max_sec",
+          "pass": true,
+          "observed": 89.99,
+          "expected": 90
+        },
+        {
+          "name": "asr_avg_min",
+          "pass": true,
+          "observed": 0.974,
+          "expected": 0.97
+        },
+        {
+          "name": "asr_lines_ge_090",
+          "pass": true,
+          "observed": 18,
+          "expected": 18
+        },
+        {
+          "name": "final_max_sec",
+          "pass": true,
+          "observed": 89.99,
+          "expected": 91
+        },
+        {
+          "name": "final_width",
+          "pass": true,
+          "observed": 1920,
+          "expected": 1920
+        },
+        {
+          "name": "final_height",
+          "pass": true,
+          "observed": 1080,
+          "expected": 1080
+        },
+        {
+          "name": "final_fps",
+          "pass": true,
+          "observed": 24.0,
+          "expected": 24
+        }
+      ],
+      "observed": {
+        "audio_duration": 89.99,
+        "asr": {
+          "pass": null,
+          "avg_ratio": 0.974,
+          "lines_ge_090": 18,
+          "lines_total": 21
+        },
+        "previous_asr": {
+          "avg_ratio": 0.9785,
+          "lines_ge_090": 16,
+          "lines_total": 19
+        },
+        "final": {
+          "duration": 89.99,
+          "width": 1920,
+          "height": 1080,
+          "frame_rate": "24/1"
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {
+        "previous_version": [
+          "整句重复演唱",
+          "‘如今’咬字错误",
+          "音乐编辑通道改写非目标段落"
+        ],
+        "resolution": "统一官方段落标签、拆长句、加拼音锚定后整首重生成；两段45秒视频拼接"
+      },
+      "limitations": [
+        "按历史ASR与抽帧口径验收，未以现行VLM规则重审"
+      ]
+    },
+    {
+      "id": "new_year_guihua_rap",
+      "title": "桂花同载酒",
+      "scope": "rap_song_and_structural_asr",
+      "execution": "real_api_current",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "output/new_year_guihua_rap",
+      "checks": [
+        {
+          "name": "audio_max_sec",
+          "pass": true,
+          "observed": 87.03,
+          "expected": 90
+        },
+        {
+          "name": "asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "asr_avg_min",
+          "pass": true,
+          "observed": 0.9955,
+          "expected": 0.995
+        },
+        {
+          "name": "asr_lines_ge_090",
+          "pass": true,
+          "observed": 22,
+          "expected": 22
+        },
+        {
+          "name": "asr_structure_clean",
+          "pass": true,
+          "observed": {
+            "issues": [],
+            "missing": [],
+            "extra": []
+          },
+          "expected": "全部为空"
+        }
+      ],
+      "observed": {
+        "audio_duration": 87.03,
+        "asr": {
+          "pass": true,
+          "avg_ratio": 0.9955,
+          "lines_ge_090": 22,
+          "lines_total": 22
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "通过范围为歌曲结构与ASR；未制作MV，音色和同音字语感仍需人工试听"
+      ]
+    },
+    {
+      "id": "new_year_no_problem_fresh_cast_mv",
+      "title": "问题不大·2男2女人物参考长段版MV",
+      "scope": "reference_cast_consistency_recipe_full_mv",
+      "execution": "real_api_current",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "output/new_year_no_problem_fresh_cast_mv",
+      "checks": [
+        {
+          "name": "delivery_overall_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "producer",
+          "pass": true,
+          "observed": "制作人：费可 Ethan",
+          "expected": "制作人：费可 Ethan"
+        },
+        {
+          "name": "source_audio_hash_match",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "assembly_report_matches_delivery",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "derived_clean_lineage",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "assembly_input_files",
+          "pass": true,
+          "observed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "expected": "全部真实文件哈希一致"
+        },
+        {
+          "name": "derived_final_lineage",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "source_asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "postprocess_lyrics",
+          "pass": true,
+          "observed": 22,
+          "expected": 22
+        },
+        {
+          "name": "postprocess_audio_streams",
+          "pass": true,
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "postprocess_visibility",
+          "pass": true,
+          "observed": [
+            2.274,
+            1.735,
+            3.184
+          ],
+          "expected": "全部 >= 0.5"
+        },
+        {
+          "name": "final_max_sec",
+          "pass": true,
+          "observed": 87.0,
+          "expected": 91
+        },
+        {
+          "name": "final_width",
+          "pass": true,
+          "observed": 1920,
+          "expected": 1920
+        },
+        {
+          "name": "final_height",
+          "pass": true,
+          "observed": 1080,
+          "expected": 1080
+        },
+        {
+          "name": "final_fps",
+          "pass": true,
+          "observed": 24.0,
+          "expected": 24
+        }
+      ],
+      "observed": {
+        "delivery": {
+          "status": "succeeded",
+          "overall_pass": true,
+          "producer": "制作人：费可 Ethan"
+        },
+        "postprocess": {
+          "status": "succeeded",
+          "lyric_count": 22,
+          "audio_streams": 1
+        },
+        "final": {
+          "duration": 87.0,
+          "width": 1920,
+          "height": 1080,
+          "frame_rate": "24/1"
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "主体为45秒+36秒参考生视频，共用经人工确认的2男2女阵容图；结尾及多时间点人数、性别、身份均通过专项QA与抽帧复核",
+        "第一版酒吧运动构图存在短暂边缘裁切，已补看18/24/30秒并接受为minor；带乱码的返修版仅作失败证据未进入成片",
+        "完整播放节奏与听感仍以用户观看为准"
+      ]
+    },
+    {
+      "id": "new_year_no_problem_happy_opening_mv",
+      "title": "问题不大·双照片欢快开场版MV",
+      "scope": "photo_opening_existing_mv_lyrics_and_producer",
+      "execution": "local_ffmpeg_no_generation_api",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "output/new_year_no_problem_happy_opening_mv",
+      "checks": [
+        {
+          "name": "delivery_overall_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "producer",
+          "pass": true,
+          "observed": "制作人：费可 Ethan",
+          "expected": "制作人：费可 Ethan"
+        },
+        {
+          "name": "source_audio_hash_match",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "assembly_report_matches_delivery",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "derived_clean_lineage",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "assembly_input_files",
+          "pass": true,
+          "observed": [
+            true
+          ],
+          "expected": "全部真实文件哈希一致"
+        },
+        {
+          "name": "derived_final_lineage",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "opening_report_matches_delivery",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "opening_output_matches_clean",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "opening_video_hash",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "editorial_source_hash",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "source_asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "postprocess_lyrics",
+          "pass": true,
+          "observed": 22,
+          "expected": 22
+        },
+        {
+          "name": "postprocess_audio_streams",
+          "pass": true,
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "postprocess_visibility",
+          "pass": true,
+          "observed": [
+            2.028,
+            2.111,
+            2.572
+          ],
+          "expected": "全部 >= 0.5"
+        },
+        {
+          "name": "final_max_sec",
+          "pass": true,
+          "observed": 86.981995,
+          "expected": 91
+        },
+        {
+          "name": "final_width",
+          "pass": true,
+          "observed": 1920,
+          "expected": 1920
+        },
+        {
+          "name": "final_height",
+          "pass": true,
+          "observed": 1080,
+          "expected": 1080
+        },
+        {
+          "name": "final_fps",
+          "pass": true,
+          "observed": 24.0,
+          "expected": 24
+        }
+      ],
+      "observed": {
+        "delivery": {
+          "status": "succeeded",
+          "overall_pass": true,
+          "producer": "制作人：费可 Ethan"
+        },
+        "postprocess": {
+          "status": "succeeded",
+          "lyric_count": 22,
+          "audio_streams": 1
+        },
+        "final": {
+          "duration": 86.981995,
+          "width": 1920,
+          "height": 1080,
+          "frame_rate": "24/1"
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "开场两张照片、叠化、左侧片头及6秒接回点已人工抽帧复核；主体沿用既有四段版",
+        "完整播放节奏与听感仍以用户观看为准，原始照片仅保留本地 org_file，不进入公开仓库"
+      ]
+    },
+    {
+      "id": "new_year_no_problem_mv",
+      "title": "问题不大·带歌词完整MV",
+      "scope": "full_mv_visual_qa_lyrics_and_producer",
+      "execution": "real_api_current",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "output/new_year_no_problem_rap",
+      "checks": [
+        {
+          "name": "audio_max_sec",
+          "pass": true,
+          "observed": 87.03,
+          "expected": 90
+        },
+        {
+          "name": "asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "asr_avg_min",
+          "pass": true,
+          "observed": 0.9848,
+          "expected": 0.98
+        },
+        {
+          "name": "asr_lines_ge_090",
+          "pass": true,
+          "observed": 20,
+          "expected": 20
+        },
+        {
+          "name": "storyboard_count",
+          "pass": true,
+          "observed": 10,
+          "expected": 10
+        },
+        {
+          "name": "delivery_overall_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "producer",
+          "pass": true,
+          "observed": "制作人：费可 Ethan",
+          "expected": "制作人：费可 Ethan"
+        },
+        {
+          "name": "postprocess_lyrics",
+          "pass": true,
+          "observed": 22,
+          "expected": 22
+        },
+        {
+          "name": "postprocess_audio_streams",
+          "pass": true,
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "postprocess_visibility",
+          "pass": true,
+          "observed": [
+            2.63,
+            1.759,
+            2.8
+          ],
+          "expected": "全部 >= 0.5"
+        },
+        {
+          "name": "final_max_sec",
+          "pass": true,
+          "observed": 87.0,
+          "expected": 91
+        },
+        {
+          "name": "final_width",
+          "pass": true,
+          "observed": 1920,
+          "expected": 1920
+        },
+        {
+          "name": "final_height",
+          "pass": true,
+          "observed": 1080,
+          "expected": 1080
+        },
+        {
+          "name": "final_fps",
+          "pass": true,
+          "observed": 24.0,
+          "expected": 24
+        }
+      ],
+      "observed": {
+        "audio_duration": 87.03,
+        "asr": {
+          "pass": true,
+          "avg_ratio": 0.9848,
+          "lines_ge_090": 20,
+          "lines_total": 22
+        },
+        "storyboard": {
+          "count": 10
+        },
+        "delivery": {
+          "status": "succeeded",
+          "overall_pass": true,
+          "producer": "制作人：费可 Ethan"
+        },
+        "postprocess": {
+          "status": "succeeded",
+          "lyric_count": 22,
+          "audio_streams": 1
+        },
+        "final": {
+          "duration": 87.0,
+          "width": 1920,
+          "height": 1080,
+          "frame_rate": "24/1"
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "片头、首句歌词、片尾及关键旅行抽帧已复核；完整播放节奏与听感仍以用户观看为准"
+      ]
+    },
+    {
+      "id": "new_year_no_problem_rap",
+      "title": "问题不大",
+      "scope": "rap_song_and_structural_asr",
+      "execution": "real_api_current",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "output/new_year_no_problem_rap",
+      "checks": [
+        {
+          "name": "audio_max_sec",
+          "pass": true,
+          "observed": 87.03,
+          "expected": 90
+        },
+        {
+          "name": "asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "asr_avg_min",
+          "pass": true,
+          "observed": 0.9848,
+          "expected": 0.98
+        },
+        {
+          "name": "asr_lines_ge_090",
+          "pass": true,
+          "observed": 20,
+          "expected": 20
+        },
+        {
+          "name": "asr_structure_clean",
+          "pass": true,
+          "observed": {
+            "issues": [],
+            "missing": [],
+            "extra": []
+          },
+          "expected": "全部为空"
+        }
+      ],
+      "observed": {
+        "audio_duration": 87.03,
+        "asr": {
+          "pass": true,
+          "avg_ratio": 0.9848,
+          "lines_ge_090": 20,
+          "lines_total": 22
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "通过范围为歌曲结构与ASR；20/22行≥0.90，‘冬阴功汤’0.857、‘往前走’0.895，需人工试听确认咬字",
+        "未制作MV，欢快感、音色和哈哈的自然程度仍需人工试听"
+      ]
+    },
+    {
+      "id": "new_year_no_problem_youth_mv",
+      "title": "问题不大·年轻人四段长镜酒吧版MV",
+      "scope": "full_mv_youth_cast_long_shots_bar_lyrics_and_producer",
+      "execution": "real_api_current",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "output/new_year_no_problem_youth_mv",
+      "checks": [
+        {
+          "name": "storyboard_count",
+          "pass": true,
+          "observed": 4,
+          "expected": 4
+        },
+        {
+          "name": "delivery_overall_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "producer",
+          "pass": true,
+          "observed": "制作人：费可 Ethan",
+          "expected": "制作人：费可 Ethan"
+        },
+        {
+          "name": "source_audio_hash_match",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "assembly_report_matches_delivery",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "derived_clean_lineage",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "assembly_input_files",
+          "pass": true,
+          "observed": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "expected": "全部真实文件哈希一致"
+        },
+        {
+          "name": "derived_final_lineage",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "source_asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "postprocess_lyrics",
+          "pass": true,
+          "observed": 22,
+          "expected": 22
+        },
+        {
+          "name": "postprocess_audio_streams",
+          "pass": true,
+          "observed": 1,
+          "expected": 1
+        },
+        {
+          "name": "postprocess_visibility",
+          "pass": true,
+          "observed": [
+            2.485,
+            1.816,
+            2.868
+          ],
+          "expected": "全部 >= 0.5"
+        },
+        {
+          "name": "final_max_sec",
+          "pass": true,
+          "observed": 87.0,
+          "expected": 91
+        },
+        {
+          "name": "final_width",
+          "pass": true,
+          "observed": 1920,
+          "expected": 1920
+        },
+        {
+          "name": "final_height",
+          "pass": true,
+          "observed": 1080,
+          "expected": 1080
+        },
+        {
+          "name": "final_fps",
+          "pass": true,
+          "observed": 24.0,
+          "expected": 24
+        }
+      ],
+      "observed": {
+        "storyboard": {
+          "count": 4
+        },
+        "delivery": {
+          "status": "succeeded",
+          "overall_pass": true,
+          "producer": "制作人：费可 Ethan"
+        },
+        "postprocess": {
+          "status": "succeeded",
+          "lyric_count": 22,
+          "audio_streams": 1
+        },
+        "final": {
+          "duration": 87.0,
+          "width": 1920,
+          "height": 1080,
+          "frame_rate": "24/1"
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "四位主角均为年轻形象；长镜头跨场景仍存在部分造型变化，酒吧背景霓虹字与个别服饰图案有 minor 提示",
+        "已复核老门东、酒吧、五组旅行画面、片尾及歌词关键帧；完整播放节奏与听感仍以用户观看为准"
+      ]
+    },
+    {
+      "id": "seaside_test",
+      "title": "第一次看见海",
+      "scope": "song_asr_and_storyboard",
+      "execution": "real_api_historical",
+      "verdict": "pass",
+      "technical_pass": true,
+      "run_dir": "output/seaside_test",
+      "checks": [
+        {
+          "name": "audio_max_sec",
+          "pass": true,
+          "observed": 89.99,
+          "expected": 90
+        },
+        {
+          "name": "asr_pass",
+          "pass": true,
+          "observed": true,
+          "expected": true
+        },
+        {
+          "name": "asr_avg_min",
+          "pass": true,
+          "observed": 0.9941,
+          "expected": 0.99
+        },
+        {
+          "name": "asr_lines_ge_090",
+          "pass": true,
+          "observed": 21,
+          "expected": 21
+        },
+        {
+          "name": "storyboard_count",
+          "pass": true,
+          "observed": 3,
+          "expected": 3
+        }
+      ],
+      "observed": {
+        "audio_duration": 89.99,
+        "asr": {
+          "pass": true,
+          "avg_ratio": 0.9941,
+          "lines_ge_090": 21,
+          "lines_total": 21
+        },
+        "storyboard": {
+          "count": 3
+        }
+      },
+      "known_defects": [],
+      "historical_defects": {},
+      "limitations": [
+        "只实测到歌曲、ASR与三段导演分镜，未生成视频"
+      ]
+    }
+  ]
+}

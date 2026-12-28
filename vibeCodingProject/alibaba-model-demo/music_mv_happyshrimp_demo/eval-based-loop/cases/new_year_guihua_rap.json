@@ -1,0 +1,22 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "new_year_guihua_rap",
+  "title": "桂花同载酒",
+  "scope": "rap_song_and_structural_asr",
+  "execution": "real_api_current",
+  "run_dir": "output/new_year_guihua_rap",
+  "artifacts": {
+    "lyrics": "lyrics.json",
+    "audio": "song_v1.mp3",
+    "asr": "asr_verify_v1.json",
+    "task": "song_v1_task.json"
+  },
+  "expect": {
+    "audio_max_sec": 90,
+    "asr_pass": true,
+    "asr_avg_min": 0.995,
+    "asr_lines_ge_090": 22,
+    "asr_structure_clean": true
+  },
+  "limitations": ["通过范围为歌曲结构与ASR；未制作MV，音色和同音字语感仍需人工试听"]
+}

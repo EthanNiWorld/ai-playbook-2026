@@ -1,0 +1,25 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "nanjing_regeneration",
+  "title": "南京歌曲纠错与两段叙事 MV",
+  "scope": "music_regression_and_full_mv",
+  "execution": "real_api_historical",
+  "run_dir": "../../../alibaba-ai-hub/maas/maas-solution-and-api-sample/temp_file",
+  "artifacts": {
+    "audio": "happyshrimp20_nanjing_v2.mp3",
+    "asr": "happyshrimp20_nanjing_v2_asr_verify.json",
+    "previous_asr": "happyshrimp20_nanjing_asr_verify.json",
+    "final": "nanjing_final.mp4"
+  },
+  "expect": {
+    "audio_max_sec": 90,
+    "asr_avg_min": 0.97,
+    "asr_lines_ge_090": 18,
+    "final": {"max_sec": 91, "width": 1920, "height": 1080, "fps": 24}
+  },
+  "historical_defects": {
+    "previous_version": ["整句重复演唱", "‘如今’咬字错误", "音乐编辑通道改写非目标段落"],
+    "resolution": "统一官方段落标签、拆长句、加拼音锚定后整首重生成；两段45秒视频拼接"
+  },
+  "limitations": ["按历史ASR与抽帧口径验收，未以现行VLM规则重审"]
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "new_year_no_problem_youth_mv",
+  "title": "问题不大·年轻人四段长镜酒吧版MV",
+  "scope": "full_mv_youth_cast_long_shots_bar_lyrics_and_producer",
+  "execution": "real_api_current",
+  "run_dir": "output/new_year_no_problem_youth_mv",
+  "based_on_case": "new_year_no_problem_rap",
+  "artifacts": {
+    "storyboard": "shots_final.json",
+    "clean": "final_clean.mp4",
+    "final": "final_credited.mp4",
+    "delivery": "delivery_report.json",
+    "assembly": "assembly_report.json",
+    "postprocess": "postprocess_report.json"
+  },
+  "expect": {
+    "storyboard_count": 4,
+    "source_audio_hash_match": true,
+    "source_asr_pass": true,
+    "delivery_overall_pass": true,
+    "producer": "制作人：费可 Ethan",
+    "postprocess_lyrics": 22,
+    "postprocess_audio_streams": 1,
+    "postprocess_visibility": true,
+    "final": {"max_sec": 91, "width": 1920, "height": 1080, "fps": 24}
+  },
+  "limitations": [
+    "四位主角均为年轻形象；长镜头跨场景仍存在部分造型变化，酒吧背景霓虹字与个别服饰图案有 minor 提示",
+    "已复核老门东、酒吧、五组旅行画面、片尾及歌词关键帧；完整播放节奏与听感仍以用户观看为准"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "new_year_no_problem_mv",
+  "title": "问题不大·带歌词完整MV",
+  "scope": "full_mv_visual_qa_lyrics_and_producer",
+  "execution": "real_api_current",
+  "run_dir": "output/new_year_no_problem_rap",
+  "artifacts": {
+    "audio": "song_v1.mp3",
+    "asr": "asr_verify_v1.json",
+    "storyboard": "shots_final.json",
+    "final": "final_credited.mp4",
+    "delivery": "delivery_report.json",
+    "postprocess": "postprocess_report.json"
+  },
+  "expect": {
+    "audio_max_sec": 90,
+    "asr_pass": true,
+    "asr_avg_min": 0.98,
+    "asr_lines_ge_090": 20,
+    "storyboard_count": 10,
+    "delivery_overall_pass": true,
+    "producer": "制作人：费可 Ethan",
+    "postprocess_lyrics": 22,
+    "postprocess_audio_streams": 1,
+    "postprocess_visibility": true,
+    "final": {"max_sec": 91, "width": 1920, "height": 1080, "fps": 24}
+  },
+  "limitations": ["片头、首句歌词、片尾及关键旅行抽帧已复核；完整播放节奏与听感仍以用户观看为准"]
+}

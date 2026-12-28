@@ -1,0 +1,27 @@
+{
+  "schema_version": "mv-eval-case/v1",
+  "id": "christmas_nanjing",
+  "title": "雪夜的小红鹿·长段文生版",
+  "scope": "full_mv_with_known_visual_defects",
+  "execution": "real_api_historical",
+  "run_dir": "output/christmas_nanjing",
+  "artifacts": {
+    "lyrics": "lyrics.json",
+    "audio": "song_v1.mp3",
+    "asr": "asr_verify_v1.json",
+    "storyboard": "shots.json",
+    "final": "final.mp4",
+    "report": "report.json"
+  },
+  "expect": {
+    "audio_max_sec": 90,
+    "asr_pass": true,
+    "asr_avg_min": 0.99,
+    "asr_lines_ge_090": 18,
+    "storyboard_count": 3,
+    "final": {"max_sec": 91, "width": 1920, "height": 1080, "fps": 24}
+  },
+  "known_defects": ["长段多镜头出现重复构图", "部分店名与招牌被虚化", "个别零钱被画成外币"],
+  "manual_review_required": true,
+  "limitations": ["技术规格与ASR通过不等于视觉验收通过", "保留为长段生成负面回归案例"]
+}
