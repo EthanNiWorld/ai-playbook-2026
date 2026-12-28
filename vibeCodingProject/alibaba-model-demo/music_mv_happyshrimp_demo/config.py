@@ -14,21 +14,22 @@ URL_ENV = "DASHSCOPE_API_KEY_CN_URL"
 
 # 模型：填词与导演用 qwen4-max；音乐 HappyShrimp 2.0；质检 qwen-audio ASR；视频 happywan-prime
 TEXT_MODEL = "qwen4-max"
+IMAGE_MODEL_CANDIDATES = ("qwen-image-3.0-pro", "qwen-image-3.0")
 MUSIC_MODEL = "happyshrimp-2.0"
 ASR_MODEL = "qwen-audio-3.1-asr-flash"
 VIDEO_MODEL = "happywan-prime"
 
-# 效果优先：1080P / 24fps；happywan 系单次上限 45 秒
+# 旧脚本兼容默认值；主流水线由 capabilities.py + planner.py + 生产档位决定
 VIDEO_RESOLUTION = "1080P"
 MAX_SHOT_SECONDS = 45
-MAX_SONG_SECONDS = 90  # 用户要求 90 秒以内
+MAX_SONG_SECONDS = 90
 
 # ASR 质检口径：平均匹配率 ≥0.90 且无 <0.70 的行视为通过（唱歌 ASR 差异≠唱错，只抓漏句/加句/改词）
 ASR_PASS_AVG = 0.90
 ASR_LINE_MIN = 0.70
-MAX_MUSIC_ATTEMPTS = 2  # 首次 + 最多 1 次带修正意见重生成
+MAX_MUSIC_ATTEMPTS = 2  # 旧调用兼容；主流水线使用 ProductionProfile
 
-# 防画面乱码：默认不出可读文字，但允许剧情必需的一处大招牌；拿不准就远景/虚化，准确文字后期 PIL 叠加
+# 防画面乱码：剧情招牌须显式要求清晰可读；零容错文字后期 PIL 叠加
 NO_TEXT_RULE = (
     "默认不要出现字幕、注释、屏幕字、logo、水印。"
     "若剧情确需某个招牌或店名（如餐厅名），该招牌必须清晰锐利、真实可读、不变形，"
