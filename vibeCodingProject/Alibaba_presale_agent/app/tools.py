@@ -122,7 +122,7 @@ TOOLS = [
             "description": (
                 "联网查询阿里云百炼官方限流页，获取视频生成/图像生成模型的 RPM、RPS 与最大并发数。"
                 "只要用户问视频模型或生图模型的 RPM、RPS、并发数、限流、配额、"
-                "同时能跑几个任务（如「wan3.0 并发多少」「qwen-image-3.0-pro 每分钟几次」），"
+                "同时能跑几个任务（如「wan3.0 并发多少」「qwen-image-3.5 每分钟几次」），"
                 "必须先调用本工具拿官方表格，严禁凭记忆或资料片段回答。"
                 "价格问题仍用 verify_price；价格与限流同时问时可并行调用两个工具。"
                 "用户没说具体型号时，用 category 指定 video 或 image；说了型号就填 model。"
@@ -132,7 +132,7 @@ TOOLS = [
                 "properties": {
                     "model": {
                         "type": "string",
-                        "description": "型号，用户原话即可（如 wan3.0-video-prime、qwen-image-3.0-pro）；未指定可留空",
+                        "description": "型号，用户原话即可（如 wan3.0-video-prime、qwen-image-3.5）；未指定可留空",
                     },
                     "category": {
                         "type": "string",

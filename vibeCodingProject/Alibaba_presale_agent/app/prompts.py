@@ -20,7 +20,7 @@ OFFICIAL_PRICING_URL = QWENCLOUD_MODELS_URL.format(region="ap-southeast-1")
 MODEL_CLARIFY_TEXT = """你想问哪个模型的价格？告诉我型号，就能给到各地区的精确单价：
 
 - 语言模型：`qwen4-max 新加坡 多少钱`（不写地区时默认新加坡；明确写北京时只给北京）
-- 视频 / 生图：`happywan 1080P 每秒多少钱`、`qwen-image-3.0-pro 每张多少钱`
+- 视频 / 生图：`happywan 1080P 每秒多少钱`、`qwen-image-3.5 每张多少钱`
 
 也可以直接说用途（比如「做长文档摘要」「做短视频素材」），我先帮你选型再报价格。"""
 
@@ -30,7 +30,7 @@ MODEL_CLARIFY_TEXT = """你想问哪个模型的价格？告诉我型号，就�
 # happywan.md 的「当前主推」同步（视频线 2026-12-08 起主推 HappyWan，Wan 系列进入退役流程）。
 LATEST_EXAMPLE_MODELS = (
     "qwen4-max（旗舰）、qwen4-35b-a3b（Qwen4 开源 MoE 档）、qwen3.8-27b（视觉/GUI）、"
-    "qwen3.8-flash（轻量）、happywan（视频）、qwen-image-3.0-pro（生图）"
+    "qwen3.8-flash（轻量）、happywan（视频）、qwen-image-3.5（生图）"
 )
 # 举例时禁止出现的型号：已被取代、已进入退役流程或仅建议存量项目使用。
 RETIRED_EXAMPLE_MODELS = (
