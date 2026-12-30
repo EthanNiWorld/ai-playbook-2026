@@ -1,7 +1,7 @@
 # 知识库全局索引
 
 > 本文件是知识库的全局索引，Skill 必读。
-> 最后更新：2026-12-26
+> 最后更新：2026-12-28
 
 ## 目录
 
@@ -14,6 +14,7 @@
   - [点：单产品知识](#点单产品知识)
     - [🟧 阿里云（核心阵地，53 篇深度文档）](#-阿里云核心阵地53-篇深度文档)
     - [Google](#google)
+    - [NVIDIA](#nvidia)
     - [Anthropic](#anthropic)
     - [OpenAI](#openai)
     - [xAI](#xai)
@@ -43,6 +44,7 @@
 |---------|------|
 | Qwen / 通义千问 / Qwen4-Max / 35B-A3B / 3.8-Max / 3.8-27B / 3.8-Flash / 旗舰 | [Qwen](alibaba-ai-hub/maas/qwen.md) |
 | Qwen Embedding / Rerank / 向量化 / 重排序 / RAG 检索 / 精排 | [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) |
+| Qwen-Image / 图像生成 / 生图 / 图像编辑 / 透明背景 / 多参考图 / 持续编辑 / 文生图 | [Qwen-Image](alibaba-ai-hub/maas/qwen-image.md) |
 | HappyWan / 长视频 / 45 秒 / 多参考输入 / 视频编辑与续写 | [HappyWan](alibaba-ai-hub/maas/happywan.md) |
 | HappyOyster / 世界模型 / Adventure / 实时交互 / RTC 世界探索 / 自由文本指令 | [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) |
 | HappyShrimp / 快乐虾米 / 音乐生成 / 歌曲创作 / 翻唱 / 音乐编辑 / 纯音乐配乐 | [HappyShrimp](alibaba-ai-hub/maas/happyshrimp.md) |
@@ -64,6 +66,7 @@
 | QwenWork / 千问办公 / Agent 办公平台 | [QwenWork](alibaba-ai-hub/ai-native-application/qwen-work.md) |
 | 万镜一刻 / WonderClip / AI视频创作 / 短剧 | [万镜一刻](alibaba-ai-hub/ai-native-application/wonderclip万镜一刻.md) |
 | GPU 选型 / A100 / H100 / H20 | [GPU 选型决策树](alibaba-ai-hub/ai-infra/gpu-product-line.md) ⭐ |
+| NVIDIA / 英伟达 / GPU 出货 / 财报 / TDP / GW / Dense FP8 / H100e / Nemotron | [NVIDIA 公司分析](knowledge/nvidia/general_intro.md) |
 | 平头哥 / 真武 / 真武 M890 / V900 / PPU / SAIL 软件栈 / 灵骏真武超节点实例 / GP9A | [平头哥真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) |
 | 昇腾 / Ascend / 950PR / 950DT / HiBL / HiZQ / 昇腾白皮书 / 国产 NPU / Atlas 350 | [昇腾系列](knowledge/huawei/ascend-series.md) · [真武 vs 昇腾 950](alibaba-ai-hub/competitive-analysis/zhenwu-vs-ascend/overview.md) |
 | KVCacheStore / KV Cache 存储 / 前缀缓存命中率 / 以存代算 / G3.5 / EBOF / KV 分层 | [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) |
@@ -162,7 +165,7 @@
 
 ## 点：单产品知识
 
-> 分组顺序：**云厂商**（阿里云 / Google）→ **海外模型厂商** → **中国模型厂商**。
+> 分组顺序：**云厂商**（阿里云 / Google）→ **海外模型与算力厂商** → **中国模型厂商**。
 
 ### 🟧 阿里云（核心阵地，53 篇深度文档）
 
@@ -173,6 +176,7 @@
 - [QwenCloud 安全合规](alibaba-ai-hub/maas/model_studio_security-compliance_cn.md) — 算力隔离、SOC 2、ISO 42001、CMaaS、Geo-fencing、SLA
 - [Qwen](alibaba-ai-hub/maas/qwen.md) — **Qwen4-Max 🚩（2026-11-16 GA 取代 3.8-Max：2.4T/71B 激活 + 328B N-gram，1M ctx，文本+图像+视频，Work360 52.69 / AA 39（2026-12-25 快照），任务成本降约 60%，本体闭源）** / 35B-A3B（Qwen4-Open-Source 首款，2026-12-04 SG/BJ 上架，1M ctx，AA 24）/ 3.8-27B（开源 Dense 视觉语言，GUI/视觉场景，可关思考）/ 3.8-Flash（Next 架构轻量，125B/6B 激活 + 51B N-gram，1M ctx）；3.8-Max 转存量（AA v5.0.1 重校准后 34，旧 v5=45 口径已修正）
 - [Qwen 向量与重排序](alibaba-ai-hub/maas/qwen-embedding-rerank.md) — qwen3.7-text-embedding（向量旗舰，256~2560 维）/ flash（1/4 价轻量）/ text-rerank（500 条候选精排），RAG 两阶段检索，含北京/新加坡定价与限流
+- [Qwen-Image](alibaba-ai-hub/maas/qwen-image.md) — 图像生成与编辑线（图像线已自 Wan*-Image 移交）：**`qwen-image-3.5` 🚩（2026-12-30 上线当日启用：生成+编辑一体、10 张参考图、持续编辑、RGBA 透明直出，输出单价为 3.0-Pro 约 1/3）** / 2.1-turbo（开源轻量档）；3.0-pro / 3.0 / 2.1-pro / 2.0 演进与定价、API 使用边界（negative_prompt 仅 3.0 系、consistent_edit 与 force_rgba 互斥）
 - [HappyWan](alibaba-ai-hub/maas/happywan.md) — Wan + HappyHorse 团队合并后的新一代视频线（**替代 Wan3.0**）：单次最长 45 秒、默认 24fps、70 路参考输入（50 图 + 10 视频 + 10 音频）；1080P 新加坡 $0.20/秒（输入/输出同价，北京 ¥1.2/秒）
 - [HappyOyster](alibaba-ai-hub/maas/happyoyster.md) — 阿里 ATH 实时交互开放式世界模型（区别于离线视频生成）：当前主推 `happyoyster-1.5-adventure`（2026-12-22 百炼上架、在售），横屏首帧 + prompt 预制可复用世界，RTC 实时流探索 + 自由文本改场景/角色，480p/720p、单局上限 60–600s、不支持暂停回溯；含 Adventure / Directing / Acting 三模式分工与 1.0 历史型号说明
 - [HappyShrimp](alibaba-ai-hub/maas/happyshrimp.md) — 音乐生成线（接替 fun-music）：`happyshrimp-2.0` 同一异步接口覆盖文生 / 参考生 / 音乐编辑，1～3 条参考音频分工、双人对唱、10 分钟长时序、逐句时间戳；自定义歌词不改写，按首计费与时长无关；仅北京业务空间专属域名（不支持公共 dashscope 端点）；附开通实测、ASR 回验结论与接入排障顺序
@@ -229,7 +233,11 @@
 
 **AI Platform**
 - [Vertex AI → Agent Platform](knowledge/google/ai-platform/vertex-ai.md) — 训练/部署/Agent
-- [TPU 第八代](knowledge/google/ai-platform/tpu.md) — 8t/8i/8tx/8i Max 四系统（一年四款史上首次），机密计算 + 长上下文双 die，8tx/8i Max 2027 上市（采访口径）
+- [TPU 第八代](knowledge/google/ai-platform/tpu.md) — 8t/8i/8tx/8i Max 四系统（一年四款史上首次），机密计算 + 长上下文，双 die，8tx/8i Max 2027 上市（采访口径）
+
+### NVIDIA
+
+- 公司分析: [NVIDIA](knowledge/nvidia/general_intro.md) — 全栈 AI 基础设施（GPU / NVL72 / 网络 / CUDA / NIM）与 Nemotron 开放模型；收录 FY2024 至 Q3 FY2027 官方财务、2022 至 2026-10-25 数据中心 GPU 出货估算、芯片 TDP / GW、Dense FP8 理论峰值与全球数据中心电力口径
 
 ### Anthropic
 

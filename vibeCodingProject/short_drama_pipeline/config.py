@@ -50,8 +50,10 @@ NATIVE_BASE_URL = (
 
 # 主模型（可通过环境变量覆盖，便于探测不同候选）
 LLM_MODEL = os.getenv("SDP_LLM_MODEL", "qwen4-max")
-IMAGE_MODEL = os.getenv("SDP_IMAGE_MODEL", "qwen-image-3.0-pro")
-# 限流降级链：3.0-pro → 3.0（同代非 pro，额度独立）
+# 2026-12-30 起默认 qwen-image-3.5（上线当日切换；生成+编辑一体，最多 10 张参考图，
+# 新加坡按张计费 1K $0.012 / 2K $0.024，约为 3.0-pro 的 1/3 价）
+IMAGE_MODEL = os.getenv("SDP_IMAGE_MODEL", "qwen-image-3.5")
+# 限流降级链：3.5 → 3.0（同系列降一档，额度独立）
 IMAGE_MODEL_FALLBACKS = ["qwen-image-3.0"]
 # 2026-12-08 起默认 happywan-prime（HappyWan All-in-One 优速版，2026-12-07 上线，
 # 最长 45s；新加坡列表价 480P 输出 $0.068/s，输入视频另计 $0.0408/s），

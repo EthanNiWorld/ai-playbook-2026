@@ -2,7 +2,7 @@
 
 流程（对应配额申请的各模型分工）：
 1. qwen4-max        → 剧本/分镜结构化生成（资料整理）
-2. qwen-image-3.0-pro → 海报 + 场景剧照（图像生成）
+2. qwen-image-3.5 → 海报 + 场景剧照（图像生成）
 3. qwen4-max 多模态   → 剧照质量验收（图像理解 + 质量验收）
 4. happywan-prime   → 剧照首帧驱动图生视频（视频生成）
 5. happywan-prime   → 生成式编辑：背景替换/运镜复刻（生成式视频编辑）
@@ -303,8 +303,8 @@ class ShortDramaPipeline:
                 print(f"  ✏️ 分镜已按人工编辑更新（{len(board['scenes'])} 场），后续按新分镜继续")
             break
 
-        # ---------- 2. 海报 + 角色锚定 + 各镜头首帧（qwen-image-3.0-pro，同步接口） ----------
-        print(f"\n[2] 图像生成（qwen-image-3.0-pro：海报 + 角色锚定 + 镜头首帧）")
+        # ---------- 2. 海报 + 角色锚定 + 各镜头首帧（qwen-image-3.5，同步接口） ----------
+        print(f"\n[2] 图像生成（qwen-image-3.5：海报 + 角色锚定 + 镜头首帧）")
         while True:
             images = self.ckpt.get("images")
             # 镜头清单：新 schema（shots[]）或兼容旧 schema（单镜头字段）。
@@ -1150,7 +1150,7 @@ class ShortDramaPipeline:
 
         # ---------- 2. 图像：海报 + 角色锚定（2 张并行） ----------
         t0 = time.time()
-        print("\n[2] 图像生成（qwen-image-3.0-pro：海报 + 角色锚定，2 张并行）")
+        print("\n[2] 图像生成（qwen-image-3.5：海报 + 角色锚定，2 张并行）")
         while True:
             images = self.ckpt.get("images")
             poster_local = os.path.join(self.run_dir, "poster.png")

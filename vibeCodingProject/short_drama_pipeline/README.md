@@ -9,7 +9,7 @@
 | 模型 | 用途 | 接口 | 北京节点状态 |
 |------|------|------|------|
 | qwen4-max | 剧本/分镜结构化生成 + 多模态质量验收 | OpenAI 兼容 `/compatible-mode/v1/chat/completions` | ✅ 可用 |
-| qwen-image-3.0-pro | 海报/剧照文生图 | **同步** `/api/v1/services/aigc/multimodal-generation/generation` | ✅ 可用 |
+| qwen-image-3.5（2026-12-30 起默认） | 海报/剧照文生图 | **同步** `/api/v1/services/aigc/multimodal-generation/generation` | ✅ 可用（2026-12-30 实测：文生图、参考图生图（data URI）、海报 1536*2688 与剧照 1728*2368 两种尺寸均出图；限流降级候选 qwen-image-3.0） |
 | happywan-prime（默认） | **整场一镜**（多参考图 + 原生台词音频）/ 图生视频（首帧驱动）/ 口型语音带入 / 生成式编辑 | 异步 `/api/v1/services/aigc/video-generation/video-synthesis` | ✅ 实测出片（HappyWan All-in-One「优速版」，2026-12-07 上线，最长 45s；首帧用 `input.media` type=first_frame，整场一镜用 type=reference_image（≤50 张）+ `audio=true` + `return_last_frame=true`，编辑/参考额外传 `reference_task_type`，详见关键技术要点 11、12） |
 | wan3.0-video-prime / wan3.0-video | 降级候选（上一代 All-in-One） | 同上 | ✅ 实测出片（wan3.0-video-prime 480P/5s 约 45-90s 完成） |
 | wan2.7-i2v / wan2.7-t2v | 降级候选 | 同上 | ✅ 均可提交 |
@@ -36,7 +36,7 @@
 
 ## 关键技术要点
 
-1. **qwen-image 与 wan*-image 接口不同**：qwen-image 系列走同步 `multimodal-generation/generation`（`input.messages` 单轮结构、响应直接含图片 URL），不能打到异步 `image-synthesis` 路径（否则报 `InvalidParameter: url error`）。本项目的 [bailian_client.py](bailian_client.py) 已按模型名自动分流。
+1. **qwen-image 与 wan*-image 接口不同**：qwen-image 系列走同步 `multimodal-generation/generation`（`input.messages` 单轮结构、响应直接含图片 URL），不能打到异步 `image-synthesis` 路径（否则报 `InvalidParameter: url error`）。本项目的 [bailian_client.py](bailian_client.py) 已按模型名自动分流。**2026-12-30 起默认 qwen-image-3.5**（生成+编辑一体，单价约为 3.0-pro 1/3）：参考图上限 10 张（3.0 系列 3 张）；`negative_prompt` 仅 Qwen-Image 3.0 系列支持、3.5 不传该参数（本项目图像调用未传）；新增 `consistent_edit`（持续编辑）与 `force_rgba`（透明背景）互斥可选参数，本项目未启用；其余请求结构与 3.0-pro 一致，无需改代码。
 2. **任务查询 GET 不能带 `X-DashScope-Async` 头**：否则返回 403 `AccessDenied: current user api does not support asynchronous calls`，且响应里无 `task_status`，极易误判为任务异常。官方示例 GET 仅带 Authorization。
 3. **wan3.0-video 系首帧输入用 `input.media` + `type: "first_frame"`**，与老版 wan2.7 的 `input.images` 不兼容；错传会被静默忽略退化成纯 T2V（竖版剧照输出 16:9 横版即是此症状）。`ratio: "adaptive"` 可自适应首帧比例。客户端已按模型代际自动分流。**注意（2026-11-20 晚实测修正）**：当前 workspace 端点的 wan2.7-i2v 已同为 `input.media` 数组格式（传 images 报 `Field required: input.media`），含 first_frame/driving_audio 等 type 元素。
 4. **wan2.7-videoedit 输入用 `input.media` 数组**（`{type: video|reference_image, url}`），不是 `video_url`；resolution 仅支持 720P/1080P，且**提交时不校验、执行时才报 InvalidParameter**——必须在提交侧过滤非法档位，否则降级重试链不生效。
@@ -194,7 +194,7 @@ SDP_ONESHOT=0 .venv/bin/python run_demo.py
 | 客户申请项 | demo 对应 |
 |------|------|
 | qwen4-max：资料整理、检索、图像理解及质量验收 | 分镜 JSON 生成 + 剧照多模态验收（含流式/多模态形态验证） |
-| qwen-image-3.0-pro：剧照、海报、Banner | `text2image`（9:16 海报 1536*2688、3:4 剧照 1728*2368） |
+| qwen-image-3.5：剧照、海报、Banner | `text2image`（9:16 海报 1536*2688、3:4 剧照 1728*2368） |
 | wan3.0-video / prime（现由 happywan-prime 承接）：文生/图生/参考生视频 | 剧照首帧驱动图生视频（480P/720P，2-8s） |
 | wan2.7-videoedit：元素替换、运镜及特效复刻（现由 happywan-prime 承接，降级链末级） | 对成片执行 `edit_instruction` 生成式编辑 |
 | IMS QueryIProductionJob / GetMediaProducingJob ≥500 QPS | IMS 层接口封装 + TaskManager 统一轮询、`--pressure` 压测 |

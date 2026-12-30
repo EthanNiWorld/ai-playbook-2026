@@ -1,11 +1,11 @@
 # 🌐 AI Playbook 2026
 
-> **以阿里云 AI 全栈为核心（MaaS / AI Native Application / Agentic Cloud Infra / 行业 AI 方案），横向对标 16 家主流厂商的模型选型与竞品参考，由 AI 流水线持续维护。**
+> **以阿里云 AI 全栈为核心（MaaS / AI Native Application / Agentic Cloud Infra / 行业 AI 方案），横向对标 17 家主流厂商的模型选型与竞品参考，由 AI 流水线持续维护。**
 
 <p align="center">
   <img src="https://img.shields.io/badge/核心阵地-阿里云_AI_全栈-orange?style=for-the-badge" alt="核心阵地：阿里云 AI 全栈">
-  <img src="https://img.shields.io/badge/横向对标-17_家厂商-blue?style=for-the-badge" alt="横向对标 17 家厂商：阿里云 + 16 家外部厂商">
-  <img src="https://img.shields.io/badge/最后更新-2026--12--26-lightgrey?style=for-the-badge" alt="最后更新 2026-12-26">
+  <img src="https://img.shields.io/badge/横向对标-18_家厂商-blue?style=for-the-badge" alt="横向对标 18 家厂商：阿里云 + 17 家外部厂商">
+  <img src="https://img.shields.io/badge/最后更新-2026--12--30-lightgrey?style=for-the-badge" alt="最后更新 2026-12-30">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 **☁️ 阿里云 AI 全栈**
 > MaaS / AI Native Application / Agentic Cloud Infra / 行业方案
 
-[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [HappyShrimp](alibaba-ai-hub/maas/happyshrimp.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AgentCore](alibaba-ai-hub/ai-infra/agentcore.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [更多 → index.md](index.md)
+[QwenCloud](alibaba-ai-hub/maas/overview.md) · [Qwen](alibaba-ai-hub/maas/qwen.md) · [Qwen-Image](alibaba-ai-hub/maas/qwen-image.md) · [HappyWan](alibaba-ai-hub/maas/happywan.md) · [HappyShrimp](alibaba-ai-hub/maas/happyshrimp.md) · [Qoder](alibaba-ai-hub/ai-native-application/qoder.md) · [KVCacheStore](alibaba-ai-hub/ai-infra/kvcachestore.md) · [AgentCore](alibaba-ai-hub/ai-infra/agentcore.md) · [GPU](alibaba-ai-hub/ai-infra/gpu-product-line.md) · [真武系列](alibaba-ai-hub/ai-infra/alibaba-domestic-gpu.md) · [更多 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -41,9 +41,9 @@
 <td width="50%" valign="top">
 
 **🏷️ 模型选型与定价**
-> 17 家厂商模型能力 / 定价 / 定位
+> 18 家厂商模型能力 / 定价 / 定位
 
-[Qwen](alibaba-ai-hub/maas/qwen.md) · [Claude](knowledge/anthropic/claude-api.md) · [GPT-6](knowledge/openai/gpt-6-series.md) · [Grok](knowledge/xai/grok-series.md) · [xAI 公司](knowledge/xai/general_intro.md) · [Gemini](knowledge/google/maas/gemini.md) · [DeepSeek](knowledge/deepseek/deepseek-v-series.md) · [GLM](knowledge/zhipu/glm-series.md) · [Kimi](knowledge/moonshot/kimi-k-series.md) · [全部厂商 → index.md](index.md)
+[Qwen](alibaba-ai-hub/maas/qwen.md) · [Claude](knowledge/anthropic/claude-api.md) · [GPT-6](knowledge/openai/gpt-6-series.md) · [Grok](knowledge/xai/grok-series.md) · [xAI 公司](knowledge/xai/general_intro.md) · [NVIDIA](knowledge/nvidia/general_intro.md) · [Gemini](knowledge/google/maas/gemini.md) · [DeepSeek](knowledge/deepseek/deepseek-v-series.md) · [GLM](knowledge/zhipu/glm-series.md) · [Kimi](knowledge/moonshot/kimi-k-series.md) · [全部厂商 → index.md](index.md)
 
 </td>
 <td width="50%" valign="top">
@@ -123,6 +123,7 @@ mindmap
       MaaS
         QwenCloud 平台与限流
         Qwen 系列 / 决策模型
+        Qwen-Image 图像生成
         HappyWan 视频生成
         HappyOyster 世界模型
         HappyShrimp 音乐生成
@@ -151,6 +152,7 @@ mindmap
         MiniMax / 字节跳动
         腾讯混元 / 小米 / 阶跃 / 蚂蚁百灵
       算力厂商
+        NVIDIA · GPU / Nemotron
         华为昇腾 950 系列
     竞品对比
       Coding 工具

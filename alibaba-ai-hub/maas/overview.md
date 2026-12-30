@@ -177,7 +177,7 @@ QwenCloud 多个 UID
 |------|---------|------|
 | 中文推理 | qwen4-max / qwen3.8-27b | 任意 |
 | 中文生成 | qwen3.8-flash / qwen3.8-27b | 任意 |
-| 图像生成 | qwen-image-2.1-pro / 2.1-turbo（2026-10 上新；Qwen-Image 系列，图像线已自 Wan*-Image 移交；qwen-image-3.0-pro 仍在售） | 2.1 系列：北京 + 新加坡；3.0-pro / 3.0：北京 + 新加坡 |
+| 图像生成 | [qwen-image-3.5](qwen-image.md)（2026-12-30 上线主推旗舰，生成+编辑一体）；开源轻量档 qwen-image-2.1-turbo；3.0-pro / 3.0 仍在售（图像线已自 Wan*-Image 移交 Qwen-Image） | 北京 + 新加坡 |
 | 视频生成与编辑 | [HappyWan / HappyWan Prime](happywan.md) | 北京 / 新加坡 |
 
 ### 踩坑记录

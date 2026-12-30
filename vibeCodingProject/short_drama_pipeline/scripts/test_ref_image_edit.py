@@ -25,7 +25,7 @@ from llm_client import Qwen4MaxClient
 # 探测通道与模型候选：逐条尝试，任一通即止
 # - sync 多模态：qwen-image 系走 multimodal-generation，探测是否接受图像输入（编辑形态）
 # - async 图编辑：wan 系走 image2image/image-synthesis 异步路径（input.base_image_url）
-SYNC_EDIT_CANDIDATES = ["qwen-image-edit", "qwen-image-3.0-pro"]
+SYNC_EDIT_CANDIDATES = ["qwen-image-edit", "qwen-image-3.5"]
 ASYNC_EDIT_CANDIDATES = ["wanx2.1-imageedit"]
 IMAGE2IMAGE_PATH = "/services/aigc/image2image/image-synthesis"
 

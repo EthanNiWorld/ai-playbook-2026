@@ -13,7 +13,7 @@
 背景：两组素材年代感不一致——图 A（org_file/example_a.jpg）是 1990 年代乡村石桥上的
 三个小孩（褪色彩色胶片），图 B（org_file/example_b.jpg）是现代城市广场上的两个
 小孩（现代双肩包、数码高清）。直接混用会出"穿越"画面，故以老照片为年代基准，
-用 qwen-image-3.0-pro 多图编辑把图 B 的服饰/场景/成像风格改造到同一年代，
+用 qwen-image-3.5 多图编辑把图 B 的服饰/场景/成像风格改造到同一年代，
 人物面容发型年龄保持不变。
 
 产出（output/probes/era_unify/，output/ 已被 .gitignore 忽略）：

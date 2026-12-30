@@ -14,7 +14,8 @@ URL_ENV = "DASHSCOPE_API_KEY_CN_URL"
 
 # 模型：填词与导演用 qwen4-max；音乐 HappyShrimp 2.0；质检 qwen-audio ASR；视频 happywan-prime
 TEXT_MODEL = "qwen4-max"
-IMAGE_MODEL_CANDIDATES = ("qwen-image-3.0-pro", "qwen-image-3.0")
+# 2026-12-30 起生图主用 qwen-image-3.5（上线当日切换），qwen-image-3.0 作降级
+IMAGE_MODEL_CANDIDATES = ("qwen-image-3.5", "qwen-image-3.0")
 MUSIC_MODEL = "happyshrimp-2.0"
 ASR_MODEL = "qwen-audio-3.1-asr-flash"
 VIDEO_MODEL = "happywan-prime"
