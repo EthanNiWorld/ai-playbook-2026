@@ -68,7 +68,7 @@ _TIER_ALT = (
 MODEL_NAME_RE = re.compile(
     r"(qwen[\d.]*-(?:max|plus|flash|turbo)(?:-preview)?"
     r"|qwen[\d.]+"
-    # 生图线：qwen-image-3.0-pro / qwen-image-2.1-turbo / qwen-mt-image-2.0，
+    # 生图线：qwen-image-3.5 / qwen-image-3.0-pro / qwen-image-2.1-turbo / qwen-mt-image-2.0，
     # 漏了就提取不到型号 → 落到泛化 token "qwen"，把一整片 qwen 模型都扒进证据
     r"|qwen-(?:mt-)?image(?:-[\d.]+)?(?:-(?:pro|turbo|max|flash|preview))*"
     rf"|wan[\d.]+(?:-(?:{_TIER_ALT}))*"
@@ -1099,6 +1099,7 @@ _MEDIA_MAX_COLS = 6
 _MEDIA_KIND_EN = {
     "视频": "Video Generation",
     "输出图": "Image Generation",
+    "输入图": "Image Input",
     "输入视频": "Video Input",
 }
 
@@ -1263,25 +1264,46 @@ def _lookup_input(maps: tuple[dict, dict], res: str) -> str:
 
 
 def _media_note_rows(items: list, note_of=None) -> list[tuple]:
-    """[(分辨率, 类别, 单价[, 计费项原名]), ...] → [(分辨率, 单价, 备注)]。
+    """[(分辨率, 类别, 单价[, 计费项原名]), ...] → [(分辨率, 单价, 备注, 计费项英文名)]。
 
-    图片模型有输入图/输出图两个价：**单价列取输出图价**（用户问“每张多少钱”），
-    输入图价放备注，不能混为一谈（qwen-image-3.0 输入 $0.003 vs 输出 $0.04）。
+    图片模型有输入图/输出图两个价，**各占一行**（计费项 Image Input / Image
+    Generation，同分辨率相邻；横排时各成一列）：生图场景要把输入价与生成价一起
+    记录（图生图 / 编辑类调用按输入图另计），不能只塞在备注里
+    （qwen-image-3.5 输入 $0.008 vs 输出 $0.012）。
+    视频模型的输入视频价仍放备注：用户问“每秒多少钱”指的是生成价，不另立列。
     note_of 可给出计费项原名里的补充说明（目录的 no audio / thinking 档等）。
     """
     input_img = _input_price_maps(items, "输入图")
     input_vid = _input_price_maps(items, "输入视频")
+    img_inputs = [it for it in items if it[1] == "输入图"]
     outputs = [it for it in items if it[1] in ("输出图", "视频")]
     if not outputs:  # 只有输入价等异常情况：原样给出，不吞数据
-        outputs = [it for it in items if it[1] not in ("输入图", "输入视频")] or items
+        outputs = [it for it in items if it[1] not in ("输入图", "输入视频")] or []
+
+    def _row(it: tuple, label: str) -> tuple:
+        extra = note_of(*it) if note_of else ""
+        return (it[0] or "—", it[2], extra or "—", label)
+
     rows: list[tuple] = []
+    paired: set[int] = set()
     for it in outputs:
         res, kind, price = it[0], it[1], it[2]
         notes = []
         if kind == "输出图":
+            # 同分辨率的输入图价紧挨在输出图行之前；限定词写法不对称时按基础分辨率回退
             p = _lookup_input(input_img, res)
-            if p:
-                notes.append(f"输入图 {p}")
+            base = (res or "").split(" ")[0]
+            j = next(
+                (
+                    i
+                    for i, x in enumerate(img_inputs)
+                    if i not in paired and x[2] == p and x[0].split(" ")[0] == base
+                ),
+                None,
+            )
+            if j is not None:
+                paired.add(j)
+                rows.append(_row(img_inputs[j], _MEDIA_KIND_EN["输入图"]))
         if kind == "视频":
             p = _lookup_input(input_vid, res)
             if p:
@@ -1290,6 +1312,12 @@ def _media_note_rows(items: list, note_of=None) -> list[tuple]:
         if extra:
             notes.append(extra)
         rows.append((res or "—", price, "；".join(notes) or "—", _MEDIA_KIND_EN.get(kind, "")))
+    # 没有对应输出图行的输入价也不丢，补在末尾
+    rows += [
+        _row(x, _MEDIA_KIND_EN["输入图"])
+        for i, x in enumerate(img_inputs)
+        if i not in paired
+    ]
     return rows
 
 
@@ -1800,8 +1828,9 @@ def _resolve_official_ids(
 def _media_rows_from_main(rows: list[dict], token: str) -> list[tuple]:
     """主定价页里的按秒/按张行 → 媒体计费表行（带模型列，避免多个型号混行）。
 
-    图片模型表头同时有 Input unit price 与 Output unit price：**单价列取输出价**
-    （问“每张多少钱”指的是生成价），否则会把 $0.003 的输入图价当报价报出去。
+    图片模型表头同时有 Input unit price 与 Output unit price：输出价是生成价，
+    **单独成行**（Image Generation），不能把 $0.008 的输入图价当生成价报出去；
+    输入图价同样单独成行（Image Input），生图场景输入价与生成价一起记录。
     视频模型（HappyWan 等）表头同构：输入视频价进备注，单价列取生成价。
     """
     out: list[tuple] = []
@@ -1851,17 +1880,26 @@ def _media_rows_from_main(rows: list[dict], token: str) -> list[tuple]:
         region = f"{r['region']} · {scope}" if scope.strip() else r["region"]
         raw_res = cells[res_i] if res_i is not None and res_i < len(cells) else ""
         res = _media_res_label(raw_res) or raw_res.strip() or "—"
-        # 官方页同一型号会按 scope 重复多行（Global/无 scope 同价），按型号+地域+分辨率+价去重
-        key = (r["model_id"], r["region"], res, price)
+        is_image = unit not in ("second", "sec", "s", "video")
+        # 官方页同一型号会按 scope 重复多行（Global/无 scope 同价），
+        # 按型号+地域+分辨率+输出价+输入价去重
+        key = (r["model_id"], r["region"], res, price, input_price if is_image else "")
         if key in seen:
             continue
         seen.add(key)
         raw = cells[_idx("price")] if _idx("price") is not None else ""
         note = "列表价，限时折扣以官方页为准" if "limited" in raw.lower() else "—"
         if input_price and input_price != price:
-            label = "输入视频" if unit in ("second", "sec", "s", "video") else "输入图"
-            note = f"{label} {input_price}" if note == "—" else f"{label} {input_price}；{note}"
-        out.append((r["model_id"], region, res, price, note))
+            if is_image:
+                out.append((r["model_id"], region, res, input_price, "—", "Image Input"))
+            else:
+                note = (
+                    f"输入视频 {input_price}" if note == "—" else f"输入视频 {input_price}；{note}"
+                )
+        if is_image:
+            out.append((r["model_id"], region, res, price, note, "Image Generation"))
+        else:
+            out.append((r["model_id"], region, res, price, note))
     return out
 
 

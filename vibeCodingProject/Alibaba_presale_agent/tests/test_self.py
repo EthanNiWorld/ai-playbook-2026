@@ -68,7 +68,7 @@ def test_price_verifier_units():
     check("slug→ID: qwen-image-2-1-pro",
           pv._id_from_slug("qwen-image-2-1-pro") == "qwen-image-2.1-pro")
 
-    # 生图详情页：输入图/输出图两个价，单价列必须取输出图价
+    # 生图详情页：输入图/输出图两个价各占一列（Image Input / Image Generation）
     image_text = (
         "Pricing This page only shows the original pricing. "
         "China (Beijing) Billing Item Price (USD) Unit "
@@ -80,9 +80,12 @@ def test_price_verifier_units():
     )
     img = pv._parse_media_pricing(image_text)
     img_block = pv._media_evidence("qwen-image-3.0-pro", img)[0]
-    check("生图计费: 单价取输出图价而非输入图价",
-          "$0.04/张" in img_block and "$0.003/张" not in img_block.split("输入图")[0])
-    check("生图计费: 输入图价进备注", "输入图 $0.003/张" in img_block)
+    check("生图计费: 输入图价与输出图价各占一列，生成价列仍是输出价",
+          "Image Input<br>(1K) | Image Generation<br>(1K) | Image Generation<br>(2K) | 备注 |" in img_block
+          and "| $0.003/张 | $0.04/张 | $0.075/张 | — |" in img_block, img_block)
+    # 夹具的 Singapore 段没有 2K 输入价：不得从 1K 挪用或编造 2K 输入列
+    check("生图计费: 官方未给的 2K 输入价不编造列", "Image Input<br>(2K)" not in img_block)
+    check("生图计费: 输入图价不再塞备注", "输入图 $" not in img_block)
     check("生图计费: 分辨率档位保留（无空格写法也要认）",
           "1K" in img_block and "2K" in img_block and "$0.075/张" in img_block)
 
@@ -484,6 +487,38 @@ def test_media_main_page_rows():
     # 守卫：命中行是按秒/按张价却解析不出分辨率表时，宁可无证据也不套 token 六列表
     check("媒体守卫: 解析失败时不渲染 token 表",
           pv._model_evidence(rows, "happywan-prime", "", {}, []) == [])
+
+
+def test_image_main_page_rows():
+    """主定价页生图表：输入图价与生成价各占一列（2026-12-30）。
+
+    用户要求生图场景记录 input 价格：此前输入图价只写在备注列，横排后看不出属于哪一档；
+    现在与官方页一致，Image Input / Image Generation 按分辨率各自成列。
+    """
+    print("[2a'] 主定价页生图表（输入图价单独成列）")
+    from app import price_verifier as pv
+
+    html = (
+        "<h3>Singapore</h3>"
+        "<table><thead><tr>"
+        "<th>Model ID</th><th>Output image resolution</th><th>Input unit price</th>"
+        "<th>Output unit price</th></tr></thead><tbody>"
+        '<tr><td rowspan="2">qwen-image-3.5</td><td>1K</td>'
+        "<td>$0.008/image</td><td>$0.012/image</td></tr>"
+        "<tr><td>2K</td><td>$0.008/image</td><td>$0.024/image</td></tr>"
+        "</tbody></table>"
+    )
+    media_rows = pv._parse_pricing_rows(html, media_only=True)
+    block = pv._model_evidence(
+        pv._parse_pricing_rows(html), "qwen-image-3.5", "", {}, media_rows
+    )[0]
+    check("生图主定价页: 输入图价与生成价按分辨率各占一列",
+          "Image Input<br>(1K) | Image Generation<br>(1K) | Image Input<br>(2K) | "
+          "Image Generation<br>(2K) | 备注 |" in block
+          and "| qwen-image-3.5 | Singapore | $0.008/张 | $0.012/张 | $0.008/张 | $0.024/张 | — |" in block,
+          block[:400])
+    check("生图主定价页: 备注不再承载输入图价，也不套 token 六列",
+          "输入图 $" not in block and "每 1M tokens" not in block, block[:400])
 
 
 def test_catalog_media_res_from_type():
@@ -1152,8 +1187,9 @@ def test_catalog_primary_source():
           and "| wan3.0-video-prime | Singapore | $0.068/秒 | $0.14/秒 | $0.28/秒 | — |" in vid
           and "输入价格" not in vid, vid[:400])
     img = pv._catalog_evidence("qwen-image-3.0-pro", cat["qwen-image-3.0-pro"], "Singapore")[0]
-    check("生图: 单价取输出图价，输入图价进备注（横排）",
-          "| qwen-image-3.0-pro | Singapore | $0.04/张 | $0.075/张 | 输入图 $0.003/张 |" in img,
+    check("生图: 输入图价与输出图价各占一列（横排），备注不再承载输入价",
+          "| qwen-image-3.0-pro | Singapore | $0.003/张 | $0.04/张 | $0.003/张 | $0.075/张 | — |" in img
+          and "Image Input<br>(1K)" in img and "输入图 $" not in img,
           img[:400])
     zi = pv._catalog_evidence("z-image-turbo", cat["z-image-turbo"], "Singapore")[0]
     check("横排备注: 各档独有的输入图价带分辨率前缀；超过 6 档退回竖排",
